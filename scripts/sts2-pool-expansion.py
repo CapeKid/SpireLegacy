@@ -44,6 +44,8 @@ plan=[
  ('ranger_pocket_arsenal','beta','draw and temporary discount','Prepared/Bullet Time: paid, one-use draw and small random hand discount.',dict(cost=1,draw=1,special='discount_hand',specialAmount=1,exhaust=True,upgradeSpecial=1)),
  ('ranger_unseen_hunter','beta','per-card defense','Afterimage: paid setup with modest initial Block; one Block per played card.',dict(type='POWER',cost=2,block=4,power='after_image',magic=1,upgradeCost=True)),
 ]
+# Retired from reward pools by the 1.0.77 shared family core rework; stats stay loadable by stable ID.
+RETIRED={'ranger_forest_remedy'}
 cards=read('cards');byid={r['id']:r for r in cards};members=read('card_pools');expansion=[];branch=[]
 defaults={k:v for k,v in byid['knight_strike'].items() if k not in ('id','name','classId','rarity','asset','art')}
 for key in defaults:
@@ -55,12 +57,12 @@ for cardid,scope,build,reference,stats in plan:
     row['rarity']=rarity
     expansion.append(dict(id=cardid,cardId=cardid,classId='shared' if scope=='shared' else row['classId'],availability='public-beta' if scope=='beta' else 'all',build=build,reference=reference))
     if scope=='beta':branch.append(dict(id=row['classId']+'__'+cardid,classId=row['classId'],cardId=cardid,scope='unique'))
-    else:
+    elif cardid not in RETIRED:
         for cls in ('knight','mage','ranger') if scope=='shared' else (scope,):
             id=cls+'__'+cardid
             if not any(r['id']==id for r in members):members.append(dict(id=id,classId=cls,cardId=cardid,scope='shared' if scope=='shared' else 'unique'))
 targets=read('pool_targets')
-for row in targets:row.update(reference='StS2 regular v0.107.1: 82 rewards; public-beta v0.111.0: 85 rewards with branch additions',basic=3,common=20,uncommon=36,rare=26,total=85)
+for row in targets:row.update(reference='StS2 regular v0.107.1: 82 rewards; public-beta v0.111.0: 85 rewards with branch additions',basic=4,common=20,uncommon=36,rare=26,total=86)  # basics include shared Family Motto (1.0.77)
 for row in cards:
     row.setdefault('upgradeDraw', -1)
     row.update(CARD_OVERRIDES.get(row['id'], {}))
