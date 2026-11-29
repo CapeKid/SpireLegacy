@@ -80,7 +80,7 @@ def export(source, target, stopped_reports=()):
             assert re.fullmatch('[a-f0-9]{64}', metadata['dllSha256'])
             assert re.fullmatch('[a-f0-9]{40}', metadata['sourceSha'])
             mods = {m['id']: m['version'] for m in metadata['mods']}
-            assert set(mods) == {'BaseLib', 'SpireLegacy'}
+            assert set(mods) - {'BaseLibCompatibilityHelper'} == {'BaseLib', 'SpireLegacy'}
             key = (metadata['sourceSha'], metadata['dllSha256'])
             stages[key] = dict(source=key[0], dllSha256=key[1], game=metadata['game'], mod=metadata['mod'], baseLib=mods['BaseLib'])
             result = response.get('result') or {}

@@ -7,7 +7,7 @@ expected=hashlib.sha256((root/'sts2/bin/Release/net9.0/SpireLegacy.dll').read_by
 def send(command,**args):
     record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected);evidence.append(record)
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}==expected_mods,reply['metadata']
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}==expected_mods,reply['metadata']
     return reply['result']
 def ready():
     deadline=time.monotonic()+30

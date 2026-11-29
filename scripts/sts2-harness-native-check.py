@@ -11,7 +11,7 @@ def send(profile,command,ok=True,**args):
     record=call(root/profile,dict(command=command,**args),timeout=90,expected_hash=expected)
     evidence.append(record)
     reply=record['response'];assert reply['ok']==ok,reply
-    facts=reply['metadata'];assert {m['id'] for m in facts['mods']}=={'BaseLib','SpireLegacy'},facts
+    facts=reply['metadata'];assert {m['id'] for m in facts['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'},facts
     assert facts['sourceSha'] and facts['game'] and facts['platform'],facts
     return reply.get('result',reply.get('error'))
 

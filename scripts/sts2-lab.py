@@ -3,6 +3,7 @@
 Launch only with HEIR_TEST_MODE=1: the mod replaces the Steam Cloud save backend.
 """
 import argparse, json, os, pathlib, shutil, re, hashlib
+import baselib
 
 repo = pathlib.Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
@@ -50,8 +51,7 @@ for name in ('assets.json','host_assets.json'):
     if leftover.exists(): leftover.unlink()
 base = lab / 'mods/BaseLib'
 base.mkdir(parents=True, exist_ok=True)
-nuget = pathlib.Path.home() / '.nuget/packages/alchyr.sts2.baselib/3.4.7'
-for src in [nuget / 'lib/net9.0/BaseLib.dll', nuget / 'Content/BaseLib.json', nuget / 'Content/BaseLib.pck']: shutil.copy2(src, base)
+for name, data in baselib.files().items(): (base / name).write_bytes(data)
 disabled = []
 for path in workshop.rglob('*.json'):
     try:

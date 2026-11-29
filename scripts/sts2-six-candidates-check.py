@@ -11,7 +11,7 @@ def send(command,**args):
     record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected)
     evidence.append(record);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 cards=[('mage','mage_slow_incantation'),('ranger','ranger_second_quiver'),('mage','mage_mana_fountain'),('mage','mage_eternal_bookmark'),('knight','knight_battlefield_recovery'),('knight','knight_iron_avalanche')]
 for tier in [0,2]:

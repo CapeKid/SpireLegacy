@@ -13,7 +13,7 @@ def send(index,command,**args):
     record['peer']=index+1;evidence.append(record);output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     r=record['response'];assert r['ok'],r
-    assert {m['id'] for m in r['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in r['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return r['result']
 def wait(predicate,seconds=60):
     deadline=time.monotonic()+seconds

@@ -14,7 +14,7 @@ def send(command, **args):
     evidence.append(record)
     reply = record['response']
     assert reply['ok'], reply
-    assert {m['id'] for m in reply['metadata']['mods']} == {'BaseLib', 'SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'} == {'BaseLib', 'SpireLegacy'}
     return reply['result']
 
 def ready():

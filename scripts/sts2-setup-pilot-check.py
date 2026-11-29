@@ -17,7 +17,7 @@ def send(command,**args):
     record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected)
     report['evidence'].append(record);save()
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 try:
     for cls in ('knight','mage','ranger','ironclad'):

@@ -29,7 +29,7 @@ def send(command, **args):
     (profile / "class-size-receipts.json").write_text(json.dumps(records, indent=2))
     reply = record["response"]
     assert reply["ok"], reply
-    assert {m["id"] for m in reply["metadata"]["mods"]} == {"BaseLib", "SpireLegacy"}
+    assert {m["id"] for m in reply["metadata"]["mods"]}-{'BaseLibCompatibilityHelper'} == {"BaseLib", "SpireLegacy"}
     return reply["result"]
 
 

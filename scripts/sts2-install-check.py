@@ -15,7 +15,7 @@ def inspect(game,workshop=None,expected_version=None,expected_hash=None):
         for path in sorted(root.rglob('*.json')):
             try:data=json.loads(path.read_text(encoding='utf-8-sig'))
             except (OSError,ValueError):continue  # Non-manifest data is also present in mod trees.
-            if not isinstance(data,dict) or data.get('id') not in {'SpireLegacy','BaseLib'}:continue
+            if not isinstance(data,dict) or data.get('id') not in {'SpireLegacy','BaseLib','BaseLibCompatibilityHelper'}:continue
             dll=path.parent/(data['id']+'.dll');pck=path.parent/(data['id']+'.pck')
             entry=dict(id=data['id'],version=data.get('version'),origin=origin,manifest=str(path),directory=str(path.parent),dllSha256=digest(dll.read_bytes()) if dll.is_file() else None)
             copies.append(entry)
@@ -31,7 +31,8 @@ def inspect(game,workshop=None,expected_version=None,expected_hash=None):
             if identity=='SpireLegacy' and expected_hash and entry['dllSha256']!=expected_hash:errors.append(f'{entry["manifest"]}: DLL differs from the expected release')
             if identity=='BaseLib':
                 match=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',str(entry['version']))
-                if not match or tuple(map(int,match.groups()))<(3,4,7):errors.append(f'{entry["manifest"]}: Spire Legacy requires BaseLib 3.4.7 or newer; update the dependency and remove/disable the old manual copy')
+                if not match or tuple(map(int,match.groups()))<(3,4,8):errors.append(f'{entry["manifest"]}: Spire Legacy requires BaseLib 3.4.8 or newer; update the dependency and remove/disable the old manual copy')
+                elif not any(c['id']=='BaseLibCompatibilityHelper' for c in copies):errors.append(f'{entry["manifest"]}: BaseLib 3.4.8 also needs BaseLibCompatibilityHelper; reinstall the complete BaseLib release')
     return dict(game=str(game),workshop=str(workshop) if workshop else None,copies=copies,errors=errors,ok=not errors,readOnly=True)
 
 def main():

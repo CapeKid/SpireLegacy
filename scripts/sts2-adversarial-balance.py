@@ -8,7 +8,7 @@ expected=hashlib.sha256((root/'sts2/bin/Release/net9.0/SpireLegacy.dll').read_by
 def send(command,**args):
     r=call(profile,dict(command=command,**args),timeout=180,expected_hash=expected);records.append(r);output.write_text(json.dumps(records,indent=2))
     assert r['response']['ok'],r
-    assert {m['id'] for m in r['response']['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in r['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return r['response']['result']
 def start(cls,tier=0,traits=[]):
     send('start',**{'class':cls,'manorTier':tier,'traits':traits,'quick':True,'seed':'SPIRELEGACY-AUDIT-60'})

@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1];profile=root/sys.argv[1];tag=sys.argv[2
 expected=hashlib.sha256((root/'sts2/bin/Release/net9.0/SpireLegacy.dll').read_bytes()).hexdigest()
 def send(command,**args):
  record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected);evidence.append(record);reply=record['response'];assert reply['ok'],reply
- assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'},reply['metadata'];return reply['result']
+ assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'},reply['metadata'];return reply['result']
 def ready():
  deadline=time.monotonic()+30
  while time.monotonic()<deadline:

@@ -9,7 +9,7 @@ assert profile.is_relative_to((root/'private').resolve()) and not output.exists(
 def send(command,**args):
     record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected);records.append(record);output.write_text(json.dumps(records,indent=2)+'\n')
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id']:m['version'] for m in reply['metadata']['mods']}=={'BaseLib':'v3.4.7','SpireLegacy':json.loads((root/'sts2/SpireLegacy.json').read_text())['version']}
+    assert {m['id']:m['version'] for m in reply['metadata']['mods'] if m['id']!='BaseLibCompatibilityHelper'}=={'BaseLib':'v3.4.8','SpireLegacy':json.loads((root/'sts2/SpireLegacy.json').read_text())['version']}
     return reply['result']
 def ready():
     deadline=time.monotonic()+45

@@ -21,7 +21,7 @@ def send(command,**args):
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=result['response']
     assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 # Exercise the new queue integration first, before the longer retained-card regressions.
 for kind in ['potion-danger','potion-healthy','potion-covered','potion-disabled','potion-campaign']:

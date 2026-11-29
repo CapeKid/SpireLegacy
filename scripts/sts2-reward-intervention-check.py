@@ -14,7 +14,7 @@ def send(command,**args):
     evidence.append(record);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 for kind in ['force-present','force-absent']:
     send('start',**{'class':'ironclad','manorTier':0,'quick':False,'traits':[],'seed':'SPIRELEGACY-REWARD-CHECK'})

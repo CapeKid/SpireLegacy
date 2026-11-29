@@ -17,7 +17,7 @@ def send(index,command,**args):
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(records,indent=2),encoding='utf-8')
     assert record['response']['ok'],record
-    assert {m['id'] for m in record['response']['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in record['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return record['response']['result']
 
 def wait(predicate,seconds=45):

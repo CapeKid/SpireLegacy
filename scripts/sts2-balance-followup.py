@@ -18,7 +18,7 @@ completed={(r['cls'],r['build'],r['tier'],r['seedIndex']) for r in benchmarks}
 def send(command,**args):
     record=call(profile,dict(command=command,**args),timeout=180,expected_hash=expected)
     evidence.append(record);reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'},reply['metadata']
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'},reply['metadata']
     return reply['result']
 
 def start(cls,tier=2,seed='SPIRELEGACY-BALANCE-1'):

@@ -34,8 +34,8 @@ def build(root,output,expected_hash,baselib=None,hook=None):
         raise
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--expected-dll-sha256',required=True);parser.add_argument('--output-root',type=pathlib.Path,default=repo);parser.add_argument('--baselib-root',type=pathlib.Path);args=parser.parse_args()
-    print(json.dumps(build(repo,args.output_root,args.expected_dll_sha256,args.baselib_root),indent=2))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--expected-dll-sha256',required=True);parser.add_argument('--output-root',type=pathlib.Path,default=repo);parser.add_argument('--baselib-archive',type=pathlib.Path,help='Pinned BaseLib GitHub release zip; downloaded and checksum-verified if omitted');args=parser.parse_args()
+    print(json.dumps(build(repo,args.output_root,args.expected_dll_sha256,args.baselib_archive),indent=2))
 if __name__=='__main__':
     try:main()
     except (ValueError,OSError) as error:raise SystemExit(str(error))

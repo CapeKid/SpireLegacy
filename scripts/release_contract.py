@@ -8,6 +8,7 @@ from urllib.parse import quote
 import zipfile
 from pathlib import Path
 from PIL import Image
+import baselib as pinned_baselib
 from design_schema import read_json, load_sheets, validate_assets
 from release_assets import inventory
 
@@ -47,7 +48,7 @@ def configuration(root):
     for key,expected in [('has_dll',True),('has_pck',False),('affects_gameplay',True)]:
         require(type(manifest.get(key)) is bool and manifest[key]==expected,'Invalid manifest '+key)
     require(manifest.get('min_game_version')=='0.107.1','Unexpected minimum game version')
-    require(manifest.get('dependencies')==[dict(id='BaseLib',min_version='3.4.7')],'Unexpected BaseLib dependency')
+    require(manifest.get('dependencies')==[dict(id='BaseLib',min_version='3.4.8')],'Unexpected BaseLib dependency')
     workshop=read_json(root/'sts2/workshop.json')
     require(isinstance(workshop,dict),'Invalid Workshop configuration')
     require(workshop.get('visibility')=='public' and workshop.get('dependencies')==[BASELIB_ITEM],'Workshop visibility/dependency differs from existing release')
@@ -112,10 +113,10 @@ def payloads(root,expected_hash,baselib=None):
                 return match.group(0)
             mod[name]=re.sub(r'\]\(([^)]+)\)',source_link,data.decode('utf-8')).encode('utf-8')
     check_links(mod)
-    base=Path(baselib) if baselib else Path.home()/'.nuget/packages/alchyr.sts2.baselib/3.4.7'
-    base_files={name:(base/sub/name).read_bytes() for name,sub in [('BaseLib.dll','lib/net9.0'),('BaseLib.json','Content'),('BaseLib.pck','Content')]}
-    base_manifest=read_json(base/'Content/BaseLib.json')
-    require(base_manifest.get('id')=='BaseLib' and base_manifest.get('version','').lstrip('v')=='3.4.7','Wrong bundled BaseLib version')
+    base_files=pinned_baselib.files(baselib)
+    base_manifest=json.loads(base_files['BaseLib.json'].decode('utf-8-sig'))
+    require(base_manifest.get('id')=='BaseLib' and base_manifest.get('version','').lstrip('v')==pinned_baselib.VERSION,'Wrong bundled BaseLib version')
+    require([d.get('id') for d in base_manifest.get('dependencies',[])]==['BaseLibCompatibilityHelper'],'BaseLib bundle must include its compatibility helper')
     require(base_manifest.get('has_dll') is True and base_manifest.get('has_pck') is True,'Incomplete BaseLib bundle')
     image=io.BytesIO()
     with Image.open(root/'src/main/resources/heir/ui/select-bg.png') as source:

@@ -8,7 +8,7 @@ rows=json.loads((root/'sheets/cards.json').read_text(encoding='utf-8'))
 def send(command,**args):
  record=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected);evidence.append(record)
  reply=record['response'];assert reply['ok'],reply
- assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'},reply['metadata']
+ assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'},reply['metadata']
  return reply['result']
 def ready(after=None):
  deadline=time.monotonic()+30

@@ -17,7 +17,7 @@ def invoke(index,command,**args):
 def collect(r,logged=False):
     if not logged:records.append(r);store()
     assert r['response']['ok'],r
-    assert {m['id'] for m in r['response']['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in r['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return r['response']['result']
 def send(index,command,**args):
     record=call(profiles[index],dict(command=command,**args),timeout=60,expected_hash=expected)

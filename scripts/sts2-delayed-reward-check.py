@@ -22,7 +22,7 @@ def send(command,**args):
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=record['response']
     assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 
 for effect in ['energy','draw','block','spellweave']:

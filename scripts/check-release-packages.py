@@ -153,7 +153,7 @@ with tempfile.TemporaryDirectory(prefix='package62-',dir=root/'private') as dire
         for name,data in base_files.items():path=game/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
         state=install.inspect(game,expected_version=v,expected_hash=h);assert state['ok'],state
         dependency=game/'mods/BaseLib/BaseLib.json';original=dependency.read_bytes();data=json.loads(original);data['version']='v1.0.0';dependency.write_text(json.dumps(data))
-        assert any('requires BaseLib 3.4.7' in error for error in install.inspect(game)['errors']);dependency.write_bytes(original)
+        assert any('requires BaseLib 3.4.8' in error for error in install.inspect(game)['errors']);dependency.write_bytes(original)
         # Update by whole-directory replacement; all payload bytes match.
         erase(game/'mods/SpireLegacy')
         with zipfile.ZipFile(archives['standalone']) as archive:archive.extractall(game)
