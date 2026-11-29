@@ -2,7 +2,7 @@
   "title": "Spire Legacy \u2014 Beta",
   "description": "Private beta builds of Spire Legacy for the creator's Steam Deck testing. Requires BaseLib. You may subscribe to both this item and the public Spire Legacy item. In StS2's mod menu, enable ONLY Spire Legacy \u2014 Beta OR Spire Legacy, then restart. They contain the same character and cards and must not run together. Finish a climb before switching builds. Family manor progress is shared. This item does not update the public Workshop listing.",
   "visibility": "private",
-  "changeNote": "1.0.79: Fixed Random selection so a roll that lands on the Heir opens the heir picker and shows the Heir artwork in Standard and Blitz.",
+  "changeNote": "1.0.80: Supports v0.114.0 with BaseLib 3.4.8. Reworked Arrow Cascade and Lineage Strike, fixed repeatable zero-cost loops, and adjusted several Knight, Mage, and Ranger cards.",
   "tags": [
     "Characters"
   ],
