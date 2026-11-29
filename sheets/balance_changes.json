@@ -4249,7 +4249,7 @@
       "magic": 0,
       "special": "none",
       "specialAmount": 0,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -4257,7 +4257,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Area charge separates it from single-target Family Oath; Strength gain unchanged. Strength removed in favor of 1 Vulnerable to ALL enemies, since Banner Volley now carries the Knight Strength line."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Area charge separates it from single-target Family Oath; Strength gain unchanged. Strength removed in favor of 1 Vulnerable to ALL enemies, since Banner Volley now carries the Knight Strength line. Exhaust removed: a repeatable card at this output does not need to be single-use."
   },
   {
     "id": "knight_merciless",
@@ -6308,7 +6308,7 @@
       "magic": 0,
       "special": "none",
       "specialAmount": 0,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -6316,7 +6316,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Exhaust removed: a repeatable card at this output does not need to be single-use."
   },
   {
     "id": "knight_kingbreaker",
@@ -22365,7 +22365,7 @@
       "magic": 0,
       "special": "random_attack",
       "specialAmount": 0,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -22373,7 +22373,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Exhaust removed: a repeatable card at this output does not need to be single-use."
   },
   {
     "id": "ranger_loose_fletching",

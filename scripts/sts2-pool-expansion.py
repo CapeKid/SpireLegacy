@@ -17,7 +17,7 @@ plan=[
  ('mage_eternal_bookmark','shared','retention','Reward retained cards with two next-turn draws instead of duplicating Measured Breath retention; upgrade lowers setup cost.',dict(type='POWER',cost=2,power='well_laid',magic=2,upgradeCost=True)),
  ('ranger_forest_remedy','shared','healing and cleanse','Paid, one-use small heal and debuff removal; respects inherited healing and Hero Complex.',dict(cost=2,heal=4,special='cleanse',exhaust=True,upgradeCost=True)),
  ('knight_royal_execution','knight','finisher','Bludgeon: lower damage unless the enemy is already at half HP; no Energy refund.',dict(type='ATTACK',cost=3,damage=16,special='execute',specialAmount=2,upgradeDamage=4)),
- ('knight_meteor_hammer','knight','multi-hit and Weak','Twin Strike: two-Energy, three-hit, one-use attack with one turn of Weak; upgrade adds only one per hit.',dict(type='ATTACK',cost=2,damage=5,hits=3,weak=1,exhaust=True,upgradeDamage=1)),
+ ('knight_meteor_hammer','knight','multi-hit and Weak','Twin Strike: two-Energy, three-hit attack with one turn of Weak; upgrade adds only one per hit.',dict(type='ATTACK',cost=2,damage=5,hits=3,weak=1,exhaust=False,upgradeDamage=1)),
  ('knight_unbroken_wall','knight','defense and exhaust','Impervious: lower one-use Block budget, same two-Energy cost.',dict(cost=2,block=18,exhaust=True,upgradeBlock=5)),
  ('knight_battlefield_recovery','knight','HP and draw','Offering: paid one-use recovery with smaller draw, small healing and no Energy gain.',dict(cost=2,draw=2,heal=4,exhaust=True,upgradeMagic=1)),
  ('knight_forge_memory','knight','exhaust draw engine','Offensive exhaust engine: gain Vigor when exhausting, distinct from shared Secret Thesis draw.',dict(type='POWER',cost=2,block=4,power='dark_embrace',magic=1,upgradeCost=True)),

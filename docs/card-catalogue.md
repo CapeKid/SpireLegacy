@@ -28,7 +28,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Shield Slam | Uncommon | Attack | 1 | Class unique; Deal damage equal to your current Block. |
 | Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; Deal 2 times damage if the target is at or below half HP. |
 | Counter Lunge | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 4 additional damage if you have Block. |
-| Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 1 Vulnerable to all enemies; Exhaust |
+| Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 1 Vulnerable to all enemies |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
 | Bloodied Blade | Uncommon | Attack | 0 | Class unique; 9 damage; 3 HP cost |
 | Serrated Spear | Uncommon | Attack | 1 | Class unique; Public-beta only; 5 damage; 1 Vulnerable |
@@ -45,7 +45,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever an enemy attacks you, deal 2 damage to it. |
 | Veteran Training | Rare | Power | 1 | Class unique; At the start of your turn, lose 1 HP and draw 1 card(s). |
 | Royal Execution | Rare | Attack | 3 | Class unique; 20 damage; Deal 2 times damage if the target is at or below half HP. |
-| Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak; Exhaust |
+| Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak |
 | Unbroken Wall | Rare | Skill | 2 | Class unique; 24 Block; Exhaust |
 | Guardian Angel | Rare | Skill | 2 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
 | Battlefield Recovery | Rare | Skill | 1 | Class unique; 2 draw; 4 healing; Exhaust |
@@ -176,7 +176,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Returned Prophecy | Rare | Skill | 1 | Class unique; At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs 1 less that turn. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; At the start of your turn, if you Retained any cards last turn, draw 2 cards. |
 | Sun in a Bottle | Rare | Attack | 3 | Class unique; 13 damage to all enemies; Whenever this is Retained, gain 6 damage this combat.; Retain |
-| Grand Incantation | Rare | Attack | 3 | Class unique; 3 damage ×8; Hits target random enemies.; Exhaust |
+| Grand Incantation | Rare | Attack | 3 | Class unique; 3 damage ×8; Hits target random enemies. |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Mage: Draw 1 card(s). |
