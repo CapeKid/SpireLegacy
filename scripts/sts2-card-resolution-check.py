@@ -29,7 +29,7 @@ def play(row,up,mode='normal'):
         amount=lambda key:row[key]+(row['upgradeMagic'] if up and row[key]>0 and key!='hpLoss' else 0)
         assert result['hpDelta']==min(20+row['hpLoss'],amount('heal'))-row['hpLoss'],result
         damage=row['damage']+(row['upgradeDamage'] if up else 0)
-        if row['special'] in ['block_damage','chain_damage']:damage=0
+        if row['special'] in ['block_damage','chain_damage','chain_volley']:damage=0
         if row['special']=='exhaust_damage':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='full_hp_bonus':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='thunder_splash':

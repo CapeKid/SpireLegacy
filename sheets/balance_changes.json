@@ -25416,7 +25416,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "chain_damage",
+      "special": "chain_volley",
       "specialAmount": 4,
       "exhaust": true,
       "upgradeDamage": 0,
@@ -25426,7 +25426,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes."
+    "reason": "Differentiate from Finishing Flurry: one separate area hit per preceding Attack, so per-hit Strength, Vigor and on-hit effects scale it; no unconditional printed damage, Exhaust, same cost upgrade."
   },
   {
     "id": "ranger_hunt_without_end",

@@ -80,7 +80,7 @@ public static class TacticalPilot
                 }
                 score-=PilotHealth.Penalty(player.Creature.CurrentHp,hpLoss);
                 // Do not spend a dormant Block/chain finisher for no estimated payoff.
-                if(card is LegacyCard dormant&&dormant.DesignCard.Row.Text("special") is "block_damage" or "chain_damage"&&score<=0)continue;
+                if(card is LegacyCard dormant&&dormant.DesignCard.Row.Text("special") is "block_damage" or "chain_damage" or "chain_volley"&&score<=0)continue;
                 choices.Add(new(card,target,score,reason));
             }
         }

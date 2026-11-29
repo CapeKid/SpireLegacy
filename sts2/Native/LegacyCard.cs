@@ -105,11 +105,14 @@ public abstract class LegacyCard : CustomCardModel
     {
         var design = DesignCard;
         var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
-        if (!design.Mercy && (DynamicVars.Damage.BaseValue > 0 || Row.Text("special") is "block_damage" or "chain_damage"))
+        if (!design.Mercy && (DynamicVars.Damage.BaseValue > 0 || Row.Text("special") is "block_damage" or "chain_damage" or "chain_volley"))
             {
                 // Native Vigor and other attack-scoped effects last for the complete
                 // multi-hit command, rather than being consumed by its first hit.
-                var hits = Row.Number("hits") + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+                // Arrow Cascade makes one separate hit per OTHER Attack counted this turn.
+                var hits = Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
+                    : Row.Number("hits") + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+                if (hits > 0) {
                 var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCardCompatibility(this, play);
                 var victim = play.Target; var victimAlive = victim?.IsAlive == true;
                 if (Row.Flag("aoe") || ClassReactions.Is(this, "birthright", "ranger")) attack.TargetingAllOpponents(CombatState!);
@@ -121,6 +124,7 @@ public abstract class LegacyCard : CustomCardModel
                 {
                     await PlayerCmd.GainEnergy(1, Owner);
                     await CardPileCmd.Draw(context, 2, Owner);
+                }
                 }
             }
         var hadBlock = Owner.Creature.Block > 0;
@@ -155,6 +159,8 @@ public abstract class LegacyCard : CustomCardModel
         return Row.Text("special") switch {
             "block_damage" => Owner.Creature.Block - basis,
             "chain_damage" => (Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0) * n - basis,
+            "chain_volley" => n - basis,
+            "power_damage" => (Owner.Creature.GetPower<P_class>()?.PowersPlayed ?? 0) * n,
             "exhaust_damage" => Math.Min(10, PileType.Exhaust.GetPile(Owner).Cards.Count) * n,
             "arcane_aftershock" when PlayerBloodlines.Heir(Owner).classId=="mage" && Owner.Creature.GetPower<P_class>() is {ArcaneDrawUsed:true} => n,
             "charge_burst" when PlayerBloodlines.Heir(Owner).classId=="mage" => (Owner.Creature.GetPower<P_class>()?.Charges ?? 0)*n,

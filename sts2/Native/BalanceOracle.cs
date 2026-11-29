@@ -137,6 +137,24 @@ public static class BalanceOracle
                 return new{key,upgraded,supported,precedingAttacks,charges,damage=targets.Select((t,i)=>hp[i]-t.CurrentHp+block[i]-t.Block).ToArray(),
                     energySpent=beforeEnergy-player.PlayerCombatState.Energy,cost=card.DesignCard.Cost,pile=card.Pile?.Type.ToString(),roundTrip};
             }
+            if(key=="lineage_strike"){
+                // Replays the reported Ranger loop: Panache-style and Unseen Hunter powers, two Lineage Strikes, upgraded Motto.
+                if(supported)foreach(var power in new[]{"ranger_hunting_tactics","ranger_unseen_hunter"}){await PlayerCmd.GainEnergy(1,player);await Play(await Add(player,power));}
+                var powersPlayed=player.Creature.GetPower<P_class>()?.PowersPlayed??0;
+                var hp=targets.Select(t=>t.CurrentHp+t.Block).ToArray();
+                beforeEnergy=player.PlayerCombatState.Energy;var strikeCost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
+                await Play(card);var strikeSpent=beforeEnergy-player.PlayerCombatState.Energy;var damage=hp[0]-targets[0].CurrentHp-targets[0].Block;
+                var motto=await Add(player,"family_motto",true);var mottoInnate=motto.Keywords.Contains(CardKeyword.Innate);
+                await Add(player,"lineage_strike",upgraded);
+                foreach(var old in PileType.Draw.GetPile(player).Cards.ToArray())await CardPileCmd.Add(old,PileType.Exhaust,skipVisuals:true);
+                for(var i=0;i<12;i++)await Add(player,i%3==2?"family_motto":"lineage_strike",i%3==2||upgraded,PileType.Draw);
+                var loopEnergy=player.PlayerCombatState.Energy;var plays=0;var mottoDraw=-1;
+                while(plays<40&&hand.Cards.OfType<LegacyCard>().FirstOrDefault(c=>c.Key is "family_motto" or "lineage_strike"&&c.EnergyCost.GetWithModifiers(CostModifiers.All)<=player.PlayerCombatState.Energy) is {} next){
+                    var before=hand.Cards.Count;await Play(next);plays++;
+                    if(next.Key=="family_motto"&&mottoDraw<0)mottoDraw=hand.Cards.Count-before+1;
+                }
+                return new{key,upgraded,supported,powersPlayed,strikeCost,strikeSpent,damage,mottoInnate,mottoCost=motto.DesignCard.Cost,mottoDraw,loopEnergy,plays,energyLeft=player.PlayerCombatState.Energy};
+            }
             if(key=="knight_second_wind"){
                 await Add(player,"knight_guard");await Add(player,"knight_guard");
                 await Play(card);

@@ -104,6 +104,10 @@
     "summary": "Deal {n} damage for each OTHER Attack played this turn."
   },
   {
+    "id": "chain_volley",
+    "summary": "Deal {n} damage to ALL enemies once for each OTHER Attack played this turn."
+  },
+  {
     "id": "discard_draw",
     "summary": "When discarded during your turn, draw {n} card(s). Triggers at most once per copy each turn."
   },
@@ -202,6 +206,10 @@
   {
     "id": "grudge_repeat",
     "summary": "If the target is Weak or Vulnerable, deal this damage again."
+  },
+  {
+    "id": "power_damage",
+    "summary": "Deal {n} additional damage for each Power you have played this combat."
   },
   {
     "id": "power_discount",

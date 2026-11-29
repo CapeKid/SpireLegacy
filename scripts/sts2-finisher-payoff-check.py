@@ -13,7 +13,7 @@ def send(command,**args):
     evidence.append(record);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=record['response'];assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}=={'BaseLib','SpireLegacy'}
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacy'}
     return reply['result']
 for tier in [0,2]:
     for cls,key in [('knight','knight_royal_execution'),('mage','mage_celestial_spear'),('ranger','ranger_arrow_cascade')]:
@@ -32,7 +32,8 @@ for tier in [0,2]:
                     damage=(34 if upgrade else 26)+strength+(8 if supported else 0);cost=3
                     assert result['charges']==(2 if supported else 0),result
                 else:
-                    damage=(8 if supported else 0)+strength;cost=1 if upgrade else 2
+                    # Separate hits: Strength applies once per preceding Attack, and no setup means no hits.
+                    damage=(4+strength)*2 if supported else 0;cost=1 if upgrade else 2
                     assert result['precedingAttacks']==(2 if supported else 0),result
                 assert result['damage'] and result['damage'][0]==damage,result
                 if cls=='ranger':assert all(d==damage for d in result['damage']),result

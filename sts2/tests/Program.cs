@@ -245,6 +245,13 @@ foreach(var upgraded in new[]{false,true}){
         "Celestial Spear keeps its base damage and rewards a full charge spend");
     var cascade=new CardDesign("ranger_arrow_cascade",upgraded);
     Check(cascade.Row.Flag("aoe")&&cascade.Row.Flag("exhaust")&&cascade.SpecialAmount<6&&cascade.Row.Number("damage")==0,"Arrow Cascade retains setup and single-use limits below native Finisher's per-attack base");
+    var lineage=new CardDesign("lineage_strike",upgraded);var motto=new CardDesign("family_motto",upgraded);
+    Check(lineage.Cost==1&&lineage.Damage==(upgraded?9:6)&&lineage.Row.Text("special")=="power_damage"&&lineage.SpecialAmount==3,
+        "Lineage Strike always costs Energy and scales with Powers played");
+    Check(motto.Cost==0&&motto.Amount("draw")==1&&motto.Innate==upgraded,"Family Motto upgrade adds Innate, not extra draw");
+    var flurry=new CardDesign("ranger_finishing_flurry",upgraded);
+    Check(cascade.Row.Text("special")=="chain_volley"&&flurry.Row.Text("special")=="chain_damage"&&cascade.Row.Text("rarity")=="RARE"&&flurry.Row.Text("rarity")=="UNCOMMON",
+        "Arrow Cascade hits separately per Attack, unlike Finishing Flurry's single aggregate hit");
 }
 var oldManor = new FamilyProfile { crowns = 5, manor = new() { ["smith"] = 3, ["armory"] = 3, ["garden"] = 4 } };
 Check(oldManor.RefundRetiredLevels() && oldManor.crowns == 965, "Refund retired levels at their original purchase prices");
@@ -400,7 +407,7 @@ foreach(var upgraded in new[]{false,true}){
         fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),
         "Razor Fletching trims damage and preserves Poison per hit");
 }
-foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver"))){
+foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto"))){
     Check(card.Number("upgradeDraw")==-1,"Existing draw upgrades preserve the shared resource increment: "+card.Text("id"));
 }
 foreach(var upgraded in new[]{false,true}){

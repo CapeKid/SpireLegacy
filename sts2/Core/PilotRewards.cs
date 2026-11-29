@@ -14,6 +14,8 @@ public static class PilotRewards
             "marked_bonus"=>offer.SpecialAmount*Math.Max(1,offer.Hits)*Coverage(c=>c.Poison>0||c.Vulnerable>0),
             "block_damage"=>deck.Where(c=>c.Block>0).Select(c=>c.Block).DefaultIfEmpty(0).Average()*Coverage(c=>c.Block>0)*Math.Max(1,offer.Hits),
             "chain_damage"=>offer.SpecialAmount*Math.Min(2,deck.Count(c=>c.Attack&&c.Cost<=1)/3d)*.75*Math.Max(1,offer.Hits),
+            // Separate area hits: the same fuel estimate, valued per hit.
+            "chain_volley"=>offer.SpecialAmount*Math.Min(2,deck.Count(c=>c.Attack&&c.Cost<=1)/3d)*.75,
             "exhaust_damage"=>offer.SpecialAmount*Math.Min(3,deck.Count(c=>c.Exhaust||c.SelfExhaust)*.5)*Math.Max(1,offer.Hits),
             // One possible retention, discounted for the turn spent holding the card.
             "retain_damage" or "retain_block"=>offer.SpecialAmount*.5,

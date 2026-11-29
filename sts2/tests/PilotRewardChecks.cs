@@ -50,6 +50,9 @@ public static class PilotRewardChecks
         var chain=Attack("chain",0) with{Special="chain_damage",SpecialAmount=4};
         check(PilotRewards.Pick([Attack("flat",5),chain],attacks)==1,"Cheap attacks support a chain finisher");
         check(PilotRewards.Pick([chain],balanced.Select(c=>c with{Cost=3}).ToArray())==null,"Expensive attacks do not promise chain fuel");
+        var volley=Attack("volley",0) with{Special="chain_volley",SpecialAmount=4};
+        check(PilotRewards.Pick([Attack("flat",5),volley],attacks)==1,"Cheap attacks support a separate-hit chain volley");
+        check(PilotRewards.Pick([volley],balanced.Select(c=>c with{Cost=3}).ToArray())==null,"Expensive attacks do not promise volley fuel");
         var ash=Attack("ash",3) with{Special="exhaust_damage",SpecialAmount=3};
         var expendable=balanced.Select(c=>c with{SelfExhaust=true}).ToArray();
         check(PilotRewards.Pick([Attack("flat",8),ash],expendable)==1,"Self-exhausting cards support exhaust damage rewards");

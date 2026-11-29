@@ -84,11 +84,11 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Comet Calendar | Rare | Skill | 2 | Shared family card; 4 draw next turn; 3 Energy next turn; Exhaust |
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; At the start of your turn, if you Retained any cards last turn, draw 2 cards. |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
-| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Knight: Gain 3 Block. |
+| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Knight: Gain 3 Block.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Knight: Gain 4 Block. |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Knight: Gain 4 Block. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
-| Lineage Strike | Uncommon | Attack | 2 | Shared family card; 12 damage; Costs 1 less for each Power you have played this combat. |
+| Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Knight: Start each turn with Counterguard primed.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
@@ -178,11 +178,11 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Sun in a Bottle | Rare | Attack | 3 | Class unique; 13 damage to all enemies; Whenever this is Retained, gain 6 damage this combat.; Retain |
 | Grand Incantation | Rare | Attack | 3 | Class unique; 3 damage ×8; Hits target random enemies.; Exhaust |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
-| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge. |
+| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Mage: Draw 1 card(s). |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Mage: Deal 2 additional damage for each Arcane Charge this consumes, up to 8. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
-| Lineage Strike | Uncommon | Attack | 2 | Shared family card; 12 damage; Costs 1 less for each Power you have played this combat. |
+| Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Mage: Gain 1 Arcane Charge at the start of each turn.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
@@ -269,14 +269,14 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Falcon Courier | Rare | Attack | 2 | Class unique; 10 damage; When discarded during your turn, Exhaust this card and gain 3 Energy.; Exhaust |
 | Venom Eclipse | Rare | Skill | 2 | Class unique; 7 Poison to all enemies; Exhaust |
 | Long Vigil | Rare | Attack | 2 | Class unique; 15 damage; Whenever this is Retained, gain 6 damage this combat.; Retain |
-| Arrow Cascade | Rare | Attack | 2 | Class unique; Deal 4 damage for each OTHER Attack played this turn to all enemies.; Exhaust |
+| Arrow Cascade | Rare | Attack | 2 | Class unique; Deal 4 damage to ALL enemies once for each OTHER Attack played this turn.; Exhaust |
 | Hunt Without End | Rare | Power | 2 | Class unique; At the start of your turn, gain 2 Vigor for each Attack you played last turn, counting up to 3 Attacks. |
 | Forest Oracle | Rare | Power | 2 | Class unique; Whenever you Scry, gain 4 Block. |
-| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack for Hunter Rhythm. |
+| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack for Hunter Rhythm.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Ranger: Deal 4 additional damage if this is your third or later Attack this turn. |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Ranger: Counts as 2 Attacks for Hunter Rhythm. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
-| Lineage Strike | Uncommon | Attack | 2 | Shared family card; 12 damage; Costs 1 less for each Power you have played this combat. |
+| Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Ranger: Hunter Rhythm starts each turn with 1 Attack counted.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |

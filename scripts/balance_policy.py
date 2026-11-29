@@ -28,7 +28,7 @@ CARD_OVERRIDES = {
     'mage_spellweave': dict(nextDraw=1, upgradeCost=False, upgradeBlock=2),
     'knight_royal_execution': dict(damage=20, upgradeDamage=6),
     'mage_celestial_spear': dict(damage=26, upgradeDamage=8, special='full_charge_bonus', specialAmount=8),
-    'ranger_arrow_cascade': dict(specialAmount=4),
+    'ranger_arrow_cascade': dict(special='chain_volley', specialAmount=4),
     'knight_reforge': dict(block=3, rarity='UNCOMMON', upgradeMagic=0),
     'knight_clean_armor': dict(rarity='COMMON'),
     'knight_second_wind': dict(specialAmount=1),
