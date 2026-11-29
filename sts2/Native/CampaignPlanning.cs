@@ -12,10 +12,14 @@ namespace SpireLegacy;
 public static class CampaignPlanning
 {
     public static double Score(CardModel card,IReadOnlyList<PilotRewards.Card> deck,int? hp=null)=>PilotRewards.Score(PilotCardInfo.Describe(card),deck,true,hp??card.Owner?.Creature.CurrentHp);
+    // v0.111 has UpgradeInternal(); v0.114 has UpgradeInternal(bool = ...). Bind whichever exists so one DLL runs on both.
+    private static readonly System.Reflection.MethodInfo UpgradeMethod=typeof(CardModel).GetMethods(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic)
+        .Where(m=>m.Name=="UpgradeInternal"&&m.GetParameters().All(x=>x.HasDefaultValue)).OrderBy(m=>m.GetParameters().Length).First();
+    public static void Upgrade(CardModel card)=>UpgradeMethod.Invoke(card,UpgradeMethod.GetParameters().Select(x=>x.DefaultValue).ToArray());
     public static double UpgradeValue(CardModel card,IReadOnlyList<PilotRewards.Card> deck)
     {
         if(!card.IsUpgradable)return double.NegativeInfinity;
-        var clone=(CardModel)card.MutableClone();clone.UpgradeInternal();clone.FinalizeUpgradeInternal();
+        var clone=(CardModel)card.MutableClone();Upgrade(clone);clone.FinalizeUpgradeInternal();
         var hp=card.Owner?.Creature.CurrentHp;
         return Score(clone,deck,hp)-Score(card,deck,hp);
     }

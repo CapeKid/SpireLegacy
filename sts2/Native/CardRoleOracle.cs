@@ -142,7 +142,7 @@ public static partial class PowerAuditOracle
                 if(!up)foreach(var row in Design.Rows("cards")) {
                     var preview=(LegacyCard)player.Creature.CombatState!.CreateCard(NativeCards.Get(row.Text("id")),player);
                     var blockBefore=preview.DynamicVars.Block.BaseValue;
-                    preview.UpgradeInternal();
+                    CampaignPlanning.Upgrade(preview);
                     Require(preview.DynamicVars.Block.WasJustUpgraded==(row.Number("upgradeBlock")!=0),"Block upgrade highlight differs: "+preview.Key);
                     Require(preview.DynamicVars.Damage.WasJustUpgraded==(row.Number("upgradeDamage")!=0),"Damage upgrade highlight differs: "+preview.Key);
                     if(preview.Key=="knight_castle_heart") {
