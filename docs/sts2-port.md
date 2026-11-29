@@ -2,7 +2,7 @@
 
 Every climb ends. Your bloodline grows.
 
-This is the native StS2 successor to Spire Legacy 0.5.0, created by CapeKid. It supports regular v0.107.1 and public-beta v0.111.0 in one DLL, with BaseLib 3.4.7. Native card play and cleanup are tested on both branches. The original StS1 Java mod is retained as historical source; the StS2 release does not use Java, ModTheSpire, BaseMod or an installed StS1 copy.
+This is the native StS2 successor to Spire Legacy 0.5.0, created by CapeKid. It supports regular v0.111.0 and public-beta v0.114.0 in one DLL, with BaseLib 3.4.8. Native card play and cleanup are tested on both branches. The original StS1 Java mod is retained as historical source; the StS2 release does not use Java, ModTheSpire, BaseMod or an installed StS1 copy.
 
 ## Included
 
@@ -23,7 +23,7 @@ StS2 adaptations preserve native encounters and rewards. Six exclusive Ancient c
 
 1. Install Slay the Spire 2.
 2. Subscribe to [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127) and [Spire Legacy for StS2](https://steamcommunity.com/sharedfiles/filedetails/?id=3816525393). The item is public; version 1.0.32 was tested on Steam Deck by the creator before publication. The original StS1 Workshop item is a different mod.
-3. Start StS2 on your selected branch. Accept its mod notice and enable BaseLib and Spire Legacy in the mod list. Restart if requested.
+3. Start StS2 on your selected branch. Accept its mod notice and enable BaseLib, BaseLib Compatibility Helper and Spire Legacy in the mod list. Restart if requested. The helper is part of BaseLib 3.4.8 and arrives with the BaseLib subscription; it is not a separate download, but it must stay enabled or BaseLib will not load.
 4. Select **The Heir** and press **Embark**. Choose one of the three offered heirs and confirm to start the climb.
 5. Open **Family Manor & Heir Lab** with Y or the on-screen button to manage your family and upgrades. **Review purchases**, then **Confirm and save**, to spend crowns.
 
@@ -37,7 +37,7 @@ Use the D-pad or left stick to move through buttons and read trait descriptions;
 
 Use the version in the archive filename and included `SpireLegacy.json`. Its `release-notes.md` describes that build; source changes and a prepared archive do not automatically update the published Workshop/Melty item.
 
-Extract `SpireLegacy-StS2-<version>.zip` into your StS2 install folder. Its layout is `mods/SpireLegacy/SpireLegacy.json`, `SpireLegacy.dll` and `heir/`. Subscribe to BaseLib separately, or use the Melty bundle, which includes BaseLib. Launch the normal game executable; no separate mod launcher is required.
+Extract `SpireLegacy-StS2-<version>.zip` into your StS2 install folder. Its layout is `mods/SpireLegacy/SpireLegacy.json`, `SpireLegacy.dll` and `heir/`. Subscribe to BaseLib separately (its Workshop item and [GitHub release](https://github.com/Alchyr/BaseLib-StS2/releases) both include the compatibility helper), or use the Melty bundle, which includes BaseLib and the helper. Launch the normal game executable; no separate mod launcher is required.
 
 ## Steam Deck
 
@@ -49,7 +49,7 @@ If a card spends energy but never resolves, retain the game log for reporting. C
 
 ## Melty
 
-`SpireLegacy-StS2-<version>-melty.zip` includes the standalone mod and BaseLib 3.4.7. `sts2/melty.json` declares only StS2, installs the two mods and launches `SlayTheSpire2.exe`. This launcher mapping targets Windows. Melty must validate the uploaded mapping and observe a successful launch before publication. A prepared archive alone is not a verified Melty install.
+`SpireLegacy-StS2-<version>-melty.zip` includes the standalone mod and BaseLib 3.4.8 with its compatibility helper. `sts2/melty.json` declares only StS2, installs the two mods and launches `SlayTheSpire2.exe`. This launcher mapping targets Windows. Melty must validate the uploaded mapping and observe a successful launch before publication. A prepared archive alone is not a verified Melty install.
 
 The Workshop package uses Mega Crit's official StS2 uploader workspace format: `content/`, `workshop.json` and a PNG preview below 1 MB. Its visibility is **public**, following the owner-approved release of 1.0.32. Update the existing StS2 item **3816525393** and preserve its uploader `mod_id.txt`; the portable archive excludes that local marker. Do not create a duplicate item or supply the StS1 item's ID. BaseLib is a Required Item.
 
