@@ -37,8 +37,8 @@
   },
   {
     "id": "banner_volley",
-    "knight": "Gain {n} Block.",
-    "knightAmount": 4,
+    "knight": "Gain {n} Strength.",
+    "knightAmount": 1,
     "knightUpgrade": 0,
     "mage": "Deal {n} additional damage for each Arcane Charge this consumes, up to 8.",
     "mageAmount": 2,

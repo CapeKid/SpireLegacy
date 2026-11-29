@@ -4232,10 +4232,10 @@
       "draw": 0,
       "discard": 0,
       "energy": 0,
-      "strength": 1,
+      "strength": 0,
       "dexterity": 0,
       "weak": 0,
-      "vulnerable": 0,
+      "vulnerable": 1,
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
@@ -4257,7 +4257,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Area charge separates it from single-target Family Oath; Strength gain unchanged."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Area charge separates it from single-target Family Oath; Strength gain unchanged. Strength removed in favor of 1 Vulnerable to ALL enemies, since Banner Volley now carries the Knight Strength line."
   },
   {
     "id": "knight_merciless",
@@ -24614,7 +24614,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 1,
+      "damage": 2,
       "block": 0,
       "hits": 2,
       "draw": 0,
@@ -24623,7 +24623,7 @@
       "strength": 0,
       "dexterity": 0,
       "weak": 0,
-      "vulnerable": 0,
+      "vulnerable": 1,
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
@@ -24636,7 +24636,7 @@
       "power": "none",
       "magic": 0,
       "special": "marked_bonus",
-      "specialAmount": 3,
+      "specialAmount": 4,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -24645,7 +24645,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Reworked as the marked-target specialist (2x2, +4 per hit if Vulnerable or Poisoned, then applies 1 Vulnerable) so Rapid Fire no longer dominates it."
   },
   {
     "id": "ranger_tracking_rhythm",
@@ -26176,7 +26176,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 12,
+      "damage": 15,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -26207,7 +26207,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. Base damage raised to 15 so the shared Rare never loses to Mage Fireball at 0 Arcane Charges."
   },
   {
     "id": "crown_breaker",

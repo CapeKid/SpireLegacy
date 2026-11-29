@@ -28,7 +28,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Shield Slam | Uncommon | Attack | 1 | Class unique; Deal damage equal to your current Block. |
 | Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; Deal 2 times damage if the target is at or below half HP. |
 | Counter Lunge | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 4 additional damage if you have Block. |
-| Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 1 Strength; Exhaust |
+| Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 1 Vulnerable to all enemies; Exhaust |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
 | Bloodied Blade | Uncommon | Attack | 0 | Class unique; 9 damage; 3 HP cost |
 | Serrated Spear | Uncommon | Attack | 1 | Class unique; Public-beta only; 5 damage; 1 Vulnerable |
@@ -86,13 +86,13 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Knight: Gain 3 Block.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Knight: Gain 4 Block. |
-| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Knight: Gain 4 Block. |
+| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Knight: Gain 1 Strength. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
 | Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Knight: Start each turn with Counterguard primed.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
-| Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Knight: Gain 8 Block. |
+| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Knight: Gain 8 Block. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
@@ -186,7 +186,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Mage: Gain 1 Arcane Charge at the start of each turn.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
-| Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Mage: Does not consume Arcane Charges. Deal 2 additional damage for each Arcane Charge, up to 10. |
+| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Mage: Does not consume Arcane Charges. Deal 2 additional damage for each Arcane Charge, up to 10. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
@@ -261,7 +261,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Spring Nock | Uncommon | Attack | 1 | Class unique; 6 damage; When discarded during your turn, gain 3 Vigor. Triggers at most once per copy each turn. |
 | Venom Reserve | Uncommon | Skill | 1 | Class unique; Double Poison on the target.; Retain; Exhaust |
 | Perch Discipline | Uncommon | Power | 2 | Class unique; If you Retain any Attacks at the end of your turn, gain 1 Energy next turn. |
-| Pursuit Volley | Uncommon | Attack | 1 | Class unique; 1 damage ×2; Deal 3 additional damage if the target is Vulnerable or Poisoned. |
+| Pursuit Volley | Uncommon | Attack | 1 | Class unique; 2 damage ×2; 1 Vulnerable; Deal 4 additional damage if the target is Vulnerable or Poisoned. |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
 | Owl Watch | Uncommon | Power | 1 | Class unique; At the start of your turn, Scry 2. |
 | Empty Quiver | Rare | Skill | 1 | Class unique; 4 Block; Discard your hand, then draw that many cards. |
@@ -280,6 +280,6 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Ranger: Hunter Rhythm starts each turn with 1 Attack counted.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
-| Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Ranger: Hits ALL enemies. |
+| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Ranger: Hits ALL enemies. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |

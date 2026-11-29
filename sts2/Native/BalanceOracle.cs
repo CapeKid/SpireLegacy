@@ -137,6 +137,22 @@ public static class BalanceOracle
                 return new{key,upgraded,supported,precedingAttacks,charges,damage=targets.Select((t,i)=>hp[i]-t.CurrentHp+block[i]-t.Block).ToArray(),
                     energySpent=beforeEnergy-player.PlayerCombatState.Energy,cost=card.DesignCard.Cost,pile=card.Pile?.Type.ToString(),roundTrip};
             }
+            if(key is "ranger_pursuit_volley" or "banner_volley" or "knight_banner_charge" or "birthright"){
+                // Near-duplicate fixes: Pursuit Volley pays off its own Vulnerable on the next copy, Banner Volley's
+                // Knight line gains Strength each play, Banner Charge spreads Vulnerable, Birthright deals 15 base.
+                var plays=new List<object>();
+                for(var i=0;i<2;i++){
+                    var next=i==0?card:await Add(player,key,upgraded);await PlayerCmd.GainEnergy(3,player);
+                    var hp=targets.Select(t=>t.CurrentHp+t.Block).ToArray();var strength=player.Creature.GetPowerAmount<StrengthPower>();
+                    var block=player.Creature.Block;var charges=player.Creature.GetPower<P_class>()?.Charges??0;
+                    await Play(next,targets[0]);
+                    plays.Add(new{damage=targets.Select((t,j)=>hp[j]-t.CurrentHp-t.Block).ToArray(),strengthBefore=strength,strengthAfter=player.Creature.GetPowerAmount<StrengthPower>(),
+                        blockGained=player.Creature.Block-block,chargesBefore=charges,vulnerable=targets.Select(t=>t.GetPowerAmount<VulnerablePower>()).ToArray()});
+                    // Pursuit Volley keeps its own Vulnerable so the second copy shows the payoff.
+                    if(key!="ranger_pursuit_volley")foreach(var t in targets)await PowerCmd.Remove<VulnerablePower>(t);
+                }
+                return new{key,upgraded,cls=Runtime.Heir.classId,targets=targets.Length,plays};
+            }
             if(key=="mage_tower_library"){
                 // Retain and turn discounts last until the card is played; a returned copy is back at its printed cost.
                 await PlayerCmd.GainEnergy(2,player);await Play(card);

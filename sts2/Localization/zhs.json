@@ -1046,6 +1046,7 @@
   "Whenever you apply Weak or Vulnerable to an enemy, deal !M! damage to it.": "每当你对敌人施加虚弱或易伤时，对其造成!M!点伤害。",
   "At the start of your turn, add !M! random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust.": "在你的回合开始时，将!M!张随机的本职业专属牌加入手牌。这些牌本回合费用为0，并带有消耗。",
   "Gain {n} Block.": "获得{n}点格挡。",
+  "Gain {n} Strength.": "获得{n}点力量。",
   "Gain {n} additional Arcane Charge.": "额外获得{n}层奥术充能。",
   "Counts as an Attack for Hunter Rhythm.": "在猎手节奏中计为一张攻击牌。",
   "Draw {n} card(s).": "抽{n}张牌。",
