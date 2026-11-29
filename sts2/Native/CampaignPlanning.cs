@@ -16,6 +16,9 @@ public static class CampaignPlanning
     private static readonly System.Reflection.MethodInfo UpgradeMethod=typeof(CardModel).GetMethods(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic)
         .Where(m=>m.Name=="UpgradeInternal"&&m.GetParameters().All(x=>x.HasDefaultValue)).OrderBy(m=>m.GetParameters().Length).First();
     public static void Upgrade(CardModel card)=>UpgradeMethod.Invoke(card,UpgradeMethod.GetParameters().Select(x=>x.DefaultValue).ToArray());
+    // AllEntries changed collection type between v0.111 and v0.114; read it by name so one DLL runs on both.
+    private static readonly System.Reflection.PropertyInfo AllEntries=typeof(MerchantInventory).GetProperty("AllEntries")!;
+    private static IEnumerable<MerchantEntry> Entries(MerchantInventory inventory)=>(IEnumerable<MerchantEntry>)AllEntries.GetValue(inventory)!;
     public static double UpgradeValue(CardModel card,IReadOnlyList<PilotRewards.Card> deck)
     {
         if(!card.IsUpgradable)return double.NegativeInfinity;
@@ -47,7 +50,7 @@ public static class CampaignPlanning
             _=>0
         };
         string Id(MerchantEntry e)=>e switch {MerchantCardEntry c=>c.CreationResult?.Card.Id.ToString()??"sold",MerchantRelicEntry r=>r.Model?.Id.ToString()??"sold",MerchantPotionEntry p=>p.Model?.Id.ToString()??"sold",_=>"card-removal"};
-        var entries=inventory.AllEntries.Where(e=>e.IsStocked).ToArray();
+        var entries=Entries(inventory).Where(e=>e.IsStocked).ToArray();
         var offers=entries.Select(e=>new{id=Id(e),cost=e.Cost,affordable=e.EnoughGold,score=Value(e),kind=e.GetType().Name}).ToArray();
         var chosen=entries.Where(e=>e.EnoughGold&&Value(e)>0).OrderByDescending(e=>Value(e)/Math.Max(1,e.Cost)).ThenBy(Id,StringComparer.Ordinal).FirstOrDefault();
         if(chosen==null)return new{action="shop-done",offers};
