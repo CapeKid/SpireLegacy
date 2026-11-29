@@ -164,7 +164,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Chilling Words | Common | Skill | 1 | Class unique; 2 Block; Scry 2.; 1 Weak |
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 5 Block. |
 | Arcane Meter | Uncommon | Power | 1 | Class unique; Every third Skill you play each turn grants 1 Energy NEXT turn. |
-| Tower Library | Uncommon | Power | 2 | Class unique; Whenever a card is Retained, reduce its cost by 1 this combat. |
+| Tower Library | Uncommon | Power | 2 | Class unique; Whenever a card is Retained, reduce its cost by 1 until it is played. |
 | Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Attack consumes 2 or more Arcane Charges, deal 6 additional damage. |
 | Geode Ward | Uncommon | Skill | 2 | Class unique; 10 Block; Whenever this is Retained, gain 3 Block this combat.; Retain |
 | Hex Rain | Uncommon | Attack | 2 | Class unique; 5 damage to all enemies; 2 Weak to all enemies; 1 Vulnerable to all enemies |

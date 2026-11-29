@@ -81,7 +81,7 @@ public static class CardEffects
    candidate=>(!attacksOnly||candidate.Type==CardType.Attack)&&(candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust)));
   var returned=false;
   foreach(var card in chosen){await CardPileCmd.Add(card,PileType.Hand);if(card.Pile?.Type!=PileType.Hand)continue;returned=true;
-   if(discount>0&&!card.EnergyCost.CostsX){var reduction=Math.Min(discount,Math.Max(0,card.EnergyCost.GetWithModifiers(CostModifiers.All)));if(reduction>0)card.EnergyCost.AddThisTurn(-reduction);}}
+   if(discount>0&&!card.EnergyCost.CostsX){var reduction=Math.Min(discount,Math.Max(0,card.EnergyCost.GetWithModifiers(CostModifiers.All)));if(reduction>0)card.EnergyCost.AddThisTurnOrUntilPlayed(-reduction);}}
   return returned;
  }
  public static async Task Scry(Player player,PlayerChoiceContext context,int amount)
@@ -152,7 +152,7 @@ public static class CardEffects
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
    case "charged_energy":if(FullArcaneFlowReady(player))await PlayerCmd.GainEnergy(amount,player);break;
-   case "discount_hand":var eligible=hand.Cards.Where(c=>!c.EnergyCost.CostsX&&c.EnergyCost.GetWithModifiers(CostModifiers.All)>0).ToList();for(var i=0;i<amount&&eligible.Count>0;i++){var index=player.RunState.Rng.CombatCardSelection.NextInt(eligible.Count);var discounted=eligible[index];eligible.RemoveAt(index);discounted.EnergyCost.AddThisTurn(-1);}break;
+   case "discount_hand":var eligible=hand.Cards.Where(c=>!c.EnergyCost.CostsX&&c.EnergyCost.GetWithModifiers(CostModifiers.All)>0).ToList();for(var i=0;i<amount&&eligible.Count>0;i++){var index=player.RunState.Rng.CombatCardSelection.NextInt(eligible.Count);var discounted=eligible[index];eligible.RemoveAt(index);discounted.EnergyCost.AddThisTurnOrUntilPlayed(-1);}break;
    case "discount_card":
    case "discount_choice":
    {
@@ -162,7 +162,7 @@ public static class CardEffects
     var chosen = await CardChoiceLifetime.Run(player, () => CardSelectCmd.FromHand(context, player, prefs,
         candidate => candidate != card && !candidate.EnergyCost.CostsX && candidate.EnergyCost.GetWithModifiers(CostModifiers.All) > 0, card));
     foreach (var discounted in chosen)
-        discounted.EnergyCost.AddThisTurn(-Math.Min(chooseMultiple ? 1 : amount, discounted.EnergyCost.GetWithModifiers(CostModifiers.All)));
+        discounted.EnergyCost.AddThisTurnOrUntilPlayed(-Math.Min(chooseMultiple ? 1 : amount, discounted.EnergyCost.GetWithModifiers(CostModifiers.All)));
     break;
    }
    case "free_hand":foreach(var held in hand.Cards.Where(c=>!c.EnergyCost.CostsX))held.SetToFreeThisTurn();await Apply(context,"no_draw",creature,1,creature,card);break;

@@ -129,7 +129,7 @@
   },
   {
     "id": "establishment",
-    "summary": "Whenever a card is Retained, reduce its cost by !M! this combat."
+    "summary": "Whenever a card is Retained, reduce its cost by !M! until it is played."
   },
   {
     "id": "burst",

@@ -45,7 +45,7 @@ public static class GhostLuggage
                 await CardPileCmd.Add(card, PileType.Hand);
                 if (card.Pile?.Type != PileType.Hand || card.EnergyCost.CostsX) continue;
                 var reduction = Math.Min(1, Math.Max(0, card.EnergyCost.GetWithModifiers(CostModifiers.All)));
-                if (reduction > 0) card.EnergyCost.AddThisTurn(-reduction);
+                if (reduction > 0) card.EnergyCost.AddThisTurnOrUntilPlayed(-reduction);
             }
         }
     }

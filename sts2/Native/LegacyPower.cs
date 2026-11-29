@@ -260,7 +260,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   if(Key=="retained_draw")RetainedLastTurn=retained.Count>0;
-  if(Key=="establishment")foreach(var card in retained)if(!card.EnergyCost.CostsX)card.EnergyCost.SetThisCombat(Math.Max(0,card.EnergyCost.GetWithModifiers(CostModifiers.Local)-Amount));
+  if(Key=="establishment")foreach(var card in retained)if(!card.EnergyCost.CostsX)card.EnergyCost.AddUntilPlayed(-Amount);
   if(Key=="hearth_memory"&&retained.Count>0)await CreatureCmd.GainBlock(Owner,Amount*retained.Count,ValueProp.Unpowered,null);
   if(Key=="retained_attack_energy"&&retained.Any(card=>card.Type==CardType.Attack))
    await CardEffects.Apply(context,"nextEnergy",Owner,Amount,Owner,null);

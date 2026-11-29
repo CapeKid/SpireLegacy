@@ -942,7 +942,7 @@
   "When discarded during your turn, gain {n} Block. Triggers at most once per copy each turn.": "在你的回合内被弃掉时，获得{n}点格挡。每张牌每回合最多触发一次。",
   "When discarded during your turn, gain {n} Energy. Triggers at most once per copy each turn.": "在你的回合内被弃掉时，获得{n}点能量。每张牌每回合最多触发一次。",
   "When discarded during your turn, Exhaust this card and gain {n} Energy.": "在你的回合内被弃掉时，消耗此牌并获得{n}点能量。",
-  "Whenever a card is Retained, reduce its cost by !M! this combat.": "每当一张牌被保留时，其费用在本场战斗中降低!M!点。",
+  "Whenever a card is Retained, reduce its cost by !M! until it is played.": "每当一张牌被保留时，其费用降低!M!点，直到其被打出。",
   "Whenever an Attack deals unblocked damage, apply !M! Poison.": "每当攻击造成未被格挡的伤害时，施加!M!层中毒。",
   "Whenever an enemy attacks you, deal !M! damage to it.": "每当敌人攻击你时，对其造成!M!点伤害。",
   "Whenever this is Retained, gain {n} Block this combat.": "每当此牌被保留，其在本场战斗中提供的格挡增加{n}点。",

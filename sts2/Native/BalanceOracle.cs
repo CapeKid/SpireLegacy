@@ -137,6 +137,21 @@ public static class BalanceOracle
                 return new{key,upgraded,supported,precedingAttacks,charges,damage=targets.Select((t,i)=>hp[i]-t.CurrentHp+block[i]-t.Block).ToArray(),
                     energySpent=beforeEnergy-player.PlayerCombatState.Energy,cost=card.DesignCard.Cost,pile=card.Pile?.Type.ToString(),roundTrip};
             }
+            if(key=="mage_tower_library"){
+                // Retain and turn discounts last until the card is played; a returned copy is back at its printed cost.
+                await PlayerCmd.GainEnergy(2,player);await Play(card);
+                var prism=await Add(player,"mage_memory_prism");var printed=prism.EnergyCost.GetWithModifiers(CostModifiers.All);
+                await CompleteProtectedTurn(player);
+                var retainedCost=prism.EnergyCost.GetWithModifiers(CostModifiers.All);var retainedInHand=prism.Pile?.Type==PileType.Hand;
+                beforeEnergy=player.PlayerCombatState.Energy;await Play(prism);var retainedSpent=beforeEnergy-player.PlayerCombatState.Energy;
+                await CardPileCmd.Add(prism,PileType.Hand,skipVisuals:true);var afterRetainPlay=prism.EnergyCost.GetWithModifiers(CostModifiers.All);
+                foreach(var other in hand.Cards.Where(c=>c!=prism).ToArray())await CardPileCmd.Add(other,PileType.Draw,skipVisuals:true);
+                await PlayerCmd.GainEnergy(2,player);await Play(await Add(player,"mage_enchanted_ink"));
+                var inkCost=prism.EnergyCost.GetWithModifiers(CostModifiers.All);
+                beforeEnergy=player.PlayerCombatState.Energy;await Play(prism);var inkSpent=beforeEnergy-player.PlayerCombatState.Energy;
+                await CardPileCmd.Add(prism,PileType.Hand,skipVisuals:true);var afterInkPlay=prism.EnergyCost.GetWithModifiers(CostModifiers.All);
+                return new{key,upgraded,printed,retainedInHand,retainedCost,retainedSpent,afterRetainPlay,inkCost,inkSpent,afterInkPlay};
+            }
             if(key=="lineage_strike"){
                 // Replays the reported Ranger loop: Panache-style and Unseen Hunter powers, two Lineage Strikes, upgraded Motto.
                 if(supported)foreach(var power in new[]{"ranger_hunting_tactics","ranger_unseen_hunter"}){await PlayerCmd.GainEnergy(1,player);await Play(await Add(player,power));}

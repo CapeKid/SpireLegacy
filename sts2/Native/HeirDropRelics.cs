@@ -132,7 +132,7 @@ public abstract class FamilyDropRelic : CustomRelicModel
     {
         if (Key == "scholar_bookmark" && card.Owner == Owner && card.Type == CardType.Power &&
             !card.EnergyCost.CostsX && card.EnergyCost.GetWithModifiers(CostModifiers.All) > 0 && ClaimCombat())
-            card.EnergyCost.AddThisTurn(-Row.Number("amount"));
+            card.EnergyCost.AddThisTurnOrUntilPlayed(-Row.Number("amount"));
         return Task.CompletedTask;
     }
     public override Task AfterDamageGiven(PlayerChoiceContext context, Creature? dealer, DamageResult result,
