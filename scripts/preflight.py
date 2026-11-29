@@ -4,6 +4,7 @@ import re
 from PIL import Image
 from pathlib import Path
 from design_schema import DesignError, load_sheets, validate_assets
+import near_duplicates
 ROOT=Path(__file__).resolve().parents[1]
 
 def validate(historical_assets=False):
@@ -283,6 +284,7 @@ def validate(historical_assets=False):
         names=set(atlas.read_text().splitlines())
         for row in sheets['host_assets']:
             if row['sourceName'] not in names:errors.append('Missing host region '+row['sourceName'])
+    errors.extend(near_duplicates.errors(sheets))
     if errors:
         print('\n'.join(errors)); raise SystemExit(1)
     print(f'Preflight clean: {len(sheets)} sheets, {sum(map(len,sheets.values()))} rows, {cells} checked cells; design references and original mod art resolve.')

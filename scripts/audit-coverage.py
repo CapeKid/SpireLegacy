@@ -31,7 +31,7 @@ def owner(path):
     if path.startswith(('licenses/','docs/')) or path in {'.gitignore','.gitattributes','README.md','LICENSE','MODLOG.md'}:return 62
     if path.startswith('scripts/'):
         if name=='sts2-package.py':return 62
-        if name.startswith('author-') or name in {'sts2-generate.py','sts2-pool-expansion.py','preflight.py','card_catalog.py','create_sheets.py','curate_shared_pools.py','expand_card_pools.py','expand_traits.py','expand_build_choices.py','export_expansion_art.py','prepare_card_art.py','prepare_ui_art.py','make_ui_assets.py','review_card_art.py','review_added_art.py'}:return 61
+        if name.startswith('author-') or name in {'sts2-generate.py','sts2-pool-expansion.py','preflight.py','near_duplicates.py','card_catalog.py','create_sheets.py','curate_shared_pools.py','expand_card_pools.py','expand_traits.py','expand_build_choices.py','export_expansion_art.py','prepare_card_art.py','prepare_ui_art.py','make_ui_assets.py','review_card_art.py','review_added_art.py'}:return 61
         if name in {'balance_policy.py','rebalance_cards.py','check-balance-regeneration.py'}:return 60
         if name.startswith('sts2-'):return 47
         return 63
