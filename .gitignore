@@ -2,6 +2,7 @@ tools/
 private/
 build/*
 !build/verify-family-core.ps1
+!build/check-ancients.ps1
 !build/family-core/
 build/family-core/*
 !build/family-core/native-check.py
