@@ -22,9 +22,9 @@ def probe(cls,card,upgrade):
     r=send('balance-probe',card=card,upgrade=upgrade);print(tag,cls,card,upgrade,json.dumps(r),flush=True);return r
 for up in [False,True]:
     first,second=probe('ranger','ranger_pursuit_volley',up)['plays']
-    base=3 if up else 2
-    assert first['damage'][0]==2*base and first['vulnerable'][0]>=1,first
-    assert second['damage'][0]==2*int((base+4)*1.5),second
+    hits=3 if up else 2  # 2 damage per hit; upgrade adds a hit, marked bonus +4 per hit
+    assert first['damage'][0]==2*hits and first['vulnerable'][0]>=1,first
+    assert second['damage'][0]==hits*int((2+4)*1.5),second
     first,second=probe('knight','banner_volley',up)['plays']
     hit=7 if up else 5
     assert first['strengthAfter']-first['strengthBefore']==1 and second['strengthAfter']-second['strengthBefore']==1,(first,second)

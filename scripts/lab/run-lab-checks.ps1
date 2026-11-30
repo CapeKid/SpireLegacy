@@ -3,6 +3,7 @@
 # -Suite takes suite or group names (release, regression, balance-snapshots); a failed check is
 # reported and the rest still run, unless -StopOnFailure.
 # Example: scripts/lab/run-lab-checks.ps1 -LabName sts2-111-bal80c -ExpectedVersion v0.111.0 -Tag rel82k1 -Suite release
+#Requires -Version 7
 param(
  [Parameter(Mandatory)][string]$LabName,
  [Parameter(Mandatory)][string]$ExpectedVersion,
@@ -40,17 +41,17 @@ New-Item -Path (Join-Path $private 'sts2-evidence') -ItemType Directory -Force |
 
 $failures=@()
 foreach($name in $names){
- $tag="$Tag-$name";$suiteFailed=$false
+ $suiteTag="$Tag-$name";$suiteFailed=$false
  foreach($check in $config.suites.$name){
   if($suiteFailed){break}
   $label=$check.script -replace '\.py$',''
   if($check.name){$label+="-$($check.name)"}
-  $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$tag}else{"sts2-$tag-$label-profile"})
+  $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$suiteTag}else{"sts2-$suiteTag-$label-profile"})
   if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
   New-Item -Path $profile -ItemType Directory | Out-Null
-  $log=if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$tag)}else{Join-Path $profile 'launch.log'}
+  $log=if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'}
   $err=Join-Path $profile 'errors.log'
-  $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$tag })
+  $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
   $env:HEIR_TEST_MODE='1';$env:HEIR_TEST_ROOT=$private;$env:HEIR_DATA_DIR=$profile;$env:HEIR_EXPECTED_DLL_SHA256=$hash
   $child=$null
   try{

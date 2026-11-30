@@ -7,7 +7,7 @@ def send(command,**args):
  r=call(profile,dict(command=command,**args),timeout=90,expected_hash=os.environ['HEIR_EXPECTED_DLL_SHA256']);records.append(r)
  (profile/'mana-burn-receipts.json').write_text(json.dumps(records,indent=2))
  assert r['response']['ok'],r
- assert {m['id'] for m in r['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'}=={'BaseLib','SpireLegacyBeta'}
+ assert {m['id'] for m in r['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper','BaseLib'} in ({'SpireLegacy'},{'SpireLegacyBeta'})
  return r['response']['result']
 send('trait-speed',value=8)
 for up in [False,True]:

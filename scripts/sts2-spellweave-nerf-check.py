@@ -23,7 +23,7 @@ def send(command,**args):
     output.write_text(json.dumps(evidence,indent=2),encoding='utf-8')
     reply=record['response']
     assert reply['ok'],reply
-    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLib'} in ({'SpireLegacy'},{'SpireLegacyBeta'})
+    assert {m['id'] for m in reply['metadata']['mods']}-{'BaseLib','BaseLibCompatibilityHelper'} in ({'SpireLegacy'},{'SpireLegacyBeta'})
     return reply['result']
 
 for effect in ['spellweave']:

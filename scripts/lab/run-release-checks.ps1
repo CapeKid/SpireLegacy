@@ -1,6 +1,7 @@
 # Runs the same suites in the regular (v0.111.0) and public-beta (v0.114.0) labs in parallel.
 # Example: scripts/lab/run-release-checks.ps1 -Tag rel82k            (release suites)
 #          scripts/lab/run-release-checks.ps1 -Tag rhy3 -Suite rhythm
+#Requires -Version 7
 param([Parameter(Mandatory)][string]$Tag,[string[]]$Suite=@('release'))
 $ErrorActionPreference='Stop'
 $runner=Join-Path $PSScriptRoot 'run-lab-checks.ps1'
@@ -14,8 +15,9 @@ $ErrorActionPreference='Continue'
 foreach($j in $jobs){
  Wait-Job $j | Out-Null
  "================= $($j.Name)"
- Receive-Job $j 2>&1 | ForEach-Object { "$_" }
- if($j.State -ne 'Completed'){$failed+=$j.Name}
+ $out=@(Receive-Job $j 2>&1 | ForEach-Object { "$_" });$out
+ # Job state alone can read Completed when nothing ran; require the runner's own pass line.
+ if($j.State -ne 'Completed' -or $out -notcontains "ALL SUITES PASSED $($j.Name)"){$failed+=$j.Name}
  Remove-Job $j }
-if($failed){throw "Lab checks failed: $($failed -join ', ')"}
+if($failed){Write-Host "LAB CHECKS FAILED: $($failed -join ', ')";exit 1}
 'BOTH LABS PASSED'
