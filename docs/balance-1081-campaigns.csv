@@ -1,0 +1,13 @@
+tag,game,cls,tier,policy,seed,ascension,traits,rewardPolicy,status,act,floor,dead,wins,finalHp,maxHp,crowns,deckSize,turns,potionUses,rewardChoices,skippedRewards,forcedReward,forcedRewardFloor,interventions,dllSha256
+bal181-knight-114-A-2,v0.114.0,knight,2,planned,BAL180-A,0,,defensive,finished,2,24,True,0,0,80,67,25,94,2,14,1,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-mage-114-A-2,v0.114.0,mage,2,planned,BAL180-A,0,,defensive,finished,2,22,True,0,0,72,61,25,72,2,13,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-ranger-114-A-2,v0.114.0,ranger,2,planned,BAL180-A,0,,defensive,finished,2,25,True,0,0,76,67,27,71,2,13,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-knight-114-B-2,v0.114.0,knight,2,planned,BAL180-B,0,,defensive,finished,2,23,True,0,0,80,50,21,60,0,12,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-mage-114-B-2,v0.114.0,mage,2,planned,BAL180-B,0,,defensive,finished,2,22,True,0,0,72,48,20,62,1,11,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-ranger-114-B-2,v0.114.0,ranger,2,planned,BAL180-B,0,,defensive,finished,1,17,True,0,0,76,45,17,39,0,8,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-knight-111r-A-2,v0.111.0,knight,2,planned,BAL180-A,0,,defensive,finished,2,22,True,0,0,80,63,26,81,0,13,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-mage-111r-A-2,v0.111.0,mage,2,planned,BAL180-A,0,,defensive,finished,2,22,True,0,0,72,60,25,95,0,12,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-ranger-111r-A-2,v0.111.0,ranger,2,planned,BAL180-A,0,,defensive,finished,2,22,True,0,0,76,61,26,71,0,12,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-knight-111r-B-2,v0.111.0,knight,2,planned,BAL180-B,0,,defensive,finished,2,33,True,0,0,80,76,28,86,3,16,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-mage-111r-B-2,v0.111.0,mage,2,planned,BAL180-B,0,,defensive,finished,2,33,True,0,0,77,76,28,83,3,16,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
+bal181-ranger-111r-B-2,v0.111.0,ranger,2,planned,BAL180-B,0,,defensive,finished,2,33,True,0,0,86,75,29,78,3,16,0,,0,0,f3afc91015d38e06ca2107b201536217c19434bf4e74e70497d55e39b8c484f9
