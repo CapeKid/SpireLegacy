@@ -1051,7 +1051,7 @@
     "vulnerable": 0,
     "hits": 2,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -1077,7 +1077,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "retreat",
@@ -1141,7 +1142,7 @@
     "vulnerable": 0,
     "hits": 3,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -1167,7 +1168,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "mark",
@@ -1681,7 +1683,7 @@
     "vulnerable": 0,
     "hits": 1,
     "exhaust": false,
-    "upgradeDamage": 2,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -1705,7 +1707,7 @@
     "nextBlock": 0,
     "special": "skill_damage",
     "specialAmount": 2,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },
@@ -5467,7 +5469,7 @@
     "vulnerable": 0,
     "hits": 1,
     "exhaust": false,
-    "upgradeDamage": 2,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_MagicWandClass",
@@ -5491,7 +5493,7 @@
     "nextBlock": 0,
     "special": "skill_poison",
     "specialAmount": 2,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },
@@ -8215,7 +8217,7 @@
     "vulnerable": 0,
     "hits": 3,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -8241,7 +8243,8 @@
     "specialAmount": 1,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_razor_fletching",
@@ -9568,7 +9571,7 @@
     "vulnerable": 0,
     "hits": 4,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -9594,7 +9597,8 @@
     "specialAmount": 2,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_assassinate",
@@ -11957,7 +11961,7 @@
     "exhaust": false,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
-    "upgradeMagic": 1,
+    "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
     "art": "knight_bloodfire_mantle",
     "power": "combust",
@@ -11981,7 +11985,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeInnate": true
   },
   {
     "id": "knight_grand_melee",
@@ -15601,7 +15606,7 @@
     "vulnerable": 1,
     "hits": 2,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -15627,7 +15632,8 @@
     "specialAmount": 4,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_tracking_rhythm",
@@ -15693,7 +15699,7 @@
     "exhaust": false,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
-    "upgradeMagic": 1,
+    "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
     "art": "ranger_owl_watch",
     "power": "foresight",
@@ -15717,7 +15723,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeInnate": true
   },
   {
     "id": "ranger_chosen_trail",
@@ -16638,7 +16645,7 @@
     "vulnerable": 0,
     "hits": 1,
     "exhaust": false,
-    "upgradeDamage": 4,
+    "upgradeDamage": 2,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -16664,7 +16671,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeRetain": true
   },
   {
     "id": "generations",

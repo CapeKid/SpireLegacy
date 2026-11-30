@@ -2,7 +2,7 @@
   "title": "Spire Legacy \u2014 Beta",
   "description": "Private beta builds of Spire Legacy for the creator's Steam Deck testing. Requires BaseLib. You may subscribe to both this item and the public Spire Legacy item. In StS2's mod menu, enable ONLY Spire Legacy \u2014 Beta OR Spire Legacy, then restart. They contain the same character and cards and must not run together. Finish a climb before switching builds. Family manor progress is shared. This item does not update the public Workshop listing.",
   "visibility": "private",
-  "changeNote": "1.0.82: Six new class Ancient Powers, each with its own art, replace the old Ancients. Each changes a class rule and carries a drawback. Sixteen card upgrades now add a hit, an effect or a keyword instead of only bigger numbers.",
+  "changeNote": "1.0.82: Six new class Ancient Powers, each with its own art, replace the old Ancients. Each changes a class rule and carries a drawback. 26 card upgrades now add a hit, an effect or a keyword instead of only bigger numbers.",
   "tags": [
     "Characters"
   ],

@@ -190,7 +190,8 @@ foreach (var upgraded in new[] { false, true })
 }
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
-foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2) })
+foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2),
+    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4), ("double", 2) })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
     Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
@@ -203,6 +204,12 @@ Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("ma
 Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");
 Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("ranger_empty_quiver", true).Rules().EndsWith("draw that many cards plus 1.")
     && new CardDesign("ranger_empty_quiver").Rules().EndsWith("draw that many cards."), "Empty Quiver upgrades to draw one extra card");
+foreach (var (perSkillId, perSkill) in new[] { ("mage_venom_rune", 2), ("knight_pommel_knock", 2) })
+    Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
+        && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Skill effect, not its base damage");
+Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
+foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch" })
+    Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate && new CardDesign(innateId, true).Magic == new CardDesign(innateId).Magic, innateId + " upgrades to Innate");
 Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "retrieve" or "exhume_next_turn" or "exhume_attack"))
@@ -225,8 +232,8 @@ foreach (var upgraded in new[] { false, true })
     Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 6 : 3) && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
         "Mana Shield matches Finesse Block without draw and keeps 1 delayed Energy");
     var doubleShot = new CardDesign("double", upgraded);
-    Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 1 : 0) && doubleShot.Row.Number("hits") == 2,
-        "Double Shot is a free 2-hit enabler at 0 (1 upgraded) base damage");
+    Check(doubleShot.Cost == 0 && doubleShot.Damage == 0 && doubleShot.Hits == (upgraded ? 3 : 2),
+        "Double Shot is a free 0-damage enabler with 2 hits (3 upgraded)");
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),

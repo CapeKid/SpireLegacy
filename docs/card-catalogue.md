@@ -72,7 +72,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Phoenix Forge | Rare | Power | 2 | Class unique; Whenever you Exhaust 3 cards, deal 14 damage to ALL enemies. |
 | Ancestral Salvage | Rare | Skill | 2 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | King's Ransom | Rare | Skill | 1 | Class unique; 2 Strength; 1 Dexterity; 4 HP cost; Exhaust |
-| Bloodfire Mantle | Rare | Power | 1 | Class unique; At the end of your turn, lose 1 HP and deal 5 damage to ALL enemies. |
+| Bloodfire Mantle | Rare | Power | 1 | Class unique; At the end of your turn, lose 1 HP and deal 5 damage to ALL enemies.; Upgrade: Innate |
 | Grand Melee | Rare | Attack | 3 | Class unique; 3 damage ×5 to all enemies; Upgrade: +1 hit(s) |
 | Warlord's Command | Rare | Skill | 2 | Class unique; 1 Strength; Your next 2 Attack(s) this turn are played twice.; Exhaust |
 | Iron Furnace | Rare | Power | 2 | Class unique; Whenever you draw a Status, Exhaust it and gain 5 Block. |
@@ -93,7 +93,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
 | Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Knight: Gain 8 Block. |
-| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
+| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
 ## Mage
@@ -187,7 +187,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
 | Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Mage: Does not consume Arcane Charges. Deal 2 additional damage for each Arcane Charge, up to 10. |
-| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
+| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
 ## Ranger
@@ -200,9 +200,9 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 1 Strength; Exhaust |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Steady Aim | Basic | Attack | 1 | Class unique; 6 damage; 1 draw |
-| Double Shot | Common | Attack | 0 | Class unique; 0 damage ×2 |
+| Double Shot | Common | Attack | 0 | Class unique; 0 damage ×2; Upgrade: +1 hit(s) |
 | Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw |
-| Volley | Common | Attack | 2 | Class unique; 4 damage ×3 |
+| Volley | Common | Attack | 2 | Class unique; 4 damage ×3; Upgrade: +1 hit(s) |
 | Mark Prey | Common | Attack | 0 | Class unique; 2 damage; 1 Vulnerable |
 | Snipe | Rare | Attack | 2 | Class unique; 19 damage; Deal 6 additional damage if the target is at full HP.; Exhaust |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
@@ -226,7 +226,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Watch the Wind | Common | Skill | 1 | Class unique; 3 Block; Scry 3. |
 | Tripwire | Common | Skill | 1 | Shared family card; 4 Block; 1 Weak |
 | Ambush | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 5 additional damage if the target is Vulnerable or Poisoned.; Retain |
-| Rapid Fire | Uncommon | Attack | 1 | Class unique; 2 damage ×3; Deal 1 additional damage if the target is Vulnerable or Poisoned. |
+| Rapid Fire | Uncommon | Attack | 1 | Class unique; 2 damage ×3; Deal 1 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Razor Fletching | Uncommon | Attack | 1 | Class unique; 2 damage ×2; Apply 2 Poison on each hit.; Upgrade: +1 hit(s) |
 | Finishing Flurry | Uncommon | Attack | 1 | Class unique; Deal 5 damage for each OTHER Attack played this turn. |
 | Hooked Arrow | Uncommon | Attack | 1 | Class unique; 6 damage; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards. |
@@ -238,7 +238,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Pocket Arsenal | Uncommon | Skill | 1 | Class unique; Public-beta only; 1 draw; Choose up to 1 card(s) in your hand. Reduce their cost by 1 this turn.; Exhaust |
 | Patient Hunter | Uncommon | Skill | 1 | Class unique; 3 next Attack damage; 2 draw next turn |
 | Cruel Precision | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, deal 3 damage to it. |
-| Storm of Arrows | Rare | Attack | 3 | Class unique; 3 damage ×4 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned. |
+| Storm of Arrows | Rare | Attack | 3 | Class unique; 3 damage ×4 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Assassinate | Rare | Attack | 2 | Class unique; 18 damage; Deal 9 additional damage if the target is Vulnerable or Poisoned.; Exhaust |
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 12 damage; 2 Vulnerable |
 | Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 6 Poison |
@@ -261,9 +261,9 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Spring Nock | Uncommon | Attack | 1 | Class unique; 6 damage; When discarded during your turn, gain 3 Vigor. Triggers at most once per copy each turn. |
 | Venom Reserve | Uncommon | Skill | 1 | Class unique; Double Poison on the target.; Retain; Exhaust |
 | Perch Discipline | Uncommon | Power | 2 | Class unique; If you Retain any Attacks at the end of your turn, gain 1 Energy next turn. |
-| Pursuit Volley | Uncommon | Attack | 1 | Class unique; 2 damage ×2; 1 Vulnerable; Deal 4 additional damage if the target is Vulnerable or Poisoned. |
+| Pursuit Volley | Uncommon | Attack | 1 | Class unique; 2 damage ×2; 1 Vulnerable; Deal 4 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 2 Vigor for your NEXT Attack. |
-| Owl Watch | Uncommon | Power | 1 | Class unique; At the start of your turn, Scry 2. |
+| Owl Watch | Uncommon | Power | 1 | Class unique; At the start of your turn, Scry 2.; Upgrade: Innate |
 | Empty Quiver | Rare | Skill | 1 | Class unique; 4 Block; Discard your hand, then draw that many cards. |
 | Ghost Luggage | Rare | Power | 2 | Class unique; At the start of your turn, choose an Attack you discarded during your previous turn. Return it to your hand. It costs 1 less this turn. |
 | Falcon Courier | Rare | Attack | 2 | Class unique; 10 damage; When discarded during your turn, Exhaust this card and gain 3 Energy.; Exhaust |
@@ -281,5 +281,5 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to it. |
 | Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Ranger: Hits ALL enemies. |
-| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards. |
+| Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
