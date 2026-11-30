@@ -104,7 +104,7 @@ public static class PoolAuditOracle
                 foreach(var count in new[]{1,3,6,12}.Concat(room==RoomType.Boss?new[]{allowed.Count(c=>c.Rarity==CardRarity.Rare)}:[]))
                     for(var repeat=0;repeat<5;repeat++)
                     {
-                        var reward=new CardReward(CardCreationOptions.ForRoom(player,room),count,player);reward.Populate();
+                        var reward=NativeCompat.New<CardReward>(CardCreationOptions.ForRoom(player,room),count,player);reward.Populate();
                         var cards=reward.Cards.ToArray();Require(cards.Length==count&&cards.Select(c=>c.Id).Distinct().Count()==count,"Reward count/uniqueness.");
                         Require(cards.All(c=>c.Owner==player&&c.IsMutable&&ids.Contains(c.Id)),"Reward owner/pool leaked.");
                         Require(room!=RoomType.Boss||cards.All(c=>c.Rarity==CardRarity.Rare),"Boss reward rarity changed.");
@@ -217,7 +217,7 @@ public static class PoolAuditOracle
             foreach(var room in new[]{RoomType.Monster,RoomType.Elite,RoomType.Boss})foreach(var bypass in new[]{false,true})
             {
                 var flags=CardCreationFlags.NoUpgradeRoll|(bypass?CardCreationFlags.NoHookUpgrades:0);
-                var reward=new CardReward(CardCreationOptions.ForRoom(player,room).WithFlags(flags),6,player);reward.Populate();var cards=reward.Cards.ToArray();
+                var reward=NativeCompat.New<CardReward>(CardCreationOptions.ForRoom(player,room).WithFlags(flags),6,player);reward.Populate();var cards=reward.Cards.ToArray();
                 Require(cards.Length==6&&cards.Select(c=>c.Id).Distinct().Count()==6&&cards.All(c=>c.Owner==player&&c.IsUpgraded==!bypass),"Egg reward upgrades/bypass failed.");
                 results.Add(new{room=room.ToString(),bypass,cards=cards.Select(c=>new{id=c.Id.ToString(),upgraded=c.IsUpgraded,type=c.Type.ToString()}).ToArray()});foreach(var card in cards)run.RemoveCard(card);
             }

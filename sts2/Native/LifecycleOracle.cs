@@ -36,7 +36,7 @@ public static class LifecycleOracle
         var expected=(int)(((long)earned.floors*2+earned.gold/25+(victory?45:0))*percent*(100+run.bonuses.GetValueOrDefault("gold"))/10000);
         if(fault!="none") {
             FamilyStore.Fault.Value=s=>{if(s==fault)throw new IOException("Native lifecycle interruption: "+s);};
-            try {RunManager.Instance.OnEnded(victory);throw new InvalidDataException("Native fault was not reached.");}
+            try {NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);throw new InvalidDataException("Native fault was not reached.");}
             catch(IOException) { }
             finally {FamilyStore.Fault.Value=null;}
             Require(SaveManager.Instance.Progress.NumberOfRuns==nativeRuns,"Failed family write ran native end-of-run history.");
@@ -45,10 +45,10 @@ public static class LifecycleOracle
             Require(State()==JsonSerializer.Serialize(Persisted(),FamilyProfile.JsonOptions),"Live/durable family disagree after interruption.");
             Require(fault=="after-commit"?profile.generation==generation+1:State()==before,"Incorrect family commit boundary.");
         }
-        RunManager.Instance.OnEnded(victory);
+        NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);
         Require(profile.generation==generation+1&&profile.crowns==bank+expected&&profile.active==null,"Wrong completion payout/generation.");
         Require(profile.chronicle.settledRuns.Contains(id)&&profile.settledId==id,"Missing settlement receipt.");
-        var settled=State();RunManager.Instance.OnEnded(victory);
+        var settled=State();NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);
         Require(State()==settled&&State()==JsonSerializer.Serialize(Persisted(),FamilyProfile.JsonOptions),"Repeated callback changed completed family.");
         Require(profile.CommitSettlement(run,player.NetId,50,999,true,Runtime.FamilyPath)==0,"Older snapshot received another payout.");
         Require(SaveManager.Instance.Progress.NumberOfRuns==nativeRuns+1&&!SaveManager.Instance.LoadRunSave().Success,"Native completion history/deletion did not occur exactly once.");

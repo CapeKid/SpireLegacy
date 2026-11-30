@@ -71,7 +71,7 @@ public static class HeirPresentationOracle
         await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
         var sounds=HeirPresentation.Sounds.TakeLast(roles.Length).ToArray();if(!sounds.SequenceEqual(roles.Select(HeirPresentation.Sound)))throw new InvalidDataException("Heir audio routing incomplete.");
         var enemy=player.Creature.CombatState!.GetOpponentsOf(player.Creature).First();
-        foreach(var path in model.GetArchitectAttackVfx())VfxCmd.PlayOnCreatureCenter(enemy,path);
+        foreach(var path in model.GetArchitectAttackVfx())NativeCompat.Call(typeof(VfxCmd),null,nameof(VfxCmd.PlayOnCreatureCenter),enemy,path);
         if(NativeTestBridge.Descendants(tree.Root).Count(n=>n.HasMeta("spirelegacy_architect")&&n.GetMeta("spirelegacy_architect").AsString()==cls)!=5)throw new InvalidDataException("Architect effects did not appear in the native scene.");
         return new{cls,energyVisible=counter.IsVisibleInTree(),layers=layers.Select(l=>l.Texture.ResourcePath).ToArray(),markerOriginal=true,cookieOriginal=true,trail=model.TrailPath,transition=model.CharacterSelectTransitionPath,sounds,
             architectEffects=model.GetArchitectAttackVfx().ToArray(),nativeUnchanged=true};

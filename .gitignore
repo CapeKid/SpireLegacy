@@ -18,3 +18,5 @@ sts2/.godot/
 # Local working journal and generated audit inventory.
 /MODLOG.md
 /docs/adversarial-audit-coverage.json
+scripts/branchcheck/bin/
+scripts/branchcheck/obj/

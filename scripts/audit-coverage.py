@@ -23,6 +23,7 @@ def owner(path):
     if path in {'build/verify-family-core.ps1','build/family-core/native-check.py'}:return 52
     if name in {'PilotEvents.cs','PilotHealth.cs','PilotRewards.cs','PilotCardInfo.cs','PilotPotions.cs','TacticalPilot.cs'}:return 47
     if name in {'FamilyData.cs','FamilyStore.cs','PersistenceOracle.cs','sts2-persistence-check.py','adversarial-persistence.md'}:return 48
+    if path.startswith('scripts/branchcheck/') or name in {'NativeCompat.cs','check-branch-compat.py'}:return 59
     if name in {'ApiContract.cs','StartupGate.cs','NativeStartup.cs','CompatibilityOracle.cs','sts2-compatibility-check.py','sts2-startup-negative-check.ps1','adversarial-startup.md'}:return 59
     if path.startswith('sts2/tests/') or name.endswith('Oracle.cs') or name in {'NativeTestBridge.cs','MerchantTestCommands.cs','TestIsolation.cs','TestRequestLedger.cs','DiagnosticText.cs','CardPlayDiagnostics.cs','oracle_protocol.py','test_command.py','audit-coverage.py','adversarial-harness.md','adversarial-audit-coverage.json'}:return 47
     if path.startswith('src/main/java/') or path.startswith('workshop/') or path in {'Play.cmd','Play.sh','melty.json'}:return 63
