@@ -18,7 +18,10 @@ def ready():
         if send('state')['phase']=='Play':return
         time.sleep(.15)
     raise TimeoutError('Native play phase')
+current={'cls':None}
+reactions={r['id']:r for r in json.loads((root/'sheets/class_reactions.json').read_text())}
 def start(cls):
+    current['cls']=cls
     send('start',**{'class':cls,'traits':[],'quick':True,'seed':'SPIRELEGACY-CARDS-52','manorTier':0})
     if cls=='ironclad':send('enter',room='Monster')
     ready()
@@ -37,11 +40,16 @@ def play(row,up,mode='normal'):
             assert result['damage']==[damage]+[splash]*(len(result['damage'])-1),result
         else:
             hits=row['hits']+(row.get('upgradeHits',0) if up else 0)
-            assert sum(result['damage'])==damage*hits*(len(result['damage']) if row['aoe'] else 1),result
+            # Ranger Birthright hits ALL enemies through its class reaction.
+            aoe=row['aoe'] or (row['id']=='birthright' and current['cls']=='ranger')
+            assert sum(result['damage'])==damage*hits*(len(result['damage']) if aoe else 1),result
         block=row['block']+(row['upgradeBlock'] if up else 0)
         if row['special']=='double_block':block*=2
         if row['special']=='exhaust_block':block+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='exhaust_nonattacks':block+=(row['specialAmount']+(row['upgradeSpecial'] if up else 0))*(3+amount('draw')-amount('discard'))
+        # Knight class reactions on shared family cards add Block (1.0.77).
+        reaction=reactions.get(row['id'])
+        if reaction and current['cls']=='knight' and 'Block' in reaction.get('knight',''):block+=reaction['knightAmount']+(reaction['knightUpgrade'] if up else 0)
         assert result['blockDelta']==block,result
     if mode=='normal' and row.get('upgradeNoExhaust'):assert result['pile']==('Discard' if up else 'Exhaust'),result
     return result
