@@ -4450,5 +4450,77 @@
     "generator": "built-in imagegen",
     "sha256": "9c2714517cc16fd78b551d18856cad7fb9648fac2eed457d6b844efcde35362c",
     "gameStyleReferenceDeclared": true
+  },
+  {
+    "id": "knight_unbroken_vow",
+    "cardId": "knight_unbroken_vow",
+    "name": "Unbroken Vow",
+    "path": "heir/cards/knight_unbroken_vow.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA silver-armored chibi knight with an oversized rounded steel helmet, scarlet plume and red scarf kneels beside a scuffed round blue-and-steel shield, pressing a mailed fist to his chest in a solemn vow. A single bold unbroken golden ring wraps behind the shield like a permanent ward. Warm tan stone floor, one distant arch silhouette. Keep the pose and shield large and clear.",
+    "generator": "built-in imagegen",
+    "sha256": "28de16843a28cd9b27746eebafa1334682e5954e624f863d78ebbf801b80cc2a",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "knight_ember_oath",
+    "cardId": "knight_ember_oath",
+    "name": "Ember Oath",
+    "path": "heir/cards/knight_ember_oath.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA red-plumed silver knight in three-quarter profile holds a blank parchment card over a small portable brazier. The card crumbles into angular ash above the orange flames, and two little ember-yellow sparks leap toward his free gauntlet. Warm parchment forge backdrop with only a pair of dark stone shapes. Dynamic compact silhouette, strong charcoal and orange contrast.",
+    "generator": "built-in imagegen",
+    "sha256": "0045be00ad754742e41bfe21313e44945bb6af2daeadb506964414e382be7e8a",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "mage_unbound_codex",
+    "cardId": "mage_unbound_codex",
+    "name": "Unbound Codex",
+    "path": "heir/cards/mage_unbound_codex.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA tiny white-bearded mage in a big burgundy pointed hat with gold trim flicks his wand toward a huge open book, snapping a broad iron clasp. A sweep of loose blank leaves spirals rapidly past his hat and outward, the dangling broken clasp and the open maroon cover unmistakable. Teal magic swoosh, ochre library alcove silhouette. Tight clear focal cluster.",
+    "generator": "built-in imagegen",
+    "sha256": "7ede7f0599aa6ea2dba3c05bfc3cd46468b71a1d781cee98c9d7dc810d74aa2d",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "mage_echoing_tome",
+    "cardId": "mage_echoing_tome",
+    "name": "Echoing Tome",
+    "path": "heir/cards/mage_echoing_tome.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA chibi white-bearded burgundy-robed mage peers over a large purple open tome held high, opening one palm so two identical turquoise ring-shaped spell pulses travel one after the other across the scene. The paired bright glyphs are simple geometric rings with star centers, never text. Quiet warm parchment library backdrop with minimal scenery. Front-facing figure and purple book, separate palette and silhouette from an action pose.",
+    "generator": "built-in imagegen",
+    "sha256": "d0845f5b00a211657c411939a46fa53e297f2ba690b618df129d68aee685d1ac",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "ranger_endless_hunt",
+    "cardId": "ranger_endless_hunt",
+    "name": "Endless Hunt",
+    "path": "heir/cards/ranger_endless_hunt.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA lively chibi ranger with a deep green pointed hood and oversized brown gloves bounds low across an old root and turns with a small wooden bow. Two bold ochre arrow trails arc forward through simple muted fern shapes in the distance. Snapped branch and a slanted ground silhouette imply momentum. Forest green and rust-orange against honey parchment, all parts readable at tiny card size.",
+    "generator": "built-in imagegen",
+    "sha256": "662e752876da9a32e67dba674772cbe0f5b8d20afd11892a58aacab4321f7447",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "ranger_quiver_of_ages",
+    "cardId": "ranger_quiver_of_ages",
+    "name": "Quiver of Ages",
+    "path": "heir/cards/ranger_quiver_of_ages.png",
+    "width": 250,
+    "height": 190,
+    "artDirection": "Original Spire Legacy collectible fantasy card portrait, full bleed landscape around 5:4. Preserve the entire important subject within the middle 76% across and 78% high so a 250x190 center crop is safe. Chunky chibi medieval adventurer, oversized head and gloves, bold dark brown ink contours, saturated local colors and just one hard-edged cel-shadow. Flat hand-drawn cartoon animation style with simple muted warm tan parchment scenery and a decisive dark silhouette readable at 150px wide. Crisp shape edges. Stylized simple flat effects only. Artwork only: no words, lettering, numerals, card frames, borders, watermark, painterly rendering, gradients, photorealism, texture, or clutter.\nA green-hooded chibi ranger in three-quarter back profile straps on an oversized heirloom leather quiver with a chunky antique brass rim and simple geometric family crest. Three broad, distinct ochre-feathered arrows stay held snugly in the quiver. One simple antique teal wrap and a muted tan woodland silhouette, focused still pose, vintage gold and moss palette. Keep the arrows, hood and handmade quiver entirely in the center.",
+    "generator": "built-in imagegen",
+    "sha256": "fa36b2da938e47ea29259f48bb15ebeacd19d0be4e4d18544f7991e6a675e74d",
+    "gameStyleReferenceDeclared": false
   }
 ]

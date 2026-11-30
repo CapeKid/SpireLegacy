@@ -17,6 +17,6 @@ Related ordinary cards: Heraldry (Ranger) starts each turn with one Attack count
 
 The six previous Ancients (Kingbreaker, Royal Arsenal, Arcane Conductor, Elixir of Life, Ancient Canopy and Perfect Escape) are Rare again. They stay registered outside the reward pools, so saved decks that contain them still load. All historical cards remain registered. Ordinary reward counts remain 82 per class on regular and 85 per class on public-beta.
 
-The new cards temporarily reuse the previous Ancients' illustrations until their own art is made.
+Each Ancient has its own original illustration.
 
 Verification runs `scripts/sts2-ancient-check.py` and `scripts/sts2-tome-parity-check.py` against isolated, owned-game profiles on both branches. It checks native Dusty Tome choices and acquisition, all six cards' paid base/upgraded plays, save round-trips, card-table cleanup, and each Ancient's rule and drawback through real plays and turn ends. Physical Steam Deck playtesting remains a separate acceptance check.
