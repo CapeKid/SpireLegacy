@@ -1,17 +1,20 @@
 # Installs the current Release DLL, manifest and mod art in one private lab, then runs
 # in-game check suites from scripts/lab/suites.json. Each check gets a fresh game and profile.
+# -Suite takes suite or group names (release, regression, balance-snapshots); a failed check is
+# reported and the rest still run, unless -StopOnFailure.
 # Example: scripts/lab/run-lab-checks.ps1 -LabName sts2-111-bal80c -ExpectedVersion v0.111.0 -Tag rel82k1 -Suite release
 param(
  [Parameter(Mandatory)][string]$LabName,
  [Parameter(Mandatory)][string]$ExpectedVersion,
  [Parameter(Mandatory)][string]$Tag,
- [string[]]$Suite=@('release'))
+ [string[]]$Suite=@('release'),
+ [switch]$StopOnFailure)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
 $config=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'suites.json') -Raw | ConvertFrom-Json
-$names=@($Suite | ForEach-Object { if($_ -eq 'release'){$config.release}else{$_} })
-foreach($name in $names){if(-not $config.suites.$name){throw "Unknown suite '$name'. Known: $($config.suites.PSObject.Properties.Name -join ', ')"}}
+$names=@($Suite | ForEach-Object { if($config.groups.$_){$config.groups.$_}else{$_} } | Select-Object -Unique)
+foreach($name in $names){if(-not $config.suites.$name){throw "Unknown suite '$name'. Groups: $($config.groups.PSObject.Properties.Name -join ', '). Suites: $($config.suites.PSObject.Properties.Name -join ', ')"}}
 $py=if($env:SPIRE_PYTHON){$env:SPIRE_PYTHON}else{Join-Path $root 'tools/python/Scripts/python.exe'}
 if(-not (Test-Path -LiteralPath $py)){throw "Python not found at $py; set SPIRE_PYTHON."}
 
@@ -35,9 +38,11 @@ $hash=(Get-FileHash -LiteralPath (Join-Path $mod 'SpireLegacy.dll')).Hash.ToLowe
 New-Item -Path (Join-Path $private 'sts2-evidence') -ItemType Directory -Force | Out-Null
 "Lab $LabName ($version), DLL $hash, suites: $($names -join ', ')"
 
+$failures=@()
 foreach($name in $names){
- $tag="$Tag-$name"
+ $tag="$Tag-$name";$suiteFailed=$false
  foreach($check in $config.suites.$name){
+  if($suiteFailed){break}
   $label=$check.script -replace '\.py$',''
   if($check.name){$label+="-$($check.name)"}
   $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$tag}else{"sts2-$tag-$label-profile"})
@@ -47,6 +52,8 @@ foreach($name in $names){
   $err=Join-Path $profile 'errors.log'
   $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$tag })
   $env:HEIR_TEST_MODE='1';$env:HEIR_TEST_ROOT=$private;$env:HEIR_DATA_DIR=$profile;$env:HEIR_EXPECTED_DLL_SHA256=$hash
+  $child=$null
+  try{
   $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList '--force-steam=off --rendering-method gl_compatibility --rendering-driver opengl3 --position -2000,-2000' -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
   try{
    $deadline=[DateTime]::UtcNow.AddSeconds(90)
@@ -63,10 +70,16 @@ foreach($name in $names){
     $tail=(Get-Content -LiteralPath $checkLog -Tail 8 -ErrorAction SilentlyContinue) -join "`n"
     throw "$name/$label failed ($code)$(if($why){': '+$why.Line.Trim()}) — profile $profile`n$tail"}
   }finally{
-   $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
-   if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}
+   if($child){
+    $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
+    if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}}
+  }
+  }catch{
+   if($StopOnFailure -or $_.Exception.Message -eq 'Unexpected game process path'){throw}
+   "FAILED $($_.Exception.Message)";$failures+="$name/$label";$suiteFailed=$true
   }
  }
- "SUITE PASSED $name $LabName"
+ if(-not $suiteFailed){"SUITE PASSED $name $LabName"}
 }
+if($failures){throw "$($failures.Count) failed in ${LabName}: $($failures -join ', ')"}
 "ALL SUITES PASSED $LabName"

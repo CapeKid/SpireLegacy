@@ -1,6 +1,10 @@
 {
-  "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/.",
-  "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap"],
+  "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Pass suite or group names to -Suite. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/. Scripts are relative to scripts/.",
+  "groups": {
+    "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap"],
+    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186"],
+    "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "snipe-riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
+  },
   "suites": {
     "rhythm": [
       {"script": "sts2-rhythm-paid-check.py"}
@@ -23,6 +27,48 @@
       {"script": "sts2-mage-flow-check.py"},
       {"script": "sts2-power-audit.py", "args": ["{profile}", "{tag}-power"]},
       {"script": "sts2-card-roles-check.py"}
-    ]
+    ],
+
+    "near-duplicates": [
+      {"script": "sts2-near-duplicate-check.py", "args": ["{profile}", "{tag}-near-duplicates"]}
+    ],
+    "lineage-loop": [
+      {"script": "sts2-lineage-loop-check.py", "args": ["{profile}", "{tag}-lineage"]},
+      {"script": "sts2-finisher-payoff-check.py", "args": ["{profile}", "{tag}-cascade-volley"]}
+    ],
+    "fragile-start": [{"script": "sts2-fragile-start-check.py"}],
+    "choice-lifetime": [{"script": "sts2-choice-lifetime-check.py"}],
+    "revival": [{"script": "sts2-revival-visual-check.py"}],
+    "hidden-health": [
+      {"script": "sts2-hidden-health-check.py"},
+      {"script": "sts2-hidden-health-check.py", "args": ["{profile}", "--vanilla-only"], "name": "vanilla"}
+    ],
+    "mage-flow": [{"script": "sts2-mage-flow-check.py"}],
+    "mage-pool": [
+      {"script": "sts2-mage-pool-check.py"},
+      {"script": "sts2-mage-pool-check.py", "args": ["{profile}", "--scry-smoke"], "name": "scry"}
+    ],
+    "card-roles": [{"script": "sts2-card-roles-check.py"}],
+    "mana-burn": [{"script": "sts2-mana-burn-check.py"}],
+    "rare-engines": [{"script": "sts2-rare-engines-check.py"}],
+    "second-quiver": [{"script": "sts2-second-quiver-check.py"}],
+    "ghost-luggage": [{"script": "sts2-ghost-luggage-check.py"}],
+    "hollow-bones": [{"script": "sts2-hollow-bones-check.py"}],
+    "phoenix-castle": [{"script": "sts2-phoenix-castle-check.py"}],
+    "power-icons": [{"script": "sts2-power-icons-check.py"}],
+    "double-dose": [{"script": "sts2-double-dose-check.py"}],
+    "issue186": [{"script": "sts2-issue186-check.py"}],
+
+    "chilling-words": [{"script": "sts2-chilling-words-check.py"}],
+    "hourglass-scouting-remedy": [{"script": "sts2-hourglass-scouting-remedy-check.py"}],
+    "perch-discipline": [{"script": "sts2-perch-discipline-check.py"}],
+    "play-countdowns": [{"script": "sts2-play-countdowns-check.py"}],
+    "reforge-nerf": [{"script": "sts2-reforge-nerf-check.py"}],
+    "reforge-rarity": [{"script": "sts2-reforge-rarity-check.py"}],
+    "snipe-riposte-soulfire": [{"script": "sts2-snipe-riposte-soulfire-check.py"}],
+    "spellweave-nerf": [{"script": "sts2-spellweave-nerf-check.py"}],
+    "three-card-balance": [{"script": "sts2-three-card-balance-check.py"}],
+    "transmutation": [{"script": "sts2-transmutation-check.py"}],
+    "weak-balance": [{"script": "sts2-weak-balance-check.py"}]
   }
 }
