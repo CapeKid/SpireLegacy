@@ -63,6 +63,7 @@ public sealed class P_unbound_codex : LegacyPower { }
 public sealed class P_echoing_tome : LegacyPower { }
 public sealed class P_endless_hunt : LegacyPower { }
 public sealed class P_quiver_of_ages : LegacyPower { }
+public sealed class P_rune_storm : LegacyPower { }
 public sealed class P_plated : LegacyPower { }
 public sealed class P_reservoir : LegacyPower { }
 public sealed class P_quiver : LegacyPower { }

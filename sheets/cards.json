@@ -1816,7 +1816,7 @@
     "vulnerable": 0,
     "hits": 2,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -1842,7 +1842,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "knight_shoulder_check",
@@ -2716,7 +2717,7 @@
     "vulnerable": 2,
     "hits": 1,
     "exhaust": true,
-    "upgradeDamage": 3,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -2742,7 +2743,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeNoExhaust": true
   },
   {
     "id": "knight_crushing_grip",
@@ -2986,7 +2988,7 @@
     "vulnerable": 0,
     "hits": 3,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -3012,7 +3014,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "knight_castle_cleaver",
@@ -3167,7 +3170,7 @@
     "hits": 1,
     "exhaust": false,
     "upgradeDamage": 0,
-    "upgradeBlock": 2,
+    "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
     "art": "knight_second_wind",
@@ -3190,7 +3193,7 @@
     "nextBlock": 0,
     "special": "exhaust_one",
     "specialAmount": 1,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },
@@ -3358,7 +3361,7 @@
     "retain": false,
     "ethereal": false,
     "innate": false,
-    "upgradeCost": true,
+    "upgradeCost": false,
     "hpLoss": 0,
     "heal": 0,
     "poison": 0,
@@ -3372,7 +3375,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeNoExhaust": true
   },
   {
     "id": "knight_recover_arms",
@@ -3931,7 +3935,7 @@
     "vulnerable": 0,
     "hits": 1,
     "exhaust": false,
-    "upgradeDamage": 6,
+    "upgradeDamage": 2,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -3957,7 +3961,8 @@
     "specialAmount": 2,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeRetain": true
   },
   {
     "id": "knight_meteor_hammer",
@@ -4606,7 +4611,7 @@
     "vulnerable": 0,
     "hits": 3,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_MagicWandClass",
@@ -4632,7 +4637,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "mage_witchfire",
@@ -5057,7 +5063,7 @@
     "hits": 1,
     "exhaust": true,
     "upgradeDamage": 0,
-    "upgradeBlock": 2,
+    "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_MagicWandClass",
     "art": "mage_kindle",
@@ -5080,7 +5086,7 @@
     "nextBlock": 0,
     "special": "charge_gain",
     "specialAmount": 1,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },
@@ -6498,7 +6504,7 @@
     "exhaust": false,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
-    "upgradeMagic": 2,
+    "upgradeMagic": 0,
     "asset": "Icons_Classes_MagicWandClass",
     "art": "mage_rune_storm",
     "power": "panache",
@@ -6522,7 +6528,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradePower": "rune_storm"
   },
   {
     "id": "mage_spell_threads",
@@ -7319,7 +7326,7 @@
     "retain": false,
     "ethereal": false,
     "innate": false,
-    "upgradeCost": true,
+    "upgradeCost": false,
     "hpLoss": 0,
     "heal": 0,
     "poison": 0,
@@ -7333,7 +7340,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeInnate": true
   },
   {
     "id": "ranger_quick_nock",
@@ -8252,7 +8260,7 @@
     "vulnerable": 0,
     "hits": 2,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -8276,9 +8284,10 @@
     "nextBlock": 0,
     "special": "hit_poison",
     "specialAmount": 2,
-    "upgradeSpecial": 1,
+    "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_crippling_bolt",
@@ -8657,7 +8666,7 @@
     "vulnerable": 0,
     "hits": 4,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -8683,7 +8692,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_snakebite",
@@ -9060,7 +9070,7 @@
     "dexterity": 0,
     "weak": 0,
     "vulnerable": 0,
-    "hits": 1,
+    "hits": 2,
     "exhaust": false,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
@@ -9086,9 +9096,10 @@
     "nextBlock": 0,
     "special": "poison_twice",
     "specialAmount": 3,
-    "upgradeSpecial": 1,
+    "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "ranger_escape_route",
@@ -11989,7 +12000,7 @@
     "vulnerable": 0,
     "hits": 5,
     "exhaust": false,
-    "upgradeDamage": 1,
+    "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_SwordClass",
@@ -12015,7 +12026,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeHits": 1
   },
   {
     "id": "knight_warlord_s_command",
@@ -15331,7 +15343,7 @@
     "retain": true,
     "ethereal": false,
     "innate": false,
-    "upgradeCost": true,
+    "upgradeCost": false,
     "hpLoss": 0,
     "heal": 0,
     "poison": 0,
@@ -15342,8 +15354,8 @@
     "nextDraw": 0,
     "nextBlock": 0,
     "special": "double_poison",
-    "specialAmount": 0,
-    "upgradeSpecial": 0,
+    "specialAmount": 1,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },
@@ -15770,7 +15782,7 @@
     "hits": 1,
     "exhaust": false,
     "upgradeDamage": 0,
-    "upgradeBlock": 3,
+    "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
     "art": "ranger_empty_quiver",
@@ -15793,7 +15805,7 @@
     "nextBlock": 0,
     "special": "refill_hand",
     "specialAmount": 0,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1
   },

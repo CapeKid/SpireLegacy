@@ -1071,5 +1071,11 @@
   "Arcane Flow can draw on every Attack, not just once per turn. At the end of your turn, discard any cards you would Retain.": "奥术涌流可在每次攻击时抽牌，而不仅限每回合一次。回合结束时，弃掉所有本应保留的牌。",
   "The first Skill you play each turn is played twice and costs !M! more.": "你每回合打出的第一张技能牌会打出两次，且费用增加!M!点。",
   "Hunter Rhythm triggers every second Attack instead of every third. At the end of your turn, discard any cards you would Retain.": "猎手节奏改为每第二张攻击牌触发，而非每第三张。回合结束时，弃掉所有本应保留的牌。",
-  "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "回合结束时，保留手中所有攻击牌。被保留的攻击牌当回合费用降低!M!点。每回合少抽!M!张牌。"
+  "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "回合结束时，保留手中所有攻击牌。被保留的攻击牌当回合费用降低!M!点。每回合少抽!M!张牌。",
+  "Apply {n} Poison three times.": "施加三次{n}层中毒。",
+  "Triple Poison on the target.": "使目标的中毒层数变为三倍。",
+  "Exhaust up to {n} cards from your hand.": "消耗手中至多{n}张牌。",
+  "Discard your hand, then draw that many cards plus {n}.": "弃掉所有手牌，再抽等量的牌并额外抽{n}张。",
+  "Every 4 cards played in a turn, deal !M! damage to ALL enemies.": "每回合每打出4张牌，对所有敌人造成!M!点伤害。",
+  "Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4.": "每回合每打出4张牌，对所有敌人造成{Amount}点伤害。进度：{Counter}/4。"
 }

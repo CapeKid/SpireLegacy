@@ -53,6 +53,7 @@ public abstract class LegacyPower:CustomPowerModel
   "unbound_codex"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
   "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
+  "rune_storm"=>ModelDb.Power<PanachePower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
  public override string CustomPackedIconPath=>IconSource.PackedIconPath;
@@ -75,6 +76,7 @@ public abstract class LegacyPower:CustomPowerModel
   "reservoir"=>HeirLocalization.Text("Each Arcane Charge adds {Amount} extra damage to every hit of your next Attack."),
   "quiver"=>HeirLocalization.Text("Hunter Rhythm draws {Amount} additional cards."),
   "exhaust_burst"=>HeirLocalization.Text("Whenever you Exhaust 3 cards, deal {Amount} damage to ALL enemies. Progress: {Counter}/3."),
+  "rune_storm"=>HeirLocalization.Text("Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4."),
   "skill_echo"=>PowerRules+" {ThesisProgress}",
   "skill_block" or "skill_energy"=>PowerRules+" "+HeirLocalization.Text("Skills left: {Counter}."),
   "attack_vigor"=>PowerRules+" "+HeirLocalization.Text("Attacks left: {Counter}."),
@@ -88,7 +90,7 @@ public abstract class LegacyPower:CustomPowerModel
  private bool NoRetain=>FindAmount("unbound_codex")>0||FindAmount("endless_hunt")>0;
  private bool burningTop;
  private bool RepeatsOnPlayThreshold=>Key is "skill_block" or "skill_energy" or "attack_vigor";
- private int plays;private bool discardPaid;private bool cyclingDamage;
+ private int plays;private CardModel? runeSource;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
  [SavedProperty] public int Charges {get=>charges;set{charges=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
@@ -118,7 +120,7 @@ public abstract class LegacyPower:CustomPowerModel
    text.Add("Amount",Amount);
    text.Add("ClassRules",Design.Get("classes",classId).Localized("summary"));
    text.Add("CounterLabel",HeirLocalization.Text(classId=="ranger"?"Attacks left":"Current"));
-   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:DisplayAmount);
+   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key=="rune_storm"?plays:DisplayAmount);
    if(Key=="skill_echo")
     text.Add("ThesisProgress",EchoTriggered?HeirLocalization.Text("Triggered this turn."):HeirLocalization.Format($"Skills left: {DisplayAmount}."));
    return text;
@@ -128,6 +130,8 @@ public abstract class LegacyPower:CustomPowerModel
  {
   // Hunt asks about last turn's Attacks, including those played before this
   // Power in its setup turn. Later plays are tracked by the power itself.
+  // Like native Panache, the Rune Storm+ that applies the power is not counted.
+  if(Key=="rune_storm")runeSource=cardSource;
   if(Key=="hunt_momentum"&&Owner.CombatState?.CurrentSide==Owner.Side)MomentumAttacks=Math.Clamp(Owner.GetPower<P_class>()?.AttacksThisTurn??0,0,3);
   return Task.CompletedTask;
  }
@@ -259,6 +263,10 @@ public abstract class LegacyPower:CustomPowerModel
  }
  public override async Task AfterCardExhausted(PlayerChoiceContext context,CardModel card,bool causedByEthereal){
   if(card.Owner.Creature!=Owner)return;
+  if(Key=="rune_storm"&&Owner.CombatState?.CurrentSide==Owner.Side){
+   if(card==runeSource)runeSource=null;
+   else if(++plays>=4){plays=0;await DamageAll(context,Amount);}
+  }
   if(Key=="exhaust_damage")await DamageAll(context,Amount);
   if(Key=="exhaust_charge")GainArcaneCharges(Amount);
   if(Key=="exhaust_vigor")await CardEffects.Apply(context,"vigor",Owner,Amount,Owner,null);

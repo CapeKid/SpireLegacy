@@ -16,7 +16,7 @@ def validate(historical_assets=False):
     errors=[]; cells=0
     for name,rows in sheets.items():
         if not rows: errors.append(f'{name}: empty sheet'); continue
-        optional = {'upgradeRetain', 'upgradeStrength', 'upgradeInnate'} if name == 'cards' else set()
+        optional = {'upgradeRetain', 'upgradeStrength', 'upgradeInnate', 'upgradeHits', 'upgradeNoExhaust', 'upgradePower'} if name == 'cards' else set()
         columns=set(rows[0])-optional; ids=set()
         for row in rows:
             id=row.get('id','?')

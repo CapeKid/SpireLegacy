@@ -9,3 +9,14 @@
   - Ranger — Quiver of Ages: Attacks are Retained and cost 1 less that turn. Draw 1 fewer card each turn.
 - Each new Ancient has its own original illustration.
 - Kingbreaker, Royal Arsenal, Arcane Conductor, Elixir of Life, Ancient Canopy, and Perfect Escape are Rare cards again. They are not offered as rewards, and saved decks that contain them still load.
+- Sixteen card upgrades now change how the card plays instead of only raising numbers:
+  - One more hit, same damage per hit: Twin Cut (2×3, 2 Block), Sword Dance (2×4), Grand Melee (3×6 to all enemies), Arcane Missile (2×4), Ricochet (3×5), and Razor Fletching (2×3, 2 Poison per hit).
+  - Double Dose+ applies 3 Poison three times.
+  - Double Guard+ (still 1 Energy) and Merciless+ (still 6 damage) no longer Exhaust.
+  - Royal Execution+ deals 22 damage and gains Retain.
+  - Venom Reserve+ triples Poison instead of doubling it, at the same cost.
+  - Rune Storm+ deals 6 damage to all enemies every 4 cards instead of every 5.
+  - Astral Mantle+ keeps its cost and gains Innate.
+  - Kindle+ grants 2 Arcane Charges.
+  - Second Wind+ Exhausts up to 2 cards from your hand.
+  - Empty Quiver+ draws one more card than it discarded.

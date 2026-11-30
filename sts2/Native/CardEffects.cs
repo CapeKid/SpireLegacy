@@ -69,7 +69,7 @@ public static class CardEffects
    if(repeatPoison&&enemy.IsAlive)await Apply(context,"poison",enemy,d.Amount("poison"),creature,card);
    if(d.Mercy)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
   }
-  if(row.Text("power")!="none")await Apply(context,row.Text("power"),creature,d.Magic,creature,card);
+  if(d.Power!="none")await Apply(context,d.Power,creature,d.Magic,creature,card);
   await Special(card,context,play,enemies);
  }
  public static Task Scry(CardModel card,PlayerChoiceContext context,int amount)=>Scry(card.Owner,context,amount);
@@ -108,7 +108,7 @@ public static class CardEffects
    case "wounds":for(var i=0;i<amount;i++)await CardPileCmd.AddGeneratedCardToCombat(card.CombatState!.CreateCard(ModelDb.Card<MegaCrit.Sts2.Core.Models.Cards.Wound>(),player),PileType.Draw,player,CardPilePosition.Random);break;
    // The native combined command defers Sly autoplay until the exchange draw
    // finishes. Separate Discard/Draw calls let Reflex redraw the discarded fuel.
-   case "refill_hand":var exchanged=hand.Cards.ToArray();await CardCmd.DiscardAndDraw(context,exchanged,exchanged.Length);break;
+   case "refill_hand":var exchanged=hand.Cards.ToArray();await CardCmd.DiscardAndDraw(context,exchanged,exchanged.Length+amount);break;
    case "exhaust_block":
     var exhausted=Math.Min(10,PileType.Exhaust.GetPile(player).Cards.Count);
     // Keep the original single unpowered gain, with the enchantment included in
@@ -124,7 +124,8 @@ public static class CardEffects
     if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} cleansedCharge)cleansedCharge.Charges+=amount;break;
    case "exhume_next_turn":await Apply(context,"prophecy_return",creature,amount,creature,card);break;
    case "exhume_attack":if(await RecoverFromExhaust(player,context,attacksOnly:true))await Apply(context,"vigor",creature,amount,creature,card);break;
-   case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);break;
+   case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.
+    amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);break;
    case "exhaust_mana":
    {
     var prefs = new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 0, amount);
@@ -168,9 +169,10 @@ public static class CardEffects
    case "free_hand":foreach(var held in hand.Cards.Where(c=>!c.EnergyCost.CostsX))held.SetToFreeThisTurn();await Apply(context,"no_draw",creature,1,creature,card);break;
    case "poison_twice":
     foreach(var enemy in enemies.Where(e=>e.IsAlive))
-     for(var dose=0;dose<2&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
+     for(var dose=0;dose<Math.Max(2,card.DesignCard.Hits)&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
     break;
-   case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>(),creature,card);break;
+   // Serpent Oil keeps 0 (double); Venom Reserve adds its multiplier, so 2 triples.
+   case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>()*Math.Max(1,amount),creature,card);break;
    default:throw new InvalidDataException("Unmapped StS2 card effect: "+row.Text("special"));
   }
  }

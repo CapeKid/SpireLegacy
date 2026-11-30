@@ -250,5 +250,9 @@
   {
     "id": "quiver_of_ages",
     "summary": "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn."
+  },
+  {
+    "id": "rune_storm",
+    "summary": "Every 4 cards played in a turn, deal !M! damage to ALL enemies."
   }
 ]

@@ -23,7 +23,7 @@ ALLOWED = {
 NEAR = 1.0
 CLONE = 1.5
 IGNORED = {'id', 'name', 'classId', 'rarity', 'asset', 'art'}
-KIND = {'type', 'power', 'special'}  # a different mechanic, scored as a big difference
+KIND = {'type', 'power', 'special', 'upgradePower'}  # a different mechanic, scored as a big difference
 GOOD = ('block', 'draw', 'energy', 'strength', 'dexterity', 'weak', 'vulnerable', 'poison', 'vigor', 'thorns',
         'plated', 'heal', 'nextEnergy', 'nextDraw', 'nextBlock', 'magic', 'specialAmount', 'upgradeDamage',
         'upgradeBlock', 'upgradeMagic', 'upgradeSpecial', 'aoe', 'retain', 'innate', 'upgradeCost')
@@ -42,8 +42,8 @@ def line(reactions, card, cls):
 
 def distance(a, b, la, lb):
     score = 1 if la != lb else 0
-    for field in a:
-        x, y = a[field], b.get(field)
+    for field in a.keys() | b.keys():
+        x, y = a.get(field), b.get(field)
         if field in IGNORED or x == y: continue
         if field in KIND: score += 3
         elif isinstance(x, bool) or isinstance(y, bool): score += 1

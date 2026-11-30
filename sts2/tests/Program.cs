@@ -179,16 +179,31 @@ foreach (var upgraded in new[] { false, true })
 foreach (var cardId in Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct())
 {
     var normal = new CardDesign(cardId); var upgraded = new CardDesign(cardId, true);
-    Check(normal.Cost != upgraded.Cost || normal.Damage != upgraded.Damage || normal.Block != upgraded.Block || normal.Retain != upgraded.Retain || normal.Innate != upgraded.Innate || normal.Rules() != upgraded.Rules(), cardId + " has an effective upgrade");
+    Check(normal.Cost != upgraded.Cost || normal.Damage != upgraded.Damage || normal.Block != upgraded.Block || normal.Retain != upgraded.Retain || normal.Innate != upgraded.Innate || normal.Exhaust != upgraded.Exhaust || normal.Rules() != upgraded.Rules(), cardId + " has an effective upgrade");
 }
 foreach (var upgraded in new[] { false, true })
 {
     var angel = new CardDesign("knight_guardian_angel", upgraded);
     Check(angel.Cost == (upgraded ? 1 : 2) && angel.Magic == 1, "Guardian Angel upgrades efficiency instead of prevention capacity");
     var mantle = new CardDesign("mage_astral_mantle", upgraded);
-    Check(mantle.Cost == (upgraded ? 0 : 1) && mantle.Magic == 1, "Astral Mantle upgrades setup without doubling permanent Block");
+    Check(mantle.Cost == 1 && mantle.Magic == 1 && mantle.Innate == upgraded, "Astral Mantle upgrades to Innate without doubling permanent Block");
 }
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
+// 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
+foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2) })
+{
+    var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
+    Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
+}
+foreach (var exhaustId in new[] { "knight_double_guard", "knight_merciless" })
+    Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");
+Check(new CardDesign("knight_royal_execution", true).Damage == 22 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
+Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("mage_rune_storm", true).Power == "rune_storm" && new CardDesign("mage_rune_storm", true).Magic == 6
+    && new CardDesign("mage_rune_storm", true).Rules() == "Every 4 cards played in a turn, deal 6 damage to ALL enemies.", "Rune Storm upgrades its trigger to every 4 cards");
+Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");
+Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("ranger_empty_quiver", true).Rules().EndsWith("draw that many cards plus 1.")
+    && new CardDesign("ranger_empty_quiver").Rules().EndsWith("draw that many cards."), "Empty Quiver upgrades to draw one extra card");
+Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "retrieve" or "exhume_next_turn" or "exhume_attack"))
 foreach (var upgraded in new[] { false, true })
@@ -233,7 +248,7 @@ Check(new CardDesign("ranger_rapid_fire").RecoverableFromDiscard,"Discard recove
 foreach (var upgraded in new[] {false,true})
 {
     var secondWind=new CardDesign("knight_second_wind",upgraded);
-    Check(secondWind.Cost==1&&secondWind.SpecialAmount==1,"Second Wind requires only one fuel card");
+    Check(secondWind.Cost==1&&secondWind.Block==9&&secondWind.SpecialAmount==(upgraded?2:1)&&secondWind.Rules().EndsWith(upgraded?"Exhaust up to 2 cards from your hand.":"Exhaust 1 card(s) from your hand."),"Second Wind needs one fuel card; its upgrade may exhaust up to two");
     var familiar=new CardDesign("mage_rune_familiar",upgraded);
     Check(familiar.Cost==1&&familiar.Magic==(upgraded?2:1),"Rune Familiar upgrade improves payoff rather than repairing cost");
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
@@ -409,8 +424,8 @@ foreach(var upgraded in new[]{false,true}){
         pocket.Row.Text("special")=="discount_choice"&&pocket.SpecialAmount==(upgraded?2:1),
         "Pocket Arsenal draws then discounts chosen cards");
     var fletching=new CardDesign("ranger_razor_fletching",upgraded);
-    Check(fletching.Cost==1&&fletching.Damage==(upgraded?3:2)&&fletching.Row.Number("hits")==2&&
-        fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),
+    Check(fletching.Cost==1&&fletching.Damage==2&&fletching.Hits==(upgraded?3:2)&&
+        fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==2,
         "Razor Fletching trims damage and preserves Poison per hit");
 }
 foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto"))){
@@ -435,8 +450,8 @@ foreach(var up in new[]{false,true}) {
 foreach(var up in new[]{false,true}) {
     var dose=new CardDesign("ranger_double_dose",up);var reserve=new CardDesign("ranger_venom_reserve",up);
     Check(dose.Cost==1&&!dose.Row.Flag("exhaust")&&!dose.Row.Flag("retain"),"Double Dose is a paid repeatable poison starter");
-    Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==(up?4:3)&&dose.Rules()==$"Apply {(up?4:3)} Poison twice.","Double Dose has two fixed doses and an amount upgrade");
-    Check(reserve.Row.Text("special")=="double_poison"&&reserve.Row.Flag("retain")&&reserve.Row.Flag("exhaust")&&reserve.Cost==(up?0:1),"Venom Reserve remains the retained one-use multiplier");
+    Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==3&&dose.Rules()==(up?"Apply 3 Poison three times.":"Apply 3 Poison twice."),"Double Dose upgrades from two doses to three");
+    Check(reserve.Row.Text("special")=="double_poison"&&reserve.Row.Flag("retain")&&reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Rules()==(up?"Triple Poison on the target.":"Double Poison on the target."),"Venom Reserve remains the retained one-use multiplier and triples when upgraded");
 }
 PersistenceChecks.Run(Check,directory);
 Console.WriteLine(JsonSerializer.Serialize(new { result = "passed", assertions = count, cards = Design.Rows("cards").Count, inheritedTraits = traitIds.Length, familyFixture = directory }));

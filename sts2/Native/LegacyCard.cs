@@ -113,7 +113,7 @@ public abstract class LegacyCard : CustomCardModel
                 // multi-hit command, rather than being consumed by its first hit.
                 // Arrow Cascade makes one separate hit per OTHER Attack counted this turn.
                 var hits = Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
-                    : Row.Number("hits") + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+                    : design.Hits + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
                 if (hits > 0) {
                 var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCardCompatibility(this, play);
                 var victim = play.Target; var victimAlive = victim?.IsAlive == true;
@@ -146,6 +146,7 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Flag("upgradeCost")) EnergyCost.UpgradeBy(-1);
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);
         if (!Row.Flag("innate") && DesignCard.Innate) AddKeyword(CardKeyword.Innate);
+        if (Row.Flag("exhaust") && !DesignCard.Exhaust) RemoveKeyword(CardKeyword.Exhaust);
     }
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {

@@ -36,6 +36,10 @@ for cls in read('classes'):
         for key,label in [('retain','Retain'),('ethereal','Ethereal'),('innate','Innate'),('exhaust','Exhaust')]:
             if row[key]:effects.append(label)
         if row.get('upgradeInnate'):effects.append('Upgrade: Innate')
+        if row.get('upgradeHits'):effects.append('Upgrade: +'+str(row['upgradeHits'])+' hit(s)')
+        if row.get('upgradeRetain'):effects.append('Upgrade: Retain')
+        if row.get('upgradeNoExhaust'):effects.append('Upgrade: no longer Exhausts')
+        if row.get('upgradePower') in powers:effects.append('Upgrade: '+powers[row['upgradePower']].replace('!M!',str(row['magic']+row.get('upgradeMagic',0))))
         lines.append('| '+row['name']+' | '+row['rarity'].title()+' | '+row['type'].title()+' | '+str(row['cost'])+' | '+'; '.join(effects)+' |')
     lines.append('')
 (ROOT/'docs/card-catalogue.md').write_text('\n'.join(lines).rstrip()+'\n',encoding='utf-8')

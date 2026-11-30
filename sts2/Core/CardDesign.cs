@@ -11,6 +11,9 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public int Cost => Row.Number("cost") - (upgraded && Row.Flag("upgradeCost") ? 1 : 0);
     public bool Retain => Row.Flag("retain") || (upgraded && Row.Json.TryGetProperty("upgradeRetain", out var retain) && retain.GetBoolean());
     public bool Innate => Row.Flag("innate") || (upgraded && Row.Json.TryGetProperty("upgradeInnate", out var innate) && innate.GetBoolean());
+    public bool Exhaust => Row.Flag("exhaust") && !(upgraded && Row.Json.TryGetProperty("upgradeNoExhaust", out var keep) && keep.GetBoolean());
+    public int Hits => Row.Number("hits") + (upgraded && Row.Json.TryGetProperty("upgradeHits", out var extra) ? extra.GetInt32() : 0);
+    public string Power => upgraded && Row.Json.TryGetProperty("upgradePower", out var power) ? power.GetString()! : Row.Text("power");
     // Shared family cards may carry one extra line per class; only the owner's line applies in combat.
     public Design.Row? Reaction => Design.Rows("class_reactions").FirstOrDefault(r => r.Text("id") == id);
     public int ReactionAmount(string classId) => Reaction is {} reaction ? reaction.Number(classId + "Amount") + (upgraded ? reaction.Number(classId + "Upgrade") : 0) : 0;
@@ -31,6 +34,13 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
             increment = statUpgrade.GetInt32();
         return Row.Number(key) + (key == "draw" ? Gene(key) : 0) + (upgraded && key != "hpLoss" && Row.Number(key) > 0 ? increment : 0);
     }
+    // Upgrades that change how a special reads use a separate summary row.
+    private string SpecialTextKey => (Row.Text("special"), SpecialAmount) switch {
+        ("double_poison", >= 2) => "triple_poison",
+        ("poison_twice", _) when Hits >= 3 => "poison_thrice",
+        ("exhaust_one", > 1) => "exhaust_up_to",
+        ("refill_hand", > 0) => "refill_hand_plus",
+        _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
     public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null)
     {
@@ -38,7 +48,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
         var lines = new List<string>();
         var all = Row.Flag("aoe");
-        var hits = Row.Number("hits");
+        var hits = Hits;
         if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, hits > 1) switch
         {
             (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hits} times."),
@@ -60,11 +70,12 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         }
         if (Gene("heal") > 0) lines.Add(Format($"Heal {Gene("heal")} HP."));
         if (Mercy) lines.Add(Format($"Apply {MercyPoison} Poison. This inherited starter is a Skill."));
-        if (Row.Text("power") == "reservoir") lines.Add(Format($"Each Arcane Charge adds {Magic} extra damage to every hit of your next Attack."));
-        else if (Row.Text("power") == "quiver") lines.Add(Format($"Hunter Rhythm draws {Magic} additional card(s)."));
-        else if (Row.Text("power") == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
-        else if (Row.Text("power") != "none") lines.Add(Text(Design.Get("power_effects", Row.Text("power")).Text("summary")).Replace("!M!", Magic.ToString()));
-        if (Row.Text("special") is not ("none" or "scry")) lines.Add(Text(Design.Get("special_effects", Row.Text("special")).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()));
+        var powerKey = Power;
+        if (powerKey == "reservoir") lines.Add(Format($"Each Arcane Charge adds {Magic} extra damage to every hit of your next Attack."));
+        else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {Magic} additional card(s)."));
+        else if (powerKey == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
+        else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", Magic.ToString()));
+        if (Row.Text("special") is not ("none" or "scry")) lines.Add(Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()));
         // Unowned (Compendium) cards list every class line; an heir's copy shows only its own.
         if (Reaction is {} reaction)
             foreach (var cls in classId is null ? new[] { "knight", "mage", "ranger" } : [classId])
