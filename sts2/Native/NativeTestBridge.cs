@@ -175,6 +175,14 @@ public static class NativeTestBridge
                 case "inspect":
                     result = new { userData = OS.GetUserDataDir(), character = ModelDb.Character<HeirCharacter>().Id.ToString(), cards = Design.Rows("cards").Select(r => NativeCards.Get(r.Text("id")).Id.ToString()).ToArray(), pools = new[] { ModelDb.CardPool<KnightCardPool>().AllCards.Count(), ModelDb.CardPool<MageCardPool>().AllCards.Count(), ModelDb.CardPool<RangerCardPool>().AllCards.Count() }, labels = Descendants(Tree.Root).OfType<Label>().Where(n=>n.IsVisibleInTree()).Select(n=>n.Text).ToArray() };
                     break;
+                case "ancient-catalog":
+                    // Diagnostic: every Ancient card (native and Heir) with base and upgraded rules text.
+                    result = ModelDb.AllCards.Where(c => c.Rarity == CardRarity.Ancient).Select(c => {
+                        var up = c.ToMutable(); if (up.IsUpgradable) CardCmd.Upgrade(up);
+                        return new { id = c.Id.ToString(), title = c.Title, type = c.Type.ToString(), pool = c.Pool?.Id.ToString(), cost = c.EnergyCost.Canonical, upCost = up.EnergyCost.GetWithModifiers(CostModifiers.All),
+                            transcendence = MegaCrit.Sts2.Core.Models.Relics.ArchaicTooth.TranscendenceCards.Contains(c),
+                            rules = c.GetDescriptionForPile(PileType.None), upgraded = up.GetDescriptionForPile(PileType.None), keywords = c.Keywords.Select(k => k.ToString()).ToArray() };
+                    }).ToArray(); break;
                 case "localization":
                     var locale = MegaCrit.Sts2.Core.Localization.LocManager.Instance;
                     if (request.TryGetProperty("language", out var language))
