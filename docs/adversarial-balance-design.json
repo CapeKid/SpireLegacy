@@ -1,13 +1,13 @@
 {
   "issue": 60,
-  "sourceSha": "545f61b1befa834ecc17ddc74c956b4e2a962a20",
-  "cards": 360,
-  "forms": 720,
-  "activeRegistered": 196,
+  "sourceSha": "18a424e588960494e263f6f86457a2cd669b904d",
+  "cards": 371,
+  "forms": 742,
+  "activeRegistered": 197,
   "freeReusableLiteralDraw": [
     {
       "id": "mage_cold_read",
-      "active": true,
+      "active": false,
       "upgraded": false,
       "draw": 1,
       "discard": 1,
@@ -15,7 +15,7 @@
     },
     {
       "id": "mage_cold_read",
-      "active": true,
+      "active": false,
       "upgraded": true,
       "draw": 2,
       "discard": 2,
@@ -35,6 +35,22 @@
       "upgraded": true,
       "draw": 2,
       "discard": 2,
+      "hpCost": 0
+    },
+    {
+      "id": "family_motto",
+      "active": true,
+      "upgraded": false,
+      "draw": 1,
+      "discard": 0,
+      "hpCost": 0
+    },
+    {
+      "id": "family_motto",
+      "active": true,
+      "upgraded": true,
+      "draw": 1,
+      "discard": 0,
       "hpCost": 0
     }
   ],
@@ -48,11 +64,11 @@
     "garden": 175
   },
   "sheetHashes": {
-    "cards": "c1e3cc91cdbb24f04635ded45e7977751d422d4377bcd5982862fb5d57199bfc",
+    "cards": "9a5e40bda2749cf52b16b6deacb72e5dfe7a8cc85a1ecacefd1ec55106ee0b00",
     "card_builds": "6734ecb9d3ee574b6d06064b721ae427e8b9dcf9e0392828e4cef6343510dbdf",
-    "balance_changes": "675ecd830634203ee28a81a46e937ab282d9773917a9c643d07b483d7bcc2f46",
+    "balance_changes": "15932a866430e25af2461f71ee9a5d62485ac8f10073a8d9c97b3344e884c413",
     "class_mechanics": "2ea281cd6a07cfe7d60591ed3fe58272fe020391a9ab4851b42fc153b53a674c",
-    "traits": "87a99a75f75183456737bdf24a112cd8ed441142d900522c9b6f3861a67ee2db",
+    "traits": "d7bdb6f568636a0d4ca81940771243b21cf4cd0906f3a0a113d29a985b311044",
     "manor": "94605cc74bc8da922b34fe900fcf821dea2fa356ab19763d01e77a323f30ead0",
     "systems": "0ba1bec0b9efc77cda477511d2c5099522cdf67e00ff1cb25354072a13da7aa6"
   },
@@ -64,8 +80,8 @@
   "riskForms": [
     {"id": "knight_recover_arms", "active": false, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "knight_recover_arms", "active": false, "upgraded": true, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
-    {"id": "knight_arms_vault", "active": true, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
-    {"id": "knight_arms_vault", "active": true, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
+    {"id": "knight_arms_vault", "active": false, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
+    {"id": "knight_arms_vault", "active": false, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
     {"id": "mage_rekindle", "active": false, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
     {"id": "mage_rekindle", "active": false, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "exhume"},
     {"id": "mage_memory_prism", "active": true, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
@@ -74,8 +90,8 @@
     {"id": "mage_enchanted_ink", "active": true, "upgraded": true, "cost": 0, "exhaust": true, "power": "none", "special": "discount_hand"},
     {"id": "mage_spell_threads", "active": true, "upgraded": false, "cost": 2, "exhaust": false, "power": "thousand_cuts", "special": "none"},
     {"id": "mage_spell_threads", "active": true, "upgraded": true, "cost": 2, "exhaust": false, "power": "thousand_cuts", "special": "none"},
-    {"id": "mage_secret_thesis", "active": true, "upgraded": false, "cost": 2, "exhaust": false, "power": "dark_embrace", "special": "none"},
-    {"id": "mage_secret_thesis", "active": true, "upgraded": true, "cost": 1, "exhaust": false, "power": "dark_embrace", "special": "none"},
+    {"id": "mage_secret_thesis", "active": false, "upgraded": false, "cost": 2, "exhaust": false, "power": "dark_embrace", "special": "none"},
+    {"id": "mage_secret_thesis", "active": false, "upgraded": true, "cost": 1, "exhaust": false, "power": "dark_embrace", "special": "none"},
     {"id": "mage_hourglass", "active": true, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "discount_card"},
     {"id": "mage_hourglass", "active": true, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "discount_card"},
     {"id": "ranger_hooked_arrow", "active": true, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
@@ -84,8 +100,8 @@
     {"id": "ranger_reclaim_arrows", "active": false, "upgraded": true, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "ranger_pocket_arsenal", "active": true, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "discount_choice"},
     {"id": "ranger_pocket_arsenal", "active": true, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "discount_choice"},
-    {"id": "ranger_master_plan", "active": true, "upgraded": false, "cost": 3, "exhaust": true, "power": "none", "special": "free_hand"},
-    {"id": "ranger_master_plan", "active": true, "upgraded": true, "cost": 2, "exhaust": true, "power": "none", "special": "free_hand"},
+    {"id": "ranger_master_plan", "active": false, "upgraded": false, "cost": 3, "exhaust": true, "power": "none", "special": "free_hand"},
+    {"id": "ranger_master_plan", "active": false, "upgraded": true, "cost": 2, "exhaust": true, "power": "none", "special": "free_hand"},
     {"id": "knight_guard_rotation", "active": false, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "knight_guard_rotation", "active": false, "upgraded": true, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "knight_scar_tissue", "active": true, "upgraded": false, "cost": 1, "exhaust": false, "power": "evolve", "special": "none"},
