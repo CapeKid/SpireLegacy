@@ -30,7 +30,8 @@ public static class CardFlushOracle
     public static object NextCombat(RunState run,string key)
     {
         var player=run.Players.Single();var cards=CardPile.GetCards(player,PileType.Draw,PileType.Hand,PileType.Discard,PileType.Exhaust).OfType<LegacyCard>().Where(c=>c.Key==key).ToArray();
-        if(cards.Length!=1||cards[0].RetainedGrowth!=0||cards[0].DynamicVars.Damage.BaseValue!=cards[0].DesignCard.Damage||cards[0].DynamicVars.Block.BaseValue!=cards[0].DesignCard.Block)throw new InvalidDataException("Combat-only growth survived the next native combat: "+key);
+        // Starter cards such as Family Motto also sit in the deck; every copy must be reset.
+        if(cards.Length==0||cards.Any(c=>c.RetainedGrowth!=0||c.DynamicVars.Damage.BaseValue!=c.DesignCard.Damage||c.DynamicVars.Block.BaseValue!=c.DesignCard.Block))throw new InvalidDataException("Combat-only growth survived the next native combat: "+key);
         return new {key,reset=true};
     }
 }
