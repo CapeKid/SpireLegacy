@@ -191,7 +191,8 @@ foreach (var upgraded in new[] { false, true })
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
 foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2),
-    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4), ("double", 2) })
+    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4), ("double", 2),
+    ("knight_meteor_hammer", 3), ("mage_starfall", 3) })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
     Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
@@ -207,8 +208,9 @@ Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("
 foreach (var (perSkillId, perSkill) in new[] { ("mage_venom_rune", 2), ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
         && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Skill effect, not its base damage");
+Check(new CardDesign("knight_unbroken_wall", true).Block == 26 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
 Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
-foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch" })
+foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch", "ranger_forest_oracle", "ranger_venom_eclipse" })
     Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate && new CardDesign(innateId, true).Magic == new CardDesign(innateId).Magic, innateId + " upgrades to Innate");
 Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.

@@ -1,6 +1,6 @@
 {
   "issue": 60,
-  "sourceSha": "78d31e5c454aac667a099e2d4c1196a3d9137471",
+  "sourceSha": "dacd88b0e65b1c15b5be231816305b205f17592a",
   "cards": 377,
   "forms": 754,
   "activeRegistered": 197,
@@ -64,9 +64,9 @@
     "garden": 175
   },
   "sheetHashes": {
-    "cards": "c06286dccb15dc0acbdd38b2d9781b3a76bb4b9642af53acae0386b1a9d92f1a",
+    "cards": "8c02c40893b21660ae65b5c17831d002e468ed8bbe949055fb0ffc8de0a247cb",
     "card_builds": "6734ecb9d3ee574b6d06064b721ae427e8b9dcf9e0392828e4cef6343510dbdf",
-    "balance_changes": "93022380193d098355ddc8514556725d7c887244de15c229f7448642fdf943b4",
+    "balance_changes": "eef203a767ce9adabfee0ad14376a325afc91c8b8e6432b16b62f36bdad6026e",
     "class_mechanics": "f26d39ad34f4d26cfdc720739ed4a6e761f04769bde1fb51ea5a8e75a033b493",
     "traits": "d7bdb6f568636a0d4ca81940771243b21cf4cd0906f3a0a113d29a985b311044",
     "manor": "94605cc74bc8da922b34fe900fcf821dea2fa356ab19763d01e77a323f30ead0",

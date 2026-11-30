@@ -45,8 +45,8 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever an enemy attacks you, deal 2 damage to it. |
 | Veteran Training | Rare | Power | 1 | Class unique; At the start of your turn, lose 1 HP and draw 1 card(s). |
 | Royal Execution | Rare | Attack | 3 | Class unique; 20 damage; Deal 2 times damage if the target is at or below half HP.; Upgrade: Retain |
-| Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak |
-| Unbroken Wall | Rare | Skill | 2 | Class unique; 24 Block; Exhaust |
+| Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak; Upgrade: +1 hit(s) |
+| Unbroken Wall | Rare | Skill | 2 | Class unique; 24 Block; Exhaust; Upgrade: Retain |
 | Guardian Angel | Rare | Skill | 2 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
 | Battlefield Recovery | Rare | Skill | 1 | Class unique; 2 draw; 4 healing; Exhaust |
 | Living Fortress | Rare | Power | 3 | Class unique; Your Block is not removed at the start of your turn. |
@@ -146,7 +146,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Spell Threads | Rare | Power | 2 | Class unique; Whenever you play a card, deal 1 damage to ALL enemies. |
 | Toxic Theory | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, gain 1 Arcane Charge(s). |
 | Celestial Spear | Rare | Attack | 3 | Class unique; 26 damage; If this Attack consumes 2 or more Arcane Charges, deal 8 additional damage. |
-| Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Attack consumes 2 or more Arcane Charges, deal 3 additional damage. |
+| Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Attack consumes 2 or more Arcane Charges, deal 3 additional damage.; Upgrade: +1 hit(s) |
 | Soulfire | Rare | Attack | 2 | Class unique; 13 damage; 3 Poison; If you start this Attack with 2 or more Arcane Charges and Arcane Flow ready, apply that Poison again. |
 | Perfect Ward | Rare | Skill | 2 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust |
 | Mana Fountain | Rare | Skill | 1 | Class unique; At the start of each of your next 3 turns, gain 1 Energy.; Exhaust |
@@ -267,11 +267,11 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Empty Quiver | Rare | Skill | 1 | Class unique; 4 Block; Discard your hand, then draw that many cards. |
 | Ghost Luggage | Rare | Power | 2 | Class unique; At the start of your turn, choose an Attack you discarded during your previous turn. Return it to your hand. It costs 1 less this turn. |
 | Falcon Courier | Rare | Attack | 2 | Class unique; 10 damage; When discarded during your turn, Exhaust this card and gain 3 Energy.; Exhaust |
-| Venom Eclipse | Rare | Skill | 2 | Class unique; 7 Poison to all enemies; Exhaust |
+| Venom Eclipse | Rare | Skill | 2 | Class unique; 7 Poison to all enemies; Exhaust; Upgrade: Innate |
 | Long Vigil | Rare | Attack | 2 | Class unique; 15 damage; Whenever this is Retained, gain 6 damage this combat.; Retain |
 | Arrow Cascade | Rare | Attack | 2 | Class unique; Deal 4 damage to ALL enemies once for each OTHER Attack played this turn.; Exhaust |
 | Hunt Without End | Rare | Power | 2 | Class unique; At the start of your turn, gain 2 Vigor for each Attack you played last turn, counting up to 3 Attacks. |
-| Forest Oracle | Rare | Power | 2 | Class unique; Whenever you Scry, gain 4 Block. |
+| Forest Oracle | Rare | Power | 2 | Class unique; Whenever you Scry, gain 4 Block.; Upgrade: Innate |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack for Hunter Rhythm.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Ranger: Deal 4 additional damage if this is your third or later Attack this turn. |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Ranger: Counts as 2 Attacks for Hunter Rhythm. |
