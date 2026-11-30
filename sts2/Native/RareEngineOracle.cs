@@ -82,7 +82,7 @@ public static partial class PowerAuditOracle
                 }
                 Require(power.EchoTriggered&&power.SkillsThisTurn==3&&owner.GetPower<P_thesis_ready>()?.Amount==power.Amount,"Thesis third-Skill readiness/stack differs.");Codec();
                 RequireCountdown(power,0);
-                if(mode=="woven")Require(owner.Block==15+(up?4:3),"Woven Incantation defense changed.");
+                if(mode=="woven")Require(owner.Block==15+(up?7:5),$"Woven Incantation defense changed: {owner.Block}.");
                 if(mode=="expire"){
                     await BalanceOracle.End(player,true);Require(owner.GetPower<P_thesis_ready>()==null&&!power.EchoTriggered&&power.SkillsThisTurn==0,"Unspent replay did not expire/reset.");
                     await PlayerCmd.GainEnergy(30,player);await Skill();await Skill();await Skill();
@@ -90,9 +90,11 @@ public static partial class PowerAuditOracle
                 await ClearDamageModifiers();
                 if(mode=="double-tap")await Apply(player,"double_tap",1);
                 var attack=await Add(player,ModelDb.Card<TwinStrike>());var beforeAttacks=cls.AttacksThisTurn;var beforeHand=hand.Cards.Count;var hp=enemies[0].CurrentHp;
+                // Arcane Flow draws the stored charges once (uncapped since 1.0.82; only Energy-paid Skills charge).
+                var flowDraw=cls.ArcaneDrawUsed?0:Math.Min(cls.Charges,Math.Min(PileType.Draw.GetPile(player).Cards.Count+PileType.Discard.GetPile(player).Cards.Count,CardPile.MaxCardsInHand-beforeHand+1));
                 var plays=1+power.Amount+(mode=="double-tap"?1:0);await Play(attack,enemies[0]);
                 Require(hp-enemies[0].CurrentHp==attack.DynamicVars.Damage.BaseValue*2*plays&&cls.AttacksThisTurn-beforeAttacks==plays,"Thesis replay must cover the complete multi-hit Attack.");
-                Require(hand.Cards.Count-beforeHand+1==2&&owner.GetPower<P_thesis_ready>()==null,"Thesis duplicated Arcane Flow or failed to consume readiness.");
+                Require(hand.Cards.Count-beforeHand+1==flowDraw&&owner.GetPower<P_thesis_ready>()==null,$"Thesis duplicated Arcane Flow or failed to consume readiness: drew {hand.Cards.Count-beforeHand+1}, expected {flowDraw}.");
                 RequireCountdown(power,0);
                 for(var i=0;i<3;i++)await Skill();Require(owner.GetPower<P_thesis_ready>()==null,"Thesis retriggered in same turn.");
                 beforeAttacks=cls.AttacksThisTurn;await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);Require(cls.AttacksThisTurn==beforeAttacks+1,"Later Attack received another replay.");
@@ -102,7 +104,7 @@ public static partial class PowerAuditOracle
                     RequireCountdown(power,3);
                     await Skill();await Skill();await Skill();Require(owner.GetPower<P_thesis_ready>()?.Amount==power.Amount,"Thesis could not ready next turn.");
                 }
-                return new{key,up,mode,attackPlays=plays,hits=2*plays,oncePerTurn=true,flowDraw=2,saveRoundTrip=true};
+                return new{key,up,mode,attackPlays=plays,hits=2*plays,oncePerTurn=true,flowDraw,saveRoundTrip=true};
             }
             if(key=="ranger_hunt_without_end"){
                 Require(owner.GetPowerAmount<VigorPower>()==0,"Hunt must not grant initial Vigor.");

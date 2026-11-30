@@ -8,7 +8,7 @@ def send(command, **args):
     assert response['ok'],response
     return response['result']
 parity=send('pool-parity')
-expected=(20,38,27) if 'beta' in profile.name else (20,36,26)
+expected=(20,38,27)
 assert len(parity['heirs'])==3
 for pool in parity['heirs']:
     assert tuple(pool[r] for r in ['common','uncommon','rare'])==expected,pool

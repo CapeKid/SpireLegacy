@@ -44,10 +44,11 @@ for upgrade in (False, True):
         result = play('mage_transmutation', upgrade, limit, mode)
         assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (cost,exhausted-cost,0 if mode=='empty' else 3-exhausted,'Exhaust'),result
         assert result['conserved'] and result['saveRoundTrip'],result
-        assert charges() == (2 if exhausted else 1),result
+        # Only Energy-paid Skills charge, so the free Transmutation+ adds none itself.
+        assert charges() == (1 if exhausted else 0) + (1 if cost else 0),result
     result = play('meditate', upgrade)
-    amount = 2 if upgrade else 1
-    assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (0,amount,3+amount,'Exhaust'),result
+    energy, draw = (2, 3) if upgrade else (1, 2)
+    assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (0,energy,3+draw,'Exhaust'),result
     print(f'Transmutation zero, one, two and no available fuel, plus Meditate, verified. Upgrade={upgrade}', flush=True)
 send('abandon')
 send('start', **{'class':'mage','traits':['cantattack'],'quick':False,'manorTier':0,'seed':'PACIFIST146-CALIBRATION','ascension':5})

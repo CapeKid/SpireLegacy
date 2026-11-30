@@ -29,16 +29,15 @@ def amount(enemy, power):
 # Cost, Weak, Vulnerable, Block, total damage per target, hits all enemies.
 cards = {
     'ranger_tripwire': (1, (1, 1), (0, 0), (4, 7), (0, 0), False),
-    'mage_chilling_words': (1, (1, 2), (0, 0), (3, 5), (0, 0), False),
+    'mage_chilling_words': (1, (1, 2), (0, 0), (2, 4), (0, 0), False),
     'mage_frost_ring': (1, (1, 1), (0, 0), (0, 0), (3, 6), True),
-    'knight_merciless': (1, (2, 2), (2, 2), (0, 0), (6, 9), False),
-    'mage_hex_rain': (2, (2, 2), (0, 0), (0, 0), (4, 7), True),
-    'knight_pommel_knock': (1, (1, 2), (0, 0), (0, 0), (4, 6), False),
+    'knight_merciless': (1, (2, 2), (2, 2), (0, 0), (6, 6), False),
+    'mage_hex_rain': (2, (2, 2), (1, 1), (0, 0), (5, 8), True),
+    'knight_pommel_knock': (1, (0, 0), (0, 0), (0, 0), (9, 12), False),
     'frost': (1, (2, 3), (0, 0), (0, 0), (6, 8), False),
-    'knight_meteor_hammer': (2, (1, 1), (0, 0), (0, 0), (15, 18), False),
+    'knight_meteor_hammer': (2, (1, 1), (0, 0), (0, 0), (15, 20), False),
+    'mage_frozen_spear': (2, (2, 2), (1, 1), (0, 0), (10, 14), False),
 }
-if 'beta' in profile.name:
-    cards['mage_frozen_spear'] = (2, (2, 2), (1, 1), (0, 0), (10, 14), False)
 send('trait-speed', value=8)
 send('start', **{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'SPIRELEGACY-CARDS-52'})
 state = wait_for_play()

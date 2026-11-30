@@ -582,8 +582,7 @@ public static partial class PowerAuditOracle
         if(!empty)await PowerCmd.Apply<WellLaidPlansPower>(Context,player.Creature,1,player.Creature,null);
         var originals=new List<CardModel>();if(!empty)for(var i=0;i<5;i++)originals.Add(await Add(player,ModelDb.Card<DefendIronclad>()));
         var flush=Hook.ShouldFlush(player.Creature.CombatState!,player);var selector=new RetainSelector{Preferred=originals.ToHashSet()};
-        var method=AccessTools.Method(typeof(CardSelectCmd),"UseSelector",[typeof(ICardSelector),typeof(bool)])??AccessTools.Method(typeof(CardSelectCmd),"UseSelector",[typeof(ICardSelector)]);
-        using((IDisposable)method.Invoke(null,method.GetParameters().Length==2?[selector,false]:[selector])!) {
+        using(NativeTestBridge.UseTestSelector(selector)) {
             await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
             var first=originals.Count(c=>c.Pile?.Type==PileType.Hand);
             Require(first==(empty?0:flush?2:5),"Native/custom retention interaction differs.");

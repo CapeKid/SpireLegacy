@@ -28,7 +28,7 @@ def amount(enemy, power):
 
 send('trait-speed', value=8)
 icons = send('power-icons')
-assert len(icons)==52 and len({icon['key'] for icon in icons})==52,icons
+assert len(icons)>=54 and len({icon['key'] for icon in icons})==len(icons),icons
 perch = next(icon for icon in icons if icon['key']=='retained_attack_energy')
 assert perch['packedWidth']>0 and perch['bigWidth']>0,perch
 for upgraded in (False, True):

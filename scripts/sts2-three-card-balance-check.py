@@ -44,7 +44,7 @@ for upgraded in (False, True):
 
     oil = send('card-resolution', card='ranger_serpent_oil', upgrade=upgraded, mode='normal')
     assert oil['cost'] == 2 and oil['pile'] == 'Exhaust', oil
-    initial = 5 if upgraded else 4
+    initial = 5  # upgrade adds Retain, not poison
     enemies = send('state')['enemies']
     assert [amount(enemy, 'poison_power') for enemy in enemies] == [2 * initial] + [0] * (len(enemies) - 1), enemies
     enemies = send('play', card='ranger_serpent_oil', upgrade=upgraded)['enemies']
@@ -53,7 +53,7 @@ for upgraded in (False, True):
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
     melee = send('card-resolution', card='knight_grand_melee', upgrade=upgraded, mode='normal')
     assert melee['cost'] == 3 and melee['pile'] == 'Discard', melee
-    assert len(melee['damage']) >= 2 and all(damage == (20 if upgraded else 15) for damage in melee['damage']), melee
+    assert len(melee['damage']) >= 2 and all(damage == (18 if upgraded else 15) for damage in melee['damage']), melee
     send('play', card='knight_guard', upgrade=False)
     primed = send('card-resolution', card='knight_grand_melee', upgrade=upgraded, mode='normal')
     assert len(primed['damage']) >= 2 and all(damage == (30 if upgraded else 25) for damage in primed['damage']), primed

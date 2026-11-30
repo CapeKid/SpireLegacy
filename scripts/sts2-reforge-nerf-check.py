@@ -17,7 +17,7 @@ else:
     raise TimeoutError('Run did not reach Play')
 for upgraded in [False, True]:
     result=send('card-resolution',card='knight_reforge',upgrade=upgraded,mode='normal')
-    assert (result['cost'],result['blockDelta'],result['hand'],result['pile'])==(1,4 if upgraded else 2,3,'Discard'),result
+    assert (result['cost'],result['blockDelta'],result['hand'],result['pile'])==(1,5 if upgraded else 3,3,'Discard'),result
     assert result['saveRoundTrip'] and result['conserved'],result
     print(json.dumps(result),flush=True)
 send('abandon')

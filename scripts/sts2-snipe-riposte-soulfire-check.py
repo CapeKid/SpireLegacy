@@ -55,15 +55,15 @@ for upgraded in (False, True):
     start('mage')
     poison = 4 if upgraded else 3
     check_soulfire(upgraded, poison, 0)
-    send('play', card='mage_guard', upgrade=False)
+    send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
     check_soulfire(upgraded, poison, 1)
     send('enter', room='Monster')
     wait_for_play()
     for _ in range(2):
-        send('play', card='mage_guard', upgrade=False)
+        send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
     check_soulfire(upgraded, 2 * poison, 2)
     for _ in range(2):
-        send('play', card='mage_guard', upgrade=False)
+        send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
     check_soulfire(upgraded, poison, 0)
     print(f'Soulfire base, one charge, full Arcane Flow and spent Arcane Flow verified, upgraded={upgraded}', flush=True)
 
@@ -72,12 +72,13 @@ for upgraded in (False, True):
     start('knight')
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
     result = play('knight_patient_riposte', upgraded)
-    assert result['damage'][0] == (14 if upgraded else 12), result
+    assert result['damage'][0] == (12 if upgraded else 10), result
     retention = send('card-flush', card='knight_patient_riposte', upgrade=upgraded)
-    assert (retention['growth'], retention['deckGrowth'], retention['pile']) == (8 if upgraded else 6, 0, 'Hand'), retention
+    # Retain growth was replaced by guard_bonus; Retaining must no longer grow it.
+    assert (retention['growth'], retention['deckGrowth'], retention['pile']) == (0, 0, 'Hand'), retention
     send('enter', room='Monster')
     wait_for_play()
     assert send('card-flush-next', card='knight_patient_riposte')['reset']
-    print(f'Patient Riposte base damage, Retain growth, and next-combat reset verified, upgraded={upgraded}', flush=True)
+    print(f'Patient Riposte base damage, no Retain growth, and next-combat reset verified, upgraded={upgraded}', flush=True)
 
 send('abandon')

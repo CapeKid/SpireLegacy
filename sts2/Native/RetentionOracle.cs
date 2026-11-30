@@ -160,8 +160,7 @@ public static class RetentionOracle
             while((player.PlayerCombatState.Phase!=PlayerTurnPhase.Play||player.PlayerCombatState.TurnNumber<=turn)&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
             if(player.PlayerCombatState.TurnNumber<=turn||player.PlayerCombatState.Phase!=PlayerTurnPhase.Play)throw new TimeoutException("Retention turn did not finish.");
         }
-        var use=AccessTools.Method(typeof(CardSelectCmd),"UseSelector",[typeof(ICardSelector),typeof(bool)])??AccessTools.Method(typeof(CardSelectCmd),"UseSelector",[typeof(ICardSelector)]);
-        using((IDisposable)use.Invoke(null,use.GetParameters().Length==2?[selector,false]:[selector])!) {
+        using(NativeTestBridge.UseTestSelector(selector)) {
             await EndTurn();
             var first=originals.Count(c=>hand.Cards.Contains(c));
             if(first!=(fullHand?5:amount)||(!fullHand&&(selector.Calls!=1||selector.Maximum!=amount||selector.Minimum!=0)))throw new InvalidDataException("Incorrect bounded retention: "+first);

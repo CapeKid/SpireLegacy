@@ -125,7 +125,11 @@ public static class BalanceOracle
             if(key is "knight_royal_execution" or "mage_celestial_spear" or "ranger_arrow_cascade"){
                 if(supported){
                     if(key=="knight_royal_execution")targets[0].SetCurrentHpInternal(5000);
-                    else for(var i=0;i<2;i++)await Play(await Add(player,key=="mage_celestial_spear"?"mage_warding_verse":"ranger_quick_nock"));
+                    // Mage setup uses paid Skills (only Energy-paid Skills grant Arcane Charge); top up so the 3-cost Spear stays playable.
+                    else{
+                        if(key=="mage_celestial_spear")await PlayerCmd.GainEnergy(2,player);
+                        for(var i=0;i<2;i++)await Play(await Add(player,key=="mage_celestial_spear"?"mage_guard":"ranger_quick_nock"));
+                    }
                 }
                 var precedingAttacks=player.Creature.GetPower<P_class>()?.AttacksThisTurn??0;
                 var charges=player.Creature.GetPower<P_class>()?.Charges??0;
