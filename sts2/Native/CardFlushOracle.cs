@@ -14,10 +14,10 @@ public static class CardFlushOracle
         var original=(LegacyCard)run.CreateCard(NativeCards.Get(key),player);if(upgraded)CardCmd.Upgrade(original);
         await CardPileCmd.Add(original,PileType.Deck,skipVisuals:true);
         var card=(LegacyCard)combat.CloneCard(original);await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
-        var row=Design.Get("cards",key);var turns=row.Flag("retain")&&!row.Flag("ethereal")?2:1;
+        var row=Design.Get("cards",key);var retain=card.DesignCard.Retain;var turns=retain&&!row.Flag("ethereal")?2:1;
         for(var i=1;i<=turns;i++) {
             await BalanceOracle.End(player,true);
-            var expected=row.Flag("ethereal")?PileType.Exhaust:row.Flag("retain")?PileType.Hand:PileType.Discard;
+            var expected=row.Flag("ethereal")?PileType.Exhaust:retain?PileType.Hand:PileType.Discard;
             if(card.Pile?.Type!=expected)throw new InvalidDataException("Flush result differs: "+key);
             var growth=row.Text("special") is "retain_damage" or "retain_block"?i*card.DesignCard.SpecialAmount:0;
             if(card.RetainedGrowth!=growth||original.RetainedGrowth!=0)throw new InvalidDataException("Retention growth leaked to the deck: "+key);

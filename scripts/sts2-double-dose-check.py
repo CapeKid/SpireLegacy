@@ -20,7 +20,7 @@ for _ in range(150):
     time.sleep(.1)
 else:raise TimeoutError('combat')
 for upgraded in [False,True]:
-    amount=8 if upgraded else 6
+    amount=9 if upgraded else 6
     for mode in ['normal','save-copy','replay','invalid']:
         result=send('card-resolution',card='ranger_double_dose',upgrade=upgraded,mode=mode)
         if mode=='invalid':
@@ -34,6 +34,6 @@ for upgraded in [False,True]:
     send('card-resolution',card='ranger_poison_tip',upgrade=False,mode='normal')
     assert poison(send('state'))==4
     assert poison(send('play',card='ranger_double_dose',upgrade=upgraded))==4+amount
-    assert poison(send('play',card='ranger_venom_reserve',upgrade=upgraded))==(4+amount)*2
+    assert poison(send('play',card='ranger_venom_reserve',upgrade=upgraded))==(4+amount)*(3 if upgraded else 2)
 send('abandon')
 print('Double Dose base/upgraded: paid resolution, discard, save-copy, replay, invalid target, fixed addition and Venom Reserve multiplier passed.')

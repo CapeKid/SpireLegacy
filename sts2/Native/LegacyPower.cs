@@ -180,6 +180,10 @@ public abstract class LegacyPower:CustomPowerModel
   var card=play.Card;if(card.Owner.Creature!=Owner)return;
   if(Owner.CombatState?.CurrentSide==Owner.Side){
    if(Key=="hunt_momentum"&&card.Type==CardType.Attack)MomentumAttacks=Math.Min(3,MomentumAttacks+1);
+   if(Key=="rune_storm"){
+    if(card==runeSource)runeSource=null;
+    else{var stormed=++plays>=4;if(stormed)plays=0;InvokeDisplayAmountChanged();if(stormed)await DamageAll(context,Amount);}
+   }
    if(Key=="echoing_tome"&&card.Type==CardType.Skill&&!EchoTriggered){EchoTriggered=true;InvokeDisplayAmountChanged();}
    if(Key=="skill_echo"&&card.Type==CardType.Skill&&!EchoTriggered){
     SkillsThisTurn=Math.Min(PlayThreshold,SkillsThisTurn+1);
@@ -263,10 +267,6 @@ public abstract class LegacyPower:CustomPowerModel
  }
  public override async Task AfterCardExhausted(PlayerChoiceContext context,CardModel card,bool causedByEthereal){
   if(card.Owner.Creature!=Owner)return;
-  if(Key=="rune_storm"&&Owner.CombatState?.CurrentSide==Owner.Side){
-   if(card==runeSource)runeSource=null;
-   else if(++plays>=4){plays=0;await DamageAll(context,Amount);}
-  }
   if(Key=="exhaust_damage")await DamageAll(context,Amount);
   if(Key=="exhaust_charge")GainArcaneCharges(Amount);
   if(Key=="exhaust_vigor")await CardEffects.Apply(context,"vigor",Owner,Amount,Owner,null);

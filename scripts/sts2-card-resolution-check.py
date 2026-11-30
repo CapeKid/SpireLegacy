@@ -36,12 +36,14 @@ def play(row,up,mode='normal'):
             splash=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
             assert result['damage']==[damage]+[splash]*(len(result['damage'])-1),result
         else:
-            assert sum(result['damage'])==damage*row['hits']*(len(result['damage']) if row['aoe'] else 1),result
+            hits=row['hits']+(row.get('upgradeHits',0) if up else 0)
+            assert sum(result['damage'])==damage*hits*(len(result['damage']) if row['aoe'] else 1),result
         block=row['block']+(row['upgradeBlock'] if up else 0)
         if row['special']=='double_block':block*=2
         if row['special']=='exhaust_block':block+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='exhaust_nonattacks':block+=(row['specialAmount']+(row['upgradeSpecial'] if up else 0))*(3+amount('draw')-amount('discard'))
         assert result['blockDelta']==block,result
+    if mode=='normal' and row.get('upgradeNoExhaust'):assert result['pile']==('Discard' if up else 'Exhaust'),result
     return result
 cards=json.loads((root/'sheets/cards.json').read_text())
 send('trait-speed',value=8)
@@ -57,7 +59,7 @@ if 'extras' in tag:
         for up in [False,True]:
             start(key.split('_')[0]);send('nimble-play',card=key,upgrade=up)
     for row in cards:
-        if not (row['retain'] or row['ethereal'] or row['innate']):continue
+        if not (row['retain'] or row['ethereal'] or row['innate'] or row.get('upgradeRetain') or row.get('upgradeInnate')):continue
         for up in [False,True]:
             start(row['classId']);send('card-flush',card=row['id'],upgrade=up)
             send('enter',room='Monster');ready();send('card-flush-next',card=row['id'])
