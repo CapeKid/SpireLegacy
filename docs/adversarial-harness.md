@@ -62,3 +62,7 @@ Started from main `a16dfe77dd09241690220cb75a7af468bba6a7ef`. The tested regular
 | Repository/design checks | 1,524 product files assigned without gaps; 32 sheets, 2,062 rows and 26,117 cells pass preflight |
 
 Confirmed findings are [#66](https://github.com/CapeKid/SpireLegacy/issues/66), [#67](https://github.com/CapeKid/SpireLegacy/issues/67), [#68](https://github.com/CapeKid/SpireLegacy/issues/68), [#69](https://github.com/CapeKid/SpireLegacy/issues/69), [#70](https://github.com/CapeKid/SpireLegacy/issues/70) and [#71](https://github.com/CapeKid/SpireLegacy/issues/71). The new assertions caught a reused-ID stale success, a Windows response-replacement lock race, and a co-op helper passing an enemy target to self-targeted Guard. Those defects were fixed before the final baseline. Evidence is `harness-{regular,beta}-final-{solo,coop}.json` and `harness-fixtures.json` under the ignored evidence directory.
+
+## In-game check launchers
+
+Tracked launchers live in `scripts/lab/`, not the ignored `build/` folder. `scripts/lab/run-release-checks.ps1 -Tag <new tag>` installs the current Release DLL, manifest and art in the regular and public-beta labs and runs the `release` suites in both, in parallel. Use `-Suite <name>` for one suite, or `scripts/lab/run-lab-checks.ps1` for one lab. To add a check, add an entry to `scripts/lab/suites.json`; each check starts a fresh game with its own `private/sts2-<tag>-<check>-profile`.

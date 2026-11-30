@@ -1,0 +1,28 @@
+{
+  "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/.",
+  "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap"],
+  "suites": {
+    "rhythm": [
+      {"script": "sts2-rhythm-paid-check.py"}
+    ],
+    "upgrade-review": [
+      {"script": "sts2-power-audit.py", "args": ["{profile}", "{tag}-power"]},
+      {"script": "sts2-rune-storm-check.py"},
+      {"script": "sts2-double-shot-check.py"},
+      {"script": "sts2-double-dose-check.py"},
+      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-extras"], "name": "extras"}
+    ],
+    "card-sweep": [
+      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-all"], "name": "all"}
+    ],
+    "ancients": [
+      {"script": "sts2-ancient-check.py", "args": ["{tag}"], "profile": "sts2-ancient-{tag}-profile", "log": "ancient-{tag}.out.log"},
+      {"script": "sts2-tome-parity-check.py", "args": ["{profile}", "{tag}"]}
+    ],
+    "mage-charge-cap": [
+      {"script": "sts2-mage-flow-check.py"},
+      {"script": "sts2-power-audit.py", "args": ["{profile}", "{tag}-power"]},
+      {"script": "sts2-card-roles-check.py"}
+    ]
+  }
+}
