@@ -11142,13 +11142,13 @@
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0,
-      "upgradeDraw": 1
+      "upgradeDraw": 0
     },
-    "reason": "One-use draw and charge setup banks one Energy for next turn. The upgrade draws one extra card."
+    "reason": "One-use draw and charge setup banks one Energy for next turn. The upgrade banks one extra Energy instead of drawing an extra card."
   },
   {
     "id": "mage_hourglass",
@@ -15530,7 +15530,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 4,
+      "poison": 5,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -15546,12 +15546,12 @@
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Increase the initial Poison application so the Rare can start a stack before doubling it."
+    "reason": "Raise the seed to 5 Poison and make the upgrade grant Retain so the Rare can be held until a stack is worth doubling (played 0.01 per draw in the 1.0.80 campaign)."
   },
   {
     "id": "ranger_second_quiver",
@@ -16729,7 +16729,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 10,
+      "block": 8,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -16759,7 +16759,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Single Block gain also takes manor Dexterity; 10 keeps Wound-tax Block one under native-equivalent."
+    "reason": "Pilot took it 13 of 13 offers in the 1.0.80 campaign; 8 Block (10 upgraded) with the Wound tax sits below native-equivalent once manor Dexterity applies."
   },
   {
     "id": "knight_rationed_assault",

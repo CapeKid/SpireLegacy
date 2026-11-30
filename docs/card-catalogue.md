@@ -59,7 +59,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Shield Drill | Common | Skill | 0 | Class unique; 2 Block; Exhaust 1 card(s) from your hand. |
 | Grit Teeth | Common | Skill | 0 | Class unique; 5 Block; 2 HP cost |
 | Splintered Pike | Common | Attack | 1 | Class unique; 9 damage; Shuffle 1 Wound(s) into your draw pile. |
-| Heavy Harness | Common | Skill | 1 | Class unique; 10 Block; Shuffle 1 Wound(s) into your draw pile. |
+| Heavy Harness | Common | Skill | 1 | Class unique; 8 Block; Shuffle 1 Wound(s) into your draw pile. |
 | Cast Off | Uncommon | Skill | 1 | Class unique; Exhaust all non-Attacks in your hand. Gain 3 Block per card Exhausted. |
 | Forge Sparks | Uncommon | Power | 1 | Class unique; Whenever you Exhaust a card, deal 2 damage to ALL enemies. |
 | Ashen Advance | Uncommon | Attack | 1 | Class unique; 3 damage; Deal 2 additional damage per card in your Exhaust pile (up to 10 cards). |
@@ -242,7 +242,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Assassinate | Rare | Attack | 2 | Class unique; 18 damage; Deal 9 additional damage if the target is Vulnerable or Poisoned.; Exhaust |
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 12 damage; 2 Vulnerable |
 | Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 6 Poison |
-| Serpent Oil | Rare | Skill | 2 | Class unique; 4 Poison; Double Poison on the target.; Exhaust |
+| Serpent Oil | Rare | Skill | 2 | Class unique; 5 Poison; Double Poison on the target.; Exhaust |
 | Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand.; Exhaust |
 | Poisoned Arsenal | Rare | Power | 2 | Class unique; Whenever an Attack deals unblocked damage, apply 1 Poison. |
 | Unseen Hunter | Rare | Power | 1 | Class unique; Public-beta only; At the start of your turn, draw 2 card(s), then discard 2 card(s). |

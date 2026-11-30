@@ -208,8 +208,8 @@ foreach (var upgraded in new[] { false, true })
     Check(prophecy.Cost==vault.Cost&&prophecy.Amount("draw")==0&&prophecy.Row.Text("special")=="exhume_next_turn"&&prophecy.SpecialAmount==(upgraded?2:1),"Prophecy delays recovery with a temporary discount instead of duplicating Arms Vault draw");
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
-        thesis.Amount("draw") == (upgraded ? 3 : 2) && thesis.Amount("nextEnergy") == 1,
-        "Grand Thesis upgrades draw only");
+        thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),
+        "Grand Thesis upgrades delayed Energy only");
     Check(new CardDesign("mage_spell_notes",upgraded).Rules().StartsWith($"Scry {(upgraded?5:3)}.\nDraw 1 card(s)."),"Spell Notes text matches native Scry-before-draw execution");
     var ransom = new CardDesign("knight_king_s_ransom", upgraded);
     Check(ransom.Amount("strength") == (upgraded ? 3 : 2) && ransom.Amount("dexterity") == 1,

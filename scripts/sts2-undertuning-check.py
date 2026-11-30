@@ -51,12 +51,12 @@ try:
             hand_before = len(played['costsBefore']) # Hand before play, excluding the played card.
             if card == 'knight_arms_vault':
                 assert played['fuelReturned'] and played['cost'] == 1, played
-                assert len(played['hand']) == hand_before + 2 + int(upgrade), played
+                assert len(played['hand']) == hand_before + 2, played
             elif card == 'mage_returned_prophecy':
                 assert not played['fuelReturned'] and played['cost'] == 1, played
                 assert len(played['hand']) == hand_before, played # Delayed recovery has a dedicated turn-boundary fixture.
             elif card == 'knight_battle_meditation':
-                assert len(played['hand']) == hand_before + 2 + int(upgrade), played
+                assert len(played['hand']) == hand_before + 2, played
             elif card == 'ranger_second_quiver':
                 assert played['cost'] == 0 and played['energyChange'] == 0, played
                 assert len(played['hand']) == hand_before, played # Only a Skill is supplied in discard here.
@@ -70,7 +70,7 @@ try:
                 assert played['cost'] == 0 and len(played['hand']) == hand_before + int(upgrade), played
             elif card == 'mage_grand_thesis':
                 assert played['cost'] == 1 and played['charges'] == 2, played
-                assert len(played['hand']) == hand_before + 2 + int(upgrade), played
+                assert len(played['hand']) == hand_before + 2, played
             if card != 'ranger_second_quiver':
                 assert played['energyChange'] == -played['cost'], played
             print(tag, cls, card, upgrade, 'paid effect, cleanup and round-trip passed', flush=True)

@@ -7038,7 +7038,7 @@
     "exhaust": true,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
-    "upgradeMagic": 0,
+    "upgradeMagic": 1,
     "asset": "Icons_Classes_MagicWandClass",
     "art": "mage_grand_thesis",
     "power": "none",
@@ -7062,7 +7062,7 @@
     "specialAmount": 1,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": 1
+    "upgradeDraw": 0
   },
   {
     "id": "mage_hourglass",
@@ -9829,7 +9829,7 @@
     "exhaust": true,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
-    "upgradeMagic": 1,
+    "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
     "art": "ranger_serpent_oil",
     "power": "none",
@@ -9842,7 +9842,7 @@
     "upgradeCost": false,
     "hpLoss": 0,
     "heal": 0,
-    "poison": 4,
+    "poison": 5,
     "vigor": 0,
     "thorns": 0,
     "plated": 0,
@@ -9853,7 +9853,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeRetain": true
   },
   {
     "id": "ranger_second_quiver",
@@ -10583,7 +10584,7 @@
     "cost": 1,
     "rarity": "COMMON",
     "damage": 0,
-    "block": 10,
+    "block": 8,
     "draw": 0,
     "energy": 0,
     "strength": 0,
