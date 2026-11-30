@@ -57,6 +57,12 @@ public sealed class P_heraldry : LegacyPower { }
 public sealed class P_hearth_memory : LegacyPower { }
 public sealed class P_old_grudges : LegacyPower { }
 public sealed class P_generations : LegacyPower { }
+public sealed class P_unbroken_vow : LegacyPower { }
+public sealed class P_ember_oath : LegacyPower { }
+public sealed class P_unbound_codex : LegacyPower { }
+public sealed class P_echoing_tome : LegacyPower { }
+public sealed class P_endless_hunt : LegacyPower { }
+public sealed class P_quiver_of_ages : LegacyPower { }
 public sealed class P_plated : LegacyPower { }
 public sealed class P_reservoir : LegacyPower { }
 public sealed class P_quiver : LegacyPower { }

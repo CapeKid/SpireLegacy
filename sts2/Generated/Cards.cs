@@ -371,3 +371,9 @@ public sealed class C_old_grudges : LegacyCard { public C_old_grudges() : base("
 public sealed class C_birthright : LegacyCard { public C_birthright() : base("birthright") { } }
 public sealed class C_crown_breaker : LegacyCard { public C_crown_breaker() : base("crown_breaker") { } }
 public sealed class C_generations : LegacyCard { public C_generations() : base("generations") { } }
+public sealed class C_knight_unbroken_vow : LegacyCard { public C_knight_unbroken_vow() : base("knight_unbroken_vow") { } }
+public sealed class C_knight_ember_oath : LegacyCard { public C_knight_ember_oath() : base("knight_ember_oath") { } }
+public sealed class C_mage_unbound_codex : LegacyCard { public C_mage_unbound_codex() : base("mage_unbound_codex") { } }
+public sealed class C_mage_echoing_tome : LegacyCard { public C_mage_echoing_tome() : base("mage_echoing_tome") { } }
+public sealed class C_ranger_endless_hunt : LegacyCard { public C_ranger_endless_hunt() : base("ranger_endless_hunt") { } }
+public sealed class C_ranger_quiver_of_ages : LegacyCard { public C_ranger_quiver_of_ages() : base("ranger_quiver_of_ages") { } }

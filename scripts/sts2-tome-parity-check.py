@@ -28,9 +28,9 @@ for cls in ['knight','mage','ranger','ironclad']:
         if cls!='ironclad':ready()
         send('tome-parity',inspect=True);send('abandon')
 for upgraded in [False,True]:
-    start('ranger');send('tome-parity',forced='ranger_ancient_canopy')
-    played=send('ancient-play',card='ranger_ancient_canopy',upgrade=upgraded)['played']
-    assert played['blockChange']==(18 if upgraded else 14) and any(p['amount']==7 and 'BLOCK_NEXT_TURN' in p['id'] for p in played['powers']),played
-    assert played['pile']=='Exhaust' and not played['tableNodePresent'] and played['energyChange']==-played['cost'] and played['saveRoundTrip'],played
+    start('ranger');send('tome-parity',forced='ranger_quiver_of_ages')
+    result=send('ancient-play',card='ranger_quiver_of_ages',upgrade=upgraded);played=result['played']
+    assert result['details']['power']=='quiver_of_ages' and played['pile']!='Hand',result
+    assert not played['tableNodePresent'] and played['energyChange']==-played['cost'] and played['saveRoundTrip'],played
     send('abandon')
-print(tag+': all classes/native control, 600 native Tome offers, ten upgraded acquisitions, eight save/resumes and paid base/upgraded Canopy pass',flush=True)
+print(tag+': all classes/native control, 600 native Tome offers, ten upgraded acquisitions, eight save/resumes and paid base/upgraded Quiver of Ages pass',flush=True)

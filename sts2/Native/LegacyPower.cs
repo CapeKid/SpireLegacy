@@ -48,6 +48,11 @@ public abstract class LegacyPower:CustomPowerModel
   "hearth_memory"=>ModelDb.Power<PlatingPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
   "generations"=>ModelDb.Power<DrawCardsNextTurnPower>(),
+  "unbroken_vow" or "endless_hunt"=>ModelDb.Power<VigorPower>(),
+  "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
+  "unbound_codex"=>ModelDb.Power<DrawCardsNextTurnPower>(),
+  "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
+  "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
  public override string CustomPackedIconPath=>IconSource.PackedIconPath;
@@ -60,6 +65,7 @@ public abstract class LegacyPower:CustomPowerModel
   "debuff_charge"=>"Toxic Theory",
   "exhaust_charge"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
+  "quiver_of_ages"=>"Quiver of Ages",
   _=>System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Key.Replace('_',' '))
  })),("description",DescriptionText),("selectionScreenPrompt",HeirLocalization.Text("Choose up to {Amount} card(s) to Retain this turn."))];
  public override LocString Title {get {var title=base.Title;if(Key=="class")title.Add("ClassTitle",Design.Get("class_mechanics",PlayerBloodlines.Heir(Owner.Player).classId).Localized("name"));return title;}}
@@ -77,6 +83,10 @@ public abstract class LegacyPower:CustomPowerModel
  };
  private string PowerRules=>Design.Get("power_effects",Key).Localized("summary").Replace("!M!","{Amount}");
  private const int PlayThreshold = 3;
+ // Endless Hunt makes Hunter Rhythm trigger every second Attack.
+ private int RhythmThreshold=>FindAmount("endless_hunt")>0?2:PlayThreshold;
+ private bool NoRetain=>FindAmount("unbound_codex")>0||FindAmount("endless_hunt")>0;
+ private bool burningTop;
  private bool RepeatsOnPlayThreshold=>Key is "skill_block" or "skill_energy" or "attack_vigor";
  private int plays;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
@@ -94,8 +104,9 @@ public abstract class LegacyPower:CustomPowerModel
  [SavedProperty] public int MomentumAttacks {get;set;}
  [SavedProperty] public int GhostRecoveryTurn {get;set;} = -1;
  public override int DisplayAmount=>Key switch {
-  "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?PlayThreshold-AttacksThisTurn%PlayThreshold:Charges,
+  "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-AttacksThisTurn%RhythmThreshold:Charges,
   "skill_echo"=>EchoTriggered?0:PlayThreshold-Math.Clamp(SkillsThisTurn,0,PlayThreshold),
+  "echoing_tome"=>EchoTriggered?0:Amount,
   _=>RepeatsOnPlayThreshold?PlayThreshold-plays:Amount
  };
  public override LocString Description
@@ -126,10 +137,11 @@ public abstract class LegacyPower:CustomPowerModel
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered);
   plays=0;discardPaid=false;AttacksThisTurn=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
   if(refreshCountdown)InvokeDisplayAmountChanged();
+  if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
    case "knight":Charges=1;break;
    case "mage":Charges+=heraldry;break;
-   case "ranger":AttacksThisTurn=Math.Min(PlayThreshold-1,heraldry);break;
+   case "ranger":AttacksThisTurn=Math.Min(RhythmThreshold-1,heraldry);break;
   }
   switch(Key){
    case "discard_return":await GhostLuggage.Recover(this,context,player);break;
@@ -152,12 +164,19 @@ public abstract class LegacyPower:CustomPowerModel
   if(!participants.Contains(Owner))return;
   if(Key is "metallicize" or "plated")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   if(Key=="combust"){await CreatureCmd.Damage(context,Owner,1,ValueProp.Unblockable|ValueProp.Unpowered,Owner);await DamageAll(context,Amount);}
+  // Unbroken Vow: a turn without a Skill costs HP.
+  if(Key=="unbroken_vow"&&(Owner.GetPower<P_class>()?.SkillsThisTurn??0)==0)await CreatureCmd.Damage(context,Owner,Amount,ValueProp.Unblockable|ValueProp.Unpowered,Owner);
+  // Ember Oath burns the top card of the draw pile. That Exhaust grants no Energy.
+  if(Key=="ember_oath"&&Owner.Player is {} player&&PileType.Draw.GetPile(player).Cards.FirstOrDefault() is {} top){
+   burningTop=true;try{await BranchCommands.Exhaust(context,top);}finally{burningTop=false;}
+  }
  }
  public override async Task AfterCardPlayed(PlayerChoiceContext context,CardPlay play)
  {
   var card=play.Card;if(card.Owner.Creature!=Owner)return;
   if(Owner.CombatState?.CurrentSide==Owner.Side){
    if(Key=="hunt_momentum"&&card.Type==CardType.Attack)MomentumAttacks=Math.Min(3,MomentumAttacks+1);
+   if(Key=="echoing_tome"&&card.Type==CardType.Skill&&!EchoTriggered){EchoTriggered=true;InvokeDisplayAmountChanged();}
    if(Key=="skill_echo"&&card.Type==CardType.Skill&&!EchoTriggered){
     SkillsThisTurn=Math.Min(PlayThreshold,SkillsThisTurn+1);
     EchoTriggered=SkillsThisTurn==PlayThreshold;
@@ -172,13 +191,14 @@ public abstract class LegacyPower:CustomPowerModel
    if(card.Type==CardType.Attack){AttacksThisTurn++;
     // Birthright lets a Mage keep the charges, and so spends no Arcane Flow draw.
     var keep=ClassReactions.Is(card,"birthright","mage");
-    var spent=Charges;if(!keep&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")Charges=0;
+    var vow=PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&FindAmount("unbroken_vow")>0;
+    var spent=Charges;if(!keep&&!vow&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")Charges=0;
     // Claim before awaiting: replays and further Attacks cannot draw again this turn.
-    if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&spent>0&&!ArcaneDrawUsed&&!keep){
+    if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&spent>0&&(!ArcaneDrawUsed||FindAmount("unbound_codex")>0)&&!keep){
      ArcaneDrawUsed=true;await CardPileCmd.Draw(context,spent+FindAmount("flow_draw"),Owner.Player!);
      foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnArcaneFlow(spent);
     }
-    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&AttacksThisTurn%PlayThreshold==0)await RhythmReward(context,card,play);}
+    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&AttacksThisTurn%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
   if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
@@ -197,7 +217,7 @@ public abstract class LegacyPower:CustomPowerModel
  // Shared family cards can count extra Attacks toward Hunter Rhythm.
  internal async Task AdvanceRhythm(PlayerChoiceContext context,CardModel card,CardPlay play,int steps){
   if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
-  for(var i=0;i<steps;i++){AttacksThisTurn++;if(AttacksThisTurn%PlayThreshold==0)await RhythmReward(context,card,play);}
+  for(var i=0;i<steps;i++){AttacksThisTurn++;if(AttacksThisTurn%RhythmThreshold==0)await RhythmReward(context,card,play);}
  }
  private async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
   await CardPileCmd.Draw(context,1+FindAmount("quiver"),Owner.Player!);
@@ -242,6 +262,9 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="exhaust_damage")await DamageAll(context,Amount);
   if(Key=="exhaust_charge")GainArcaneCharges(Amount);
   if(Key=="exhaust_vigor")await CardEffects.Apply(context,"vigor",Owner,Amount,Owner,null);
+  if(Key=="ember_oath"&&!burningTop&&ExhaustsThisTurn<2&&Owner.CombatState?.CurrentSide==Owner.Side&&Owner.Player?.PlayerCombatState?.Phase==PlayerTurnPhase.Play){
+   ExhaustsThisTurn++;await PlayerCmd.GainEnergy(Amount,Owner.Player!);
+  }
   if(Key=="exhaust_burst"){
    ExhaustsThisTurn=Math.Max(0,ExhaustsThisTurn)%3+1;
    if(ExhaustsThisTurn==3){ExhaustsThisTurn=0;await DamageAll(context,Amount);}
@@ -266,18 +289,49 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="retained_attack_energy"&&retained.Any(card=>card.Type==CardType.Attack))
    await CardEffects.Apply(context,"nextEnergy",Owner,Amount,Owner,null);
  }
+ public override Task BeforeFlush(PlayerChoiceContext context,Player player)
+ {
+  // Quiver of Ages Retains every Attack, unless a no-Retain Ancient discards them anyway.
+  if(Key=="quiver_of_ages"&&player==Owner.Player&&player.PlayerCombatState is {} state)
+   foreach(var card in state.Hand.Cards.Where(c=>c.Type==CardType.Attack&&!c.ShouldRetainThisTurn))card.GiveSingleTurnRetain();
+  return Task.CompletedTask;
+ }
  public override async Task BeforeFlushLate(PlayerChoiceContext context,Player player)
  {
-  if(Key!="well_laid"||player!=Owner.Player||player.Creature.CombatState is not {} combat||!Hook.ShouldFlush(combat,player))return;
+  if(Key is "unbound_codex" or "endless_hunt"&&player==Owner.Player&&player.Creature.CombatState is {} flushCombat&&player.PlayerCombatState is {} hand){
+   // Only the first no-Retain power acts. It discards what the flush would have kept.
+   if(Owner.Powers.OfType<LegacyPower>().First(p=>p.Key is "unbound_codex" or "endless_hunt")!=this)return;
+   var flushes=Hook.ShouldFlush(flushCombat,player);
+   var kept=hand.Hand.Cards.Where(c=>!flushes||c.ShouldRetainThisTurn).ToArray();
+   if(kept.Length>0)await CardCmd.Discard(context,kept);
+   return;
+  }
+  if(Key!="well_laid"||NoRetain||player!=Owner.Player||player.Creature.CombatState is not {} combat||!Hook.ShouldFlush(combat,player))return;
   // Beta's native Well-Laid Plans now keeps the whole hand. Measured Breath
   // instead offers a fresh bounded choice each turn, without permanent keywords.
   var chosen=await CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(SelectionScreenPrompt,0,Amount),c=>!c.ShouldRetainThisTurn,this);
   foreach(var card in chosen)card.GiveSingleTurnRetain();
  }
+ public override decimal ModifyHandDraw(Player player,decimal count)=>Key=="quiver_of_ages"&&player==Owner.Player?Math.Max(0,count-Amount):count;
+ public override Task BeforeHandDraw(Player player,PlayerChoiceContext context,ICombatState combatState)
+ {
+  // The Attacks still in hand were Retained. Discount them for this turn only.
+  if(Key=="quiver_of_ages"&&player==Owner.Player&&player.PlayerCombatState is {} state)
+   foreach(var card in state.Hand.Cards.Where(c=>c.Type==CardType.Attack&&!c.EnergyCost.CostsX))card.EnergyCost.AddThisTurn(-Amount,true);
+  return Task.CompletedTask;
+ }
  public override bool ShouldFlush(Player player)=>Key!="equilibrium"||player!=Owner.Player;
  public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(!participants.Contains(Owner))return;if(Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")Charges=0;if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
- public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature==Owner&&card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"thesis_ready"=>count+Amount,_=>count}:count;
- public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key=="double_tap")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);}
+ public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature!=Owner?count:card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"thesis_ready"=>count+Amount,_=>count}:EchoPending(card)?count+1:count;
+ public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key=="double_tap")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);else if(EchoPending(card)){EchoTriggered=true;InvokeDisplayAmountChanged();}}
+ // Echoing Tome: the first Skill each turn is played twice and costs more.
+ private bool EchoPending(CardModel card)=>Key=="echoing_tome"&&!EchoTriggered&&card.Owner.Creature==Owner&&card.Type==CardType.Skill&&Owner.CombatState?.CurrentSide==Owner.Side&&(Owner.GetPower<P_class>()?.SkillsThisTurn??0)==0;
+ public override bool TryModifyEnergyCostInCombat(CardModel card,decimal originalCost,out decimal modifiedCost)
+ {
+  modifiedCost=originalCost;
+  if(!EchoPending(card)||card.EnergyCost.CostsX)return false;
+  modifiedCost=originalCost+Amount;return true;
+ }
  public override async Task AfterPowerAmountChanged(PlayerChoiceContext context,PowerModel power,decimal amount,Creature? applier,CardModel? card)
  {
   if(Key=="sadistic"&&power.Owner!=Owner&&power.Owner.IsAlive&&power.Type==PowerType.Debuff&&applier==Owner&&amount>0&&!cyclingDamage){cyclingDamage=true;try{await CreatureCmd.Damage(context,power.Owner,Amount,ValueProp.Unpowered,Owner);}finally{cyclingDamage=false;}}

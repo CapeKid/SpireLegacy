@@ -1,50 +1,50 @@
 [
   {
-    "id": "knight_kingbreaker",
+    "id": "knight_unbroken_vow",
     "classId": "knight",
-    "cardId": "knight_kingbreaker",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "guarded finisher",
-    "reason": "Paid Exhaust attack earns a small combat Strength bonus only when already guarded; no recurring free resources."
+    "cardId": "knight_unbroken_vow",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "permanent Counterguard",
+    "reason": "Counterguard is never spent, but a turn without a Skill costs HP; rule change in the style of Corruption and Wraith Form."
   },
   {
-    "id": "knight_royal_arsenal",
+    "id": "knight_ember_oath",
     "classId": "knight",
-    "cardId": "knight_royal_arsenal",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "hand preparation",
-    "reason": "Paid Exhaust setup upgrades current hand Attacks for this combat; no permanent deck or manor upgrades."
+    "cardId": "knight_ember_oath",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "exhaust engine",
+    "reason": "Exhausting refunds Energy twice per turn, but every turn burns the top card of your draw pile."
   },
   {
-    "id": "mage_arcane_conductor",
+    "id": "mage_unbound_codex",
     "classId": "mage",
-    "cardId": "mage_arcane_conductor",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "charge sequencing",
-    "reason": "Paid Power draws once on the first Skill each turn; charges it grants dissipate at the end of the turn."
+    "cardId": "mage_unbound_codex",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "unbounded Arcane Flow",
+    "reason": "Arcane Flow draws on every Attack instead of once per turn, but the Mage can no longer Retain cards."
   },
   {
-    "id": "mage_elixir_of_life",
+    "id": "mage_echoing_tome",
     "classId": "mage",
-    "cardId": "mage_elixir_of_life",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "limited recovery",
-    "reason": "One-use paid healing and Block; inherited healing restrictions still apply."
+    "cardId": "mage_echoing_tome",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "Skill echo",
+    "reason": "The first Skill each turn is played twice but costs more, so it always spends Energy."
   },
   {
-    "id": "ranger_ancient_canopy",
+    "id": "ranger_endless_hunt",
     "classId": "ranger",
-    "cardId": "ranger_ancient_canopy",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "banked protection",
-    "reason": "Retain grows one future paid Exhaust defense, with bounded next-turn Block rather than a recurring engine."
+    "cardId": "ranger_endless_hunt",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "fast Hunter Rhythm",
+    "reason": "Hunter Rhythm triggers every second Attack, but the Ranger can no longer Retain cards."
   },
   {
-    "id": "ranger_perfect_escape",
+    "id": "ranger_quiver_of_ages",
     "classId": "ranger",
-    "cardId": "ranger_perfect_escape",
-    "reference": "Native character Ancient cards: Corruption / Relax / Tools of the Trade; two Ancient identities per pool",
-    "role": "one-use escape",
-    "reason": "Paid Exhaust Buffer and draw, with a setup-cost upgrade rather than extra Buffer stacks."
+    "cardId": "ranger_quiver_of_ages",
+    "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
+    "role": "retained Attacks",
+    "reason": "Every Attack in hand is Retained and discounted each turn, at the cost of one card of hand draw."
   }
 ]

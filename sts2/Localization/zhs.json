@@ -1059,5 +1059,17 @@
   "Gain {n} Arcane Charge at the start of each turn.": "每回合开始时，获得{n}层奥术充能。",
   "Hunter Rhythm starts each turn with {n} Attack counted.": "每回合开始时，猎手节奏已计入{n}张攻击牌。",
   "Does not consume Arcane Charges. Deal {n} additional damage for each Arcane Charge, up to 10.": "不消耗奥术充能。每层奥术充能额外造成{n}点伤害，最多10点。",
-  "Hits ALL enemies.": "攻击所有敌人。"
+  "Hits ALL enemies.": "攻击所有敌人。",
+  "Unbroken Vow": "不屈誓约",
+  "Ember Oath": "余烬誓言",
+  "Unbound Codex": "无束法典",
+  "Echoing Tome": "回响魔典",
+  "Endless Hunt": "无尽狩猎",
+  "Quiver of Ages": "万古箭袋",
+  "Counterguard is never spent. At the end of your turn, if you played no Skills this turn, lose !M! HP.": "反击守势永不消耗。回合结束时，如果本回合没有打出技能牌，失去!M!点生命。",
+  "Whenever you Exhaust a card during your turn, gain !M! Energy, up to twice per turn. At the end of your turn, Exhaust the top card of your draw pile.": "在你的回合内每消耗一张牌，获得!M!点能量，每回合最多两次。回合结束时，消耗抽牌堆顶的牌。",
+  "Arcane Flow can draw on every Attack, not just once per turn. At the end of your turn, discard any cards you would Retain.": "奥术涌流可在每次攻击时抽牌，而不仅限每回合一次。回合结束时，弃掉所有本应保留的牌。",
+  "The first Skill you play each turn is played twice and costs !M! more.": "你每回合打出的第一张技能牌会打出两次，且费用增加!M!点。",
+  "Hunter Rhythm triggers every second Attack instead of every third. At the end of your turn, discard any cards you would Retain.": "猎手节奏改为每第二张攻击牌触发，而非每第三张。回合结束时，弃掉所有本应保留的牌。",
+  "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "回合结束时，保留手中所有攻击牌。被保留的攻击牌当回合费用降低!M!点。每回合少抽!M!张牌。"
 }

@@ -2,6 +2,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -11,46 +12,139 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace SpireLegacy;
 
 // Opt-in owned-game fixture; native paid play remains the source of truth.
+// Each class Ancient is a rule-changing Power. After the paid play, the oracle
+// exercises the rule and its drawback through real plays and turn ends.
 public static class AncientCardOracle
 {
     public static async Task<object> Check(RunState run,string key,bool upgrade,IDisposable selector)
     {
         using(selector) {
             var player=run.Players.Single();var creature=player.Creature;var combat=creature.CombatState!;
-            var context=new BlockingPlayerChoiceContext();var hand=PileType.Hand.GetPile(player);
-            var attack=combat.CreateCard(NativeCards.Get(PlayerBloodlines.Heir(player).classId+"_strike"),player);
-            await CardPileCmd.Add(attack,PileType.Hand,skipVisuals:true);
-            if(key=="knight_kingbreaker")await CreatureCmd.GainBlock(creature,1,ValueProp.Unpowered,null);
+            var context=new BlockingPlayerChoiceContext();var hand=PileType.Hand.GetPile(player);var draw=PileType.Draw.GetPile(player);
+            var cls=PlayerBloodlines.Heir(player).classId;
             var played=await PoolExpansionOracle.Play(run,key,upgrade,selector:new NoopScope());
-            if(key=="knight_kingbreaker"&&creature.GetPowerAmount<StrengthPower>()!=2)throw new InvalidDataException("Guarded finisher did not grant exactly two Strength.");
-            if(key=="knight_royal_arsenal"&&(!attack.IsUpgraded||player.Deck.Cards.Any(c=>c.IsUpgraded)))throw new InvalidDataException("Arsenal did not isolate upgrades to combat hand.");
-            var firstDraw=0;var secondDraw=0;var resetDraw=0;
-            async Task Skill()
+            var tree=(SceneTree)Engine.GetMainLoop();
+            var power=creature.Powers.OfType<LegacyPower>().SingleOrDefault(p=>p.Key==Design.Get("cards",key).Text("power"));
+            Require(power is not null,"Ancient Power was not applied.");
+            var amount=power!.Amount;var details=new Dictionary<string,object>{["power"]=power.Key,["amount"]=amount};
+            Creature Enemy()=>combat.GetOpponentsOf(creature).First(e=>e.IsAlive);
+            async Task<CardModel> Add(string id,PileType pile=PileType.Hand,CardPilePosition position=CardPilePosition.Bottom)
             {
-                var skill=combat.CreateCard(NativeCards.Get("mage_guard"),player);
-                await CardPileCmd.Add(skill,PileType.Hand,skipVisuals:true);
-                var energy=player.PlayerCombatState!.Energy;var cost=skill.EnergyCost.GetWithModifiers(CostModifiers.All);
-                if(!skill.TryManualPlay(null))throw new InvalidDataException("Ancient card paid Skill refused.");
-                var tree=(SceneTree)Engine.GetMainLoop();var deadline=Time.GetTicksMsec()+15000;
-                while((skill.Pile?.Type is PileType.Hand or PileType.Play||RunManager.Instance.ActionExecutor.IsRunning)&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-                if(skill.Pile?.Type is PileType.Hand or PileType.Play||player.PlayerCombatState.Energy!=energy-cost)throw new InvalidDataException("Ancient Skill payment/resolution.");
+                var card=combat.CreateCard(NativeCards.Get(id),player);
+                await CardPileCmd.Add(card,pile,position,skipVisuals:true);return card;
             }
-            if(key=="mage_arcane_conductor") {
-                await PlayerCmd.GainEnergy(3,player);
-                var before=hand.Cards.Count;await Skill();firstDraw=hand.Cards.Count-before;
-                if(firstDraw!=1||creature.GetPower<P_class>()?.Charges!=2)throw new InvalidDataException("First Skill charge/draw mismatch.");
-                before=hand.Cards.Count;await Skill();secondDraw=hand.Cards.Count-before;
-                if(secondDraw!=0||creature.GetPower<P_class>()?.Charges!=3)throw new InvalidDataException("Arcane Echo repeated or lost a charge.");
+            async Task Settle(){var deadline=Time.GetTicksMsec()+15000;while(RunManager.Instance.ActionExecutor.IsRunning&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);}
+            async Task<int> Play(CardModel card)
+            {
+                var energy=player.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
+                if(!card.TryManualPlay(card.TargetType==TargetType.AnyEnemy?Enemy():null))throw new InvalidDataException("Ancient check play refused "+card.Id);
+                var deadline=Time.GetTicksMsec()+15000;
+                while((card.Pile?.Type is PileType.Hand or PileType.Play||RunManager.Instance.ActionExecutor.IsRunning)&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                Require(card.Pile?.Type is not (PileType.Hand or PileType.Play)&&player.PlayerCombatState.Energy==energy-cost,"Ancient check payment/resolution "+card.Id);
+                return cost;
+            }
+            async Task NextTurn()
+            {
                 await CreatureCmd.GainBlock(creature,999,ValueProp.Unpowered,null);
                 var turn=player.PlayerCombatState!.TurnNumber;CombatManager.Instance.SetReadyToEndTurn(player,false);
-                var tree=(SceneTree)Engine.GetMainLoop();var deadline=Time.GetTicksMsec()+20000;
-                while((player.PlayerCombatState.Phase!=PlayerTurnPhase.Play||player.PlayerCombatState.TurnNumber<=turn)&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-                if(player.PlayerCombatState.TurnNumber<=turn)throw new TimeoutException("Arcane reset turn.");
-                before=hand.Cards.Count;await Skill();resetDraw=hand.Cards.Count-before;
-                if(resetDraw!=1)throw new InvalidDataException("Arcane Echo did not reset next turn.");
+                var deadline=Time.GetTicksMsec()+20000;
+                while((player.PlayerCombatState.Phase!=PlayerTurnPhase.Play||player.PlayerCombatState.TurnNumber<=turn||RunManager.Instance.ActionExecutor.IsRunning)&&Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                if(player.PlayerCombatState.TurnNumber<=turn)throw new TimeoutException("Ancient check next turn.");
             }
-            return new{key,upgrade,played,firstDraw,secondDraw,resetDraw,handAttackUpgraded=attack.IsUpgraded};
+            async Task Fuel(){for(var i=0;i<12;i++)await Add(cls+"_guard",PileType.Draw);}
+            async Task RetainIsDiscarded()
+            {
+                var kept=await Add(cls+"_guard");kept.GiveSingleTurnRetain();
+                await NextTurn();
+                Require(kept.Pile?.Type==PileType.Discard,"No-Retain Ancient kept a Retained card.");
+                details["retainedDiscarded"]=true;
+            }
+            int Charges()=>creature.GetPower<P_class>()?.Charges??-1;
+            switch(power.Key){
+                case "unbroken_vow": {
+                    Require(amount==3,"Unbroken Vow amount.");
+                    await Fuel();var hp=creature.CurrentHp;await NextTurn();
+                    details["noSkillHpLoss"]=hp-creature.CurrentHp;
+                    Require(hp-creature.CurrentHp==amount,"Unbroken Vow did not cost HP after a turn without Skills.");
+                    await PlayerCmd.GainEnergy(5,player);
+                    await Play(await Add("knight_guard"));Require(Charges()==1,"Knight Skill did not ready Counterguard.");
+                    await Play(await Add("knight_strike"));Require(Charges()==1,"Unbroken Vow spent Counterguard.");
+                    await Play(await Add("knight_strike"));Require(Charges()==1,"Unbroken Vow spent Counterguard on a second Attack.");
+                    hp=creature.CurrentHp;await NextTurn();
+                    details["skillTurnHpLoss"]=hp-creature.CurrentHp;
+                    Require(hp==creature.CurrentHp,"Unbroken Vow cost HP on a turn with a Skill.");
+                    break;
+                }
+                case "ember_oath": {
+                    await Fuel();var energy=player.PlayerCombatState!.Energy;
+                    for(var i=0;i<3;i++)await BranchCommands.Exhaust(context,await Add("knight_guard"));
+                    await Settle();
+                    details["exhaustEnergy"]=player.PlayerCombatState.Energy-energy;
+                    Require(player.PlayerCombatState.Energy-energy==2*amount,"Ember Oath Energy was not limited to twice per turn.");
+                    var top=await Add("knight_guard",PileType.Draw,CardPilePosition.Top);
+                    await NextTurn();
+                    Require(top.Pile?.Type==PileType.Exhaust,"Ember Oath did not Exhaust the top card of the draw pile.");
+                    energy=player.PlayerCombatState.Energy;
+                    await BranchCommands.Exhaust(context,await Add("knight_guard"));await Settle();
+                    Require(player.PlayerCombatState.Energy-energy==amount,"Ember Oath limit did not reset next turn.");
+                    details["topExhausted"]=true;
+                    break;
+                }
+                case "unbound_codex": {
+                    await Fuel();await PlayerCmd.GainEnergy(6,player);var draws=new List<int>();
+                    for(var i=0;i<2;i++){
+                        await Play(await Add("mage_guard"));Require(Charges()==1,"Paid Skill did not grant one Arcane Charge.");
+                        var before=draw.Cards.Count;await Play(await Add("mage_strike"));draws.Add(before-draw.Cards.Count);
+                    }
+                    details["flowDraws"]=draws;
+                    Require(draws.All(d=>d==1),"Unbound Codex did not let Arcane Flow draw on every Attack.");
+                    await RetainIsDiscarded();
+                    break;
+                }
+                case "echoing_tome": {
+                    await PlayerCmd.GainEnergy(6,player);
+                    var first=await Add("mage_guard");var second=await Add("mage_guard");
+                    var firstCost=first.EnergyCost.GetWithModifiers(CostModifiers.All);
+                    var block=creature.Block;await Play(first);var firstBlock=creature.Block-block;
+                    var secondCost=second.EnergyCost.GetWithModifiers(CostModifiers.All);
+                    block=creature.Block;await Play(second);var secondBlock=creature.Block-block;
+                    details["costs"]=new[]{firstCost,secondCost};details["blocks"]=new[]{firstBlock,secondBlock};
+                    Require(firstCost==secondCost+amount,"Echoing Tome did not raise the first Skill's cost.");
+                    Require(firstBlock==2*secondBlock&&secondBlock>0,"Echoing Tome did not play the first Skill twice.");
+                    Require(Charges()>=1,"Echoed Skill was not paid for an Arcane Charge.");
+                    await NextTurn();
+                    Require((await Add("mage_guard")).EnergyCost.GetWithModifiers(CostModifiers.All)==firstCost,"Echoing Tome did not reset next turn.");
+                    break;
+                }
+                case "endless_hunt": {
+                    await Fuel();await PlayerCmd.GainEnergy(6,player);var enemy=Enemy();
+                    var vulnerable=enemy.GetPowerAmount<VulnerablePower>();
+                    await Play(await Add("ranger_strike"));
+                    Require(enemy.GetPowerAmount<VulnerablePower>()==vulnerable,"Hunter Rhythm triggered on the first Attack.");
+                    await Play(await Add("ranger_strike"));
+                    details["vulnerableAfterTwo"]=enemy.GetPowerAmount<VulnerablePower>()-vulnerable;
+                    Require(enemy.GetPowerAmount<VulnerablePower>()>vulnerable,"Endless Hunt did not trigger Hunter Rhythm on the second Attack.");
+                    await RetainIsDiscarded();
+                    break;
+                }
+                case "quiver_of_ages": {
+                    await Fuel();
+                    Require(power.ModifyHandDraw(player,5)==5-amount,"Quiver of Ages did not reduce hand draw.");
+                    var strike=await Add("ranger_strike");var guard=await Add("ranger_guard");
+                    var cost=strike.EnergyCost.GetWithModifiers(CostModifiers.All);
+                    await NextTurn();
+                    Require(strike.Pile?.Type==PileType.Hand,"Quiver of Ages did not Retain an Attack.");
+                    Require(guard.Pile?.Type!=PileType.Hand,"Quiver of Ages Retained a Skill.");
+                    var retainedCost=strike.EnergyCost.GetWithModifiers(CostModifiers.All);
+                    details["costs"]=new[]{cost,retainedCost};
+                    Require(retainedCost==Math.Max(0,cost-amount),"Retained Attack was not discounted.");
+                    break;
+                }
+                default:throw new InvalidDataException("No Ancient check for "+power.Key);
+            }
+            return new{key,upgrade,played,details};
         }
     }
+    private static void Require(bool value,string message){if(!value)throw new InvalidDataException(message);}
     private sealed class NoopScope:IDisposable {public void Dispose() {}}
 }

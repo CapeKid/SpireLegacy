@@ -54,8 +54,6 @@ for branch,game in [('regular','v0.107.1'),('beta','v0.111.0')]:
     modifiers=[r for r in stages[4]['results'] if r['input']['command']=='ancient-audit-play-modifier']
     assert {(r['input']['card'],r['input']['upgrade'],tuple(r['traits'])) for r in modifiers}=={(card,up,trait) for card in expected_cards for up in [False,True] for trait in [(),('cantattack',),('megahealth',),('superhealer',)]}
     for r in modifiers:
-        if r['input']['card']=='mage_elixir_of_life':assert r['result']['hpChange']==(0 if r['traits']==['megahealth'] else 12 if r['traits']==['superhealer'] else 6)
-        if r['input']['card']=='knight_kingbreaker' and r['traits']==['cantattack']:assert r['result']['blocked'] and r['result']['energyChange']==0
     for s in stages[5:8]:
         owners=[r['result'] for r in s['results'] if r['input']['command']=='ancient-audit-owners'];assert len(owners)==2 and owners[0]==owners[1]
         assert all(len(o['ancientKeys'])==24 for o in owners[0])

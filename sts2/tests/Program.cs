@@ -122,7 +122,7 @@ foreach (var firstEnding in new[] { false, true })
     Check(lines.All(l => !string.IsNullOrWhiteSpace(l.Text) && !l.Text.Contains('{')), cls + " ending has complete literal dialogue");
     Check(endingScripts.Add(string.Join("\n", lines.Select(l => l.Text))), cls + " unique first/return ending");
 }
-Check(Design.Rows("cards").Count == 371, "Preserve every historical card");
+Check(Design.Rows("cards").Count == 377, "Preserve every historical card");
 foreach (var cls in new[] { "knight", "mage", "ranger" })
 {
     var pool = Design.Pool(cls).ToArray();
@@ -439,7 +439,7 @@ foreach(var up in new[]{false,true}) {
     Check(reserve.Row.Text("special")=="double_poison"&&reserve.Row.Flag("retain")&&reserve.Row.Flag("exhaust")&&reserve.Cost==(up?0:1),"Venom Reserve remains the retained one-use multiplier");
 }
 PersistenceChecks.Run(Check,directory);
-Console.WriteLine(JsonSerializer.Serialize(new { result = "passed", assertions = count, cards = 371, inheritedTraits = traitIds.Length, familyFixture = directory }));
+Console.WriteLine(JsonSerializer.Serialize(new { result = "passed", assertions = count, cards = Design.Rows("cards").Count, inheritedTraits = traitIds.Length, familyFixture = directory }));
 
 public static class ApiFixture
 {

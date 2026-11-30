@@ -226,5 +226,29 @@
   {
     "id": "generations",
     "summary": "At the start of your turn, add !M! random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust."
+  },
+  {
+    "id": "unbroken_vow",
+    "summary": "Counterguard is never spent. At the end of your turn, if you played no Skills this turn, lose !M! HP."
+  },
+  {
+    "id": "ember_oath",
+    "summary": "Whenever you Exhaust a card during your turn, gain !M! Energy, up to twice per turn. At the end of your turn, Exhaust the top card of your draw pile."
+  },
+  {
+    "id": "unbound_codex",
+    "summary": "Arcane Flow can draw on every Attack, not just once per turn. At the end of your turn, discard any cards you would Retain."
+  },
+  {
+    "id": "echoing_tome",
+    "summary": "The first Skill you play each turn is played twice and costs !M! more."
+  },
+  {
+    "id": "endless_hunt",
+    "summary": "Hunter Rhythm triggers every second Attack instead of every third. At the end of your turn, discard any cards you would Retain."
+  },
+  {
+    "id": "quiver_of_ages",
+    "summary": "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn."
   }
 ]
