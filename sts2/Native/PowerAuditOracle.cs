@@ -132,7 +132,8 @@ public static partial class PowerAuditOracle
         var enemies=await Setup(player);var counter=player.Creature.GetPower<P_class>()!;
         var hand=PileType.Hand.GetPile(player);var draws=new List<int>();var damage=new List<int>();
         if(mode=="reservoir")await Apply(player,"reservoir",2);
-        async Task Skill()=>await Play(await Add(player,ModelDb.Card<DefendIronclad>(),up));
+        // Free Skills (mode "free": cost set to 0) must not build charges.
+        async Task Skill(bool free=false){var card=await Add(player,ModelDb.Card<DefendIronclad>(),up);if(free)card.EnergyCost.SetThisCombat(0);await Play(card);}
         async Task Attack(int expectedDraw){
             var card=await Add(player,ModelDb.Card<TwinStrike>(),up);var before=hand.Cards.Count;
             var hp=enemies[0].CurrentHp;var spent=counter.Charges;
@@ -143,16 +144,17 @@ public static partial class PowerAuditOracle
             Require(drawn==expectedDraw,"Arcane Flow drew "+drawn+", expected "+expectedDraw);
             Require(counter.Charges==0,"Arcane Flow did not consume charges.");
         }
-        for(var i=0;i<chargeCount;i++)await Skill();
-        Require(counter.Charges==chargeCount,"Arcane Flow charges are uncapped.");
+        for(var i=0;i<chargeCount;i++)await Skill(mode=="free");
+        var charged=mode=="free"?0:chargeCount;
+        Require(counter.Charges==charged,$"Arcane Flow held {counter.Charges} charges, expected {charged} (uncapped; free Skills add none).");
         if(mode=="replay")await Apply(player,"double_tap",1);
         if(mode=="blocked")await Apply(player,"no_draw",1);
         if(mode=="full")while(hand.Cards.Count<9)await Add(player,ModelDb.Card<DefendIronclad>(),up);
-        var expected=mode is "blocked" or "full"?0:chargeCount;
+        var expected=mode is "blocked" or "full"?0:charged;
         // Full hand is inspected separately: an Attack in Play may leave a slot.
         if(mode=="full")expected=1;
         await Attack(expected);
-        Require(counter.ArcaneDrawUsed==(chargeCount>0),"Uncharged Attack used the draw allowance.");
+        Require(counter.ArcaneDrawUsed==(charged>0),"Uncharged Attack used the draw allowance.");
         BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
         var saved=SavedProperties.From(counter)??new SavedProperties();
         var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();saved.Fill(loaded);
@@ -161,7 +163,7 @@ public static partial class PowerAuditOracle
         Require(clone.ArcaneDrawUsed!=counter.ArcaneDrawUsed,"Arcane Flow clone shares allowance.");
         foreach(var held in hand.Cards.ToArray())await CardPileCmd.Add(held,PileType.Discard,skipVisuals:true);
         if(mode=="blocked")await PowerCmd.Remove(player.Creature.Powers.OfType<NoDrawPower>().Single());
-        await Skill();await Skill();await Attack(chargeCount==0?2:0);
+        await Skill();await Skill();await Attack(charged==0?2:0);
         // Unspent charges dissipate at end of turn; the once-per-turn draw allowance resets.
         await Skill();Require(counter.Charges==1,"Missing unspent Arcane Charge.");
         await BalanceOracle.End(player,true);
@@ -219,9 +221,9 @@ public static partial class PowerAuditOracle
                 await Play(card,enemies[0]);Require(hand.Cards.Count-before+1==2&&hp-enemies[0].CurrentHp==card.DesignCard.Damage+growth,"Retained cash-out damage/draw.");
                 return new{key,up,mode,growth,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
             }
-            var hpBefore=player.Creature.CurrentHp;var held=hand.Cards.Count;var primedCharges=counter.Charges;
+            var hpBefore=player.Creature.CurrentHp;var held=hand.Cards.Count;var primedCharges=counter.Charges;var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;
             await Play(card);var drawn=hand.Cards.Count-held+1;
-            Require(counter.Charges==primedCharges+1+(card.DesignCard.Row.Text("special")=="charge_gain"?card.DesignCard.SpecialAmount:0)&&drawn==card.DesignCard.Amount("draw"),$"Delayed setup draw/charges: {primedCharges}->{counter.Charges}, drew {drawn}.");
+            Require(counter.Charges==primedCharges+(paid?1:0)+(card.DesignCard.Row.Text("special")=="charge_gain"?card.DesignCard.SpecialAmount:0)&&drawn==card.DesignCard.Amount("draw"),$"Delayed setup draw/charges: {primedCharges}->{counter.Charges}, drew {drawn}.");
             var loss=hpBefore-player.Creature.CurrentHp;Require(loss==card.DesignCard.Amount("hpLoss"),"Overcharge HP payment.");
             await BalanceOracle.End(player,true);
             Require(player.PlayerCombatState!.Energy==3+card.DesignCard.Amount("nextEnergy")&&counter.Charges==0&&!counter.ArcaneDrawUsed,"Delayed setup Energy and dissipated charges.");

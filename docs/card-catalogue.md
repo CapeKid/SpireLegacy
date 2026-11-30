@@ -125,7 +125,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Arcane Missile | Common | Attack | 1 | Class unique; 2 damage ×3; Hits target random enemies. |
 | Witchfire | Common | Attack | 1 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 4 additional damage. |
 | Frost Ring | Common | Attack | 1 | Class unique; 3 damage to all enemies; 1 Weak to all enemies |
-| Mana Shield | Common | Skill | 1 | Class unique; 4 Block; 1 Energy next turn |
+| Mana Shield | Common | Skill | 1 | Class unique; 3 Block; 1 Energy next turn |
 | Spell Notes | Common | Skill | 1 | Class unique; Scry 3.; 1 draw; Retain |
 | Kindle | Common | Skill | 0 | Class unique; 2 Block; Gain 1 Arcane Charge(s).; Exhaust |
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
@@ -200,7 +200,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 1 Strength; Exhaust |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Steady Aim | Basic | Attack | 1 | Class unique; 6 damage; 1 draw |
-| Double Shot | Common | Attack | 0 | Class unique; 2 damage ×2 |
+| Double Shot | Common | Attack | 0 | Class unique; 0 damage ×2 |
 | Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw |
 | Volley | Common | Attack | 2 | Class unique; 4 damage ×3 |
 | Mark Prey | Common | Attack | 0 | Class unique; 2 damage; 1 Vulnerable |

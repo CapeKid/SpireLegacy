@@ -19,7 +19,7 @@ def start(cls):
     raise TimeoutError('combat')
 send('trait-speed',value=8)
 for upgraded in [False,True]:
-    for charges,mode in [(0,'normal'),(1,'normal'),(2,'normal'),(4,'normal'),(2,'replay'),(2,'blocked'),(2,'full'),(2,'reservoir')]:
+    for charges,mode in [(0,'normal'),(1,'normal'),(2,'normal'),(4,'normal'),(2,'replay'),(2,'blocked'),(2,'full'),(2,'reservoir'),(2,'free')]:
         start('mage');result=send('mage-flow',charges=charges,upgrade=upgraded,mode=mode)
         print('mage flow',upgraded,charges,mode,result['draws'],'passed',flush=True)
         send('abandon')

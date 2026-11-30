@@ -1670,7 +1670,7 @@
     },
     "after": {
       "cost": 0,
-      "damage": 2,
+      "damage": 0,
       "block": 0,
       "hits": 2,
       "draw": 0,
@@ -1701,7 +1701,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Free attack feeds Hunter Rhythm; no longer a copy of Knight Twin Cut."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Free attack feeds Hunter Rhythm; no longer a copy of Knight Twin Cut. Base damage 0 (1 upgraded) per hit: a Rhythm enabler whose damage comes from Strength and Manor bonuses."
   },
   {
     "id": "retreat",
@@ -7708,7 +7708,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 3,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -7732,13 +7732,13 @@
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 3,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Finesse-level Block (3/6) without Finesse's draw; Arcane Flow restores the draw for Mage. 1 Energy next turn kept."
   },
   {
     "id": "mage_cold_read",

@@ -167,7 +167,8 @@ public abstract class LegacyPower:CustomPowerModel
   }
   if(Key=="class"){
    if(card.Type==CardType.Power)PowersPlayed++;
-   if(card.Type==CardType.Skill){SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);if(PlayerBloodlines.Heir(Owner.Player).classId=="knight")Charges=1;if(PlayerBloodlines.Heir(Owner.Player).classId=="mage")Charges++;}
+   if(card.Type==CardType.Skill){SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);if(PlayerBloodlines.Heir(Owner.Player).classId=="knight")Charges=1;// Mage charges have no cap, but only Skills paid with Energy grant one.
+    if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&play.Resources.EnergySpent>0)Charges++;}
    if(card.Type==CardType.Attack){AttacksThisTurn++;
     // Birthright lets a Mage keep the charges, and so spends no Arcane Flow draw.
     var keep=ClassReactions.Is(card,"birthright","mage");

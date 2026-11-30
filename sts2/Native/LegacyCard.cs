@@ -105,7 +105,9 @@ public abstract class LegacyCard : CustomCardModel
     {
         var design = DesignCard;
         var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
-        if (!design.Mercy && (DynamicVars.Damage.BaseValue > 0 || Row.Text("special") is "block_damage" or "chain_damage" or "chain_volley"))
+        // Every Attack resolves its hits, even at 0 base damage, so Strength and
+        // Manor bonuses still apply (Double Shot starts at 0).
+        if (!design.Mercy && (DynamicVars.Damage.BaseValue > 0 || Type == CardType.Attack))
             {
                 // Native Vigor and other attack-scoped effects last for the complete
                 // multi-hit command, rather than being consumed by its first hit.

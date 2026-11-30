@@ -46,6 +46,7 @@ CARD_OVERRIDES = {
     'mage_ash_reading': dict(cost=0, hpLoss=0, draw=1, upgradeMagic=1, exhaust=True, upgradeCost=False),
     'mage_geode_ward': dict(block=10, upgradeBlock=3),
     'knight_battle_meditation': dict(draw=3, upgradeDiscard=0),
+    'mage_mana_shield': dict(block=3, upgradeBlock=3),
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
     'mage_woven_incantation': dict(magic=5, upgradeMagic=2),
     'mage_perfect_ward': dict(block=5, upgradeBlock=3, power='intangible', magic=1, upgradeMagic=0),
@@ -112,7 +113,7 @@ CARD_OVERRIDES = {
     'mark': dict(rarity='COMMON'),
     'knight_banner_charge': dict(damage=4, aoe=True),
     'riposte': dict(damage=6, block=0, upgradeBlock=0, nextBlock=3, upgradeDamage=2, upgradeMagic=1),
-    'double': dict(cost=0, damage=2, hits=2),
+    'double': dict(cost=0, damage=0, hits=2),
     'barrier': dict(draw=0, special='charge_gain', specialAmount=1),
     'mage_starfall': dict(damage=5, special='full_charge_bonus', specialAmount=3),
     'ranger_storm_of_arrows': dict(damage=3, special='marked_bonus', specialAmount=2),
@@ -143,4 +144,4 @@ def class_rules(row):
     if row['id'] == 'knight':
         row['summary'] = 'Playing a Skill primes your next Attack for +2 damage on every hit. Attacking consumes the counter.'
     if row['id'] == 'mage':
-        row['summary'] = 'Each Skill grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn.'
+        row['summary'] = 'Each Skill you spend Energy on grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn.'

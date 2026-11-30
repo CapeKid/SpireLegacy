@@ -39,7 +39,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         var lines = new List<string>();
         var all = Row.Flag("aoe");
         var hits = Row.Number("hits");
-        if (!Mercy && Damage > 0) lines.Add((all, hits > 1) switch
+        if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, hits > 1) switch
         {
             (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hits} times."),
             (true, false) => Text("Deal {Damage} damage to ALL enemies."),

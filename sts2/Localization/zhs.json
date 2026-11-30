@@ -272,7 +272,7 @@
   "Dwarfism": "侏儒症",
   "Each Arcane Charge adds {0} extra damage to every hit of your next Attack.": "每层奥术充能使你的下一张攻击牌每段额外造成{0}点伤害。",
   "Each Arcane Charge adds {Amount} extra damage to every hit of your next Attack.": "每层奥术充能使你的下一张攻击牌每段额外造成{Amount}点伤害。",
-  "Each Skill grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn.": "每打出一张技能牌，获得1层奥术充能。每回合一次，下一张攻击牌消耗所有充能，抽等量的牌。充能在你的回合结束时消散。",
+  "Each Skill you spend Energy on grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn.": "每打出一张消耗能量的技能牌，获得1层奥术充能。每回合一次，下一张攻击牌消耗所有充能，抽等量的牌。充能在你的回合结束时消散。",
   "Each enemy attack that penetrates Block deals 2 extra damage.": "每次敌人的攻击穿透格挡时，额外造成2点伤害。",
   "Each enemy starts with 4 Block.": "所有敌人在战斗开始时获得4点格挡。",
   "Eagle Focus": "鹰眼凝神",

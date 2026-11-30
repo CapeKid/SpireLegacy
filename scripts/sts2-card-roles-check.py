@@ -12,7 +12,7 @@ def send(command, **args):
     records.append(record)
     (profile/'card-roles-receipts.json').write_text(json.dumps(records, indent=2))
     assert record['response']['ok'], record
-    assert {m['id'] for m in record['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'} == {'BaseLib', 'SpireLegacyBeta'}
+    assert {m['id'] for m in record['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'} in ({'BaseLib', 'SpireLegacy'}, {'BaseLib', 'SpireLegacyBeta'})
     return record['response']['result']
 
 cases = {

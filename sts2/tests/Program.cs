@@ -206,6 +206,12 @@ foreach (var upgraded in new[] { false, true })
     var prophecy = new CardDesign("mage_returned_prophecy", upgraded);
     var vault = new CardDesign("knight_arms_vault", upgraded);
     Check(prophecy.Cost==vault.Cost&&prophecy.Amount("draw")==0&&prophecy.Row.Text("special")=="exhume_next_turn"&&prophecy.SpecialAmount==(upgraded?2:1),"Prophecy delays recovery with a temporary discount instead of duplicating Arms Vault draw");
+    var manaShield = new CardDesign("mage_mana_shield", upgraded);
+    Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 6 : 3) && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
+        "Mana Shield matches Finesse Block without draw and keeps 1 delayed Energy");
+    var doubleShot = new CardDesign("double", upgraded);
+    Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 1 : 0) && doubleShot.Row.Number("hits") == 2,
+        "Double Shot is a free 2-hit enabler at 0 (1 upgraded) base damage");
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),

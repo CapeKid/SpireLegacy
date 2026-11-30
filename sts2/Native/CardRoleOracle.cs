@@ -52,7 +52,7 @@ public static partial class PowerAuditOracle
             }
             if(key=="mage_cleanse_sigil"){
                 await Apply(player,"weak",2);await Apply(player,"vulnerable",2);await Apply(player,"dexterity",2);
-                await Play(card);Require(!owner.Powers.Any(p=>p.Type==MegaCrit.Sts2.Core.Entities.Powers.PowerType.Debuff)&&owner.GetPowerAmount<DexterityPower>()==2&&counter.Charges==d.SpecialAmount+1&&owner.Block==0&&card.Pile?.Type==PileType.Exhaust,"Sigil must cleanse, preserve buffs, grant its charges plus the Skill charge, and Exhaust without Block.");
+                await Play(card);Require(!owner.Powers.Any(p=>p.Type==MegaCrit.Sts2.Core.Entities.Powers.PowerType.Debuff)&&owner.GetPowerAmount<DexterityPower>()==2&&counter.Charges==d.SpecialAmount+(d.Cost>0?1:0)&&owner.Block==0&&card.Pile?.Type==PileType.Exhaust,"Sigil must cleanse, preserve buffs, grant its charges plus the Skill charge when paid, and Exhaust without Block.");
                 return new{key,up,mode,cost=d.Cost,charges=counter.Charges,saveRoundTrip=true};
             }
             if(key is "nova" or "mage_moonstone_lance"){

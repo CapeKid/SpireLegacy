@@ -17,7 +17,7 @@ for cls in read('classes'):
         if row['id'] not in pool:continue
         effects=[{'shared':'Shared family card','starter':'Shared starter'}.get(pool[row['id']],'Class unique')]
         if row['id'] in beta:effects.append('Public-beta only')
-        if row['damage']:effects.append(str(row['damage'])+' damage'+(' ×'+str(row['hits']) if row['hits']>1 else '')+(' to all enemies' if row['aoe'] else ''))
+        if row['damage'] or (row['type']=='ATTACK' and row['special'] in ('none','')):effects.append(str(row['damage'])+' damage'+(' ×'+str(row['hits']) if row['hits']>1 else '')+(' to all enemies' if row['aoe'] else ''))
         for key,label in [('block','Block'),('draw','draw'),('discard','discard'),('energy','Energy'),('strength','Strength'),('dexterity','Dexterity'),('weak','Weak'),('vulnerable','Vulnerable'),('poison','Poison'),('vigor','next Attack damage'),('thorns','Thorns'),('plated','Plated Armor'),('heal','healing'),('hpLoss','HP cost'),('nextDraw','draw next turn'),('nextEnergy','Energy next turn'),('nextBlock','Block next turn')]:
             if key=='draw' and row['special']=='scry':effects.append(special['scry'].replace('{n}',str(row['specialAmount'])))
             if row[key]:effects.append(str(row[key])+' '+label+(' to all enemies' if row['aoe'] and key in ('weak','vulnerable','poison') else ''))
