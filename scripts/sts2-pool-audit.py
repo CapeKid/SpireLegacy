@@ -15,20 +15,24 @@ def ready():
         if send('state')['phase']=='Play':return
         time.sleep(.1)
     raise TimeoutError('Playable combat')
-beta='beta' in tag
 send('trait-speed',value=8)
-registry=send('pool-audit-registry');assert registry['historical']==360 and registry['expanded']==beta,registry
+# The expanded native pools are detected in-game (NativePoolParity), not inferred from the branch:
+# v0.111 regular now ships them too. Every later branch-specific expectation keys on that.
+registry=send('pool-audit-registry');beta=registry['expanded']
+assert registry['historical']==len(json.loads((root/'sheets/cards.json').read_text())),registry
 parity=send('pool-parity')
 for pool in parity['native']+parity['heirs']:
     assert (pool['common'],pool['uncommon'],pool['rare'])==((20,38,27) if beta else (20,36,26)) and pool['total']==pool['unique'],pool
 if 'parity' in tag:print(tag,'all five native characters and three Heir pool rarity counts match',flush=True);sys.exit(0)
 membership=json.loads((root/'sheets/card_pools.json').read_text())+(json.loads((root/'sheets/branch_cards.json').read_text()) if beta else [])
 ancients=json.loads((root/'sheets/ancient_cards.json').read_text())
+rarity={r['id']:r['rarity'] for r in json.loads((root/'sheets/cards.json').read_text())}
 for cls in ['knight','mage','ranger']:
     pool=next(p for p in registry['detail'] if cls.upper()+'_CARD_POOL' in p['pool'])
     keys={r['cardId'] for r in membership+ancients if r['classId']==cls}
     assert {r['key'] for r in pool['cards']}==keys,pool
-    assert len(keys)==len(pool['cards']) and sum(c['rarity']=='Basic' for c in pool['cards'])==3
+    basics=sum(rarity[k]=='BASIC' for k in keys)
+    assert len(keys)==len(pool['cards']) and basics>=3 and sum(c['rarity']=='Basic' for c in pool['cards'])==basics,(basics,pool)
     assert tuple(sum(c['rarity']==r for c in pool['cards']) for r in ['Common','Uncommon','Rare'])==((20,38,27) if beta else (20,36,26))
 if 'library-control' in tag:
     before=send('pool-audit-library',menu=True)
@@ -64,12 +68,12 @@ for cls in ['knight','mage','ranger','ironclad']:
     if 'import' in tag and cls!='ironclad':
         source=root/'private/sts2-evidence'/f'pool54-{("regular" if beta else "beta")}-{cls}-cards.json'
         shutil.copy2(source,profile/'pool-cards.json')
-        restored=send('pool-audit-history',**{'import':True});assert len(restored['checks'])==720
+        restored=send('pool-audit-history',**{'import':True});assert len(restored['checks'])==2*registry['historical']
     if 'import' not in tag:
         library=send('pool-audit-library');assert library['filtered']>0,library
         sparse=send('pool-audit-sparse');assert len(sparse)==60
         if cls!='ironclad':
-            saved=send('pool-audit-history');assert len(saved['checks'])==720
+            saved=send('pool-audit-history');assert len(saved['checks'])==2*registry['historical']
             shutil.copy2(profile/'pool-cards.json',root/'private/sts2-evidence'/f'pool54-{"beta" if beta else "regular"}-{cls}-cards.json')
     result=send('pool-audit-owner');assert len(result)==1
     modifiers=send('pool-audit-modifiers')
