@@ -13,6 +13,8 @@ Every Heir Ancient is a Power that changes a class rule and carries a drawback, 
 | Ranger | Endless Hunt | 2 (1) | Hunter Rhythm triggers every second Attack instead of every third. | At the end of your turn, discard any cards you would Retain. |
 | Ranger | Quiver of Ages | 2 (1) | At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost 1 less that turn. | Draw 1 fewer card each turn. |
 
+Hunter Rhythm counts only Attacks the Ranger spends Energy on, so a 1-cost Attack that Quiver of Ages reduces to 0 does not advance it. Family Motto still counts.
+
 Related ordinary cards: Heraldry (Ranger) starts each turn with one Attack counted toward Hunter Rhythm, so with Endless Hunt the first Attack each turn triggers it. Measured Breath offers no choice while Unbound Codex or Endless Hunt is active, and these two also discard cards that Quiver of Ages or Equilibrium would keep.
 
 The six previous Ancients (Kingbreaker, Royal Arsenal, Arcane Conductor, Elixir of Life, Ancient Canopy and Perfect Escape) are Rare again. They stay registered outside the reward pools, so saved decks that contain them still load. All historical cards remain registered. Ordinary reward counts remain 82 per class on regular and 85 per class on public-beta.

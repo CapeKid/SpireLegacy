@@ -94,6 +94,9 @@ public abstract class LegacyPower:CustomPowerModel
  private int charges,attacks;
  [SavedProperty] public int Charges {get=>charges;set{charges=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
+ // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
+ private int rhythm;
+ [SavedProperty] public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  [SavedProperty] public bool ArcaneDrawUsed {get;set;}
  [SavedProperty] public int SkillsThisTurn {get;set;}
  // Powers played this combat, for Lineage Strike. The class power is new each combat.
@@ -106,7 +109,7 @@ public abstract class LegacyPower:CustomPowerModel
  [SavedProperty] public int MomentumAttacks {get;set;}
  [SavedProperty] public int GhostRecoveryTurn {get;set;} = -1;
  public override int DisplayAmount=>Key switch {
-  "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-AttacksThisTurn%RhythmThreshold:Charges,
+  "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-RhythmAttacks%RhythmThreshold:Charges,
   "skill_echo"=>EchoTriggered?0:PlayThreshold-Math.Clamp(SkillsThisTurn,0,PlayThreshold),
   "echoing_tome"=>EchoTriggered?0:Amount,
   _=>RepeatsOnPlayThreshold?PlayThreshold-plays:Amount
@@ -139,13 +142,13 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered);
-  plays=0;discardPaid=false;AttacksThisTurn=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
+  plays=0;discardPaid=false;AttacksThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
    case "knight":Charges=1;break;
    case "mage":Charges+=heraldry;break;
-   case "ranger":AttacksThisTurn=Math.Min(RhythmThreshold-1,heraldry);break;
+   case "ranger":AttacksThisTurn=RhythmAttacks=Math.Min(RhythmThreshold-1,heraldry);break;
   }
   switch(Key){
    case "discard_return":await GhostLuggage.Recover(this,context,player);break;
@@ -206,7 +209,7 @@ public abstract class LegacyPower:CustomPowerModel
      ArcaneDrawUsed=true;await CardPileCmd.Draw(context,spent+FindAmount("flow_draw"),Owner.Player!);
      foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnArcaneFlow(spent);
     }
-    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&AttacksThisTurn%RhythmThreshold==0)await RhythmReward(context,card,play);}
+    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
   if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
@@ -223,9 +226,9 @@ public abstract class LegacyPower:CustomPowerModel
   }
  }
  // Shared family cards can count extra Attacks toward Hunter Rhythm.
- internal async Task AdvanceRhythm(PlayerChoiceContext context,CardModel card,CardPlay play,int steps){
+ internal async Task AdvanceRhythm(PlayerChoiceContext context,CardModel card,CardPlay play,int steps,bool rhythm=true){
   if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
-  for(var i=0;i<steps;i++){AttacksThisTurn++;if(AttacksThisTurn%RhythmThreshold==0)await RhythmReward(context,card,play);}
+  for(var i=0;i<steps;i++){AttacksThisTurn++;if(rhythm&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
  }
  private async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
   await CardPileCmd.Draw(context,1+FindAmount("quiver"),Owner.Player!);

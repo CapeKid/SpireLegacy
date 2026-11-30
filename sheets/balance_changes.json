@@ -1634,10 +1634,10 @@
   },
   {
     "id": "double",
-    "reference": "1.0.82 upgrade review: native upgrades that change a card, not only its numbers",
+    "reference": "Native attack/defense cost and upgrade budgets; class passive included separately",
     "before": {
-      "cost": 0,
-      "damage": 0,
+      "cost": 1,
+      "damage": 4,
       "block": 0,
       "hits": 2,
       "draw": 0,
@@ -1661,7 +1661,7 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 1,
+      "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
@@ -1694,14 +1694,14 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Free attack feeds Hunter Rhythm; no longer a copy of Knight Twin Cut. Base damage 0 (1 upgraded) per hit: a Rhythm enabler whose damage comes from Strength and Manor bonuses."
   },
   {
     "id": "retreat",

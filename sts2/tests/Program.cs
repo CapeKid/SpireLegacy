@@ -191,7 +191,7 @@ foreach (var upgraded in new[] { false, true })
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
 foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2),
-    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4), ("double", 2),
+    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4),
     ("knight_meteor_hammer", 3), ("mage_starfall", 3) })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
@@ -234,8 +234,8 @@ foreach (var upgraded in new[] { false, true })
     Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 6 : 3) && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
         "Mana Shield matches Finesse Block without draw and keeps 1 delayed Energy");
     var doubleShot = new CardDesign("double", upgraded);
-    Check(doubleShot.Cost == 0 && doubleShot.Damage == 0 && doubleShot.Hits == (upgraded ? 3 : 2),
-        "Double Shot is a free 0-damage enabler with 2 hits (3 upgraded)");
+    Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 1 : 0) && doubleShot.Hits == 2,
+        "Double Shot is a free 2-hit enabler at 0 (1 upgraded) base damage");
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),

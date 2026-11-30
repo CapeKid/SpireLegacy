@@ -1051,7 +1051,7 @@
     "vulnerable": 0,
     "hits": 2,
     "exhaust": false,
-    "upgradeDamage": 0,
+    "upgradeDamage": 1,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -1077,8 +1077,7 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1,
-    "upgradeHits": 1
+    "upgradeDraw": -1
   },
   {
     "id": "retreat",

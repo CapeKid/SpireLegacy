@@ -113,7 +113,7 @@ CARD_OVERRIDES = {
     'mark': dict(rarity='COMMON'),
     'knight_banner_charge': dict(damage=4, aoe=True),
     'riposte': dict(damage=6, block=0, upgradeBlock=0, nextBlock=3, upgradeDamage=2, upgradeMagic=1),
-    'double': dict(cost=0, damage=0, hits=2, upgradeDamage=0, upgradeHits=1),
+    'double': dict(cost=0, damage=0, hits=2),
     'barrier': dict(draw=0, special='charge_gain', specialAmount=1),
     'mage_starfall': dict(damage=5, special='full_charge_bonus', specialAmount=3, upgradeDamage=0, upgradeHits=1),
     'ranger_storm_of_arrows': dict(damage=3, special='marked_bonus', specialAmount=2, upgradeDamage=0, upgradeHits=1),

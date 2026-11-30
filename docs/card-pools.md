@@ -6,7 +6,7 @@ There are **188 distinct active cards on regular and 197 on beta**. Each class h
 
 ## Starting deck
 
-Each heir starts with 4 Strikes, 4 Guards, the class signature and Family Motto (0 Energy Skill: draw 1 card, or 2 upgraded). Family Motto reacts to the heir: the Knight gains 3 Block, the Mage gains an extra Arcane Charge, and the Ranger counts it as an Attack for Hunter Rhythm.
+Each heir starts with 4 Strikes, 4 Guards, the class signature and Family Motto (0 Energy Skill: draw 1 card; upgraded, it is Innate). Family Motto reacts to the heir: the Knight gains 3 Block, the Mage gains an extra Arcane Charge, and the Ranger counts it as an Attack for Hunter Rhythm.
 
 ## Shared core
 

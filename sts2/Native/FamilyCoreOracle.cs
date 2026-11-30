@@ -74,7 +74,7 @@ public static class FamilyCoreOracle
             var extra=await CreatureCmd.Add(enemies[0].Monster!.CanonicalInstance.ToMutable(),player.Creature.CombatState!,enemies[0].Side,null);
             extra.SetMaxHpInternal(10000);extra.SetCurrentHpInternal(10000);enemies=Enemies(player);}
         if(Number("charges") is {} charges)counter.Charges=charges;
-        if(Number("attacks") is {} attacks)counter.AttacksThisTurn=attacks;
+        if(Number("attacks") is {} attacks)counter.AttacksThisTurn=counter.RhythmAttacks=attacks;
         if(Number("enemyWeak") is {} weak&&weak>0)await PowerCmd.Apply<WeakPower>(Context,enemies[0],weak,player.Creature,null);
         if(Number("playerWeak") is {} selfWeak&&selfWeak>0)await PowerCmd.Apply<WeakPower>(Context,player.Creature,selfWeak,null,null);
         if(Number("enemyHp") is {} hp)enemies[0].SetCurrentHpInternal(hp);

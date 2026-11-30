@@ -200,7 +200,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 1 Strength; Exhaust |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Steady Aim | Basic | Attack | 1 | Class unique; 6 damage; 1 draw |
-| Double Shot | Common | Attack | 0 | Class unique; 0 damage ×2; Upgrade: +1 hit(s) |
+| Double Shot | Common | Attack | 0 | Class unique; 0 damage ×2 |
 | Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw |
 | Volley | Common | Attack | 2 | Class unique; 4 damage ×3; Upgrade: +1 hit(s) |
 | Mark Prey | Common | Attack | 0 | Class unique; 2 damage; 1 Vulnerable |

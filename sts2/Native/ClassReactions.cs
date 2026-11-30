@@ -28,11 +28,12 @@ internal static class ClassReactions
                 if (counter != null) counter.Charges += n; break;
             case ("heirloom_blade", "mage") or ("knight_clean_armor", "ranger"):
                 await CardPileCmd.Draw(context, n, player); break;
-            // Banner Volley's own play adds the final step in P_class.AfterCardPlayed.
+            // Family Motto always counts; Banner Volley counts only when paid, like any Attack.
+            // Its own paid play adds the final step in P_class.AfterCardPlayed.
             case ("family_motto", "ranger"):
                 if (counter != null) await counter.AdvanceRhythm(context, card, play, n); break;
             case ("banner_volley", "ranger"):
-                if (counter != null) await counter.AdvanceRhythm(context, card, play, n - 1); break;
+                if (counter != null) await counter.AdvanceRhythm(context, card, play, n - 1, play.Resources.EnergySpent > 0); break;
         }
     }
 

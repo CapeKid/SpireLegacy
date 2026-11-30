@@ -94,7 +94,7 @@ public static partial class PowerAuditOracle
             var saved=SavedProperties.From(counter)??new SavedProperties();
             var json=JsonSerializer.Serialize(saved,new JsonSerializerOptions{IncludeFields=true});
             var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(loaded);
-            Require(loaded.Charges==counter.Charges&&loaded.AttacksThisTurn==counter.AttacksThisTurn&&loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed,"Saved class properties differ.");
+            Require(loaded.Charges==counter.Charges&&loaded.AttacksThisTurn==counter.AttacksThisTurn&&loaded.RhythmAttacks==counter.RhythmAttacks&&loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed,"Saved class properties differ.");
             var clone=(P_class)counter.MutableClone();clone.Charges=0;
             Require(counter.Charges==charges.Last(),"Power clone shares counters.");
             await SaveManager.Instance.SaveRun(null);
@@ -338,11 +338,47 @@ public static partial class PowerAuditOracle
             return new{owner=player.NetId,cls=PlayerBloodlines.Heir(player).classId,up,primed,hits=measured,counter.Charges,ownerOnly=true,checksumNext=checkpoint+4};
         }finally{observed=null;NativeStartup.Remove(patch);}
     }
+    // 1.0.82: Hunter Rhythm counts only Attacks the Ranger spent Energy on; Family Motto always counts.
+    private static async Task<object> RhythmPaid(Player player,Creature[] enemies,P_class counter,bool up)
+    {
+        var drawPile=PileType.Draw.GetPile(player);var steps=new List<object>();
+        async Task Step(string name,CardModel card,int attacks,int rhythm,int draws){
+            var before=drawPile.Cards.Count;var energy=player.PlayerCombatState!.Energy;
+            await Play(card,enemies[0]);var drawn=before-drawPile.Cards.Count;
+            Require(counter.AttacksThisTurn==attacks&&counter.RhythmAttacks==rhythm&&drawn==draws,$"Paid Rhythm {name}: attacks {counter.AttacksThisTurn}/{attacks}, rhythm {counter.RhythmAttacks}/{rhythm}, drawn {drawn}/{draws}.");
+            RequireCountdown(counter,3-rhythm%3);steps.Add(new{name,spent=energy-player.PlayerCombatState.Energy,counter.AttacksThisTurn,counter.RhythmAttacks,drawn});
+        }
+        // Printed 0-cost Attack: counts for chain cards but not Rhythm.
+        await Step("double",await Add(player,NativeCards.Get("double"),up),1,0,0);
+        // A 1-cost Attack discounted to 0 does not count either.
+        var discounted=await Add(player,ModelDb.Card<TwinStrike>(),up);discounted.EnergyCost.AddThisTurnOrUntilPlayed(-1);
+        await Step("discounted",discounted,2,0,0);
+        // Family Motto counts (for Rhythm and chain cards) without spending Energy (its own draw is 1; the upgrade adds Innate).
+        await Step("family_motto",await Add(player,NativeCards.Get("family_motto"),up),3,1,1);
+        // Unpaid Banner Volley adds no Rhythm; the paid one adds 2 and triggers the reward.
+        var freeBanner=await Add(player,NativeCards.Get("banner_volley"),up);freeBanner.EnergyCost.SetThisCombat(0);
+        await Step("banner_free",freeBanner,5,1,0);
+        await Step("banner_paid",await Add(player,NativeCards.Get("banner_volley"),up),7,3,3);
+        Require(enemies.All(e=>e.GetPowerAmount<VulnerablePower>()==1),"Banner Volley Rhythm should mark all enemies once.");
+        await Step("paid_strike",await Add(player,ModelDb.Card<TwinStrike>(),up),8,4,0);
+        BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
+        var saved=SavedProperties.From(counter)??new SavedProperties();
+        var json=JsonSerializer.Serialize(saved,new JsonSerializerOptions{IncludeFields=true});
+        var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(loaded);
+        Require(loaded.RhythmAttacks==4&&loaded.AttacksThisTurn==8,"Rhythm counter save round-trip.");
+        // Heraldry starts the next turn one Rhythm step in.
+        await Apply(player,"heraldry",1);
+        await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
+        Require(counter.RhythmAttacks==1&&counter.AttacksThisTurn==1,"Heraldry Rhythm start.");RequireCountdown(counter,2);
+        return new{mode="paid",up,steps,heraldryStart=counter.RhythmAttacks,saveRoundTrip=true};
+    }
     public static async Task<object> Rhythm(RunState run,bool up,string mode,IDisposable selector)
     {
         using(selector) {
             var player=run.Players.Single();var enemies=await Setup(player);var counter=player.Creature.GetPower<P_class>()!;
-            await Apply(player,"quiver",2);var counts=new List<int>();var draws=new List<int>();var printedMarks=0;
+            await Apply(player,"quiver",2);
+            if(mode=="paid")return await RhythmPaid(player,enemies,counter,up);
+            var counts=new List<int>();var draws=new List<int>();var printedMarks=0;
             for(var i=1;i<=6;i++) {
                 var canonical=mode=="area"?ModelDb.Card<Thunderclap>() as CardModel:mode=="random"?NativeCards.Get(Design.Rows("cards").First(r=>r.Text("special")=="random_attack").Text("id")):ModelDb.Card<TwinStrike>();
                 var card=await Add(player,canonical,up);var before=player.PlayerCombatState!.Hand.Cards.Count;

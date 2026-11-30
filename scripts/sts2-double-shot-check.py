@@ -1,4 +1,4 @@
-"""Double Shot at 0 base damage still resolves every hit (2, or 3 upgraded), so Strength applies; pass a private lab profile."""
+"""Double Shot at 0 base damage still resolves both hits, so Strength applies; pass a private lab profile."""
 import json,time,sys
 from oracle_protocol import call
 from pathlib import Path
@@ -21,8 +21,8 @@ def shot(upgrade,strength):
     after=send('play',card='double',upgrade=upgrade)['enemies'][0]['block']
     send('abandon');return before-after
 for upgrade in [False,True]:
-    hits=3 if upgrade else 2
+    base=1 if upgrade else 0
     plain=shot(upgrade,False);strong=shot(upgrade,True)
-    assert plain==0,(upgrade,plain)
-    assert strong==hits*2,(upgrade,strong)
+    assert plain==2*base,(upgrade,plain)
+    assert strong==2*(base+2),(upgrade,strong)
     print('double shot',upgrade,'plain',plain,'with 2 Strength',strong,'passed',flush=True)

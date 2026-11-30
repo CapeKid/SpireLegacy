@@ -9,8 +9,9 @@
   - Ranger — Quiver of Ages: Attacks are Retained and cost 1 less that turn. Draw 1 fewer card each turn.
 - Each new Ancient has its own original illustration.
 - Kingbreaker, Royal Arsenal, Arcane Conductor, Elixir of Life, Ancient Canopy, and Perfect Escape are Rare cards again. They are not offered as rewards, and saved decks that contain them still load.
-- 31 card upgrades now change how the card plays instead of only raising numbers:
-  - One more hit, same damage per hit: Twin Cut (2×3, 2 Block), Sword Dance (2×4), Grand Melee (3×6 to all enemies), Arcane Missile (2×4), Ricochet (3×5), Razor Fletching (2×3, 2 Poison per hit), Volley (4×4), Rapid Fire (2×4), Pursuit Volley (2×3), Storm of Arrows (3×5 to all enemies), Double Shot (0×3), Meteor Hammer (5×4), and Starfall (5×4 to all enemies).
+- Hunter Rhythm (Ranger) now counts only Attacks you spend Energy on. 0-cost Attacks, and Attacks reduced to 0 cost, no longer advance it. Family Motto still counts as an Attack for it.
+- 30 card upgrades now change how the card plays instead of only raising numbers:
+  - One more hit, same damage per hit: Twin Cut (2×3, 2 Block), Sword Dance (2×4), Grand Melee (3×6 to all enemies), Arcane Missile (2×4), Ricochet (3×5), Razor Fletching (2×3, 2 Poison per hit), Volley (4×4), Rapid Fire (2×4), Pursuit Volley (2×3), Storm of Arrows (3×5 to all enemies), Meteor Hammer (5×4), and Starfall (5×4 to all enemies).
   - Double Dose+ applies 3 Poison three times.
   - Double Guard+ (still 1 Energy) and Merciless+ (still 6 damage) no longer Exhaust.
   - Royal Execution+ deals 22 damage and gains Retain. Crown Breaker+ deals 14 damage and gains Retain. Unbroken Wall+ grants 26 Block and gains Retain.
