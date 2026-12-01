@@ -221,7 +221,7 @@
   },
   {
     "id": "old_grudges",
-    "summary": "Whenever you apply Weak or Vulnerable to an enemy, deal !M! damage to it."
+    "summary": "Whenever you apply Weak or Vulnerable to an enemy, deal !M! damage to ALL enemies."
   },
   {
     "id": "generations",

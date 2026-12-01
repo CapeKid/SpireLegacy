@@ -1043,7 +1043,7 @@
   "If this kills the target, gain 1 Energy and draw 2 cards.": "如果此牌击杀了目标，获得1点能量并抽2张牌。",
   "At the start of your turn, gain your class's Heraldry bonus.": "在你的回合开始时，获得你职业的纹章加成。",
   "Whenever you Retain a card, gain !M! Block.": "每当你保留一张牌时，获得!M!点格挡。",
-  "Whenever you apply Weak or Vulnerable to an enemy, deal !M! damage to it.": "每当你对敌人施加虚弱或易伤时，对其造成!M!点伤害。",
+  "Whenever you apply Weak or Vulnerable to an enemy, deal !M! damage to ALL enemies.": "每当你对敌人施加虚弱或易伤时，对所有敌人造成!M!点伤害。",
   "At the start of your turn, add !M! random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust.": "在你的回合开始时，将!M!张随机的本职业专属牌加入手牌。这些牌本回合费用为0，并带有消耗。",
   "Gain {n} Block.": "获得{n}点格挡。",
   "Gain {n} Strength.": "获得{n}点力量。",

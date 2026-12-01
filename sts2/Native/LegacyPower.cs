@@ -346,7 +346,7 @@ public abstract class LegacyPower:CustomPowerModel
  public override async Task AfterPowerAmountChanged(PlayerChoiceContext context,PowerModel power,decimal amount,Creature? applier,CardModel? card)
  {
   if(Key=="sadistic"&&power.Owner!=Owner&&power.Owner.IsAlive&&power.Type==PowerType.Debuff&&applier==Owner&&amount>0&&!cyclingDamage){cyclingDamage=true;try{await CreatureCmd.Damage(context,power.Owner,Amount,ValueProp.Unpowered,Owner);}finally{cyclingDamage=false;}}
-  if(Key=="old_grudges"&&power is WeakPower or VulnerablePower&&power.Owner!=Owner&&power.Owner.IsAlive&&applier==Owner&&amount>0&&!cyclingDamage){cyclingDamage=true;try{await CreatureCmd.Damage(context,power.Owner,Amount,ValueProp.Unpowered,Owner);}finally{cyclingDamage=false;}}
+  if(Key=="old_grudges"&&power is WeakPower or VulnerablePower&&power.Owner!=Owner&&power.Owner.IsAlive&&applier==Owner&&amount>0&&!cyclingDamage){cyclingDamage=true;try{await DamageAll(context,Amount);}finally{cyclingDamage=false;}}
   if(Key=="debuff_charge"&&power.Owner!=Owner&&power.Type==PowerType.Debuff&&applier==Owner&&amount>0)GainArcaneCharges(Amount);
  }
  public override async Task AfterDamageReceived(PlayerChoiceContext context,Creature target,DamageResult result,ValueProp props,Creature? dealer,CardModel? card){if(Key=="plated"&&target==Owner&&dealer!=Owner&&result.UnblockedDamage>0&&props.IsPoweredAttack())await PowerCmd.Decrement(this);}
