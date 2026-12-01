@@ -37,7 +37,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -68,7 +68,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Strikes lowered by 1 more."
   },
   {
     "id": "knight_guard",
@@ -109,7 +109,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 3,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -139,7 +139,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Defends lowered by 1 more."
   },
   {
     "id": "mage_strike",
@@ -179,7 +179,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -210,7 +210,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Strikes lowered by 1 more."
   },
   {
     "id": "mage_guard",
@@ -251,7 +251,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 3,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -281,7 +281,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Defends lowered by 1 more."
   },
   {
     "id": "ranger_strike",
@@ -321,7 +321,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 5,
+      "damage": 4,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -352,7 +352,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Strikes lowered by 1 more."
   },
   {
     "id": "ranger_guard",
@@ -393,7 +393,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 3,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -423,7 +423,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: basic Defends lowered by 1 more."
   },
   {
     "id": "shield",
