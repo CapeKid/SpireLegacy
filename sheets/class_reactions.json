@@ -14,7 +14,7 @@
   {
     "id": "heirloom_blade",
     "knight": "Gain {n} Block.",
-    "knightAmount": 4,
+    "knightAmount": 2,
     "knightUpgrade": 0,
     "mage": "Draw {n} card(s).",
     "mageAmount": 1,
@@ -37,8 +37,8 @@
   },
   {
     "id": "banner_volley",
-    "knight": "Gain {n} Strength.",
-    "knightAmount": 1,
+    "knight": "Gain {n} Vigor.",
+    "knightAmount": 3,
     "knightUpgrade": 0,
     "mage": "Deal {n} additional damage for each Arcane Charge this consumes, up to 8.",
     "mageAmount": 2,

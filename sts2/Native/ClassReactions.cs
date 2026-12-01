@@ -23,7 +23,7 @@ internal static class ClassReactions
             case ("family_motto" or "heirloom_blade" or "knight_clean_armor" or "birthright", "knight"):
                 await CreatureCmd.GainBlock(player.Creature, n, ValueProp.Unpowered, null); break;
             case ("banner_volley", "knight"):
-                await CardEffects.Apply(context, "strength", player.Creature, n, player.Creature, card); break;
+                await CardEffects.Apply(context, "vigor", player.Creature, n, player.Creature, card); break;
             case ("family_motto" or "knight_clean_armor", "mage"):
                 if (counter != null) counter.Charges += n; break;
             case ("heirloom_blade", "mage") or ("knight_clean_armor", "ranger"):

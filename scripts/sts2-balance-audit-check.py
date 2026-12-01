@@ -22,7 +22,7 @@ def start(cls):
 def power(s,key):return sum(p['amount'] for p in s['powers'] if key.lower() in p['id'].lower())
 try:
     # Knight's primed bonus adds to every hit; Mage charges draw instead of adding damage outside Reservoir.
-    for cls,guard,attack,hits,bonus in [('knight','knight_guard','knight_sword_dance',3,2),('mage','mage_guard','mage_arcane_missile',3,0),('ranger',None,'ranger_rapid_fire',3,0)]:
+    for cls,guard,attack,hits,damage,bonus in [('knight','knight_guard','knight_sword_dance',4,1,2),('mage','mage_guard','mage_arcane_missile',4,2,0),('ranger',None,'ranger_rapid_fire',4,1,0)]:
         start(cls);send('kill');send('enter',room='Boss');ready()
         if guard:
             send('play',card=guard)
@@ -30,7 +30,7 @@ try:
         before=send('state');after=send('play',card=attack,upgrade=True)
         enemyBefore=before['enemies'][0];enemyAfter=after['enemies'][0]
         lost=enemyBefore['hp']+enemyBefore['block']-enemyAfter['hp']-enemyAfter['block']
-        expected=hits*(3+power(before,'strength')+bonus)
+        expected=hits*(damage+power(before,'strength')+bonus)
         assert lost==expected,(cls,lost,expected,before,after)
     for card,energy,draw,vigor in [('ranger_pocket_wind',2,0,0),('ranger_spring_nock',0,0,4),('ranger_loose_fletching',0,2,0)]:
         start('ranger');reward=send('discard-balance',card=card)

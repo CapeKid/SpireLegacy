@@ -38,7 +38,7 @@ for upgraded in (False, True):
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
     challenge = send('card-resolution', card='challenge', upgrade=upgraded, mode='normal')
     assert challenge['cost'] == 2 and challenge['pile'] == 'Discard', challenge
-    assert challenge['damage'][0] == (10 if upgraded else 8) and not any(challenge['damage'][1:]), challenge
+    assert challenge['damage'][0] == (13 if upgraded else 11) and not any(challenge['damage'][1:]), challenge
     enemies = send('state')['enemies']
     assert [amount(enemy, 'vulnerable_power') for enemy in enemies] == [2 + upgraded] + [0] * (len(enemies) - 1), enemies
 

@@ -102,7 +102,7 @@ for cls in ("knight", "mage", "ranger"):
         b, a, r = step(tag + " banner", reset=True, upgrade=up, charges=charges, attacks=attacks, play=["banner_volley"])
         expected = dmg("banner_volley", up) + (min(8, charges * rx("banner_volley", cls)) if cls == "mage" else 0)
         check(tag + " banner aoe", all(hit(b, a, i) == expected for i in range(len(b["enemies"]))), (b, a, expected))
-        check(tag + " banner block", a["block"] - b["block"] == (rx("banner_volley", cls) if cls == "knight" else 0), (b, a))
+        check(tag + " banner block", a["block"] == b["block"], (b, a))  # Knight line is Vigor since 1.0.84
         if cls == "mage": check(tag + " banner consumes", a["charges"] == 0 and a["hand"] - b["hand"] == charges, (b, a))
         if cls == "ranger": check(tag + " banner rhythm", a["attacks"] == 3 and a["hand"] - b["hand"] == 1 and all(e["vulnerable"] >= 1 for e in a["enemies"]), (b, a))
         # Birthright

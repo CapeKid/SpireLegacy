@@ -190,16 +190,22 @@ foreach (var upgraded in new[] { false, true })
 }
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
-foreach (var (multiId, baseHits) in new[] { ("knight_twin_cut", 2), ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4), ("ranger_razor_fletching", 2),
+foreach (var (multiId, baseHits) in new[] { ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4),
     ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4),
-    ("knight_meteor_hammer", 3), ("mage_starfall", 3) })
+    })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
     Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
 }
-foreach (var exhaustId in new[] { "knight_double_guard", "knight_merciless" })
+// 1.0.84: these upgrades add per-hit damage, Block or Poison instead of a hit.
+foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3) })
+    Check(new CardDesign(sameHitsId).Hits == hits && new CardDesign(sameHitsId, true).Hits == hits, sameHitsId + " keeps its hit count when upgraded");
+Check(new CardDesign("knight_twin_cut", true).Block == new CardDesign("knight_twin_cut").Block + 2, "Twin Cut upgrades its Block");
+Check(new CardDesign("knight_meteor_hammer", true).Damage == new CardDesign("knight_meteor_hammer").Damage + 1 && new CardDesign("mage_starfall", true).Damage == new CardDesign("mage_starfall").Damage + 1, "Meteor Hammer and Starfall upgrade per-hit damage");
+Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
+foreach (var exhaustId in new[] { "knight_double_guard" })
     Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");
-Check(new CardDesign("knight_royal_execution", true).Damage == 22 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
+Check(new CardDesign("knight_royal_execution", true).Damage == 26 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
 Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("mage_rune_storm", true).Power == "rune_storm" && new CardDesign("mage_rune_storm", true).Magic == 6
     && new CardDesign("mage_rune_storm", true).Rules() == "Every 4 cards played in a turn, deal 6 damage to ALL enemies.", "Rune Storm upgrades its trigger to every 4 cards");
 Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");
@@ -208,10 +214,12 @@ Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("
 foreach (var (perSkillId, perSkill) in new[] { ("mage_venom_rune", 2), ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
         && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Skill effect, not its base damage");
-Check(new CardDesign("knight_unbroken_wall", true).Block == 26 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
+Check(new CardDesign("knight_unbroken_wall", true).Block == 34 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
 Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
 foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch", "ranger_forest_oracle", "ranger_venom_eclipse" })
-    Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate && new CardDesign(innateId, true).Magic == new CardDesign(innateId).Magic, innateId + " upgrades to Innate");
+    Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate, innateId + " upgrades to Innate");
+foreach (var (sameMagicId, raise) in new[] { ("ranger_forest_oracle", 0), ("ranger_venom_eclipse", 0), ("knight_bloodfire_mantle", 2), ("ranger_owl_watch", 1) })
+    Check(new CardDesign(sameMagicId, true).Magic == new CardDesign(sameMagicId).Magic + raise, sameMagicId + " upgrade raises its payoff by " + raise);
 Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "retrieve" or "exhume_next_turn" or "exhume_attack"))
@@ -234,8 +242,8 @@ foreach (var upgraded in new[] { false, true })
     Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 6 : 3) && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
         "Mana Shield matches Finesse Block without draw and keeps 1 delayed Energy");
     var doubleShot = new CardDesign("double", upgraded);
-    Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 1 : 0) && doubleShot.Hits == 2,
-        "Double Shot is a free 2-hit enabler at 0 (1 upgraded) base damage");
+    Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 2 : 1) && doubleShot.Hits == 2,
+        "Double Shot is a free 2-hit enabler at 1 (2 upgraded) base damage");
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),
@@ -263,7 +271,7 @@ foreach (var upgraded in new[] {false,true})
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
     Check(vigil.Cost==2&&vigil.Damage==(upgraded?19:15),"Long Vigil has an affordable retained finisher budget");
     foreach(var poisonId in new[]{"ranger_poison_tip","mage_toxic_cloud"})
-        Check(new CardDesign(poisonId,upgraded).Amount("poison")== (poisonId=="ranger_poison_tip"?(upgraded?7:5):(upgraded?6:4)),poisonId+" supplies a useful Poison seed without global manor scaling");
+        Check(new CardDesign(poisonId,upgraded).Amount("poison")== (poisonId=="ranger_poison_tip"?(upgraded?7:5):(upgraded?7:5)),poisonId+" supplies a useful Poison seed without global manor scaling");
 }
 foreach (var traitId in new[] { "nocolor", "oldyellowtint", "colortrails", "fmffan" }) Check(Design.Get("traits", traitId).Number("goldBonus") == 0, "No free crown bonus: " + traitId);
 foreach(var upgraded in new[]{false,true}){
@@ -271,7 +279,7 @@ foreach(var upgraded in new[]{false,true}){
     var execution=new CardDesign("knight_royal_execution",upgraded);
     var spear=new CardDesign("mage_celestial_spear",upgraded);
     Check(execution.Cost==3&&execution.Damage<nativeBludgeon&&execution.Damage*execution.SpecialAmount>nativeBludgeon,"Royal Execution remains below native unconditional budget and rewards its health condition");
-    Check(spear.Cost==3&&spear.Damage==(upgraded?34:26)&&spear.Row.Text("special")=="full_charge_bonus"&&spear.SpecialAmount==8,
+    Check(spear.Cost==3&&spear.Damage==(upgraded?38:30)&&spear.Row.Text("special")=="full_charge_bonus"&&spear.SpecialAmount==8,
         "Celestial Spear keeps its base damage and rewards a full charge spend");
     var cascade=new CardDesign("ranger_arrow_cascade",upgraded);
     Check(cascade.Row.Flag("aoe")&&cascade.Row.Flag("exhaust")&&cascade.SpecialAmount<6&&cascade.Row.Number("damage")==0,"Arrow Cascade retains setup and single-use limits below native Finisher's per-attack base");
@@ -433,8 +441,8 @@ foreach(var upgraded in new[]{false,true}){
         pocket.Row.Text("special")=="discount_choice"&&pocket.SpecialAmount==(upgraded?2:1),
         "Pocket Arsenal draws then discounts chosen cards");
     var fletching=new CardDesign("ranger_razor_fletching",upgraded);
-    Check(fletching.Cost==1&&fletching.Damage==2&&fletching.Hits==(upgraded?3:2)&&
-        fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==2,
+    Check(fletching.Cost==1&&fletching.Damage==2&&fletching.Hits==2&&
+        fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),
         "Razor Fletching trims damage and preserves Poison per hit");
 }
 foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto"))){

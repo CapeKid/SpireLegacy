@@ -747,7 +747,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 8,
+      "damage": 11,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -778,7 +778,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack."
+    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack. 1.0.84: 11 base damage (was 8)."
   },
   {
     "id": "valor",
@@ -1670,7 +1670,7 @@
     },
     "after": {
       "cost": 0,
-      "damage": 0,
+      "damage": 1,
       "block": 0,
       "hits": 2,
       "draw": 0,
@@ -1701,7 +1701,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Free attack feeds Hunter Rhythm; no longer a copy of Knight Twin Cut. Base damage 0 (1 upgraded) per hit: a Rhythm enabler whose damage comes from Strength and Manor bonuses."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Free attack feeds Hunter Rhythm; no longer a copy of Knight Twin Cut. Base damage 0 (1 upgraded) per hit: a Rhythm enabler whose damage comes from Strength and Manor bonuses. 1.0.84: 1 damage per hit (2 upgraded)."
   },
   {
     "id": "retreat",
@@ -1909,12 +1909,12 @@
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: upgrade adds damage only (4 damage, 1 Vulnerable)."
   },
   {
     "id": "focus",
@@ -2902,13 +2902,13 @@
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 0,
+      "upgradeBlock": 2,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 Block instead of a 3rd hit."
   },
   {
     "id": "knight_shoulder_check",
@@ -3308,7 +3308,7 @@
       "hits": 1,
       "draw": 0,
       "discard": 0,
-      "energy": 1,
+      "energy": 2,
       "strength": 0,
       "dexterity": 0,
       "weak": 0,
@@ -3334,7 +3334,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: gains 2 Energy (3 upgraded), matching Bloodletting."
   },
   {
     "id": "knight_brave_advance",
@@ -4321,14 +4321,14 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": true,
-      "upgradeDamage": 0,
+      "upgradeDamage": 3,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade keeps Exhaust and adds 3 damage instead of dropping Exhaust."
   },
   {
     "id": "knight_crushing_grip",
@@ -4678,12 +4678,12 @@
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: upgrade also applies 2 Vulnerable, a step above Fear."
   },
   {
     "id": "knight_sword_dance",
@@ -4723,7 +4723,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 2,
+      "damage": 1,
       "block": 0,
       "hits": 3,
       "draw": 0,
@@ -4754,7 +4754,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage 3 times (4 upgraded); stays the many-hit Counterguard card, distinct from Twin Cut."
   },
   {
     "id": "knight_castle_cleaver",
@@ -6214,7 +6214,7 @@
     },
     "after": {
       "cost": 3,
-      "damage": 20,
+      "damage": 24,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -6245,7 +6245,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded)."
   },
   {
     "id": "knight_meteor_hammer",
@@ -6309,14 +6309,14 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 1 damage per hit instead of a 4th hit."
   },
   {
     "id": "knight_kingbreaker",
@@ -6499,7 +6499,7 @@
     "after": {
       "cost": 2,
       "damage": 0,
-      "block": 24,
+      "block": 28,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -6523,13 +6523,13 @@
       "specialAmount": 0,
       "exhaust": true,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 6,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious."
   },
   {
     "id": "knight_guardian_angel",
@@ -8417,7 +8417,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 10,
+      "damage": 12,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -8448,7 +8448,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Increase the upgraded area damage on a two-Energy Attack."
+    "reason": "Increase the upgraded area damage on a two-Energy Attack. 1.0.84: 12 damage to ALL (16 upgraded), in line with Wah Blast."
   },
   {
     "id": "mage_frozen_spear",
@@ -9279,7 +9279,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 4,
+      "poison": 5,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -9300,7 +9300,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery."
+    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. 1.0.84: 5 Poison to ALL (7 upgraded)."
   },
   {
     "id": "mage_crystal_shell",
@@ -10062,7 +10062,7 @@
       "vulnerable": 0,
       "poison": 0,
       "heal": 0,
-      "hpLoss": 4,
+      "hpLoss": 3,
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
@@ -10081,7 +10081,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. 1.0.84: loses 3 HP (was 4)."
   },
   {
     "id": "mage_enchanted_ink",
@@ -10689,7 +10689,7 @@
     },
     "after": {
       "cost": 3,
-      "damage": 26,
+      "damage": 30,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -10720,7 +10720,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes."
+    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes. 1.0.84: 30 damage (38 upgraded) so the uncharged Rare beats Bludgeon."
   },
   {
     "id": "mage_starfall",
@@ -10784,14 +10784,14 @@
       "special": "full_charge_bonus",
       "specialAmount": 3,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 1 damage per hit instead of a 4th hit."
   },
   {
     "id": "mage_soulfire",
@@ -12995,7 +12995,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage per hit; marked bonus keeps it distinct from Running Volley."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage per hit (was 2)."
   },
   {
     "id": "ranger_razor_fletching",
@@ -13062,11 +13062,11 @@
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 1 Poison per hit instead of a 3rd hit."
   },
   {
     "id": "ranger_crippling_bolt",
@@ -15236,7 +15236,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 12,
+      "damage": 9,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -15257,8 +15257,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "marked_bonus",
+      "specialAmount": 5,
       "exhaust": false,
       "upgradeDamage": 3,
       "upgradeBlock": 0,
@@ -15267,7 +15267,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Heartseeker becomes a single hit that applies Vulnerable, setting up Ranger payoffs instead of out-classing Volley."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Heartseeker becomes a single hit that applies Vulnerable, setting up Ranger payoffs instead of out-classing Volley. 1.0.84: 9 damage plus 5 against a Vulnerable or Poisoned target (was a flat 12), so it no longer duplicates Challenge."
   },
   {
     "id": "ranger_black_arrow",
@@ -18886,12 +18886,12 @@
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 2,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 damage as well as Innate."
   },
   {
     "id": "knight_grand_melee",
@@ -24782,12 +24782,12 @@
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds Scry 1 as well as Innate."
   },
   {
     "id": "ranger_chosen_trail",
@@ -25710,7 +25710,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line gains 2 Block (was 4), matching Iron Wave."
   },
   {
     "id": "banner_volley",
@@ -25781,7 +25781,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line grants 3 Vigor instead of a permanent Strength each play."
   },
   {
     "id": "inherited_grudge",
