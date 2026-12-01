@@ -12964,7 +12964,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 2,
+      "damage": 1,
       "block": 0,
       "hits": 3,
       "draw": 0,
@@ -12995,7 +12995,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage per hit; marked bonus keeps it distinct from Running Volley."
   },
   {
     "id": "ranger_razor_fletching",
@@ -24614,7 +24614,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 2,
+      "damage": 1,
       "block": 0,
       "hits": 2,
       "draw": 0,
@@ -24636,7 +24636,7 @@
       "power": "none",
       "magic": 0,
       "special": "marked_bonus",
-      "specialAmount": 4,
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
@@ -24645,7 +24645,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: damage moved from the base hit into the marked bonus."
   },
   {
     "id": "ranger_tracking_rhythm",
