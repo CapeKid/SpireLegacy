@@ -12,6 +12,8 @@ routes = {
     'festive': ('Native/TraitAppearance.cs', 'Attach / Refresh'),
     'rainbow': ('Native/TraitAppearance.cs', 'Attach / Refresh'),
     'histrionic': ('Native/TraitAppearance.cs', 'DamageFlash / Refresh'),
+    'translucent': ('Native/TraitAppearance.cs', 'Refresh'),
+    'hidden_health': ('Native/HiddenHeirHealth.cs', 'Mask'),
     'fragile': ('Core/Inheritance.cs', 'MaxHp'),
     'kit': ('Core/Inheritance.cs', 'Deck'),
     'vegan': ('Core/Inheritance.cs', 'Healing'),
@@ -42,7 +44,7 @@ for method, effects in {
 routes['opening_weak'] = ('Native/BloodlineRelic.cs', 'BeforeCombatStart')
 traits = json.loads((root / 'sheets/traits.json').read_text())
 lines = ['# Trait effect audit — 1.0.19', '',
-    'Reviewed all 61 selectable traits and the two preserved historical IDs against StS2 runtime consumers. Crown bonuses alone do not count as an effect. Numeric stats are consumed by Inheritance and BloodlineRelic; size is applied to combat, rest and merchant sprites. Healing uses the scoped InheritedHealing patch, which preserves Neow initialization.', '',
+    'Reviewed all ' + str(sum(r['enabled'] for r in traits)) + ' selectable traits and the ' + str(sum(not r['enabled'] for r in traits)) + ' preserved historical IDs against StS2 runtime consumers. Crown bonuses alone do not count as an effect. Numeric stats are consumed by Inheritance and BloodlineRelic; size is applied to combat, rest and merchant sprites. Healing uses the scoped InheritedHealing patch, which preserves Neow initialization.', '',
     'Fixed cosmetic suppression by the old exclusive tint chain: Synesthesia now has animated rainbow motes and a colored floor ring independent of the body shader. Palette traits have separate visible accents when paired. Grayscale and sepia remain visible alongside the accents. Rest sites and shops now use the same trait appearance and inherited size. Histrionic produces a brief damage flash and returns to its normal palette, including when paired with Colorblind.', '',
     'Synesthesia remains cosmetic and has no crown bonus. This audit does not change card balance, trait crown bonuses or saved IDs. Existing nonvisual platforming adaptations remain bounded gameplay effects.', '',
     '| Trait | Status | Observable effect | Runtime consumer |',
