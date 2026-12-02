@@ -134,7 +134,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Venom Rune | Uncommon | Attack | 1 | Class unique; 4 damage; Apply 2 Poison per Skill played this turn, counting up to 3 Skills. |
 | Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 5 additional damage.; Exhaust |
 | Rune Detonation | Uncommon | Attack | 1 | Class unique; 6 damage; If you have 2 or more Arcane Charges and Arcane Flow is ready, gain 1 Energy.; Retain |
-| Toxic Cloud | Uncommon | Skill | 2 | Class unique; 5 Poison to all enemies |
+| Toxic Cloud | Uncommon | Skill | 2 | Class unique; 7 Poison to all enemies |
 | Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 2 Energy next turn; Gain 2 Arcane Charge(s).; Exhaust |
 | Rewrite | Uncommon | Skill | 1 | Class unique; 2 draw; Exhaust 1 card(s) from your hand. |
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |

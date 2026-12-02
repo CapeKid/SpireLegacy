@@ -9279,7 +9279,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 5,
+      "poison": 7,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -9300,7 +9300,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. 1.0.84: 5 Poison to ALL (7 upgraded)."
+    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. 1.0.84: 5 Poison to ALL (7 upgraded). After 2.0.0: 7 Poison to ALL (9 upgraded), since 5 matched the 1-Energy Common Poison Tip against a single enemy."
   },
   {
     "id": "mage_crystal_shell",
