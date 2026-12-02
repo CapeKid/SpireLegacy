@@ -242,6 +242,7 @@
   "Deal {n} additional damage if you have Block.": "如果你拥有格挡，额外造成{n}点伤害。",
   "If this Attack consumes 2 or more Arcane Charges, deal {n} additional damage.": "如果这次攻击消耗了至少2层奥术充能，额外造成{n}点伤害。",
   "Deal {n} additional damage per Arcane Charge. Your Attack consumes the charges normally.": "每层奥术充能额外造成{n}点伤害。此攻击会照常消耗充能。",
+  "Apply {n} additional Poison for each Arcane Charge you have, up to 4.": "你每有1层奥术充能，就额外给予{n}层中毒，最多额外4层。",
   "Deal {n} additional damage per card in your Exhaust pile (up to 10 cards).": "消耗堆每有一张牌，就额外造成{n}点伤害，最多计算10张。",
   "Deal {n} damage for each OTHER Attack played this turn.": "本回合每打出过一张其他攻击牌，就造成{n}点伤害。",
   "Deal {n} damage to ALL enemies once for each OTHER Attack played this turn.": "本回合每打出过一张其他攻击牌，就对所有敌人造成{n}点伤害一次。",

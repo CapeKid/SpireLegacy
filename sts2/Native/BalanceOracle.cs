@@ -55,7 +55,7 @@ public static class BalanceOracle
         var turn=player.PlayerCombatState!.TurnNumber;await End(player,true);
         await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play&&player.PlayerCombatState.TurnNumber>turn);
     }
-    public static async Task<object> Probe(RunState run,string key,bool upgraded,IDisposable selector,bool supported=false)
+    public static async Task<object> Probe(RunState run,string key,bool upgraded,IDisposable selector,bool supported=false,int startCharges=0)
     {
         using(selector) {
             var player=run.Players.Single();var hand=PileType.Hand.GetPile(player);var context=new BlockingPlayerChoiceContext();
@@ -215,9 +215,10 @@ public static class BalanceOracle
                 return new{key,upgraded,values,damage=hp-targets[0].CurrentHp+block-targets[0].Block,energySpent=beforeEnergy-player.PlayerCombatState.Energy,roundTrip};
             }
             if(key is "ranger_poison_tip" or "mage_toxic_cloud"){
+                if(player.Creature.GetPower<P_class>() is {} counter)counter.Charges=startCharges;
                 await Play(card);var initial=targets.Select(e=>e.GetPowerAmount<PoisonPower>()).ToArray();
                 var hp=targets.Select(e=>e.CurrentHp).ToArray();await End(player,true);await End(player,true);
-                return new{key,upgraded,initial,twoTurnDamage=targets.Select((e,i)=>hp[i]-e.CurrentHp).ToArray(),cost=card.DesignCard.Cost};
+                return new{key,upgraded,charges=startCharges,initial,twoTurnDamage=targets.Select((e,i)=>hp[i]-e.CurrentHp).ToArray(),cost=card.DesignCard.Cost,rules=card.DesignCard.Rules()};
             }
             if(key=="mage_rekindle"){
                 var fuel=await Add(player,"mage_guard",pile:PileType.Exhaust);await Play(card);

@@ -271,7 +271,9 @@ foreach (var upgraded in new[] {false,true})
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
     Check(vigil.Cost==2&&vigil.Damage==(upgraded?19:15),"Long Vigil has an affordable retained finisher budget");
     foreach(var poisonId in new[]{"ranger_poison_tip","mage_toxic_cloud"})
-        Check(new CardDesign(poisonId,upgraded).Amount("poison")== (poisonId=="ranger_poison_tip"?(upgraded?7:5):(upgraded?9:7)),poisonId+" supplies a useful Poison seed without global manor scaling");
+        Check(new CardDesign(poisonId,upgraded).Amount("poison")== (upgraded?7:5),poisonId+" supplies a useful Poison seed without global manor scaling");
+    var cloud=new CardDesign("mage_toxic_cloud",upgraded);
+    Check(cloud.Cost==2&&cloud.Row.Flag("aoe")&&!cloud.Row.Flag("exhaust")&&cloud.Row.Text("special")=="charge_poison"&&cloud.SpecialAmount==1&&cloud.Rules().EndsWith("Apply 1 additional Poison for each Arcane Charge you have, up to 4."),"Toxic Cloud scales with Arcane Charges instead of matching Venom Eclipse");
 }
 foreach (var traitId in new[] { "nocolor", "oldyellowtint", "colortrails", "fmffan" }) Check(Design.Get("traits", traitId).Number("goldBonus") == 0, "No free crown bonus: " + traitId);
 foreach(var upgraded in new[]{false,true}){

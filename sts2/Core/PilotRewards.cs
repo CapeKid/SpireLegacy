@@ -19,6 +19,8 @@ public static class PilotRewards
             "exhaust_damage"=>offer.SpecialAmount*Math.Min(3,deck.Count(c=>c.Exhaust||c.SelfExhaust)*.5)*Math.Max(1,offer.Hits),
             // One possible retention, discounted for the turn spent holding the card.
             "retain_damage" or "retain_block"=>offer.SpecialAmount*.5,
+            // Mage Skills build a charge or two before a later Attack spends them.
+            "charge_poison"=>offer.SpecialAmount*1.5,
             _=>0
         };
     }

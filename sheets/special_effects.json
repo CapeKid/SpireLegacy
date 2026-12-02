@@ -184,6 +184,10 @@
     "summary": "Deal {n} additional damage per Arcane Charge. Your Attack consumes the charges normally."
   },
   {
+    "id": "charge_poison",
+    "summary": "Apply {n} additional Poison for each Arcane Charge you have, up to 4."
+  },
+  {
     "id": "skill_damage",
     "summary": "Deal {n} additional damage for each Skill played this turn (up to 3 Skills)."
   },
