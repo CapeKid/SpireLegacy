@@ -45,7 +45,7 @@
     "classId": "knight",
     "availability": "all",
     "build": "multi-hit and Weak",
-    "reference": "Twin Strike: two-Energy, three-hit, one-use attack with one turn of Weak; upgrade adds only one per hit."
+    "reference": "Twin Strike: two-Energy, three-hit attack with one turn of Weak; upgrade adds only one per hit."
   },
   {
     "id": "knight_unbroken_wall",
@@ -93,7 +93,7 @@
     "classId": "mage",
     "availability": "all",
     "build": "Arcane Flow setup",
-    "reference": "One-use draw/charge setup banks next-turn Energy to play Arcane Flow draws; one fewer immediate card, upgrade adds one card and one delayed Energy."
+    "reference": "One-use draw/charge setup banks next-turn Energy to play Arcane Flow draws; one fewer immediate card, upgrade banks one extra delayed Energy."
   },
   {
     "id": "mage_hourglass",
@@ -141,7 +141,7 @@
     "classId": "ranger",
     "availability": "all",
     "build": "poison seed and multiplier",
-    "reference": "Venom Reserve is a retained multiplier; Serpent Oil adds a small Poison seed before doubling, once. Its upgrade improves only the seed."
+    "reference": "Venom Reserve is a retained multiplier; Serpent Oil adds a small Poison seed before doubling, once. Its upgrade adds Retain so the doubling can wait for a stack."
   },
   {
     "id": "ranger_second_quiver",
