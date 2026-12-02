@@ -3,6 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from oracle_protocol import call
 profile=Path(sys.argv[1]);records=[]
+sheet={c['id']:c for c in json.loads((Path(__file__).resolve().parents[1]/'sheets/cards.json').read_text(encoding='utf-8'))}
 def send(command,**args):
  r=call(profile,dict(command=command,**args),timeout=90,expected_hash=os.environ['HEIR_EXPECTED_DLL_SHA256']);records.append(r)
  (profile/'issue186-receipts.json').write_text(json.dumps(records,indent=2))
@@ -19,6 +20,6 @@ for cls,title in [('knight','Sword Strike'),('mage','Spark Strike'),('ranger','A
   r=send('card-resolution',card=cls+'_strike',upgrade=up,mode='normal')
   assert r['title']==title+('+' if up else ''),r
   assert 'Strike' in r['tags'] and r['modelId']=='CARD.SPIRELEGACY-C_'+cls.upper()+'_STRIKE',r
-  assert r['cost']==1 and r['energyDelta']==-1 and r['damage'][0]==(7 if up else 5) and r['saveRoundTrip'],r
+  assert r['cost']==1 and r['energyDelta']==-1 and r['damage'][0]==sheet[cls+'_strike']['damage']+(sheet[cls+'_strike']['upgradeDamage'] if up else 0) and r['saveRoundTrip'],r
   print(title,up,r['modelId'],r['tags'],'paid play and save passed',flush=True)
   send('abandon')
