@@ -238,5 +238,13 @@
   {
     "id": "refill_hand_plus",
     "summary": "Discard your hand, then draw that many cards plus {n}."
+  },
+  {
+    "id": "rhythm_bonus",
+    "summary": "If this triggers Hunter Rhythm, deal {n} more damage."
+  },
+  {
+    "id": "exhaust_recover",
+    "summary": "Exhaust up to {n} cards from your hand. For each, draw 1 card and heal 3 HP."
   }
 ]

@@ -30,7 +30,10 @@ def play(row,up,mode='normal'):
     result=send('card-resolution',card=row['id'],upgrade=up,mode=mode)
     if mode=='normal' and not row['id'].startswith('native:') and row['power']=='none':
         amount=lambda key:row[key]+(row['upgradeMagic'] if up and row[key]>0 and key!='hpLoss' else 0)
-        assert result['hpDelta']==min(20+row['hpLoss'],amount('heal'))-row['hpLoss'],result
+        heal=amount('heal')
+        # Battlefield Recovery heals 3 per card it Exhausts; the sweep's selector picks 1 (2.0.1).
+        if row['special']=='exhaust_recover':heal=3*min(1,row['specialAmount']+(row['upgradeSpecial'] if up else 0))
+        assert result['hpDelta']==min(20+row['hpLoss'],heal)-row['hpLoss'],result
         damage=row['damage']+(row['upgradeDamage'] if up else 0)
         if row['special'] in ['block_damage','chain_damage','chain_volley']:damage=0
         if row['special']=='exhaust_damage':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)

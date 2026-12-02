@@ -11,25 +11,25 @@ Synesthesia remains cosmetic and has no crown bonus. This audit does not change 
 | Colorblind (`nocolor`) | Selectable | Your heir is rendered in gray. | Native/TraitAppearance.cs: Refresh |
 | C.I.P (`nohealthbar`) | Selectable | Your health is hidden. | Native/HiddenHeirHealth.cs: Mask |
 | Clumsy (`easybreakables`) | Selectable | After your first Attack each turn, lose 2 Block (minimum 0). | Native/BloodlineRelic.cs: AfterCardPlayed |
-| Dwarfism (`small`) | Selectable | Lose 10 maximum HP. Start each combat with 2 extra Dexterity. Your heir appears smaller. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
-| Endomorph (`playerknockedlow`) | Selectable | Gain 1 Dexterity for steadier defense. | Inheritance stats / BloodlineRelic / HeirCharacter |
+| Dwarfism (`small`) | Selectable | Lose 10 maximum HP. Gain 2 Dexterity. Your heir appears smaller. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
+| Endomorph (`playerknockedlow`) | Selectable | Gain 1 Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Ectomorph (`playerknockedfar`) | Selectable | Lose 1 Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Nature (`disposition`) | Selectable | Your heir wears a green family accent. | Native/TraitAppearance.cs: Attach / Refresh |
-| Gigantism (`large`) | Selectable | Gain 12 maximum HP. Start each combat with 1 less Dexterity. Your heir appears larger. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
+| Gigantism (`large`) | Selectable | Gain 12 maximum HP. Lose 1 Dexterity. Your heir appears larger. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
 | IBS (`fart`) | Selectable | Start each combat with 1 Weak. | Native/BloodlineRelic.cs: BeforeCombatStart |
 | Muscle Weakness (`enemyknockedlow`) | Selectable | Lose 1 Strength. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Breaker (`breakpropsformana`) | Selectable | The first Skill played each turn draws 1 card. | Native/BloodlineRelic.cs: AfterCardPlayed |
 | Fragile (`onehitdeath`) | Selectable | Maximum HP is 1, overriding all other HP bonuses. | Core/Inheritance.cs: MaxHp |
 | Pacifist (`cantattack`) | Selectable | Your Basic Attack cards become Skills that apply 2 Poison (3 upgraded), with no damage or Block. Other Attacks cannot be played. | Native/BloodlineRelic.cs: ShouldPlay / Core.CardDesign.Mercy |
 | Superfluid (`omnidash`) | Selectable | Gain 2 Block at the start of each turn. | Native/BloodlineRelic.cs: AfterPlayerTurnStart |
-| High Jumper (`highjump`) | Selectable | Gain 2 Dexterity, but lose 8 maximum HP. | Inheritance stats / BloodlineRelic / HeirCharacter |
+| High Jumper (`highjump`) | Selectable | Lose 8 maximum HP. Gain 2 Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Aerodynamic (`gaindownstrike`) | Selectable | The first Attack played each turn deals 1 additional damage per hit. | Native/BloodlineRelic.cs: InheritedDamageAdditive |
-| Combative (`weapon`) | Selectable | Lose 12 maximum HP. Start each combat with 2 extra Strength. | Inheritance stats / BloodlineRelic / HeirCharacter |
+| Combative (`weapon`) | Selectable | Lose 12 maximum HP. Gain 2 Strength. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Bookish (`magic`) | Selectable | Draw 1 extra card each turn. Lose 10 maximum HP. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Hypergonadism (`enemyknockedfar`) | Selectable | The first Attack each turn applies 1 Weak to each enemy it hits, before damage. | Native/BloodlineRelic.cs: BeforeDamageReceived |
 | Exhausted (`longercd`) | Selectable | Lose 1 Energy on even-numbered combat turns. | Native/BloodlineRelic.cs: AfterPlayerTurnStart |
-| Healthy (`health`) | Historical only | Gain 16 maximum HP. Start each combat with 1 less Strength. | Inheritance stats / BloodlineRelic / HeirCharacter |
-| Strong (`strength`) | Historical only | Start each combat with 1 extra Strength and 1 less Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter |
+| Healthy (`health`) | Historical only | Gain 16 maximum HP. Lose 1 Strength. | Inheritance stats / BloodlineRelic / HeirCharacter |
+| Strong (`strength`) | Historical only | Gain 1 Strength. Lose 1 Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Crippling Intellect (`bonusmagicstrength`) | Selectable | Draw 1 extra card each turn; lose 18 maximum HP. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Methodical (`fmffan`) | Selectable | The first Skill played each turn grants 2 Block. | Native/BloodlineRelic.cs: AfterCardPlayed |
 | Unempathetic (`noenemyhealthbar`) | Selectable | Each enemy starts with 4 Block. | Native/BloodlineRelic.cs: BeforeCombatStart |
@@ -40,12 +40,12 @@ Synesthesia remains cosmetic and has no crown bonus. This audit does not change 
 | Histrionic (`fakeselfdamage`) | Selectable | Your heir flashes red after taking damage. | Native/TraitAppearance.cs: DamageFlash / Refresh |
 | Nostalgic (`oldyellowtint`) | Selectable | Your heir is rendered in a nostalgic sepia palette. | Native/TraitAppearance.cs: Refresh |
 | Puritan (`enemiescensored`) | Selectable | Enemies start with 5 Block, representing difficulty reading opponents. | Native/BloodlineRelic.cs: BeforeCombatStart |
-| Associative Agnosia (`enemiesblackfill`) | Selectable | Enemies start with 1 Strength, representing harder-to-read opponents. | Native/BloodlineRelic.cs: BeforeCombatStart |
-| Hollow Bones (`lowergravity`) | Selectable | Lose 12 maximum HP; gain 2 Dexterity and a translucent appearance. | Inheritance stats / BloodlineRelic / HeirCharacter; Native/TraitAppearance.cs: Refresh |
+| Associative Agnosia (`enemiesblackfill`) | Selectable | Enemies gain 1 Strength. | Native/BloodlineRelic.cs: BeforeCombatStart |
+| Hollow Bones (`lowergravity`) | Selectable | Lose 12 maximum HP. Gain 2 Dexterity. Your heir appears translucent. | Inheritance stats / BloodlineRelic / HeirCharacter; Native/TraitAppearance.cs: Refresh |
 | Stressed (`bluronhit`) | Selectable | After losing HP to an enemy attack, gain 1 Weak. | Native/BloodlineRelic.cs: AfterDamageReceived |
 | Synesthesia (`colortrails`) | Selectable | Rainbow motes orbit your heir above a shifting colorful ring, including at rest sites and shops. Visible alongside other palette traits. | Native/TraitAppearance.cs: Attach / Refresh |
 | Vegan (`nomeat`) | Selectable | All healing is halved, rounded down. | Core/Inheritance.cs: Healing |
-| Only Heart (`smallhitbox`) | Selectable | Lose 16 maximum HP. Start each combat with 3 extra Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
+| Only Heart (`smallhitbox`) | Selectable | Lose 16 maximum HP. Gain 3 Dexterity. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
 | Diva (`cheeronkills`) | Selectable | Start each combat with 1 Vulnerable. Gain 2 gold whenever an enemy dies. | Native/BloodlineRelic.cs: BeforeCombatStart / AfterDeath |
 | Super IBS (`superfart`) | Selectable | At combat start, apply 3 Poison to every enemy. | Native/BloodlineRelic.cs: BeforeCombatStart |
 | Vampirism (`vampire`) | Selectable | Lose 14 maximum HP. Heal 3 HP after each combat. | Inheritance stats / BloodlineRelic / HeirCharacter |

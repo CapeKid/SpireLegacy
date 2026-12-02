@@ -254,5 +254,13 @@
   {
     "id": "rune_storm",
     "summary": "Every 4 cards played in a turn, deal !M! damage to ALL enemies."
+  },
+  {
+    "id": "counterguard_plus",
+    "summary": "Counterguard deals !M! more damage."
+  },
+  {
+    "id": "block_retaliate",
+    "summary": "Whenever your Block fully stops an attack, deal !M! damage to the attacker."
   }
 ]

@@ -54,6 +54,8 @@ public abstract class LegacyPower:CustomPowerModel
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
   "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
   "rune_storm"=>ModelDb.Power<PanachePower>(),
+  "counterguard_plus"=>ModelDb.Power<VigorPower>(),
+  "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
  public override string CustomPackedIconPath=>IconSource.PackedIconPath;
@@ -98,6 +100,10 @@ public abstract class LegacyPower:CustomPowerModel
  private int rhythm;
  [SavedProperty] public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  [SavedProperty] public bool ArcaneDrawUsed {get;set;}
+ // Set when an owned card is played; read by damage bonuses before AfterCardPlayed advances Hunter Rhythm.
+ private bool paidPlay;
+ internal bool RhythmReady=>Key=="class"&&paidPlay&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
+ public override Task BeforeCardPlayed(CardPlay play){if(Key=="class"&&play.Card.Owner.Creature==Owner)paidPlay=play.Resources.EnergySpent>0;return Task.CompletedTask;}
  [SavedProperty] public int SkillsThisTurn {get;set;}
  // Powers played this combat, for Lineage Strike. The class power is new each combat.
  [SavedProperty] public int PowersPlayed {get;set;}
@@ -211,6 +217,7 @@ public abstract class LegacyPower:CustomPowerModel
     }
     if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
+  if(Key=="class")paidPlay=false;
   if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
   if(Key=="thousand_cuts")await DamageAll(context,Amount);
@@ -257,7 +264,7 @@ public abstract class LegacyPower:CustomPowerModel
   // Like native additive attack bonuses, apply to every powered hit. Charges
   // remain available for the whole card and are consumed in AfterCardPlayed.
   if(Key!="class"||dealer!=Owner||card?.Type!=CardType.Attack||!props.IsPoweredAttack()||target is null)return 0;
-  return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges>0?2:0,"mage"=>Charges*FindAmount("reservoir"),_=>0};
+  return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges>0?2+FindAmount("counterguard_plus"):0,"mage"=>Charges*FindAmount("reservoir"),_=>0};
  }
  private void GainArcaneCharges(int amount){if(Owner.GetPower<P_class>() is {} counter&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")counter.Charges+=amount;}
  private int FindAmount(string key)=>Owner.Powers.OfType<LegacyPower>().Where(p=>p.Key==key).Sum(p=>p.Amount);
@@ -349,6 +356,11 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="old_grudges"&&power is WeakPower or VulnerablePower&&power.Owner!=Owner&&power.Owner.IsAlive&&applier==Owner&&amount>0&&!cyclingDamage){cyclingDamage=true;try{await DamageAll(context,Amount);}finally{cyclingDamage=false;}}
   if(Key=="debuff_charge"&&power.Owner!=Owner&&power.Type==PowerType.Debuff&&applier==Owner&&amount>0)GainArcaneCharges(Amount);
  }
- public override async Task AfterDamageReceived(PlayerChoiceContext context,Creature target,DamageResult result,ValueProp props,Creature? dealer,CardModel? card){if(Key=="plated"&&target==Owner&&dealer!=Owner&&result.UnblockedDamage>0&&props.IsPoweredAttack())await PowerCmd.Decrement(this);}
+ public override async Task AfterDamageReceived(PlayerChoiceContext context,Creature target,DamageResult result,ValueProp props,Creature? dealer,CardModel? card){
+  if(Key=="plated"&&target==Owner&&dealer!=Owner&&result.UnblockedDamage>0&&props.IsPoweredAttack())await PowerCmd.Decrement(this);
+  // Vengeful Armor: each enemy attack hit stopped entirely by Block strikes back.
+  if(Key=="block_retaliate"&&target==Owner&&dealer is {IsAlive:true}&&dealer.Side!=Owner.Side&&props.IsPoweredAttack()&&result.WasFullyBlocked&&result.BlockedDamage>0)
+   await CreatureCmd.Damage(context,dealer,Amount,ValueProp.Unpowered,Owner);
+ }
  private async Task DamageAll(PlayerChoiceContext context,int amount){var opponents=Owner.CombatState?.GetOpponentsOf(Owner).Where(e=>e.IsAlive).ToArray()??[];if(opponents.Length>0)await CreatureCmd.Damage(context,opponents,amount,ValueProp.Unpowered,Owner);}
 }

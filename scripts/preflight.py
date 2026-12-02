@@ -118,7 +118,7 @@ def validate(historical_assets=False):
         for key in shared:
             if key not in cards:continue
             card=next(r for r in sheets['cards'] if r['id']==key)
-            if card['rarity']=='BASIC' or card['power'] in ('reservoir','quiver') or card['special'] in ('charge_gain','charged_energy','arcane_aftershock','arcane_poison','charge_burst','charge_poison','full_charge_bonus','cleanse_charge','exhaust_mana','skill_damage','skill_poison'):errors.append('Class-specific mechanic in shared core '+key)
+            if card['rarity']=='BASIC' or card['power'] in ('reservoir','quiver') or card['special'] in ('charge_gain','charged_energy','arcane_aftershock','arcane_poison','charge_burst','charge_poison','rhythm_bonus','full_charge_bonus','cleanse_charge','exhaust_mana','skill_damage','skill_poison'):errors.append('Class-specific mechanic in shared core '+key)
     if any(shared!=shared_sets[0] for shared in shared_sets):errors.append('Shared core differs by class')
     if any(starter!=starter_sets[0] for starter in starter_sets):errors.append('Shared starter differs by class')
     reactions={r['id'] for r in sheets.get('class_reactions',[])}

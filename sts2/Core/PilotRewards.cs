@@ -21,6 +21,9 @@ public static class PilotRewards
             "retain_damage" or "retain_block"=>offer.SpecialAmount*.5,
             // Mage Skills build a charge or two before a later Attack spends them.
             "charge_poison"=>offer.SpecialAmount*1.5,
+            // Retain lines it up with a Rhythm Attack, but not every turn.
+            "rhythm_bonus"=>offer.SpecialAmount*.5,
+            "exhaust_recover"=>offer.SpecialAmount*3,
             _=>0
         };
     }

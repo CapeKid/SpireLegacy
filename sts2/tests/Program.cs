@@ -432,7 +432,24 @@ foreach(var upgraded in new[]{false,true}){
     var bookmark=new CardDesign("mage_eternal_bookmark",upgraded);
     Check(bookmark.Cost==(upgraded?1:2)&&bookmark.Magic==2&&bookmark.Row.Text("power")=="retained_draw","Rare Bookmark rewards retention with draw; upgrade reduces setup cost");
     var recovery=new CardDesign("knight_battlefield_recovery",upgraded);
-    Check(recovery.Cost==1&&recovery.Amount("draw")==2+(upgraded?1:0)&&recovery.Amount("heal")==4+(upgraded?1:0)&&recovery.Row.Flag("exhaust"),"Battlefield Recovery leaves Energy to use drawn cards without increasing healing");
+    Check(recovery.Cost==1&&recovery.Amount("draw")==0&&recovery.Amount("heal")==0&&recovery.Row.Text("special")=="exhaust_recover"&&recovery.SpecialAmount==(upgraded?3:2)&&recovery.Row.Flag("exhaust")&&recovery.Rules().Contains("For each, draw 1 card and heal 3 HP."),"Battlefield Recovery draws and heals only for cards it Exhausts");
+    // Class-theme pass after 2.0.0: each card now leans on its class mechanic.
+    var fireball=new CardDesign("fireball",upgraded);
+    Check(fireball.Cost==2&&fireball.Damage==(upgraded?17:13)&&fireball.Retain,"Fireball trades damage for Retain");
+    var inferno=new CardDesign("mage_inferno_wave",upgraded);
+    Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Arcane Flow");
+    var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);
+    Check(bloodMana.Cost==0&&bloodMana.Amount("hpLoss")==3&&bloodMana.Amount("energy")==(upgraded?2:1)&&bloodMana.Row.Text("special")=="charge_gain"&&bloodMana.SpecialAmount==1&&bloodMana.Row.Flag("exhaust"),"Blood to Mana converts HP into Energy and an Arcane Charge");
+    var bastion=new CardDesign("bastion",upgraded);
+    Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion strengthens Counterguard");
+    var axe=new CardDesign("knight_executioner_axe",upgraded);
+    Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="execute","Executioner Axe costs HP");
+    var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
+    Check(vengeful.Cost==1&&vengeful.Block==3&&vengeful.Row.Text("power")=="block_retaliate"&&vengeful.Magic==(upgraded?5:4),"Vengeful Armor rewards fully Blocked hits");
+    var snipe=new CardDesign("snipe",upgraded);
+    Check(snipe.Cost==(upgraded?1:2)&&snipe.Damage==16&&snipe.Retain&&snipe.Row.Flag("exhaust")&&snipe.Row.Text("special")=="rhythm_bonus"&&snipe.SpecialAmount==10,"Snipe pays off Hunter Rhythm; the upgrade lowers its cost");
+    var retreat=new CardDesign("retreat",upgraded);
+    Check(retreat.Cost==1&&retreat.Block==(upgraded?8:6)&&retreat.Amount("draw")==1&&retreat.Amount("discard")==1,"Retreat draws then discards");
     var avalanche=new CardDesign("knight_iron_avalanche",upgraded);
     Check(avalanche.Cost==2&&avalanche.SpecialAmount==14&&avalanche.Row.Flag("exhaust"),"Iron Avalanche fits one paid guard plus its conditional single-use attack in three Energy");
     var woven=new CardDesign("mage_woven_incantation",upgraded);

@@ -12,7 +12,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Fortify | Common | Skill | 1 | Class unique; 7 Block |
 | Riposte | Common | Attack | 1 | Class unique; 6 damage; 3 Block next turn |
 | Challenge | Uncommon | Attack | 2 | Shared family card; 11 damage; 2 Vulnerable |
-| Bastion | Rare | Power | 1 | Class unique; 3 Dexterity |
+| Bastion | Rare | Power | 1 | Class unique; 2 Dexterity; Counterguard deals 1 more damage. |
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 1 Strength; Exhaust |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
@@ -26,7 +26,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Long Reach | Common | Attack | 1 | Shared family card; 5 damage; 1 Weak |
 | Reforge | Uncommon | Skill | 1 | Shared family card; 3 Block; 1 draw; Exhaust 1 card(s) from your hand. |
 | Shield Slam | Uncommon | Attack | 1 | Class unique; Deal damage equal to your current Block. |
-| Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; Deal 2 times damage if the target is at or below half HP. |
+| Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; 2 HP cost; Deal 2 times damage if the target is at or below half HP. |
 | Counter Lunge | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 4 additional damage if you have Block. |
 | Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 1 Vulnerable to all enemies |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
@@ -42,13 +42,13 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Bulwark | Uncommon | Power | 1 | Class unique; At the end of your turn, gain 3 Block. |
 | Battle Rhythm | Uncommon | Power | 1 | Class unique; Whenever you gain Block, deal 2 damage to a random enemy. |
 | Forged in Pain | Uncommon | Power | 1 | Class unique; Whenever you lose HP from a card, gain 1 Strength. |
-| Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever an enemy attacks you, deal 2 damage to it. |
+| Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever your Block fully stops an attack, deal 4 damage to the attacker. |
 | Veteran Training | Rare | Power | 1 | Class unique; At the start of your turn, lose 1 HP and draw 1 card(s). |
 | Royal Execution | Rare | Attack | 3 | Class unique; 24 damage; Deal 2 times damage if the target is at or below half HP.; Upgrade: Retain |
 | Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak |
 | Unbroken Wall | Rare | Skill | 2 | Class unique; 28 Block; Exhaust; Upgrade: Retain |
 | Guardian Angel | Rare | Skill | 2 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
-| Battlefield Recovery | Rare | Skill | 1 | Class unique; 2 draw; 4 healing; Exhaust |
+| Battlefield Recovery | Rare | Skill | 1 | Class unique; Exhaust up to 2 cards from your hand. For each, draw 1 card and heal 3 HP.; Exhaust |
 | Living Fortress | Rare | Power | 3 | Class unique; Your Block is not removed at the start of your turn. |
 | Ancestral Fury | Rare | Power | 3 | Class unique; At the start of your turn, gain 2 Strength. |
 | Forge Memory | Rare | Power | 1 | Class unique; Whenever you Exhaust a card, gain 3 Vigor for your next Attack. |
@@ -105,7 +105,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Challenge | Uncommon | Attack | 2 | Shared family card; 11 damage; 2 Vulnerable |
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 1 Strength; Exhaust |
 | Flame Barrier | Basic | Skill | 1 | Class unique; 5 Block; When attacked this turn, deal 2 damage back. |
-| Fireball | Common | Attack | 2 | Class unique; 15 damage |
+| Fireball | Common | Attack | 2 | Class unique; 13 damage; Retain |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Magic Barrier | Common | Skill | 1 | Class unique; 6 Block; Gain 1 Arcane Charge(s). |
 | Frost Bolt | Uncommon | Attack | 1 | Class unique; 6 damage; 2 Weak |
@@ -129,7 +129,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Spell Notes | Common | Skill | 1 | Class unique; Scry 3.; 1 draw; Retain |
 | Kindle | Common | Skill | 0 | Class unique; 2 Block; Gain 1 Arcane Charge(s).; Exhaust |
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
-| Inferno Wave | Uncommon | Attack | 2 | Class unique; 12 damage to all enemies |
+| Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If Arcane Flow has triggered this turn, deal 4 additional damage. |
 | Frozen Spear | Uncommon | Attack | 2 | Class unique; Public-beta only; 10 damage; 2 Weak; 1 Vulnerable |
 | Venom Rune | Uncommon | Attack | 1 | Class unique; 4 damage; Apply 2 Poison per Skill played this turn, counting up to 3 Skills. |
 | Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 5 additional damage.; Exhaust |
@@ -140,7 +140,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |
 | Cleanse Sigil | Uncommon | Skill | 1 | Class unique; Public-beta only; Remove all debuffs from yourself. Gain 2 Arcane Charges.; Exhaust |
 | Time Pocket | Uncommon | Skill | 1 | Shared family card; 1 draw; Retain your hand for 1 turn(s). |
-| Blood to Mana | Uncommon | Skill | 0 | Class unique; 2 Energy; 3 HP cost; Exhaust |
+| Blood to Mana | Uncommon | Skill | 0 | Class unique; 1 Energy; 3 HP cost; Gain 1 Arcane Charge(s).; Exhaust |
 | Enchanted Ink | Uncommon | Skill | 0 | Shared family card; Reduce the cost of 1 random card(s) in your hand by 1 this turn.; Exhaust |
 | Rune Storm | Uncommon | Power | 1 | Class unique; Every 5 cards played in a turn, deal 6 damage to ALL enemies.; Upgrade: Every 4 cards played in a turn, deal 6 damage to ALL enemies. |
 | Spell Threads | Rare | Power | 2 | Class unique; Whenever you play a card, deal 1 damage to ALL enemies. |
@@ -201,10 +201,10 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Steady Aim | Basic | Attack | 1 | Class unique; 6 damage; 1 draw |
 | Double Shot | Common | Attack | 0 | Class unique; 1 damage ×2 |
-| Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw |
+| Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw; 1 discard |
 | Volley | Common | Attack | 2 | Class unique; 4 damage ×3; Upgrade: +1 hit(s) |
 | Mark Prey | Common | Attack | 0 | Class unique; 2 damage; 1 Vulnerable |
-| Snipe | Rare | Attack | 2 | Class unique; 19 damage; Deal 6 additional damage if the target is at full HP.; Exhaust |
+| Snipe | Rare | Attack | 2 | Class unique; 16 damage; If this triggers Hunter Rhythm, deal 10 more damage.; Retain; Exhaust |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
 | Endless Quiver | Uncommon | Power | 1 | Class unique; Hunter Rhythm draws 1 extra card(s). |
 | Brave Advance | Common | Attack | 1 | Shared family card; 5 damage; 1 Energy next turn |
