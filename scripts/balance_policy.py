@@ -109,7 +109,7 @@ CARD_OVERRIDES = {
     'knight_meteor_hammer': dict(rarity='UNCOMMON', upgradeDamage=1, upgradeHits=0),
     'knight_blood_price': dict(rarity='UNCOMMON', energy=2),
     'mage_spell_threads': dict(rarity='RARE'),
-    'surge': dict(rarity='UNCOMMON'),
+    'surge': dict(rarity='UNCOMMON', cost=3, strength=0, power='charge_persist', magic=1, upgradeMagic=0, upgradeCost=True),
     'ranger_tailwind': dict(rarity='RARE'),
     'ranger_heartseeker': dict(rarity='UNCOMMON', damage=9, hits=1, vulnerable=2, retain=False, special='marked_bonus', specialAmount=5, upgradeDamage=3, upgradeMagic=0),
     'ranger_snap_shot': dict(rarity='UNCOMMON'),

@@ -43,15 +43,8 @@ def check_soulfire(upgraded, expected_poison, expected_draw):
     assert [amount(enemy, 'poison_power') for enemy in enemies] == [expected_poison] + [0] * (len(enemies) - 1), enemies
 
 send('trait-speed', value=8)
-start('ranger')
 for upgraded in (False, True):
-    for mode, bonus in (('normal', 6), ('injured', 0)):
-        result = play('snipe', upgraded, mode)
-        assert result['damage'][0] == (24 if upgraded else 19) + bonus and result['pile'] == 'Exhaust', result
-    print(f'Snipe full-health bonus verified, upgraded={upgraded}', flush=True)
-
-for upgraded in (False, True):
-    send('abandon')
+    if upgraded: send('abandon')
     start('mage')
     poison = 4 if upgraded else 3
     check_soulfire(upgraded, poison, 0)

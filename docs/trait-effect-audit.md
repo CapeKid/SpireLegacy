@@ -8,7 +8,7 @@ Synesthesia remains cosmetic and has no crown bonus. This audit does not change 
 
 | Trait | Status | Observable effect | Runtime consumer |
 |---|---|---|---|
-| Colorblind (`nocolor`) | Selectable | Your heir is rendered in gray. | Native/TraitAppearance.cs: Refresh |
+| Colorblind (`nocolor`) | Selectable | The whole game is rendered in black and white. | Native/ScreenFilter.cs: Update |
 | C.I.P (`nohealthbar`) | Selectable | Your health is hidden. | Native/HiddenHeirHealth.cs: Mask |
 | Clumsy (`easybreakables`) | Selectable | After your first Attack each turn, lose 2 Block (minimum 0). | Native/BloodlineRelic.cs: AfterCardPlayed |
 | Dwarfism (`small`) | Selectable | Lose 10 maximum HP. Gain 2 Dexterity. Your heir appears smaller. | Inheritance stats / BloodlineRelic / HeirCharacter; HeirVisuals.Attach / AttachRoomPortrait |
@@ -38,7 +38,7 @@ Synesthesia remains cosmetic and has no crown bonus. This audit does not change 
 | Clownanthropy (`bounceterrain`) | Selectable | Lose 12 maximum HP. The first Attack played each turn grants 2 Block. | Inheritance stats / BloodlineRelic / HeirCharacter; Native/BloodlineRelic.cs: AfterCardPlayed |
 | Charismatic (`lowerstoreprice`) | Selectable | Shop cards, relics, and potions cost 20% less. | Native/BloodlineRelic.cs: ModifyMerchantPrice |
 | Histrionic (`fakeselfdamage`) | Selectable | Your heir flashes red after taking damage. | Native/TraitAppearance.cs: DamageFlash / Refresh |
-| Nostalgic (`oldyellowtint`) | Selectable | Your heir is rendered in a nostalgic sepia palette. | Native/TraitAppearance.cs: Refresh |
+| Nostalgic (`oldyellowtint`) | Selectable | The whole game is rendered in a nostalgic sepia palette. | Native/ScreenFilter.cs: Update |
 | Puritan (`enemiescensored`) | Selectable | Enemies start with 5 Block, representing difficulty reading opponents. | Native/BloodlineRelic.cs: BeforeCombatStart |
 | Associative Agnosia (`enemiesblackfill`) | Selectable | Enemies gain 1 Strength. | Native/BloodlineRelic.cs: BeforeCombatStart |
 | Hollow Bones (`lowergravity`) | Selectable | Lose 12 maximum HP. Gain 2 Dexterity. Your heir appears translucent. | Inheritance stats / BloodlineRelic / HeirCharacter; Native/TraitAppearance.cs: Refresh |

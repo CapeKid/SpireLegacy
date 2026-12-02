@@ -87,6 +87,15 @@ public static partial class PowerAuditOracle
                     Require(hp-owner.CurrentHp==3&&counter.Charges==charges+1&&card.Pile?.Type==PileType.Exhaust,$"Blood to Mana must cost 3 HP and grant 1 Charge: HP {hp-owner.CurrentHp}, charges {counter.Charges-charges}.");
                     return new{key,up,mode,charges=counter.Charges};
                 }
+                case "surge":{
+                    Require(card.Keywords.Contains(CardKeyword.Ethereal)&&d.Cost==(up?2:3),"Spell Surge must be Ethereal and cost 3 (2 upgraded).");
+                    await Play(card);counter.Charges=3;
+                    await BalanceOracle.End(player,true);var afterOne=counter.Charges;
+                    await BalanceOracle.End(player,true);var afterTwo=counter.Charges;
+                    var handBefore=hand.Cards.Count;await Hit(await Strike(),enemy);var drawn=hand.Cards.Count-handBefore;
+                    Require(afterOne==3&&afterTwo==3&&counter.Charges==0&&drawn==3,$"Spell Surge must keep Charges across turns, then Arcane Flow spends them: {afterOne}, {afterTwo}, left {counter.Charges}, drew {drawn}.");
+                    return new{key,up,mode,afterOne,afterTwo,drawn};
+                }
                 default:throw new InvalidDataException("No class-theme case for "+key);
             }
         }

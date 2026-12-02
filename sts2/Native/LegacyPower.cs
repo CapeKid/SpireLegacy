@@ -55,6 +55,7 @@ public abstract class LegacyPower:CustomPowerModel
   "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
   "rune_storm"=>ModelDb.Power<PanachePower>(),
   "counterguard_plus"=>ModelDb.Power<VigorPower>(),
+  "charge_persist"=>ModelDb.Power<RetainHandPower>(),
   "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
@@ -339,7 +340,7 @@ public abstract class LegacyPower:CustomPowerModel
   return Task.CompletedTask;
  }
  public override bool ShouldFlush(Player player)=>Key!="equilibrium"||player!=Owner.Player;
- public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(!participants.Contains(Owner))return;if(Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")Charges=0;if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
+ public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(!participants.Contains(Owner))return;if(Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&FindAmount("charge_persist")==0)Charges=0;if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
  public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature!=Owner?count:card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"thesis_ready"=>count+Amount,_=>count}:EchoPending(card)?count+1:count;
  public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key=="double_tap")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);else if(EchoPending(card)){EchoTriggered=true;InvokeDisplayAmountChanged();}}
  // Echoing Tome: the first Skill each turn is played twice and costs more.

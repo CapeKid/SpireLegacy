@@ -428,6 +428,7 @@ public static class NativeTestBridge
                     var poolPlayer=RunState().Players.Single();var available=poolPlayer.Character.CardPool.GetUnlockedCards(poolPlayer.UnlockState,poolPlayer.RunState.CardMultiplayerConstraint).OfType<LegacyCard>().ToArray();
                     result=new{expanded=NativePoolParity.Expanded,ids=available.Select(c=>c.Key).ToArray(),compendium=available.All(c=>ModelDb.AllCards.Any(m=>m.Id==c.Id))};break;
                 case "visual": result = HeirVisuals.Diagnostic(); break;
+                case "screen-filter": await Tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw); result = ScreenFilter.Diagnostic(); break;
                 case "presentation-resources":result=PresentationAuditOracle.Resources();break;
                 case "presentation-prepare":result=PresentationAuditOracle.Prepare();break;
                 case "presentation-motion":result=await PresentationAuditOracle.Motion(request.GetProperty("class").GetString()!);break;
@@ -597,6 +598,10 @@ public static class NativeTestBridge
                     await RunManager.Instance.SetUpSavedSingleplayer(restored,save.SaveData);
                     await NGame.Instance.LoadRun(restored,save.SaveData.PreFinishedRoom);
                     result = StateSummary(); break;
+                case "main-menu":
+                    if(NRun.Instance != null)await NGame.Instance.ReturnToMainMenu();
+                    for(var frame=0;frame<5;frame++)await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
+                    result = new {inRun=NRun.Instance != null}; break;
                 case "abandon":
                     ManorUi.Close();
                     await (Task)AccessTools.Method(typeof(RunManager),"AbandonInternal").Invoke(RunManager.Instance,[])!;

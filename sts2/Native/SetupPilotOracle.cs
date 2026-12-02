@@ -30,11 +30,12 @@ public static class SetupPilotOracle
         foreach(var card in hand.Cards.ToArray())await CardPileCmd.Add(card,PileType.Draw,skipVisuals:true);
         var enemies=player.Creature.CombatState!.HittableEnemies.Where(e=>e.IsAlive).ToArray();
         foreach(var enemy in enemies){enemy.SetMaxHpInternal(1000);enemy.SetCurrentHpInternal(1000);}
-        var setupKey=cls switch{"knight"=>"knight_weapons_master","mage"=>"surge","ranger"=>"ranger_patient_hunter",_=>"native_inflame"};
+        var setupKey=cls switch{"knight"=>"knight_weapons_master","mage"=>"native_inflame","ranger"=>"ranger_patient_hunter",_=>"native_inflame"};
         var attackKey=cls switch{"knight"=>"knight_redoubled_blow","mage"=>"mage_conduit_lance","ranger"=>"ranger_rapid_fire",_=>"native_twin_strike"};
-        var setup=player.Creature.CombatState.CreateCard(cls=="ironclad"?ModelDb.Card<Inflame>():NativeCards.Get(setupKey),player);
+        var setup=player.Creature.CombatState.CreateCard(cls is "ironclad" or "mage"?ModelDb.Card<Inflame>():NativeCards.Get(setupKey),player);
         var attack=player.Creature.CombatState.CreateCard(cls=="ironclad"?ModelDb.Card<TwinStrike>():NativeCards.Get(attackKey),player);
-        // The upgraded five-hit Lance outranks Surge's generic Power score;
+        // Spell Surge no longer grants Strength (2.0.1), so the Mage fixture uses Inflame.
+        // The upgraded five-hit Lance outranks a generic Power score;
         // the ordinary version already loses that comparison and needs no reordering.
         if(cls=="mage")CardCmd.Upgrade(attack);
         await CardPileCmd.Add(setup,PileType.Hand,skipVisuals:true);await CardPileCmd.Add(attack,PileType.Hand,skipVisuals:true);

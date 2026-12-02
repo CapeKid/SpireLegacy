@@ -16,7 +16,7 @@ def ready():
     raise TimeoutError('combat')
 def shot(upgrade,strength):
     send('start',**{'class':'ranger','traits':[],'quick':True});ready();send('enter',room='Boss');ready()
-    if strength:send('play',card='surge')
+    if strength:send('play',card='knight_king_s_ransom')  # 2 Strength
     before=send('trait-guard',amount=100)['enemies'][0]['block']
     after=send('play',card='double',upgrade=upgrade)['enemies'][0]['block']
     send('abandon');return before-after

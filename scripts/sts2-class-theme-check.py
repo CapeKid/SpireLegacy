@@ -26,6 +26,7 @@ cases = {
         'fireball': ['full'],
         'mage_inferno_wave': ['plain', 'flow'],
         'mage_blood_to_mana': ['full'],
+        'surge': ['full'],
     },
     'ranger': {
         'snipe': ['plain', 'rhythm', 'free'],

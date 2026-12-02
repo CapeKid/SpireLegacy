@@ -109,7 +109,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Magic Barrier | Common | Skill | 1 | Class unique; 6 Block; Gain 1 Arcane Charge(s). |
 | Frost Bolt | Uncommon | Attack | 1 | Class unique; 6 damage; 2 Weak |
-| Spell Surge | Uncommon | Power | 1 | Class unique; 2 Strength |
+| Spell Surge | Uncommon | Power | 3 | Class unique; Arcane Charges are no longer removed at the end of your turn.; Ethereal |
 | Nova | Rare | Attack | 3 | Class unique; 12 damage to all enemies; Deal 6 additional damage per Arcane Charge. Your Attack consumes the charges normally.; Exhaust |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
 | Arcane Reservoir | Uncommon | Power | 1 | Class unique; Each Arcane Charge adds 1 extra damage to every hit of your next Attack. |

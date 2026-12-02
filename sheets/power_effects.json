@@ -262,5 +262,9 @@
   {
     "id": "block_retaliate",
     "summary": "Whenever your Block fully stops an attack, deal !M! damage to the attacker."
+  },
+  {
+    "id": "charge_persist",
+    "summary": "Arcane Charges are no longer removed at the end of your turn."
   }
 ]

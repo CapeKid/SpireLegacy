@@ -4,9 +4,9 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 routes = {
-    'gray': ('Native/TraitAppearance.cs', 'Refresh'),
+    'gray': ('Native/ScreenFilter.cs', 'Update'),
     'blue': ('Native/TraitAppearance.cs', 'Refresh'),
-    'sepia': ('Native/TraitAppearance.cs', 'Refresh'),
+    'sepia': ('Native/ScreenFilter.cs', 'Update'),
     'nature': ('Native/TraitAppearance.cs', 'Attach / Refresh'),
     'medium': ('Native/TraitAppearance.cs', 'Attach / Refresh'),
     'festive': ('Native/TraitAppearance.cs', 'Attach / Refresh'),

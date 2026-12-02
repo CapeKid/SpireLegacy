@@ -69,6 +69,7 @@ public static class HeirVisuals
     private static void Update()
     {
         TraitAppearance.Update();
+        ScreenFilter.Update();
         actors.RemoveAll(actor => !GodotObject.IsInstanceValid(actor.creature) || !GodotObject.IsInstanceValid(actor.sprite));
         foreach (var actor in actors)
         {

@@ -442,6 +442,8 @@ foreach(var upgraded in new[]{false,true}){
     Check(bloodMana.Cost==0&&bloodMana.Amount("hpLoss")==3&&bloodMana.Amount("energy")==(upgraded?2:1)&&bloodMana.Row.Text("special")=="charge_gain"&&bloodMana.SpecialAmount==1&&bloodMana.Row.Flag("exhaust"),"Blood to Mana converts HP into Energy and an Arcane Charge");
     var bastion=new CardDesign("bastion",upgraded);
     Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion strengthens Counterguard");
+    var surge=new CardDesign("surge",upgraded);
+    Check(surge.Cost==(upgraded?2:3)&&surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
     var axe=new CardDesign("knight_executioner_axe",upgraded);
     Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="execute","Executioner Axe costs HP");
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
