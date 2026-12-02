@@ -181,12 +181,11 @@
   },
   "class_mechanics": {
     "types": ["dict"],
-    "required": ["amount", "effect", "id", "limit", "name", "summary"],
+    "required": ["amount", "effect", "id", "name", "summary"],
     "fields": {
       "amount": {"types": ["int"], "min": 0, "max": 10000},
       "effect": {"types": ["str"], "enum": ["charges", "counterguard", "rhythm"]},
       "id": {"types": ["str"], "pattern": "[A-Za-z][A-Za-z0-9_-]*"},
-      "limit": {"types": ["int"], "min": 0, "max": 10000},
       "name": {"types": ["str"]},
       "summary": {"types": ["str"]}
     }
