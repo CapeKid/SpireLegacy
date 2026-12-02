@@ -7,6 +7,7 @@ CARD_OVERRIDES = {
     'mage_soulfire': dict(poison=3, special='arcane_poison'),
     'challenge': dict(damage=11),
     'ranger_serpent_oil': dict(poison=5, upgradeMagic=0, upgradeRetain=True),
+    'knight_serrated_spear': dict(upgradeMagic=1),  # 1.0.84: upgrade applies 2 Vulnerable
     'knight_grand_melee': dict(damage=3, hits=5, upgradeDamage=0, upgradeHits=1),
     'mage_hourglass': dict(special='discount_card', specialAmount=2, upgradeSpecial=0, upgradeRetain=True),
     'ranger_scouting': dict(draw=2, discard=1, specialAmount=2),

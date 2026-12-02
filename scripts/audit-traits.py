@@ -64,4 +64,37 @@ for row in traits:
     lines.append('| ' + row['name'] + ' (`' + row['id'] + '`) | ' + ('Selectable' if row['enabled'] else 'Historical only') + ' | ' + row['summary'] + ' | ' + '; '.join(consumers) + ' |')
 lines += ['', 'Verification: `scripts/sts2-trait-appearance-check.py` exercises actual native combat and room nodes on both branches, paired palettes, all three classes, animated motion, HP-loss flashes and flash recovery. Existing core and native trait-mechanics checks cover stat, healing, attack, room and settlement hooks. Physical Deck visual review and publication remain separate delivery checks.', '']
 (root / 'docs/trait-effect-audit.md').write_text('\n'.join(lines), encoding='utf-8')
+
+# Keep the issue #51 consumer map in step with the sheet. Stats, summaries and consumers are
+# derived from current sources; evidence text is preserved, since it records the native runs
+# at baselineSourceSha and later checks, not something this script re-verifies.
+STATS = ('hp', 'strength', 'dexterity', 'draw', 'goldBonus', 'heal')
+EVIDENCE = {  # effects added after the baseline audit, with their own native checks
+    'hidden_health': 'HiddenHealthOracle via scripts/sts2-hidden-health-check.py (heir bar masked, enemies and allies unaffected)',
+    'translucent': 'TraitAppearance alpha; combat and room screenshots in scripts/sts2-hollow-bones-check.py',
+}
+path = root / 'docs/adversarial-traits-consumers.json'
+audit = json.loads(path.read_text(encoding='utf-8'))
+previous = {row['id']: row for row in audit['traits']}
+rows = []
+for row in (r for r in traits if r['enabled']):
+    stats = {k: row[k] for k in STATS if row[k] != 0}
+    if row['scale'] != 1: stats['scale'] = row['scale']
+    consumers = ['sts2/Core/HeirInheritance.cs', 'sts2/Native/HeirCharacter.cs', 'sts2/Native/BloodlineRelic.cs']
+    if row['scale'] != 1: consumers.append('sts2/Native/HeirVisuals.cs')
+    if row['heal']: consumers.append('sts2/Native/RunHooks.cs:InheritedHealing')
+    if row['effect'] != 'none':
+        file, method = routes[row['effect']]
+        consumers.append('sts2/' + file + ':' + method)
+    if row['goldBonus']: consumers.append('sts2/Core/FamilyProfile.cs:Settle')
+    old = previous.get(row['id'], {})
+    evidence = {k: old.get(k, '') for k in ('nativeEvidence', 'geneticEvidence', 'pairEvidence')}
+    if row['effect'] in EVIDENCE: evidence['nativeEvidence'] = EVIDENCE[row['effect']]
+    assert all(evidence.values()), row['id'] + ' has no recorded evidence'
+    rows.append(dict(id=row['id'], name=row['name'], effect=row['effect'], amount=row['amount'],
+                     statFields=stats, consumers=list(dict.fromkeys(consumers)), summary=row['summary'], **evidence))
+audit['traits'] = rows
+audit['rowsDerivedBy'] = 'scripts/audit-traits.py from sheets/traits.json; evidence fields record runs at baselineSourceSha or the named later checks'
+audit['disabledHistoricalTraits'] = sum(not r['enabled'] for r in traits)
+path.write_text(json.dumps(audit, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 print(f'Audited {sum(r["enabled"] for r in traits)} selectable and {sum(not r["enabled"] for r in traits)} historical traits: each has an explicit gameplay/visual consumer.')
