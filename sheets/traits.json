@@ -841,7 +841,7 @@
     "draw": 0,
     "goldBonus": 100,
     "scale": 1.0,
-    "summary": "Gain 40 maximum HP. Healing is disabled. Earn 100% more legacy crowns.",
+    "summary": "Gain 40 maximum HP. Healing is disabled.",
     "heal": 0,
     "source": "MegaHealth",
     "enabled": true,

@@ -366,7 +366,7 @@
   "Gain 2 Dexterity, but lose 8 maximum HP.": "获得2点敏捷，但失去8点最大生命值。",
   "Start each combat with 1 Vulnerable. Gain 2 gold whenever an enemy dies.": "每场战斗开始时，获得1层易伤。每有一名敌人死亡，获得2金币。",
   "Start combat Vulnerable for 1 turn. Gain 2 Vigor whenever an enemy dies.": "战斗开始时，获得1层易伤。每有一名敌人死亡，获得2点活力。",
-  "Gain 40 maximum HP. Healing is disabled. Earn 100% more legacy crowns.": "增加40点最大生命值。无法接受治疗。获得的传承王冠增加100%。",
+  "Gain 40 maximum HP. Healing is disabled.": "增加40点最大生命值。无法接受治疗。",
   "Gain 6 Block. Draw 1 card.": "获得6点格挡。抽1张牌。",
   "Gain {0} {1}.": "获得{0}点{1}。",
   "Gain {Block} Block.": "获得{Block}点格挡。",
