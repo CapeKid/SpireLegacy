@@ -2,7 +2,7 @@
   "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Pass suite or group names to -Suite. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/. Scripts are relative to scripts/.",
   "groups": {
     "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap"],
-    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "screen-filter"],
+    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "screen-filter", "damage-preview"],
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
   },
   "suites": {
@@ -61,6 +61,7 @@
     "toxic-cloud": [{"script": "sts2-toxic-cloud-check.py"}],
     "class-theme": [{"script": "sts2-class-theme-check.py"}],
     "screen-filter": [{"script": "sts2-screen-filter-check.py"}],
+    "damage-preview": [{"script": "sts2-damage-preview-check.py"}],
 
     "chilling-words": [{"script": "sts2-chilling-words-check.py"}],
     "hourglass-scouting-remedy": [{"script": "sts2-hourglass-scouting-remedy-check.py"}],

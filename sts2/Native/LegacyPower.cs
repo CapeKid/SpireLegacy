@@ -103,8 +103,12 @@ public abstract class LegacyPower:CustomPowerModel
  [SavedProperty] public bool ArcaneDrawUsed {get;set;}
  // Set when an owned card is played; read by damage bonuses before AfterCardPlayed advances Hunter Rhythm.
  private bool paidPlay;
+ private CardModel? playing;
  internal bool RhythmReady=>Key=="class"&&paidPlay&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
- public override Task BeforeCardPlayed(CardPlay play){if(Key=="class"&&play.Card.Owner.Creature==Owner)paidPlay=play.Resources.EnergySpent>0;return Task.CompletedTask;}
+ // Card previews run outside a play: predict whether playing this card now would spend Energy and complete the Rhythm.
+ internal bool RhythmReadyFor(CardModel card)=>playing==card?RhythmReady:
+  Key=="class"&&card.EnergyCost.GetWithModifiers(CostModifiers.All)>0&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
+ public override Task BeforeCardPlayed(CardPlay play){if(Key=="class"&&play.Card.Owner.Creature==Owner){paidPlay=play.Resources.EnergySpent>0;playing=play.Card;}return Task.CompletedTask;}
  [SavedProperty] public int SkillsThisTurn {get;set;}
  // Powers played this combat, for Lineage Strike. The class power is new each combat.
  [SavedProperty] public int PowersPlayed {get;set;}
@@ -218,7 +222,7 @@ public abstract class LegacyPower:CustomPowerModel
     }
     if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
-  if(Key=="class")paidPlay=false;
+  if(Key=="class"){paidPlay=false;playing=null;}
   if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
   if(Key=="thousand_cuts")await DamageAll(context,Amount);
