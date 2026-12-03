@@ -493,6 +493,21 @@ public static partial class PowerAuditOracle
                 await PowerCmd.Remove(plated);await Apply(player,"plated",2);Require(creature.GetPower<P_plated>()!.Amount==2,"Removed/reapplied power retained old state.");
                 return new{mode,up,hpLoss=3,energy=4,hand=7,damage=3,platedReset=true};
             }
+            if(mode=="pocket-wind") {
+                // Start-of-turn discards (Tools of the Trade, Foresight's Scry) pay Pocket Wind; end-of-turn discards do not.
+                await CardPileCmd.RemoveFromCombat(CardPile.GetCards(player,Piles).ToArray(),skipVisuals:true);
+                for(var i=0;i<30;i++)await Add(player,NativeCards.Get("ranger_pocket_wind"),up,PileType.Draw);
+                var per=((LegacyCard)PileType.Draw.GetPile(player).Cards[0]).DesignCard.SpecialAmount;Require(per==(up?2:1),"Pocket Wind Energy fixture mismatch.");
+                var discard=PileType.Discard.GetPile(player);
+                await Apply(player,"tools",2);
+                await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
+                Require(discard.Cards.Count==2&&player.PlayerCombatState!.Energy==3+2*per,$"Tools of the Trade discard paid {player.PlayerCombatState!.Energy-3} Energy for {discard.Cards.Count} Pocket Wind.");
+                await PowerCmd.Remove(creature.GetPower<ToolsOfTheTradePower>()!);await Apply(player,"foresight",1);
+                var handed=player.PlayerCombatState.Hand.Cards.Count;
+                await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play);
+                Require(discard.Cards.Count==2+handed+1&&player.PlayerCombatState.Energy==3+per,$"Foresight Scry paid {player.PlayerCombatState.Energy-3} Energy; end-turn discards must pay none.");
+                return new{mode,up,toolsEnergy=2*per,scryEnergy=per,endTurnEnergy=0};
+            }
             if(mode=="foresight-empty") {
                 await Apply(player,"foresight",2);await Apply(player,"scry_block",3);
                 foreach(var card in player.Deck.Cards.ToArray())await CardPileCmd.RemoveFromDeck(card);

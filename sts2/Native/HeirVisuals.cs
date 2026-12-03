@@ -162,8 +162,8 @@ public static class HeirRunDetailsButton
         var family=PlayerBloodlines.State(player) is {coop:true} bloodline?bloodline.family:Runtime.Profile.family;
         var button = ManorUi.MakeButton(L.Format($"{heir.name} {family} · Family / Traits"),ManorUi.Open);
         button.Position = new(30,150); button.Size = new(580,54);
-        __instance.AddChild(button);
-        var traits=new HBoxContainer {Position=new(30,212)};
+        button.Name="SpireLegacyRunDetails";__instance.AddChild(button);
+        var traits=new HBoxContainer {Name="SpireLegacyRunTraits",Position=new(30,212)};
         __instance.AddChild(traits);
         foreach(var row in Inheritance.Rows(heir)) {
             var info=L.Format($"{row.Localized("name")}: {row.Localized("summary")}\nCrown bonus: {row.Number("goldBonus")}%");
@@ -172,7 +172,28 @@ public static class HeirRunDetailsButton
             L.ApplyFont(label);
             traits.AddChild(label);
         }
+        // The run node draws these above the Compendium's screens; hide them while one is showing.
+        var tree=(SceneTree)Engine.GetMainLoop();
+        void Sync(){if(GodotObject.IsInstanceValid(button)&&GodotObject.IsInstanceValid(traits))button.Visible=traits.Visible=!CompendiumHidesRunDetails.Showing;}
+        tree.ProcessFrame+=Sync;__instance.TreeExiting+=()=>tree.ProcessFrame-=Sync;
     }
+}
+
+[HarmonyPatch]
+internal static class CompendiumHidesRunDetails
+{
+    private static readonly List<WeakReference<CanvasItem>> opened=new();
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()=>
+        new[]{typeof(MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NCompendiumSubmenu),typeof(MegaCrit.Sts2.Core.Nodes.Screens.CardLibrary.NCardLibrary),
+            typeof(MegaCrit.Sts2.Core.Nodes.Screens.RelicCollection.NRelicCollection),typeof(MegaCrit.Sts2.Core.Nodes.Screens.PotionLab.NPotionLab),
+            typeof(MegaCrit.Sts2.Core.Nodes.Screens.Bestiary.NBestiary)}
+        .Select(type=>AccessTools.DeclaredMethod(type,"OnSubmenuOpened")).Where(method=>method!=null)!;
+    private static void Postfix(CanvasItem __instance)
+    {
+        opened.RemoveAll(entry=>!entry.TryGetTarget(out var item)||!GodotObject.IsInstanceValid(item)||item==__instance);
+        opened.Add(new(__instance));
+    }
+    internal static bool Showing=>opened.Any(entry=>entry.TryGetTarget(out var item)&&GodotObject.IsInstanceValid(item)&&item.IsVisibleInTree());
 }
 
 [HarmonyPatch(typeof(PowerModel),"get_Icon")]

@@ -38,6 +38,8 @@ public static class CardResolutionOracle
             }
             creature.SetCurrentHpInternal(mode=="self-death"?1:creature.MaxHp-20);
             creature.LoseBlockInternal(creature.Block);
+            // "guarded": the hero already has Block when the card is played (guard_block, guard_strength).
+            if(mode=="guarded")await CreatureCmd.GainBlock(creature,1,ValueProp.Unpowered,null);
             async Task<LegacyCard> Add(string id,PileType pile)
             {
                 var item=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);
@@ -67,7 +69,7 @@ public static class CardResolutionOracle
             await PlayerCmd.GainEnergy(20,player);
             var countBefore=CardPile.GetCards(player,Piles).Count();
             var manaFuel=row?.Text("special")=="exhaust_mana"?PileType.Hand.GetPile(player).Cards.Where(held=>held!=card).ToArray():[];
-            var hp=creature.CurrentHp;var block=creature.Block;var energy=player.PlayerCombatState!.Energy;
+            var hp=creature.CurrentHp;var block=creature.Block;var strengthBefore=creature.GetPowerAmount<StrengthPower>();var energy=player.PlayerCombatState!.Energy;
             var enemyHp=enemies.Select(e=>e.CurrentHp).ToArray();
             var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
             var target=card.TargetType==TargetType.AnyEnemy?enemies[0]:null;
@@ -113,7 +115,7 @@ public static class CardResolutionOracle
                 Require(savedLegacy.DynamicVars.Damage.BaseValue==legacy.DynamicVars.Damage.BaseValue&&savedLegacy.DynamicVars.Block.BaseValue==legacy.DynamicVars.Block.BaseValue,"Saved base card stats differ.");
             }else if(!card.IsDupe)Require(restored.GetDescriptionForPile(PileType.Deck)==card.GetDescriptionForPile(PileType.Deck),"Native saved card text differs.");
             run.RemoveCard(restored);
-            return new {key,title=card.Title,modelId=card.Id.ToString(),tags=card.Tags.Select(t=>t.ToString()).ToArray(),upgraded,mode,cost,pile=expectedPile.ToString(),energyDelta=player.PlayerCombatState.Energy-energy,hpDelta=creature.CurrentHp-hp,blockDelta=creature.Block-block,
+            return new {key,title=card.Title,modelId=card.Id.ToString(),tags=card.Tags.Select(t=>t.ToString()).ToArray(),upgraded,mode,cost,pile=expectedPile.ToString(),energyDelta=player.PlayerCombatState.Energy-energy,hpDelta=creature.CurrentHp-hp,blockDelta=creature.Block-block,strengthDelta=creature.GetPowerAmount<StrengthPower>()-strengthBefore,
                 damage=enemies.Select((e,i)=>enemyHp[i]-e.CurrentHp).ToArray(),hand=player.PlayerCombatState.Hand.Cards.Count,cardCount=actual.Length,generated,conserved=true,saveRoundTrip=true,tableNodePresent=false};
         }
     }

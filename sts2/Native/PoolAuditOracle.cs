@@ -327,6 +327,9 @@ public static class PoolAuditOracle
     {
         var tree=(SceneTree)Engine.GetMainLoop();MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NSubmenuStack stack=run==null?MegaCrit.Sts2.Core.Nodes.NGame.Instance!.MainMenu!.SubmenuStack:MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.SubmenuStack.Stack;
         var library=stack.GetSubmenuType<NCardLibrary>();library.Initialize(run!);
+        // The run's heir name/traits overlay must not draw over the Compendium.
+        var details=run==null?[]:MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GetChildren().OfType<Control>().Where(c=>c.Name.ToString() is "SpireLegacyRunDetails" or "SpireLegacyRunTraits").ToArray();
+        object result;
         try
         {
             stack.Push(library);
@@ -340,14 +343,17 @@ public static class PoolAuditOracle
                     selector.GetChild<Button>(index).EmitSignal(BaseButton.SignalName.Pressed);
                 }}
             var deadline=Time.GetTicksMsec()+1000;while(Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            Require(details.All(c=>!c.Visible),"Run details overlay stayed visible over the Compendium.");
             var grid=(NCardLibraryGrid)AccessTools.Field(typeof(NCardLibrary),"_grid").GetValue(library)!;
             var nodes=NativeTestBridge.Descendants(library).OfType<MegaCrit.Sts2.Core.Nodes.Cards.NCard>().ToArray();if(run==null)menuCards=nodes;
             var rendered=nodes.Select(c=>c.Model).Where(c=>c!=null).ToArray();
             var stale=new[]{"_portraitBlurMaterial","_canvasGroupMaskBlurMaterial","_canvasGroupBlurMaterial","_canvasGroupMaskMaterial"}.Where(name=>menuCards.Concat(nodes).Where(GodotObject.IsInstanceValid).Any(node=>AccessTools.Field(typeof(MegaCrit.Sts2.Core.Nodes.Cards.NCard),name).GetValue(node) is Material material&&!GodotObject.IsInstanceValid(material))).ToArray();
-            return new{cls=run!=null&&MegaCrit.Sts2.Core.Context.LocalContext.GetMe(run)?.Character is HeirCharacter character?character.ClassId:Runtime.Heir.classId,rendered=rendered.Length,filtered=grid.VisibleCards.Count(),filteredLegacy=grid.VisibleCards.OfType<LegacyCard>().Select(c=>c.Key).Distinct().ToArray(),legacy=rendered.OfType<LegacyCard>().Select(c=>c.Key).Distinct().ToArray(),staleMaterials=stale,
+            result=new{runDetails=details.Length,cls=run!=null&&MegaCrit.Sts2.Core.Context.LocalContext.GetMe(run)?.Character is HeirCharacter character?character.ClassId:Runtime.Heir.classId,rendered=rendered.Length,filtered=grid.VisibleCards.Count(),filteredLegacy=grid.VisibleCards.OfType<LegacyCard>().Select(c=>c.Key).Distinct().ToArray(),legacy=rendered.OfType<LegacyCard>().Select(c=>c.Key).Distinct().ToArray(),staleMaterials=stale,
                 classSelector=NativeTestBridge.Descendants(library).Any(node=>node.Name==HeirCompendiumPool.SelectorName && node is Control {Visible:true})};
         }
         finally {stack.Pop();var deadline=Time.GetTicksMsec()+500;while(Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);}
+        Require(details.All(c=>c.Visible),"Run details overlay did not return after the Compendium closed.");
+        return result;
     }
     public static async Task<object> ExportRun(RunState run)
     {

@@ -3042,17 +3042,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "guard_block",
-      "specialAmount": 3,
-      "exhaust": false,
+      "special": "guard_strength",
+      "specialAmount": 1,
+      "exhaust": true,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 3,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Tower Guard rewards existing Block instead of duplicating Crystal Seed Retain or Reinforce delayed Block; Dexterity applies to the base only."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Tower Guard rewards existing Block instead of duplicating Crystal Seed Retain or Reinforce delayed Block; Dexterity applies to the base only. 2.0.3: redesigned from a conditional Block card, which overlapped Fortify and Clean Armor, into a Block-archetype setup card: if you already have Block, gain 1 Strength; Exhausts so it does not repeat like Inflame. Royal Rally stays the unconditional rare version."
   },
   {
     "id": "knight_tactical_pause",

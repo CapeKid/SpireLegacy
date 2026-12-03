@@ -19,7 +19,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Pommel Knock | Common | Attack | 1 | Class unique; 3 damage; Deal 2 additional damage for each Skill played this turn (up to 3 Skills). |
 | Sweeping Edge | Common | Attack | 1 | Class unique; 5 damage to all enemies |
 | Twin Cut | Common | Attack | 1 | Class unique; 2 damage ×2; 2 Block |
-| Tower Guard | Common | Skill | 1 | Class unique; 5 Block; If you already have Block, gain 3 additional Block. |
+| Tower Guard | Common | Skill | 1 | Class unique; 5 Block; If you already have Block, gain 1 Strength.; Exhaust |
 | Iron Resolve | Common | Skill | 1 | Class unique; 4 Block; 2 next Attack damage |
 | Blood Price | Uncommon | Skill | 0 | Class unique; 2 Energy; 3 HP cost |
 | Brave Advance | Common | Attack | 1 | Shared family card; 5 damage; 1 Energy next turn |

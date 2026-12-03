@@ -208,6 +208,10 @@
     "summary": "If you already have Block, gain {n} additional Block."
   },
   {
+    "id": "guard_strength",
+    "summary": "If you already have Block, gain {n} Strength."
+  },
+  {
     "id": "grudge_repeat",
     "summary": "If the target is Weak or Vulnerable, deal this damage again."
   },

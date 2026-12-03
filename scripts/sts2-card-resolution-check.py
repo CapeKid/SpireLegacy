@@ -54,6 +54,8 @@ def play(row,up,mode='normal'):
         reaction=reactions.get(row['id'])
         if reaction and current['cls']=='knight' and 'Block' in reaction.get('knight',''):block+=reaction['knightAmount']+(reaction['knightUpgrade'] if up else 0)
         assert result['blockDelta']==block,result
+        # guard_strength pays only when Block was already up (the 'guarded' mode below).
+        if row['special']=='guard_strength':assert result['strengthDelta']==row['strength'],result
     if mode=='normal' and row.get('upgradeNoExhaust'):assert result['pile']==('Discard' if up else 'Exhaust'),result
     return result
 cards=json.loads((root/'sheets/cards.json').read_text())
@@ -122,6 +124,16 @@ if 'edges' in tag:
                 start('ironclad')
                 play({'id':'native:'+key},up,mode)
     send('abandon');print(tag+': native effect-family edge cases and vanilla controls pass',flush=True);sys.exit(0)
+if 'guarded' in tag:
+    # Already-have-Block specials, checked against Block from before the card's own Block (2.0.3).
+    for row in [r for r in cards if r['special'] in ('guard_block','guard_strength')]:
+        for up in [False,True]:
+            start(row['classId']);r=play(row,up,'guarded');extra=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
+            assert r['blockDelta']==row['block']+(row['upgradeBlock'] if up else 0)+(extra if row['special']=='guard_block' else 0),r
+            assert r['strengthDelta']==row['strength']+(extra if row['special']=='guard_strength' else 0),r
+            assert r['pile']==('Exhaust' if row['exhaust'] else 'Discard'),r
+            print(tag,row['id'],'upgraded' if up else 'base','pass',flush=True)
+    send('abandon');print(tag+': already-have-Block specials pass',flush=True);sys.exit(0)
 if 'smoke' in tag:cards=[r for r in cards if r['special']!='none' or r['id'].endswith('_strike')][:45]
 shared={r['cardId'] for r in json.loads((root/'sheets/card_pools.json').read_text()) if r['scope']=='shared'}
 total=0

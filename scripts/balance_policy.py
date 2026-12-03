@@ -126,7 +126,7 @@ CARD_OVERRIDES = {
     'knight_twin_cut': dict(damage=2, block=2, upgradeDamage=0, upgradeHits=0, upgradeBlock=2),
     'ranger_sort_quiver': dict(draw=2, discard=1, special='discard_attack_energy', specialAmount=1, upgradeSpecial=0, upgradeMagic=0, upgradeDraw=1, upgradeDiscard=0),
     'knight_pommel_knock': dict(damage=3, weak=0, special='skill_damage', specialAmount=2, upgradeDamage=0, upgradeMagic=0, upgradeSpecial=1),
-    'knight_tower_guard': dict(block=5, retain=False, special='guard_block', specialAmount=3, upgradeBlock=2, upgradeSpecial=0),
+    'knight_tower_guard': dict(block=5, retain=False, exhaust=True, special='guard_strength', specialAmount=1, upgradeBlock=3, upgradeSpecial=0),  # 2.0.3: Block-archetype setup; Fortify is raw Block, Clean Armor cleanses
     'knight_flanking_march': dict(damage=2, nextBlock=2, upgradeDamage=1, upgradeMagic=1),
     'knight_shoulder_check': dict(damage=2, block=1, upgradeDamage=1, upgradeBlock=1),
     'ranger_running_volley': dict(damage=3, hits=2, block=2, upgradeDamage=1, upgradeBlock=1),

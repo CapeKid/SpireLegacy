@@ -132,6 +132,8 @@ public abstract class LegacyCard : CustomCardModel
         var hadBlock = Owner.Creature.Block > 0;
         if (DynamicVars.Block.BaseValue > 0) await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
         if (Row.Text("special") == "guard_block" && hadBlock) await CreatureCmd.GainBlock(Owner.Creature, SpecialBlock, play);
+        // Checked before this card's own Block, like guard_block.
+        if (Row.Text("special") == "guard_strength" && hadBlock) await CardEffects.Apply(context, "strength", Owner.Creature, DesignCard.SpecialAmount, Owner.Creature, this);
         await CardEffects.Execute(this, context, play, repeatPoison);
         await ClassReactions.OnPlay(this, context, play);
     }
@@ -187,7 +189,8 @@ public abstract class LegacyCard : CustomCardModel
     }
     public override async Task AfterCardDiscarded(PlayerChoiceContext context, CardModel card)
     {
-        if (card != this || Owner.PlayerCombatState?.Phase != PlayerTurnPhase.Play || CombatState?.CurrentSide != Owner.Creature.Side) return;
+        // Start-of-turn discards (Tools of the Trade, Foresight Scry) count as "during your turn"; end-of-turn discards do not.
+        if (card != this || Owner.PlayerCombatState is not { Phase: not PlayerTurnPhase.End } || CombatState?.CurrentSide != Owner.Creature.Side) return;
         var special = Row.Text("special");
         if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust")) return;
         if (special == "discard_energy_exhaust")

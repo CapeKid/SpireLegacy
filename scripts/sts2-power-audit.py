@@ -54,7 +54,7 @@ for up in ([] if any(x in tag for x in ['engines','retention','copies','empty','
 if 'engines' in tag:
     for cls in ['knight','mage','ranger']:
         for up in [False,True]:
-            for mode in ['third','discard','exhaust','draw-chain','sadistic','turn']:
+            for mode in ['third','discard','exhaust','draw-chain','sadistic','turn','pocket-wind']:
                 start(cls);send('power-engines',mode=mode,upgrade=up)
                 print(tag,cls,mode,up,'pass',flush=True)
 if 'retention' in tag:
