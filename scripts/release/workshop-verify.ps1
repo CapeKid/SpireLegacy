@@ -47,12 +47,19 @@ if (-not $ManifestId) {
     $all = Read-LogSince $workshopLog 0
     $uploads = [regex]::Matches($all, "Upload finished for workshop item $($t.Item) : OK")
     $after = if ($uploads.Count) { [Text.Encoding]::UTF8.GetByteCount($all.Substring(0, $uploads[$uploads.Count - 1].Index)) } else { 0 }
-    $deadline = (Get-Date).AddSeconds($ManifestTimeoutSeconds)
-    Write-Host "Waiting up to $ManifestTimeoutSeconds s for Steam to report the new manifest of item $($t.Item)..."
-    while (-not ($ManifestId = Find-ServerManifest $workshopLog $t.Item $after)) {
-        if ((Get-Date) -ge $deadline) { throw "Steam has not reported a new manifest for item $($t.Item) since its last upload. Pass -ManifestId (Steam workshop page, or workshop_log.txt) or wait longer." }
-        Start-Sleep -Seconds 10
+    # Steam logs the uploaded manifest directly; use the latest upload's ID when present.
+    $uploaded = [regex]::Matches($all, "Uploaded new content \( ManifestID (\d+) \) for item $($t.Item)\.")
+    $found = if ($uploaded.Count) { $uploaded[$uploaded.Count - 1].Groups[1].Value } else { $null }
+    if (-not $found) {
+        $deadline = (Get-Date).AddSeconds($ManifestTimeoutSeconds)
+        Write-Host "Waiting up to $ManifestTimeoutSeconds s for Steam to report the new manifest of item $($t.Item)..."
+        # Poll into a plain local: assigning an empty result to the validated -ManifestId parameter throws.
+        while (-not ($found = Find-ServerManifest $workshopLog $t.Item $after)) {
+            if ((Get-Date) -ge $deadline) { throw "Steam has not reported a new manifest for item $($t.Item) since its last upload. Pass -ManifestId (Steam workshop page, or workshop_log.txt) or wait longer." }
+            Start-Sleep -Seconds 10
+        }
     }
+    $ManifestId = $found
     Write-Host "Steam client: item $($t.Item) content manifest $ManifestId."
 }
 
