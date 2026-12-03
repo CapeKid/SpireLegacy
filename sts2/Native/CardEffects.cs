@@ -124,6 +124,20 @@ public static class CardEffects
    case "cleanse_charge":
     await Cleanse(player);
     if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} cleansedCharge)cleansedCharge.Charges+=amount;break;
+   case "pocket_stash":
+   {
+    // Pocket Arsenal: Exhaust one card now; P_pocket_stash returns that exact card next turn at 0 cost.
+    var prompt=new LocString("cards",card.Id.Entry+".stashPrompt");
+    var stashed=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(prompt,1),
+     candidate=>candidate!=card&&(candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust),card));
+    foreach(var held in stashed.Where(c=>c.Pile?.Type==PileType.Hand).ToArray()){
+     await BranchCommands.Exhaust(context,held);
+     if(held.Pile?.Type!=PileType.Exhaust)continue;
+     await Apply(context,"pocket_stash",creature,1,creature,card);
+     creature.GetPower<P_pocket_stash>()?.Pocket(held);
+    }
+    break;
+   }
    case "exhume_next_turn":await Apply(context,"prophecy_return",creature,amount,creature,card);break;
    case "exhume_attack":if(await RecoverFromExhaust(player,context,attacksOnly:true))await Apply(context,"vigor",creature,amount,creature,card);break;
    case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.

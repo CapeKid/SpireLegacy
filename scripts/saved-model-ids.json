@@ -418,7 +418,8 @@
     "flow_draw",
     "retained_attack_energy",
     "mana_fountain",
-    "intangible"
+    "intangible",
+    "pocket_stash"
   ],
   "classes": [
     "knight",

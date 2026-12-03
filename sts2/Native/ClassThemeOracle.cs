@@ -88,7 +88,7 @@ public static partial class PowerAuditOracle
                     return new{key,up,mode,charges=counter.Charges};
                 }
                 case "surge":{
-                    Require(card.Keywords.Contains(CardKeyword.Ethereal)&&d.Cost==(up?2:3),"Spell Surge must be Ethereal and cost 3 (2 upgraded).");
+                    Require(!card.Keywords.Contains(CardKeyword.Ethereal)&&d.Cost==(up?2:3),"Spell Surge must not be Ethereal and costs 3 (2 upgraded).");
                     await Play(card);counter.Charges=3;
                     await BalanceOracle.End(player,true);var afterOne=counter.Charges;
                     await BalanceOracle.End(player,true);var afterTwo=counter.Charges;

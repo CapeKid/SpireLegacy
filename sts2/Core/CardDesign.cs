@@ -19,7 +19,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public int ReactionAmount(string classId) => Reaction is {} reaction ? reaction.Number(classId + "Amount") + (upgraded ? reaction.Number(classId + "Upgrade") : 0) : 0;
     public int SpecialAmount => Row.Number("specialAmount") + (upgraded ? Row.Number("upgradeSpecial") : 0);
     // Recovery cards cannot retrieve one another after being discounted to zero.
-    public bool RecoverableFromExhaust => Row.Text("special") is not ("exhume" or "exhume_attack" or "exhume_next_turn");
+    public bool RecoverableFromExhaust => Row.Text("special") is not ("exhume" or "exhume_attack" or "exhume_next_turn" or "pocket_stash");
     public bool RecoverableFromDiscard => RecoverableFromExhaust && Row.Text("special") != "retrieve";
     private IEnumerable<Design.Row> Genes => Row.Text("rarity") == "BASIC" ? Design.Rows("starter_genes").Where(r => inherited?.Contains(r.Text("id")) == true) : [];
     public bool Mercy => Row.Text("type") == "ATTACK" && Genes.Any(r => r.Flag("mercy"));
@@ -27,12 +27,15 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public int Amount(string key)
     {
         if (key == "discard") return Row.Number(key) + (upgraded ? Row.Number("upgradeDiscard") : 0);
-        var increment=Row.Number("upgradeMagic");
-        var overrideKey = key switch { "draw" => "upgradeDraw", "strength" => "upgradeStrength", _ => null };
+        return Row.Number(key) + (key == "draw" ? Gene(key) : 0) + (upgraded && key != "hpLoss" && Row.Number(key) > 0 ? UpgradeIncrement(key) : 0);
+    }
+    public int UpgradeIncrement(string key)
+    {
+        var overrideKey = key switch { "draw" => "upgradeDraw", "strength" => "upgradeStrength", "nextDraw" => "upgradeNextDraw", "nextBlock" => "upgradeNextBlock", _ => null };
         // Missing overrides and the historical -1 draw sentinel use the shared increment.
         if (overrideKey != null && Row.Json.TryGetProperty(overrideKey, out var statUpgrade) && statUpgrade.GetInt32() >= 0)
-            increment = statUpgrade.GetInt32();
-        return Row.Number(key) + (key == "draw" ? Gene(key) : 0) + (upgraded && key != "hpLoss" && Row.Number(key) > 0 ? increment : 0);
+            return statUpgrade.GetInt32();
+        return Row.Number("upgradeMagic");
     }
     // Upgrades that change how a special reads use a separate summary row.
     private string SpecialTextKey => (Row.Text("special"), SpecialAmount) switch {

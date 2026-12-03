@@ -82,7 +82,7 @@ public static partial class PowerAuditOracle
                 }
                 Require(power.EchoTriggered&&power.SkillsThisTurn==3&&owner.GetPower<P_thesis_ready>()?.Amount==power.Amount,"Thesis third-Skill readiness/stack differs.");Codec();
                 RequireCountdown(power,0);
-                if(mode=="woven")Require(owner.Block==15+(up?7:5),$"Woven Incantation defense changed: {owner.Block}.");
+                if(mode=="woven")Require(owner.Block==15+(up?9:7),$"Woven Incantation defense changed: {owner.Block}.");
                 if(mode=="expire"){
                     await BalanceOracle.End(player,true);Require(owner.GetPower<P_thesis_ready>()==null&&!power.EchoTriggered&&power.SkillsThisTurn==0,"Unspent replay did not expire/reset.");
                     await PlayerCmd.GainEnergy(30,player);await Skill();await Skill();await Skill();
@@ -114,7 +114,7 @@ public static partial class PowerAuditOracle
                 for(var i=0;i<count;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);
                 var counted=Math.Min(3,mode=="late-setup"?3:mode=="replay"?2:count);
                 Require(power.MomentumAttacks==counted,"Hunt counted cards instead of resolved Attack plays, or exceeded its cap.");Codec();
-                var existing=owner.GetPowerAmount<VigorPower>();Require(existing==(mode=="tracking"?(up?3:2):0),"Tracking Rhythm immediate Vigor changed.");
+                var existing=owner.GetPowerAmount<VigorPower>();Require(existing==(mode=="tracking"?(up?5:4):0),"Tracking Rhythm immediate Vigor changed.");
                 await BalanceOracle.End(player,true);var vigor=owner.GetPowerAmount<VigorPower>();
                 Require(vigor==existing+counted*power.Amount&&power.MomentumAttacks==0,"Hunt next-turn Vigor payout/reset differs.");
                 await BalanceOracle.End(player,true);Require(owner.GetPowerAmount<VigorPower>()==vigor,"Hunt paid again without new Attacks.");

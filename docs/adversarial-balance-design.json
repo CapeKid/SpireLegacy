@@ -1,6 +1,6 @@
 {
   "issue": 60,
-  "sourceSha": "273f7599c4a79e475c66f4a1c7a381654da0343a",
+  "sourceSha": "52fe465a81f922750f5ee6db22e90334d6b2e6cd",
   "cards": 377,
   "forms": 754,
   "activeRegistered": 197,
@@ -64,11 +64,11 @@
     "garden": 175
   },
   "sheetHashes": {
-    "cards": "1988125016c800a26c111310b209ce93ea373f7b8137fb3685c88dd6b1b73516",
+    "cards": "c9a1308efed98b3782ca1739967503bd1f6bd2b03369f954d6ff3c28cc3d7be1",
     "card_builds": "6734ecb9d3ee574b6d06064b721ae427e8b9dcf9e0392828e4cef6343510dbdf",
-    "balance_changes": "7136a8e072b40fae28827456bb7d27e8dcd72e716a0973ab193bcb23a7fd6275",
-    "class_mechanics": "585faaa18e028fd389c37e9bdb7293aee507991f7aa02d96e8219e8c6e8ec5f6",
-    "traits": "d7bdb6f568636a0d4ca81940771243b21cf4cd0906f3a0a113d29a985b311044",
+    "balance_changes": "7d98fc353973dc69e3d107ae4722fbd24edb698a660497e57a1bdc39c0c8f38b",
+    "class_mechanics": "ca9f2c794d4b94ebb7feedc453aa8f16a8e639448a76b1d852e8051eef00de5d",
+    "traits": "071356b266ca3c537daf4e81af000691d4a093a5cc1afd3f85a8a2cd0c047058",
     "manor": "94605cc74bc8da922b34fe900fcf821dea2fa356ab19763d01e77a323f30ead0",
     "systems": "0ba1bec0b9efc77cda477511d2c5099522cdf67e00ff1cb25354072a13da7aa6"
   },
@@ -98,8 +98,6 @@
     {"id": "ranger_hooked_arrow", "active": true, "upgraded": true, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "ranger_reclaim_arrows", "active": false, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
     {"id": "ranger_reclaim_arrows", "active": false, "upgraded": true, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},
-    {"id": "ranger_pocket_arsenal", "active": true, "upgraded": false, "cost": 1, "exhaust": true, "power": "none", "special": "discount_choice"},
-    {"id": "ranger_pocket_arsenal", "active": true, "upgraded": true, "cost": 1, "exhaust": true, "power": "none", "special": "discount_choice"},
     {"id": "ranger_master_plan", "active": false, "upgraded": false, "cost": 3, "exhaust": true, "power": "none", "special": "free_hand"},
     {"id": "ranger_master_plan", "active": false, "upgraded": true, "cost": 2, "exhaust": true, "power": "none", "special": "free_hand"},
     {"id": "knight_guard_rotation", "active": false, "upgraded": false, "cost": 1, "exhaust": false, "power": "none", "special": "retrieve"},

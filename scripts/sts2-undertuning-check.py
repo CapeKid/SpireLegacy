@@ -65,7 +65,7 @@ try:
                 blocked = state['enemies'][0]['block'] - after['enemies'][0]['block']
                 assert played['enemyDamage'] + blocked == (15 if upgrade else 12) + 6, (state, played, after)
             elif card == 'mage_geode_ward':
-                assert played['blockChange'] == (15 if upgrade else 12), played
+                assert played['blockChange'] == (18 if upgrade else 15), played
             elif card == 'mage_ash_reading':
                 assert played['cost'] == 0 and len(played['hand']) == hand_before + int(upgrade), played
             elif card == 'mage_grand_thesis':

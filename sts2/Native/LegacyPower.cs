@@ -40,7 +40,7 @@ public abstract class LegacyPower:CustomPowerModel
   "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver" or "flow_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   "well_laid" or "foresight" or "establishment"=>ModelDb.Power<WellLaidPlansPower>(),
   "equilibrium"=>ModelDb.Power<RetainHandPower>(),
-  "prophecy_return" or "discard_return"=>ModelDb.Power<ReboundPower>(),
+  "prophecy_return" or "discard_return" or "pocket_stash"=>ModelDb.Power<ReboundPower>(),
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
   "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
   "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
@@ -65,6 +65,7 @@ public abstract class LegacyPower:CustomPowerModel
   "class"=>"{ClassTitle}",
   "well_laid"=>"Measured Breath",
   "discard_return"=>"Ghost Luggage",
+  "pocket_stash"=>"Pocket Arsenal",
   "retained_attack_energy"=>"Perch Discipline",
   "debuff_charge"=>"Toxic Theory",
   "exhaust_charge"=>"Book of Embers",
@@ -93,6 +94,10 @@ public abstract class LegacyPower:CustomPowerModel
  private bool NoRetain=>FindAmount("unbound_codex")>0||FindAmount("endless_hunt")>0;
  private bool burningTop;
  private bool RepeatsOnPlayThreshold=>Key is "skill_block" or "skill_energy" or "attack_vigor";
+ // Combat-only references, like Ghost Luggage's history; replaced (never mutated) so clones do not share pockets.
+ private CardModel[] pocketed=[];
+ public IReadOnlyList<CardModel> Pocketed=>pocketed;
+ public void Pocket(CardModel card)=>pocketed=[..pocketed,card];
  private int plays;private CardModel? runeSource;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
  [SavedProperty] public int Charges {get=>charges;set{charges=value;if(IsMutable)InvokeDisplayAmountChanged();}}
@@ -170,6 +175,15 @@ public abstract class LegacyPower:CustomPowerModel
    case "mana_fountain":await PlayerCmd.GainEnergy(1,player);await PowerCmd.Decrement(this);break;
    case "foresight":await CardEffects.Scry(player,context,Amount);break;
    case "generations":await Generations(player);break;
+   case "pocket_stash":
+    // Claim the pocketed cards before any await; only cards still in this player's Exhaust pile return.
+    var pocket=pocketed;pocketed=[];await PowerCmd.Remove(this);
+    foreach(var held in pocket){
+     if(held.Owner!=player||held.Pile?.Type!=PileType.Exhaust)continue;
+     await CardPileCmd.Add(held,PileType.Hand);
+     if(held.Pile?.Type==PileType.Hand&&!held.EnergyCost.CostsX)held.SetToFreeThisTurn();
+    }
+    break;
    case "prophecy_return":
     // Claim before the asynchronous choice. Replays stack the discount, not
     // additional recovery actions, and no live card references survive a run.

@@ -386,7 +386,7 @@ public static class NativeTestBridge
                 case "expansion-play":
                     await WaitForPlay(RunState().Players.Single());
                     var expansionKey = request.GetProperty("card").GetString()!;
-                    var expansionSelection = expansionKey == "ranger_pocket_arsenal" ? 2 : 1;
+                    var expansionSelection = 1;
                     result=await PoolExpansionOracle.Play(RunState(),expansionKey,request.GetProperty("upgrade").GetBoolean(),UseTestSelector(expansionSelection));break;
                 case "card-resolution":
                     await WaitForPlay(RunState().Players.Single());

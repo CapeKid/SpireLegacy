@@ -52,6 +52,7 @@ public abstract class LegacyCard : CustomCardModel
         {
             var entries = HeirLocalization.Entries(("title", Row.Text("name")), ("description", "{Rules}"), ("returnPrompt", "Choose cards to return to your hand."), ("attackReturnPrompt", "Choose Attacks to return to your hand."));
             if (Row.Text("special") == "discount_card") entries.Add(("discountPrompt", HeirLocalization.Text("Choose a card to discount this turn.")));
+            if (Row.Text("special") == "pocket_stash") entries.Add(("stashPrompt", HeirLocalization.Text("Choose a card to pocket until next turn.")));
             if (Row.Text("special") == "discount_choice") entries.Add(("discountPrompt", HeirLocalization.Text("Choose cards to discount this turn.")));
             return entries;
         }
@@ -143,7 +144,7 @@ public abstract class LegacyCard : CustomCardModel
         // falsely colors unchanged stats green in cost-only upgrade previews.
         if (!DesignCard.Mercy && Row.Number("upgradeDamage") != 0) DynamicVars.Damage.UpgradeValueBy(Row.Number("upgradeDamage"));
         if (!DesignCard.Mercy && Row.Number("upgradeBlock") != 0) DynamicVars.Block.UpgradeValueBy(Row.Number("upgradeBlock"));
-        if (Row.Number("nextBlock") > 0 && Row.Number("upgradeMagic") != 0) NextBlock.UpgradeValueBy(Row.Number("upgradeMagic"));
+        if (Row.Number("nextBlock") > 0 && DesignCard.UpgradeIncrement("nextBlock") != 0) NextBlock.UpgradeValueBy(DesignCard.UpgradeIncrement("nextBlock"));
         if (HasSpecialBlock && Row.Number("upgradeSpecial") != 0) SpecialBlock.UpgradeValueBy(Row.Number("upgradeSpecial"));
         if (Row.Flag("upgradeCost")) EnergyCost.UpgradeBy(-1);
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);

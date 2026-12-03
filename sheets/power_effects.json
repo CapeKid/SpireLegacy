@@ -266,5 +266,9 @@
   {
     "id": "charge_persist",
     "summary": "Arcane Charges are no longer removed at the end of your turn."
+  },
+  {
+    "id": "pocket_stash",
+    "summary": "At the start of your next turn, return !M! pocketed card(s) to your hand. They cost 0 that turn."
   }
 ]

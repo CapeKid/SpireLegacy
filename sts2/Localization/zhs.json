@@ -1083,5 +1083,8 @@
   "Exhaust up to {n} cards from your hand.": "消耗手中至多{n}张牌。",
   "Discard your hand, then draw that many cards plus {n}.": "弃掉所有手牌，再抽等量的牌并额外抽{n}张。",
   "Every 4 cards played in a turn, deal !M! damage to ALL enemies.": "每回合每打出4张牌，对所有敌人造成!M!点伤害。",
-  "Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4.": "每回合每打出4张牌，对所有敌人造成{Amount}点伤害。进度：{Counter}/4。"
+  "Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4.": "每回合每打出4张牌，对所有敌人造成{Amount}点伤害。进度：{Counter}/4。",
+  "Choose a card to pocket until next turn.": "选择一张牌收入口袋，直到下回合。",
+  "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn.": "消耗手牌中的一张牌。下回合开始时，将其放回手牌。该牌当回合的费用为0。",
+  "At the start of your next turn, return !M! pocketed card(s) to your hand. They cost 0 that turn.": "下回合开始时，将!M!张收起的牌放回手牌。这些牌当回合的费用为0。"
 }

@@ -109,6 +109,27 @@ public static partial class PowerAuditOracle
                 Require(excluded.All(c=>c.Pile?.Type==PileType.Exhaust)&&card.Pile?.Type==PileType.Exhaust,"Exhaust recovery loop exclusions failed.");
                 return new{key,up,mode,discount=key=="mage_returned_prophecy"?d.SpecialAmount:0,vigor=key=="knight_ancestral_salvage"?owner.GetPowerAmount<VigorPower>():0,recoveryExclusions=true,saveRoundTrip=true};
             }
+            if(key=="ranger_pocket_arsenal"){
+                // Pocket Arsenal: Exhaust exactly the chosen card, return that card next turn at 0 cost, never a recovery card.
+                Require(card.Keywords.Contains(CardKeyword.Retain),"Pocket Arsenal must Retain.");
+                var excluded=await Add(player,NativeCards.Get("mage_returned_prophecy"),false);
+                var pocketed=await Add(player,ModelDb.Card<Bash>(),false);
+                await Play(card);
+                Require(pocketed.Pile?.Type==PileType.Exhaust&&excluded.Pile?.Type==PileType.Hand&&card.Pile?.Type==PileType.Exhaust,"Pocket Arsenal must Exhaust the chosen card and itself, never a recovery card.");
+                var pocket=owner.GetPower<P_pocket_stash>()!;
+                Require(pocket.Amount==1&&pocket.Pocketed.Single()==pocketed,"Pocket must hold the exact chosen card.");Codec(pocket);
+                if(mode=="hand-cap"){
+                    while(hand.Cards.Count<CardPile.MaxCardsInHand)await Add(player,ModelDb.Card<DefendIronclad>());
+                    await pocket.AfterPlayerTurnStart(Context,player);
+                    Require(pocketed.Pile?.Type!=PileType.Hand&&hand.Cards.Count==CardPile.MaxCardsInHand&&owner.GetPower<P_pocket_stash>()==null,"Pocket return must respect the native hand limit and clear the power.");
+                }else{
+                    await BalanceOracle.End(player,true);
+                    Require(pocketed.Pile?.Type==PileType.Hand&&pocketed.EnergyCost.GetWithModifiers(CostModifiers.All)==0&&owner.GetPower<P_pocket_stash>()==null,"Pocketed card must return next turn at 0 cost.");
+                    await BalanceOracle.End(player,true);
+                    Require(pocketed.EnergyCost.GetWithModifiers(CostModifiers.All)==2,"Pocket discount must last one turn.");
+                }
+                return new{key,up,mode,pocketReturned=mode!="hand-cap",saveRoundTrip=true};
+            }
             if(key=="knight_phoenix_forge"){
                 await Play(card);var power=owner.GetPower<P_exhaust_burst>()!;
                 var hp=enemies.Select(e=>e.CurrentHp).ToArray();

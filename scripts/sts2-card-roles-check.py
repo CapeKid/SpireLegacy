@@ -29,6 +29,9 @@ cases = {
         'mage_returned_prophecy': ['full', 'empty', 'cancel', 'hand-cap', 'replay'],
     },
     # Ghost Luggage now returns discarded Attacks; sts2-ghost-luggage-check.py covers it.
+    'ranger': {
+        'ranger_pocket_arsenal': ['full', 'hand-cap'],
+    },
 }
 send('trait-speed', value=8)
 for cls, cards in cases.items():

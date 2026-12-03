@@ -250,5 +250,9 @@
   {
     "id": "exhaust_recover",
     "summary": "Exhaust up to {n} cards from your hand. For each, draw 1 card and heal 3 HP."
+  },
+  {
+    "id": "pocket_stash",
+    "summary": "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn."
   }
 ]

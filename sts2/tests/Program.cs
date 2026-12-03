@@ -168,7 +168,7 @@ Check(pacifistPayout.Settle(pacifistRun.id, 50, 200, true) == 382, "Pacifist gra
 foreach (var upgraded in new[] { false, true })
 {
     var ward = new CardDesign("mage_perfect_ward", upgraded);
-    Check(ward.Cost == 2 && ward.Magic == 1 && ward.Block == (upgraded ? 8 : 5) && ward.Row.Flag("exhaust"),
+    Check(ward.Cost == 1 && ward.Magic == 1 && ward.Block == (upgraded ? 8 : 5) && ward.Row.Flag("exhaust"),
         "Ward upgrades Block and keeps one stack of Intangible");
     var timing = new CardDesign("ranger_perfect_timing", upgraded);
     Check(timing.Cost == (upgraded ? 2 : 3) && timing.Magic == 1 && timing.Amount("hpLoss") == 3, "Timing upgrade lowers setup cost without doubling recurring energy");
@@ -184,7 +184,11 @@ foreach (var cardId in Design.Rows("card_pools").Select(r => r.Text("cardId")).D
 foreach (var upgraded in new[] { false, true })
 {
     var angel = new CardDesign("knight_guardian_angel", upgraded);
-    Check(angel.Cost == (upgraded ? 1 : 2) && angel.Magic == 1, "Guardian Angel upgrades efficiency instead of prevention capacity");
+    Check(angel.Cost == (upgraded ? 0 : 1) && angel.Magic == 1, "Guardian Angel upgrades efficiency instead of prevention capacity");
+    var siege = new CardDesign("knight_siege_tomorrow", upgraded);
+    Check(siege.Cost == 1 && siege.Amount("nextEnergy") == 3 && siege.Amount("nextBlock") == (upgraded ? 20 : 15), "Siege Tomorrow upgrades delayed Block only");
+    var comet = new CardDesign("mage_comet_calendar", upgraded);
+    Check(comet.Cost == 1 && comet.Amount("nextEnergy") == 3 && comet.Amount("nextDraw") == (upgraded ? 5 : 4), "Comet Calendar upgrades delayed draw only");
     var mantle = new CardDesign("mage_astral_mantle", upgraded);
     Check(mantle.Cost == 1 && mantle.Magic == 1 && mantle.Innate == upgraded, "Astral Mantle upgrades to Innate without doubling permanent Block");
 }
@@ -443,7 +447,7 @@ foreach(var upgraded in new[]{false,true}){
     var bastion=new CardDesign("bastion",upgraded);
     Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion strengthens Counterguard");
     var surge=new CardDesign("surge",upgraded);
-    Check(surge.Cost==(upgraded?2:3)&&surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
+    Check(surge.Cost==(upgraded?2:3)&&!surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
     var axe=new CardDesign("knight_executioner_axe",upgraded);
     Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="execute","Executioner Axe costs HP");
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
@@ -455,12 +459,12 @@ foreach(var upgraded in new[]{false,true}){
     var avalanche=new CardDesign("knight_iron_avalanche",upgraded);
     Check(avalanche.Cost==2&&avalanche.SpecialAmount==14&&avalanche.Row.Flag("exhaust"),"Iron Avalanche fits one paid guard plus its conditional single-use attack in three Energy");
     var woven=new CardDesign("mage_woven_incantation",upgraded);
-    Check(woven.Cost==1&&woven.Magic==(upgraded?7:5)&&woven.Rules().Contains("each turn"),
+    Check(woven.Cost==1&&woven.Magic==(upgraded?9:7)&&woven.Rules().Contains("each turn"),
         "Woven Incantation keeps the turn-local trigger and gains more Block");
     var pocket=new CardDesign("ranger_pocket_arsenal",upgraded);
-    Check(pocket.Cost==1&&pocket.Amount("draw")==1&&pocket.Row.Flag("exhaust")&&
-        pocket.Row.Text("special")=="discount_choice"&&pocket.SpecialAmount==(upgraded?2:1),
-        "Pocket Arsenal draws then discounts chosen cards");
+    Check(pocket.Cost==(upgraded?0:1)&&pocket.Amount("draw")==0&&pocket.Row.Flag("exhaust")&&pocket.Row.Flag("retain")&&
+        pocket.Row.Text("special")=="pocket_stash"&&pocket.SpecialAmount==1&&!pocket.RecoverableFromExhaust,
+        "Pocket Arsenal pockets one card until next turn, then returns it free");
     var fletching=new CardDesign("ranger_razor_fletching",upgraded);
     Check(fletching.Cost==1&&fletching.Damage==2&&fletching.Hits==2&&
         fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),

@@ -31,7 +31,7 @@ for up in [False,True]:
     assert first['strengthAfter']==first['strengthBefore'] and second['strengthAfter']==second['strengthBefore'],(first,second)
     assert all(d==hit for d in first['damage']) and all(d==hit+3 for d in second['damage']),(first,second)
     r=probe('knight','knight_banner_charge',up);first=r['plays'][0]
-    assert all(d==(6 if up else 4) for d in first['damage']) and all(v==1 for v in first['vulnerable']) and first['strengthAfter']==first['strengthBefore'],first
+    assert all(d==(6 if up else 4) for d in first['damage']) and all(v==2 for v in first['vulnerable']) and first['strengthAfter']==first['strengthBefore'],first
     first=probe('knight','birthright',up)['plays'][0]
     assert first['damage'][0]==(19 if up else 15) and first['blockGained']>=(10 if up else 8),first
     first=probe('mage','birthright',up)['plays'][0]

@@ -966,7 +966,7 @@
       "draw": 0,
       "discard": 0,
       "energy": 0,
-      "strength": 1,
+      "strength": 2,
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
@@ -991,7 +991,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "Rare Strength payoff: 2 Strength (3 upgraded) to justify Exhaust at 2 Energy."
   },
   {
     "id": "flame",
@@ -1489,7 +1489,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. After 2.0.0: Arcane Charges persist between turns (Mage theme). Banked Charges feed one large Arcane Flow draw, so it costs 3 (2 upgraded) and is Ethereal: play it when drawn or lose it."
+    "reason": "Uncommon pass: drop Ethereal so the 3-cost Charge engine can be held for the right turn; cost stays 3 because persistent Charges enable large spends."
   },
   {
     "id": "nova",
@@ -1528,7 +1528,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 3,
+      "cost": 2,
       "damage": 12,
       "block": 0,
       "hits": 1,
@@ -1560,7 +1560,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Single-use area burst scales with current Arcane Charges; Celestial Spear remains repeatable single-target damage."
+    "reason": "AoE charge finisher at 2 Energy; per-hit buffs were avoided because full-manor Strength compounds them."
   },
   {
     "id": "aim",
@@ -4237,7 +4237,7 @@
       "strength": 0,
       "dexterity": 0,
       "weak": 0,
-      "vulnerable": 1,
+      "vulnerable": 2,
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
@@ -4259,7 +4259,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Area charge separates it from single-target Family Oath; Strength gain unchanged. Strength removed in favor of 1 Vulnerable to ALL enemies, since Banner Volley now carries the Knight Strength line. Exhaust removed: a repeatable card at this output does not need to be single-use."
+    "reason": "Uncommon pass: 2 Vulnerable to ALL makes the AoE setup worth a card slot; damage stays low because full-manor Strength already adds per hit."
   },
   {
     "id": "knight_merciless",
@@ -4663,7 +4663,7 @@
       "strength": 0,
       "dexterity": 0,
       "weak": 0,
-      "vulnerable": 1,
+      "vulnerable": 2,
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
@@ -4685,7 +4685,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: upgrade also applies 2 Vulnerable, a step above Fear."
+    "reason": "Uncommon pass: 2 Vulnerable (3 upgraded) gives Knight a reliable single-target setup; per-hit damage unchanged to avoid compounding with manor Strength."
   },
   {
     "id": "knight_sword_dance",
@@ -6570,7 +6570,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -6602,7 +6602,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "Rare single-use Buffer priced at 1 (0 upgraded) so it competes with other rares."
   },
   {
     "id": "knight_battlefield_recovery",
@@ -9913,7 +9913,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 1,
+      "draw": 2,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -9941,7 +9941,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Uncommon pass: draw 2 (3 upgraded) with Equilibrium so the 1-Energy retain card replaces itself and more."
   },
   {
     "id": "mage_ice_mirror",
@@ -10974,7 +10974,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 5,
       "hits": 1,
@@ -11006,7 +11006,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Use Intangible for one defensive turn and leave persistent HP-loss prevention to Guardian Angel."
+    "reason": "One Intangible priced at 1 Energy, matching its single-use power level."
   },
   {
     "id": "mage_mana_fountain",
@@ -14460,7 +14460,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 1,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -14478,17 +14478,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "discount_choice",
+      "special": "pocket_stash",
       "specialAmount": 1,
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
-      "upgradeCost": false,
+      "upgradeSpecial": 0,
+      "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Redesign: Retain; Exhaust a card in hand, it returns next turn at 0 cost (Pocket Arsenal costs 0 upgraded). A tempo-saving card distinct from Enchanted Ink random discounts; recovery cards are excluded."
   },
   {
     "id": "ranger_patient_hunter",
@@ -14541,7 +14541,7 @@
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
-      "vigor": 3,
+      "vigor": 5,
       "thorns": 0,
       "plated": 0,
       "nextEnergy": 0,
@@ -14559,7 +14559,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Uncommon pass: 5 Vigor (6 upgraded) plus delayed draw; Vigor does not scale with manor Strength. Cost stays 1 (0 cost was too strong)."
   },
   {
     "id": "ranger_clean_trail",
@@ -15190,7 +15190,7 @@
       "magic": 0,
       "special": "marked_bonus",
       "specialAmount": 9,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -15198,7 +15198,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Repeatable rare finisher: no longer Exhausts."
   },
   {
     "id": "ranger_heartseeker",
@@ -17604,7 +17604,7 @@
       "power": "none",
       "magic": 0,
       "special": "exhaust_block",
-      "specialAmount": 1,
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -17613,7 +17613,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Exhaust payoff scaled to 2 Block per exhausted card so the baseline rewards Exhaust decks (playtest feedback)."
   },
   {
     "id": "knight_blood_temper",
@@ -18668,18 +18668,18 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "exhaust_burst",
-      "magic": 14,
+      "magic": 15,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 4,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Recurring burst every three Exhausts, with progress carried across turns; distinct from Forge Sparks per-card damage."
+    "reason": "Recurring burst every three Exhausts, with progress carried across turns; 15 damage baseline and an Innate upgrade so the engine starts on turn 1 (playtest feedback)."
   },
   {
     "id": "knight_ancestral_salvage",
@@ -19145,7 +19145,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -19174,10 +19174,11 @@
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": true,
-      "upgradeDiscard": 0
+      "upgradeCost": false,
+      "upgradeDiscard": 0,
+      "upgradeNextBlock": 5
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Rare delayed-resource payoff: costs 1 so it nets 2 Energy; upgrade adds 5 delayed Block instead of a 0-cost version."
   },
   {
     "id": "mage_scripted_spark",
@@ -20303,7 +20304,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "skill_block",
-      "magic": 5,
+      "magic": 7,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -20314,7 +20315,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Uncommon pass: 7 Block per trigger (9 upgraded); power Block does not receive Dexterity, so it needed a larger base than card Block."
   },
   {
     "id": "mage_arcane_meter",
@@ -21350,7 +21351,7 @@
     "after": {
       "cost": 2,
       "damage": 0,
-      "block": 10,
+      "block": 13,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -21380,7 +21381,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted under-tuning correction: useful setup/recovery and paid draw without reusable free positive-draw loops."
+    "reason": "Uncommon pass: 13 Block (16 upgraded) for 2 Energy plus Retain growth; full-manor Dexterity still adds on top."
   },
   {
     "id": "mage_hex_rain",
@@ -21845,7 +21846,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -21874,10 +21875,11 @@
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": true,
-      "upgradeDiscard": 0
+      "upgradeCost": false,
+      "upgradeDiscard": 0,
+      "upgradeNextDraw": 1
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Rare delayed-resource payoff: costs 1 so it nets 2 Energy; upgrade adds 1 delayed draw instead of a 0-cost version."
   },
   {
     "id": "mage_stasis_dome",
@@ -24707,7 +24709,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "attack_vigor",
-      "magic": 2,
+      "magic": 4,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -24718,7 +24720,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Uncommon pass: 4 Vigor per trigger (5 upgraded); Vigor does not scale with manor Strength, so the engine needed a larger base."
   },
   {
     "id": "ranger_owl_watch",
@@ -24778,7 +24780,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "foresight",
-      "magic": 2,
+      "magic": 3,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -24789,7 +24791,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds Scry 1 as well as Innate."
+    "reason": "Uncommon pass: Scry 3 each turn (4 upgraded, Innate); card selection does not scale with the manor."
   },
   {
     "id": "ranger_chosen_trail",

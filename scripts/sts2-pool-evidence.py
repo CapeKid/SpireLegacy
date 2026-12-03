@@ -14,7 +14,7 @@ for tag in sys.argv[1:] or ['regular','beta']:
         if entry['command']!='expansion-play':continue
         result=entry['result'];row=cards[result['key']];up=result['upgrade']
         def amount(key):
-            override=row.get({'draw':'upgradeDraw','strength':'upgradeStrength'}.get(key),-1)
+            override=row.get({'draw':'upgradeDraw','strength':'upgradeStrength','nextDraw':'upgradeNextDraw','nextBlock':'upgradeNextBlock'}.get(key),-1)
             increment=row['upgradeMagic'] if override<0 else override
             return row[key]+(increment if up and row[key]>0 and key!='hpLoss' else 0)
         assert len(result['hand'])==5+amount('draw')+(row['special']=='exhume'),result
