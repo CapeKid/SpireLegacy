@@ -216,3 +216,37 @@ public static class SettleBloodlineRun
         Runtime.Profile.CommitSettlement(run,__instance.NetService.NetId,earned.floors,earned.gold,isVictory,Runtime.FamilyPath,state!.TotalFloor);
     }
 }
+
+// Abandon on the main menu deletes the solo save without RunManager.OnEnded, which left the
+// family's active record orphaned. Settle from the save as an in-run abandon would.
+[HarmonyPatch(typeof(MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NMainMenu), "AbandonRun")]
+public static class SettleMainMenuAbandon
+{
+    public static void Prefix(MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NMainMenu __instance)
+    {
+        var result = Traverse.Create(__instance).Field("_readRunSaveResult");
+        if (result.GetValue() is null || !result.Property<bool>("Success").Value ||
+            result.Property("SaveData").GetValue() is not MegaCrit.Sts2.Core.Saves.SerializableRun save) return;
+        Settle(save);
+    }
+
+    internal static int Settle(MegaCrit.Sts2.Core.Saves.SerializableRun save)
+    {
+        try
+        {
+            foreach (var player in save.Players)
+            {
+                if (PlayerBloodlines.Saved(player) is not {} run || !FamilySnapshot.CanSettle(Runtime.Profile, run, player.NetId)) continue;
+                var earned = CrownAccounting.Earned(save.MapPointHistory, save.PreFinishedRoom != null, false, player.NetId, player.Gold);
+                return Runtime.Profile.CommitSettlement(run, player.NetId, earned.floors, earned.gold, false, Runtime.FamilyPath,
+                    save.MapPointHistory.Sum(a => a.Count));
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            // The native abandon still proceeds; the Manor's Clear stuck run remains the fallback.
+            Godot.GD.PrintErr("Spire Legacy could not settle the abandoned climb: ", error.Message);
+        }
+        return 0;
+    }
+}

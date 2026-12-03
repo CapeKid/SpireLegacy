@@ -603,6 +603,23 @@ public static class NativeTestBridge
                     if(NRun.Instance != null)await NGame.Instance.ReturnToMainMenu();
                     for(var frame=0;frame<5;frame++)await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
                     result = new {inRun=NRun.Instance != null}; break;
+                case "main-menu-abandon":
+                    // Drive the native main-menu Abandon button and confirmation popup.
+                    ManorUi.Close();
+                    if(NRun.Instance != null)await NGame.Instance.ReturnToMainMenu();
+                    for(var frame=0;frame<5;frame++)await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
+                    var mainMenu=NGame.Instance.MainMenu ?? throw new InvalidOperationException("Main menu is not open.");
+                    AccessTools.Method(mainMenu.GetType(),"RefreshButtons").Invoke(mainMenu,null);
+                    var hadSave=MegaCrit.Sts2.Core.Saves.SaveManager.Instance.HasRunSave;
+                    var pressAbandon=AccessTools.Method(mainMenu.GetType(),"OnAbandonRunButtonPressed");
+                    pressAbandon.Invoke(mainMenu,pressAbandon.GetParameters().Select(_=>(object?)null).ToArray());
+                    for(var frame=0;frame<3;frame++)await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
+                    var popup=(Node?)Descendants(Tree.Root).OfType<MegaCrit.Sts2.Core.Nodes.CommonUi.NAbandonRunConfirmPopup>().SingleOrDefault()
+                        ?? throw new InvalidOperationException("Abandon confirmation did not open.");
+                    var pressYes=AccessTools.Method(popup.GetType(),"OnYesButtonPressed");
+                    pressYes.Invoke(popup,pressYes.GetParameters().Select(_=>(object?)null).ToArray());
+                    for(var frame=0;frame<5;frame++)await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
+                    result = new {hadSave,saveRemains=MegaCrit.Sts2.Core.Saves.SaveManager.Instance.HasRunSave,Runtime.Profile.crowns,Runtime.Profile.generation,Runtime.Profile.settledId,Runtime.Profile.lastEarned,active=Runtime.Profile.active != null}; break;
                 case "abandon":
                     ManorUi.Close();
                     await (Task)AccessTools.Method(typeof(RunManager),"AbandonInternal").Invoke(RunManager.Instance,[])!;
