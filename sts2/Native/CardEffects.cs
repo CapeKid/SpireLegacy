@@ -138,6 +138,22 @@ public static class CardEffects
     }
     break;
    }
+   case "transcribe":
+   {
+    // Spell Notes: copy a non-Power card from hand into the draw pile; copies Exhaust, and are upgraded when Spell Notes is.
+    var prompt=new LocString("cards",card.Id.Entry+".transcribePrompt");
+    var chosen=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(prompt,1),
+     candidate=>candidate!=card&&candidate.Type!=CardType.Power,card));
+    foreach(var source in chosen){
+     for(var i=0;i<amount;i++){
+      var copy=source.CreateClone();
+      if(card.IsUpgraded&&copy.IsUpgradable)CardCmd.Upgrade(copy);
+      copy.AddKeyword(CardKeyword.Exhaust);
+      await CardPileCmd.AddGeneratedCardToCombat(copy,PileType.Draw,player,CardPilePosition.Random);
+     }
+    }
+    break;
+   }
    case "exhume_next_turn":await Apply(context,"prophecy_return",creature,amount,creature,card);break;
    case "exhume_attack":if(await RecoverFromExhaust(player,context,attacksOnly:true))await Apply(context,"vigor",creature,amount,creature,card);break;
    case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.

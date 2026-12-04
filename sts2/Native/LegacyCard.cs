@@ -52,6 +52,7 @@ public abstract class LegacyCard : CustomCardModel
         {
             var entries = HeirLocalization.Entries(("title", Row.Text("name")), ("description", "{Rules}"), ("returnPrompt", "Choose cards to return to your hand."), ("attackReturnPrompt", "Choose Attacks to return to your hand."));
             if (Row.Text("special") == "discount_card") entries.Add(("discountPrompt", HeirLocalization.Text("Choose a card to discount this turn.")));
+            if (Row.Text("special") == "transcribe") entries.Add(("transcribePrompt", HeirLocalization.Text("Choose a card to copy.")));
             if (Row.Text("special") == "pocket_stash") entries.Add(("stashPrompt", HeirLocalization.Text("Choose a card to pocket until next turn.")));
             if (Row.Text("special") == "discount_choice") entries.Add(("discountPrompt", HeirLocalization.Text("Choose cards to discount this turn.")));
             return entries;

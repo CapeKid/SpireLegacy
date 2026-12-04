@@ -43,6 +43,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         ("poison_twice", _) when Hits >= 3 => "poison_thrice",
         ("exhaust_one", > 1) => "exhaust_up_to",
         ("refill_hand", > 0) => "refill_hand_plus",
+        ("transcribe", _) when upgraded => "transcribe_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
     public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null)

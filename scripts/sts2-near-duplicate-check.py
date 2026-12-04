@@ -33,7 +33,7 @@ for up in [False,True]:
     r=probe('knight','knight_banner_charge',up);first=r['plays'][0]
     assert all(d==(6 if up else 4) for d in first['damage']) and all(v==2 for v in first['vulnerable']) and first['strengthAfter']==first['strengthBefore'],first
     first=probe('knight','birthright',up)['plays'][0]
-    assert first['damage'][0]==(19 if up else 15) and first['blockGained']>=(10 if up else 8),first
+    assert first['damage'][0]==(21 if up else 17) and first['blockGained']>=(10 if up else 8),first
     first=probe('mage','birthright',up)['plays'][0]
-    assert first['damage'][0]==(19 if up else 15)+min(10,2*first['chargesBefore']),first
+    assert first['damage'][0]==(21 if up else 17)+min(10,2*first['chargesBefore']),first
 send('abandon')

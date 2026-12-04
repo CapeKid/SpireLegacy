@@ -16,7 +16,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 2 Strength; Exhaust |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
-| Pommel Knock | Common | Attack | 1 | Class unique; 3 damage; Deal 2 additional damage for each Skill played this turn (up to 3 Skills). |
+| Pommel Knock | Common | Attack | 1 | Class unique; 5 damage; Deal 2 additional damage for each Skill played this turn (up to 3 Skills). |
 | Sweeping Edge | Common | Attack | 1 | Class unique; 5 damage to all enemies |
 | Twin Cut | Common | Attack | 1 | Class unique; 2 damage ×2; 2 Block |
 | Tower Guard | Common | Skill | 1 | Class unique; 5 Block; If you already have Block, gain 1 Strength.; Exhaust |
@@ -92,7 +92,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Knight: Start each turn with Counterguard primed.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
-| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Knight: Gain 8 Block. |
+| Birthright | Rare | Attack | 2 | Shared family card; 17 damage; Knight: Gain 8 Block. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
@@ -105,7 +105,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Challenge | Uncommon | Attack | 2 | Shared family card; 11 damage; 2 Vulnerable |
 | Family Oath | Rare | Attack | 2 | Shared family card; 6 damage ×2; 2 Strength; Exhaust |
 | Flame Barrier | Basic | Skill | 1 | Class unique; 5 Block; When attacked this turn, deal 2 damage back. |
-| Fireball | Common | Attack | 2 | Class unique; 13 damage; Retain |
+| Fireball | Common | Attack | 2 | Class unique; 16 damage; Retain |
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Magic Barrier | Common | Skill | 1 | Class unique; 6 Block; Gain 1 Arcane Charge(s). |
 | Frost Bolt | Uncommon | Attack | 1 | Class unique; 6 damage; 2 Weak |
@@ -126,7 +126,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Witchfire | Common | Attack | 1 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 4 additional damage. |
 | Frost Ring | Common | Attack | 1 | Class unique; 3 damage to all enemies; 1 Weak to all enemies |
 | Mana Shield | Common | Skill | 1 | Class unique; 3 Block; 1 Energy next turn |
-| Spell Notes | Common | Skill | 1 | Class unique; Scry 3.; 1 draw; Retain |
+| Spell Notes | Common | Skill | 1 | Class unique; Choose a non-Power card in your hand. Shuffle 2 copies of it into your draw pile. The copies Exhaust. |
 | Kindle | Common | Skill | 0 | Class unique; 2 Block; Gain 1 Arcane Charge(s).; Exhaust |
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
 | Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If Arcane Flow has triggered this turn, deal 4 additional damage. |
@@ -186,7 +186,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Mage: Gain 1 Arcane Charge at the start of each turn.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
-| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Mage: Does not consume Arcane Charges. Deal 2 additional damage for each Arcane Charge, up to 10. |
+| Birthright | Rare | Attack | 2 | Shared family card; 17 damage; Mage: Does not consume Arcane Charges. Deal 2 additional damage for each Arcane Charge, up to 10. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 
@@ -253,8 +253,8 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Mirror Manuscript | Rare | Skill | 1 | Shared family card; Your next 1 Skill(s) this turn are played twice.; Retain; Exhaust |
 | Comet Calendar | Rare | Skill | 1 | Shared family card; 4 draw next turn; 3 Energy next turn; Exhaust |
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; At the start of your turn, if you Retained any cards last turn, draw 2 cards. |
-| Loose Fletching | Common | Attack | 1 | Class unique; 4 damage; When discarded during your turn, draw 1 card(s). Triggers at most once per copy each turn. |
-| Pocket Wind | Common | Skill | 1 | Class unique; 3 Block; When discarded during your turn, gain 1 Energy. Triggers at most once per copy each turn. |
+| Loose Fletching | Common | Attack | 1 | Class unique; 6 damage; When discarded during your turn, draw 1 card(s). Triggers at most once per copy each turn. |
+| Pocket Wind | Common | Skill | 1 | Class unique; 5 Block; When discarded during your turn, gain 1 Energy. Triggers at most once per copy each turn. |
 | Sort Quiver | Common | Skill | 1 | Class unique; 2 draw; 1 discard; If you discarded an Attack, gain 1 Energy. |
 | Light Pack | Uncommon | Power | 1 | Class unique; Whenever you discard a card during your turn, gain 2 Block. |
 | Tailwind | Rare | Power | 1 | Class unique; The first time you discard a card each turn, gain 1 Energy. |
@@ -280,6 +280,6 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Ranger: Hunter Rhythm starts each turn with 1 Attack counted.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
-| Birthright | Rare | Attack | 2 | Shared family card; 15 damage; Ranger: Hits ALL enemies. |
+| Birthright | Rare | Attack | 2 | Shared family card; 17 damage; Ranger: Hits ALL enemies. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |

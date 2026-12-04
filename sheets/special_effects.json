@@ -254,5 +254,13 @@
   {
     "id": "pocket_stash",
     "summary": "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn."
+  },
+  {
+    "id": "transcribe",
+    "summary": "Choose a non-Power card in your hand. Shuffle {n} copies of it into your draw pile. The copies Exhaust."
+  },
+  {
+    "id": "transcribe_plus",
+    "summary": "Choose a non-Power card in your hand. Shuffle {n} upgraded copies of it into your draw pile. The copies Exhaust."
   }
 ]

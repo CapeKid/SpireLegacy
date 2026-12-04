@@ -197,15 +197,6 @@ public static partial class PowerAuditOracle
                 await Skill();await Skill();await Play(await Add(player,NativeCards.Get(key),up),enemies[0],nextRefund);
                 return new{key,up,mode,cls,refund,draw,nextRefund,saveRoundTrip=true};
             }
-            if(key=="mage_spell_notes"){
-                var top=PileType.Draw.GetPile(player).Cards.Take(4).ToArray();
-                var before=hand.Cards.Count;await Play(card);
-                Require(hand.Cards.Count==before&&top[0].Pile?.Type==PileType.Discard&&hand.Cards.Contains(top[1]),"Spell Notes Scry then draw ordering.");
-                Require(counter.Charges==1,"Spell Notes passive charge.");await Skill();
-                await Play(await Add(player,NativeCards.Get("mage_ember_dart")),enemies[0]);
-                Require(hand.Cards.Contains(top[2])&&hand.Cards.Contains(top[3]),"Prepared top cards did not reach Arcane Flow.");
-                return new{key,up,mode,scry=card.DesignCard.SpecialAmount,printedDraw=1,flowDraw=2,saveRoundTrip=true};
-            }
             if(key=="mage_moonstone_lance"){
                 Require(!card.ShouldRetainThisTurn,"Moonstone Lance no longer duplicates retained growth.");
                 await Skill();await Skill();var hp=enemies[0].CurrentHp;

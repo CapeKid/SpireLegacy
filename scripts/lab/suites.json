@@ -46,8 +46,7 @@
     ],
     "mage-flow": [{"script": "sts2-mage-flow-check.py"}],
     "mage-pool": [
-      {"script": "sts2-mage-pool-check.py"},
-      {"script": "sts2-mage-pool-check.py", "args": ["{profile}", "--scry-smoke"], "name": "scry"}
+      {"script": "sts2-mage-pool-check.py"}
     ],
     "card-roles": [{"script": "sts2-card-roles-check.py"}],
     "mana-burn": [{"script": "sts2-mana-burn-check.py"}],

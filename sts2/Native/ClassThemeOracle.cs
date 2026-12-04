@@ -72,7 +72,7 @@ public static partial class PowerAuditOracle
                 }
                 case "fireball":{
                     Require(card.Keywords.Contains(CardKeyword.Retain),"Fireball must Retain.");
-                    var damage=await Hit(card,enemy);Require(damage==(up?17:13),$"Fireball dealt {damage}.");
+                    var damage=await Hit(card,enemy);Require(damage==(up?20:16),$"Fireball dealt {damage}.");
                     return new{key,up,mode,damage};
                 }
                 case "mage_inferno_wave":{

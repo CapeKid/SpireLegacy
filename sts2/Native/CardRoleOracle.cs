@@ -109,6 +109,19 @@ public static partial class PowerAuditOracle
                 Require(excluded.All(c=>c.Pile?.Type==PileType.Exhaust)&&card.Pile?.Type==PileType.Exhaust,"Exhaust recovery loop exclusions failed.");
                 return new{key,up,mode,discount=key=="mage_returned_prophecy"?d.SpecialAmount:0,vigor=key=="knight_ancestral_salvage"?owner.GetPowerAmount<VigorPower>():0,recoveryExclusions=true,saveRoundTrip=true};
             }
+            if(key=="mage_spell_notes"){
+                // Spell Notes: copy one non-Power card from hand into the draw pile twice; copies Exhaust and are upgraded when Spell Notes is.
+                var draw=PileType.Draw.GetPile(player);
+                var power=await Add(player,ModelDb.Card<Inflame>(),false);
+                var source=mode=="self"?(CardModel)await Add(player,NativeCards.Get(key),false):await Add(player,ModelDb.Card<Bash>(),false);
+                var beforeDraw=draw.Cards.ToHashSet();
+                await Play(card);
+                var copies=draw.Cards.Where(c=>!beforeDraw.Contains(c)).ToArray();
+                Require(power.Pile?.Type==PileType.Hand&&source.Pile?.Type==PileType.Hand,"Spell Notes must leave the chosen card in hand.");
+                Require(copies.Length==d.SpecialAmount&&copies.All(c=>c.Id==source.Id&&c!=source),"Spell Notes must shuffle exact copies of the chosen non-Power card.");
+                Require(copies.All(c=>c.Keywords.Contains(CardKeyword.Exhaust)&&c.IsUpgraded==up),"Spell Notes copies must Exhaust and match the upgrade.");
+                return new{key,up,mode,copies=copies.Length,upgradedCopies=copies.Count(c=>c.IsUpgraded),saveRoundTrip=true};
+            }
             if(key=="ranger_pocket_arsenal"){
                 // Pocket Arsenal: Exhaust exactly the chosen card, return that card next turn at 0 cost, never a recovery card.
                 Require(card.Keywords.Contains(CardKeyword.Retain),"Pocket Arsenal must Retain.");

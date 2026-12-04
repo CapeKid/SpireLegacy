@@ -27,6 +27,7 @@ cases = {
         'nova': ['zero', 'one', 'full', 'reservoir', 'replay'],
         'mage_moonstone_lance': ['zero', 'one', 'full', 'cap', 'reset'],
         'mage_returned_prophecy': ['full', 'empty', 'cancel', 'hand-cap', 'replay'],
+        'mage_spell_notes': ['full', 'self'],
     },
     # Ghost Luggage now returns discarded Attacks; sts2-ghost-luggage-check.py covers it.
     'ranger': {

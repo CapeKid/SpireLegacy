@@ -68,6 +68,8 @@ public static class CardResolutionOracle
             await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
             await PlayerCmd.GainEnergy(20,player);
             var countBefore=CardPile.GetCards(player,Piles).Count();
+            var cardsBefore=CardPile.GetCards(player,Piles).ToHashSet();
+            var copyable=PileType.Hand.GetPile(player).Cards.Any(c=>c!=card&&c.Type!=CardType.Power);
             var manaFuel=row?.Text("special")=="exhaust_mana"?PileType.Hand.GetPile(player).Cards.Where(held=>held!=card).ToArray():[];
             var hp=creature.CurrentHp;var block=creature.Block;var strengthBefore=creature.GetPowerAmount<StrengthPower>();var energy=player.PlayerCombatState!.Energy;
             var enemyHp=enemies.Select(e=>e.CurrentHp).ToArray();
@@ -101,7 +103,9 @@ public static class CardResolutionOracle
             Require(expectedPile!=PileType.None||!actual.Contains(card),"Removed card remains in a native pile.");
             var plays=mode is "replay" or "replay-lethal"?2:1;
             var design=(card as LegacyCard)?.DesignCard;
-            var generated=row?.Text("special")=="wounds"?design!.SpecialAmount*plays:0;
+            var generated=row?.Text("special") switch{"wounds"=>design!.SpecialAmount*plays,"transcribe"=>copyable?design!.SpecialAmount*plays:0,_=>0};
+            if(row?.Text("special")=="transcribe")
+                Require(actual.Where(c=>!cardsBefore.Contains(c)).All(c=>c.Pile?.Type==PileType.Draw&&c.Keywords.Contains(CardKeyword.Exhaust)),"Spell Notes copies must enter the draw pile with Exhaust: "+key);
             Require(actual.Length==countBefore+generated-(expectedPile==PileType.None?1:0),"Native card count was not conserved: "+key);
             var fuelExhausted=manaFuel.Count(fuel=>fuel.Pile?.Type==PileType.Exhaust);
             Require(player.PlayerCombatState.Energy-energy==-cost+(design?.Amount("energy")??0)*plays+fuelExhausted,"Paid energy mismatch: "+key);

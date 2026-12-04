@@ -252,7 +252,8 @@ foreach (var upgraded in new[] { false, true })
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),
         "Grand Thesis upgrades delayed Energy only");
-    Check(new CardDesign("mage_spell_notes",upgraded).Rules().StartsWith($"Scry {(upgraded?5:3)}.\nDraw 1 card(s)."),"Spell Notes text matches native Scry-before-draw execution");
+    var notes=new CardDesign("mage_spell_notes",upgraded);
+    Check(notes.Cost==1&&!notes.Retain&&notes.SpecialAmount==2&&notes.Rules().Contains(upgraded?"Shuffle 2 upgraded copies":"Shuffle 2 copies of it"),"Spell Notes copies a card twice, upgraded copies when upgraded");
     var ransom = new CardDesign("knight_king_s_ransom", upgraded);
     Check(ransom.Amount("strength") == (upgraded ? 3 : 2) && ransom.Amount("dexterity") == 1,
         "King's Ransom upgrades Strength independently of Dexterity");
@@ -439,7 +440,7 @@ foreach(var upgraded in new[]{false,true}){
     Check(recovery.Cost==1&&recovery.Amount("draw")==0&&recovery.Amount("heal")==0&&recovery.Row.Text("special")=="exhaust_recover"&&recovery.SpecialAmount==(upgraded?3:2)&&recovery.Row.Flag("exhaust")&&recovery.Rules().Contains("For each, draw 1 card and heal 3 HP."),"Battlefield Recovery draws and heals only for cards it Exhausts");
     // Class-theme pass after 2.0.0: each card now leans on its class mechanic.
     var fireball=new CardDesign("fireball",upgraded);
-    Check(fireball.Cost==2&&fireball.Damage==(upgraded?17:13)&&fireball.Retain,"Fireball trades damage for Retain");
+    Check(fireball.Cost==2&&fireball.Damage==(upgraded?20:16)&&fireball.Retain,"Fireball trades damage for Retain");
     var inferno=new CardDesign("mage_inferno_wave",upgraded);
     Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Arcane Flow");
     var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);

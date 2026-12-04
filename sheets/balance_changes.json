@@ -1102,7 +1102,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 13,
+      "damage": 16,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -1134,7 +1134,7 @@
       "upgradeDiscard": 0,
       "retain": true
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. After 2.0.0: 13 damage (17 upgraded) with Retain, so the Mage can hold it until Arcane Charges are ready."
+    "reason": "Commons pass: 16 damage (20 upgraded) for 2 Energy with Retain; 13 lagged other 2-cost commons even with manor Strength."
   },
   {
     "id": "study",
@@ -2666,7 +2666,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 3,
+      "damage": 5,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -2697,7 +2697,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "Commons pass: 5 base damage so the card is playable without Skills; still +2 per Skill played this turn (+3 upgraded)."
   },
   {
     "id": "knight_spear_thrust",
@@ -7854,7 +7854,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 1,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -7872,17 +7872,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "scry",
-      "specialAmount": 3,
+      "special": "transcribe",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 2,
+      "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Scry before drawing one card. The upgrade increases Scry from 3 to 5."
+    "reason": "Redesign: choose a non-Power card in hand and shuffle 2 Exhausting copies into the draw pile (upgraded copies when upgraded). Scry+draw at 0 cost was a free Scry; the new card adds deck density for a key card."
   },
   {
     "id": "mage_crystal_guard",
@@ -22417,7 +22417,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 4,
+      "damage": 6,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -22448,7 +22448,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Commons pass: 6 damage (8 upgraded) plus the discard draw payoff; 4 damage was below a Strike."
   },
   {
     "id": "ranger_pocket_wind",
@@ -22489,7 +22489,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 3,
+      "block": 5,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -22519,7 +22519,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Commons pass: 5 Block (7 upgraded) plus the discard Energy payoff; 3 Block was below a Defend."
   },
   {
     "id": "ranger_shed_cloak",
@@ -26180,7 +26180,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 15,
+      "damage": 17,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -26211,7 +26211,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. Base damage raised to 15 so the shared Rare never loses to Mage Fireball at 0 Arcane Charges."
+    "reason": "Commons pass follow-up: 17 damage (21 upgraded) so the Rare stays above Fireball (16, Retain) before its class bonus."
   },
   {
     "id": "crown_breaker",

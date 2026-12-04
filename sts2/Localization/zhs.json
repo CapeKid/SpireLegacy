@@ -1086,5 +1086,8 @@
   "Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4.": "每回合每打出4张牌，对所有敌人造成{Amount}点伤害。进度：{Counter}/4。",
   "Choose a card to pocket until next turn.": "选择一张牌收入口袋，直到下回合。",
   "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn.": "消耗手牌中的一张牌。下回合开始时，将其放回手牌。该牌当回合的费用为0。",
-  "At the start of your next turn, return !M! pocketed card(s) to your hand. They cost 0 that turn.": "下回合开始时，将!M!张收起的牌放回手牌。这些牌当回合的费用为0。"
+  "At the start of your next turn, return !M! pocketed card(s) to your hand. They cost 0 that turn.": "下回合开始时，将!M!张收起的牌放回手牌。这些牌当回合的费用为0。",
+  "Choose a card to copy.": "选择一张牌进行复制。",
+  "Choose a non-Power card in your hand. Shuffle {n} copies of it into your draw pile. The copies Exhaust.": "选择手牌中的一张非能力牌。将{n}张它的复制品洗入抽牌堆。复制品具有消耗。",
+  "Choose a non-Power card in your hand. Shuffle {n} upgraded copies of it into your draw pile. The copies Exhaust.": "选择手牌中的一张非能力牌。将{n}张它的升级复制品洗入抽牌堆。复制品具有消耗。"
 }

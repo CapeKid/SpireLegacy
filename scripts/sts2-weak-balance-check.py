@@ -33,7 +33,7 @@ cards = {
     'mage_frost_ring': (1, (1, 1), (0, 0), (0, 0), (3, 6), True),
     'knight_merciless': (1, (2, 2), (2, 2), (0, 0), (6, 9), False),
     'mage_hex_rain': (2, (2, 2), (1, 1), (0, 0), (5, 8), True),
-    'knight_pommel_knock': (1, (0, 0), (0, 0), (0, 0), (9, 12), False),
+    'knight_pommel_knock': (1, (0, 0), (0, 0), (0, 0), (11, 14), False),
     'frost': (1, (2, 3), (0, 0), (0, 0), (6, 8), False),
     'knight_meteor_hammer': (2, (1, 1), (0, 0), (0, 0), (15, 18), False),
     'mage_frozen_spear': (2, (2, 2), (1, 1), (0, 0), (10, 14), False),

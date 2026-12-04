@@ -143,7 +143,7 @@ public static class BalanceOracle
             }
             if(key is "ranger_pursuit_volley" or "banner_volley" or "knight_banner_charge" or "birthright"){
                 // Near-duplicate fixes: Pursuit Volley pays off its own Vulnerable on the next copy, Banner Volley's
-                // Knight line gains Vigor for the next Attack, Banner Charge spreads Vulnerable, Birthright deals 15 base.
+                // Knight line gains Vigor for the next Attack, Banner Charge spreads Vulnerable, Birthright deals 17 base.
                 var plays=new List<object>();
                 for(var i=0;i<2;i++){
                     var next=i==0?card:await Add(player,key,upgraded);await PlayerCmd.GainEnergy(3,player);
