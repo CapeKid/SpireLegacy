@@ -126,7 +126,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Witchfire | Common | Attack | 1 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 4 additional damage. |
 | Frost Ring | Common | Attack | 1 | Class unique; 3 damage to all enemies; 1 Weak to all enemies |
 | Mana Shield | Common | Skill | 1 | Class unique; 3 Block; 1 Energy next turn |
-| Spell Notes | Common | Skill | 1 | Class unique; Choose a non-Power card in your hand. Shuffle 2 copies of it into your draw pile. The copies Exhaust. |
+| Spell Notes | Common | Skill | 1 | Class unique; Choose a non-Power card in your hand that does not Exhaust. Shuffle 2 copies of it into your draw pile. The copies Exhaust. |
 | Kindle | Common | Skill | 0 | Class unique; 2 Block; Gain 1 Arcane Charge(s).; Exhaust |
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
 | Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If Arcane Flow has triggered this turn, deal 4 additional damage. |
@@ -135,7 +135,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 5 additional damage.; Exhaust |
 | Rune Detonation | Uncommon | Attack | 1 | Class unique; 6 damage; If you have 2 or more Arcane Charges and Arcane Flow is ready, gain 1 Energy.; Retain |
 | Toxic Cloud | Uncommon | Skill | 2 | Class unique; 5 Poison to all enemies; Apply 1 additional Poison for each Arcane Charge you have, up to 4. |
-| Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 2 Energy next turn; Gain 2 Arcane Charge(s).; Exhaust |
+| Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 1 Energy next turn; Gain 2 Arcane Charge(s).; Exhaust |
 | Rewrite | Uncommon | Skill | 1 | Class unique; 2 draw; Exhaust 1 card(s) from your hand. |
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |
 | Cleanse Sigil | Uncommon | Skill | 1 | Class unique; Public-beta only; Remove all debuffs from yourself. Gain 2 Arcane Charges.; Exhaust |

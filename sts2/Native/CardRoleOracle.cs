@@ -110,14 +110,16 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,discount=key=="mage_returned_prophecy"?d.SpecialAmount:0,vigor=key=="knight_ancestral_salvage"?owner.GetPowerAmount<VigorPower>():0,recoveryExclusions=true,saveRoundTrip=true};
             }
             if(key=="mage_spell_notes"){
-                // Spell Notes: copy one non-Power card from hand into the draw pile twice; copies Exhaust and are upgraded when Spell Notes is.
+                // Spell Notes: copy one non-Power, non-Exhaust card from hand into the draw pile twice; copies Exhaust and are upgraded when Spell Notes is.
                 var draw=PileType.Draw.GetPile(player);
                 var power=await Add(player,ModelDb.Card<Inflame>(),false);
+                var exhausting=await Add(player,ModelDb.Card<Offering>(),false);
                 var source=mode=="self"?(CardModel)await Add(player,NativeCards.Get(key),false):await Add(player,ModelDb.Card<Bash>(),false);
                 var beforeDraw=draw.Cards.ToHashSet();
                 await Play(card);
                 var copies=draw.Cards.Where(c=>!beforeDraw.Contains(c)).ToArray();
-                Require(power.Pile?.Type==PileType.Hand&&source.Pile?.Type==PileType.Hand,"Spell Notes must leave the chosen card in hand.");
+                Require(power.Pile?.Type==PileType.Hand&&exhausting.Pile?.Type==PileType.Hand&&source.Pile?.Type==PileType.Hand,"Spell Notes must leave the chosen card in hand.");
+                Require(copies.All(c=>c.Id!=exhausting.Id),"Spell Notes must not copy a card that Exhausts.");
                 Require(copies.Length==d.SpecialAmount&&copies.All(c=>c.Id==source.Id&&c!=source),"Spell Notes must shuffle exact copies of the chosen non-Power card.");
                 Require(copies.All(c=>c.Keywords.Contains(CardKeyword.Exhaust)&&c.IsUpgraded==up),"Spell Notes copies must Exhaust and match the upgrade.");
                 return new{key,up,mode,copies=copies.Length,upgradedCopies=copies.Count(c=>c.IsUpgraded),saveRoundTrip=true};

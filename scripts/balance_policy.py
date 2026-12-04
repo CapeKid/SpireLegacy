@@ -63,7 +63,7 @@ CARD_OVERRIDES = {
     'mage_blood_to_mana': dict(upgradeMagic=1, hpLoss=3, energy=1, special='charge_gain', specialAmount=1),
     'ranger_escape_route': dict(upgradeMagic=1),
     'mage_kindle': dict(block=2, upgradeBlock=0, upgradeSpecial=1),
-    'mage_overcharge': dict(draw=0, nextEnergy=2, upgradeMagic=1, upgradeSpecial=0, exhaust=True),
+    'mage_overcharge': dict(draw=0, nextEnergy=1, upgradeMagic=1, upgradeSpecial=0, exhaust=True),
     'mage_ember_dart': dict(retain=True),
     'mage_spell_notes': dict(draw=0, discard=0, special='transcribe', specialAmount=2, upgradeMagic=0, upgradeSpecial=0, retain=False),
     'mage_inferno_wave': dict(upgradeDamage=4, damage=10, special='arcane_aftershock', specialAmount=4),

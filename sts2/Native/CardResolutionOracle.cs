@@ -69,7 +69,7 @@ public static class CardResolutionOracle
             await PlayerCmd.GainEnergy(20,player);
             var countBefore=CardPile.GetCards(player,Piles).Count();
             var cardsBefore=CardPile.GetCards(player,Piles).ToHashSet();
-            var copyable=PileType.Hand.GetPile(player).Cards.Any(c=>c!=card&&c.Type!=CardType.Power);
+            var copyable=PileType.Hand.GetPile(player).Cards.Any(c=>c!=card&&c.Type!=CardType.Power&&!c.Keywords.Contains(CardKeyword.Exhaust));
             var manaFuel=row?.Text("special")=="exhaust_mana"?PileType.Hand.GetPile(player).Cards.Where(held=>held!=card).ToArray():[];
             var hp=creature.CurrentHp;var block=creature.Block;var strengthBefore=creature.GetPowerAmount<StrengthPower>();var energy=player.PlayerCombatState!.Energy;
             var enemyHp=enemies.Select(e=>e.CurrentHp).ToArray();

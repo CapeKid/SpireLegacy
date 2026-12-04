@@ -257,10 +257,10 @@
   },
   {
     "id": "transcribe",
-    "summary": "Choose a non-Power card in your hand. Shuffle {n} copies of it into your draw pile. The copies Exhaust."
+    "summary": "Choose a non-Power card in your hand that does not Exhaust. Shuffle {n} copies of it into your draw pile. The copies Exhaust."
   },
   {
     "id": "transcribe_plus",
-    "summary": "Choose a non-Power card in your hand. Shuffle {n} upgraded copies of it into your draw pile. The copies Exhaust."
+    "summary": "Choose a non-Power card in your hand that does not Exhaust. Shuffle {n} upgraded copies of it into your draw pile. The copies Exhaust."
   }
 ]

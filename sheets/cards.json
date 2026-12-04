@@ -6029,7 +6029,7 @@
     "vigor": 0,
     "thorns": 0,
     "plated": 0,
-    "nextEnergy": 2,
+    "nextEnergy": 1,
     "nextDraw": 0,
     "nextBlock": 0,
     "special": "charge_gain",

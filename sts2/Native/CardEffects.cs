@@ -140,10 +140,10 @@ public static class CardEffects
    }
    case "transcribe":
    {
-    // Spell Notes: copy a non-Power card from hand into the draw pile; copies Exhaust, and are upgraded when Spell Notes is.
+    // Spell Notes: copy a non-Power, non-Exhaust card from hand into the draw pile; copies Exhaust, and are upgraded when Spell Notes is.
     var prompt=new LocString("cards",card.Id.Entry+".transcribePrompt");
     var chosen=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(prompt,1),
-     candidate=>candidate!=card&&candidate.Type!=CardType.Power,card));
+     candidate=>candidate!=card&&candidate.Type!=CardType.Power&&!candidate.Keywords.Contains(CardKeyword.Exhaust),card));
     foreach(var source in chosen){
      for(var i=0;i<amount;i++){
       var copy=source.CreateClone();

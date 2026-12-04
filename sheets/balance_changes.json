@@ -9500,7 +9500,7 @@
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
-      "nextEnergy": 2,
+      "nextEnergy": 1,
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "none",
@@ -9515,7 +9515,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "One-use HP payment banks Energy for the next turn and fills charges; replaces immediate draw, avoiding a redundant charge cantrip. Upgrade improves delayed Energy."
+    "reason": "One-use HP payment banks Energy for the next turn and fills charges; replaces immediate draw, avoiding a redundant charge cantrip. Upgrade improves delayed Energy. 2.0.7: next-turn Energy 2(3) to 1(2); with 2 charges it matched a Rare Offering for 3 HP."
   },
   {
     "id": "mage_rekindle",
