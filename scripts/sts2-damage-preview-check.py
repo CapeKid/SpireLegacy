@@ -39,6 +39,11 @@ for cls, keys in cases.items():
             ok = r['shown'] == r['perHit']
             print(('ok   ' if ok else 'WRONG'), cls, up, key, r['special'], 'shown', r['shown'], 'per hit', r['perHit'], 'x', r['hits'], flush=True)
             if not ok: wrong.append((key, up, r['shown'], r['perHit']))
+            # Variable hit counts show a native-style "(Hits N times)" line in combat.
+            line = '(Hits %d time%s)' % (r['hits'], '' if r['hits'] == 1 else 's')
+            if (r['special'] == 'chain_volley') != (line in r['text']) or (r['special'] == 'chain_volley' and r['hits'] != 2):
+                wrong.append((key, up, 'hits line', r['hits'], r['text']))
         send('abandon')
 assert not wrong, wrong
-print('All scaling Attacks preview the damage they deal.')
+
+print('All scaling Attacks preview the damage they deal; Arrow Cascade shows its hit count.')

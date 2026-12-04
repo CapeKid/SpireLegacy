@@ -252,6 +252,8 @@
   "Deal {n} times damage if the target is at or below half HP.": "如果目标生命值不超过一半，造成{n}倍伤害。",
   "Deal {{Damage}} damage to ALL enemies {0} times.": "对所有敌人造成{{Damage}}点伤害{0}次。",
   "Deal {{Damage}} damage {0} times.": "造成{{Damage}}点伤害{0}次。",
+  "(Hits {0} time)": "（攻击{0}次）",
+  "(Hits {0} times)": "（攻击{0}次）",
   "Deep Cover": "深度隐蔽",
   "Delayed Nova": "延时新星",
   "Demon Form": "恶魔形态",

@@ -60,7 +60,10 @@ public abstract class LegacyCard : CustomCardModel
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+    // Like native variable multi-hit cards (My Shinies, Flechettes), show the current hit count in combat.
+    private string HitsLine => Row.Text("special") == "chain_volley" && IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() is { } counter
+        ? "\n" + (counter.AttacksThisTurn == 1 ? HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} time)") : HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} times)")) : "";
     // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
     // validated to letters, digits and plain punctuation, so they carry no markup or format braces.
     private string MottoLine => Key == "family_motto" && PlayerBloodlines.Motto(IsMutable ? Owner : null) is { Length: > 0 } motto ? "\n“" + motto + "”" : "";
