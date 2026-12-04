@@ -216,7 +216,10 @@ def validate(historical_assets=False):
             if row['transparent'] and ('A' not in image.getbands() or image.getchannel('A').getextrema()[0]==255):errors.append('UI art needs transparency '+row['id'])
     icons=sheets.get('icon_art',[])
     expected={'trait_'+r['id'] for r in sheets['traits']}|{'class_'+r['id'] for r in sheets['classes']}
-    if {r['id'] for r in icons}!=expected:errors.append('Original trait/class icon coverage incomplete')
+    if {r['id'] for r in icons if r['kind']!='emblem'}!=expected:errors.append('Original trait/class icon coverage incomplete')
+    heraldry=sheets.get('heraldry',[]);emblem_ids={r['id'] for r in heraldry if r['kind']=='emblem'}
+    # Emblem art is optional per emblem (the banner falls back to its glyph), but must name a real emblem.
+    if any(r['kind']=='emblem' and r['id'] not in emblem_ids for r in icons):errors.append('Emblem icon without a heraldry emblem')
     icon_hashes=set()
     for row in icons:
         path=ROOT/'src/main/resources'/row['path']
@@ -235,6 +238,12 @@ def validate(historical_assets=False):
     for entry in chronicle:
         if not 200<len(entry['story'])<1200 or entry['rewardKind'] not in {'story','relic'}:errors.append('Incomplete Chronicle entry '+entry['id'])
         if entry['rewardKind']=='relic' and entry['rewardId'] not in relic_art:errors.append('Missing Chronicle reward/icon '+entry['id'])
+    chronicle_ids={r['id'] for r in chronicle}
+    for kind in ('color','emblem'):
+        rows=[r for r in heraldry if r['kind']==kind]
+        if [r['unlockedBy'] for r in rows[:4]]!=['none']*4 or any(r['unlockedBy'] not in chronicle_ids for r in rows[4:]):errors.append('Heraldry '+kind+'s need four free choices first, then Chronicle unlocks')
+        if len({r['unlockedBy'] for r in rows[4:]})!=len(rows[4:]):errors.append('Each Chronicle entry unlocks at most one '+kind)
+    if any(not re.fullmatch('[0-9A-F]{6}',r['value']) for r in heraldry if r['kind']=='color'):errors.append('Heraldry colors must be RRGGBB')
     if len(relics)!=10 or set(relic_art)!={r['id'] for r in relics}:errors.append('Ten original exclusive relics/icons required')
     if sorted(r['rarity'] for r in relics)!=sorted(['Common']*2+['Uncommon']*6+['Rare']*2):errors.append('Wrong exclusive relic rarity distribution')
     for row in relics:

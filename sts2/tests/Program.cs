@@ -67,6 +67,22 @@ Check(stories.Count==9&&stories.Select(r=>r.Text("id")).Distinct().Count()==9,"N
 Check(stories.All(r=>r.Text("story").Length is >200 and <1200&&!r.Text("story").Contains("Ironclad")),"Original readable story entries");
 var freshStory=new FamilyProfile();FamilyChronicle.Reconcile(freshStory);
 Check(freshStory.chronicle.unlocked.SetEquals(["founding"])&&!FamilyChronicle.Relics(freshStory).Any(),"Fresh family baseline story, three relics locked");
+{
+    var herald=new FamilyProfile();FamilyChronicle.Reconcile(herald);
+    Check(FamilyHeraldry.Count("color")==7&&FamilyHeraldry.Count("emblem")==7,"Seven banner colors and seven emblems");
+    var colors=new List<int>();var c=herald.banner;for(var i=0;i<8;i++){c=FamilyHeraldry.Next(herald,"color",c);colors.Add(c);}
+    var emblems=new List<int>();var e=herald.emblem;for(var i=0;i<8;i++){e=FamilyHeraldry.Next(herald,"emblem",e);emblems.Add(e);}
+    Check(colors.All(x=>x<4)&&emblems.All(x=>x<4)&&colors.Distinct().Count()==4,"Locked heraldry is skipped on a fresh family");
+    herald.chronicle.classes["ranger"]=new(){maxFloor=6};herald.chronicle.classes["knight"]=new(){wins=1};FamilyChronicle.Reconcile(herald);
+    Check(FamilyHeraldry.Next(herald,"emblem",3)==6&&FamilyHeraldry.Emblem(6).Text("id")=="emblem_compass","Ranger lesson unlocks the Compass emblem");
+    Check(FamilyHeraldry.Next(herald,"color",3)==4&&FamilyHeraldry.Next(herald,"color",4)==0,"Knight victory unlocks Oath Crimson only");
+    Check(FamilyChronicle.Reward(Design.Get("family_chronicle","mage_lesson")).Contains("Quill banner emblem")&&FamilyChronicle.Reward(Design.Get("family_chronicle","founding"))=="Unlock: an original family story entry.","Chronicle rewards name their heraldry");
+    herald.banner=4;herald.emblem=6;var heraldRun=FamilySnapshot.Freeze(herald,new(){name="Flag",classId="knight",traits=[]},2,true);
+    var heraldPeer=FamilySnapshot.ReadNetwork(FamilySnapshot.Serialize(heraldRun),2);
+    Check(heraldPeer.banner==4&&heraldPeer.emblem==6&&FamilySnapshot.SameInheritance(heraldRun,heraldPeer),"Co-op snapshot freezes color and emblem");
+    var pairedRun=System.Text.Json.Nodes.JsonNode.Parse(FamilySnapshot.Serialize(heraldRun))!;pairedRun.AsObject().Remove("emblem");pairedRun["banner"]=2;
+    Check(FamilySnapshot.Read(pairedRun.ToJsonString()).emblem==2,"Saved run without emblem keeps its old paired emblem");
+}
 {var typed=new FamilyProfile();FamilyChronicle.Reconcile(typed);Check(FamilyChronicle.SelectMotto(typed,"Unbroken Oath")&&!stories.Any(r=>r.Text("rewardKind")=="motto"),"Mottos are typed freely, not Chronicle rewards");}
 {
     var written=new FamilyProfile();FamilyChronicle.Reconcile(written);
@@ -109,7 +125,9 @@ foreach(var relic in dropRelics)
     Check(Design.Get("relic_art",relic.Text("id")).Text("license")=="MIT","Original relic artwork "+relic.Text("id"));
 }
 Check(Design.Rows("relic_art").Select(r=>r.Text("sha256")).Distinct().Count()==10,"Distinct relic silhouettes");
-var icons = Design.Rows("icon_art");
+var icons = Design.Rows("icon_art").Where(r => r.Text("kind") is "class" or "trait").ToList();
+var emblemArt = Design.Rows("icon_art").Where(r => r.Text("kind") == "emblem").ToList();
+Check(emblemArt.Count == FamilyHeraldry.Count("emblem") && FamilyHeraldry.Rows("emblem").All(e => emblemArt.Any(a => a.Text("id") == e.Text("id") && a.Text("license") == "MIT")), "Every banner emblem has original art");
 var familyPotions=Design.Rows("heir_potions");
 Check(familyPotions.Count==3&&familyPotions.Select(r=>r.Text("id")).Distinct().Count()==3,"Three exclusive potion identities");
 foreach(var potion in familyPotions)

@@ -170,7 +170,6 @@
   "Cathedral Guard": "圣堂守卫",
   "Celestial Spear": "天界之矛",
   "Challenge": "挑衅",
-  "Change banner": "更换旗帜",
   "Charismatic": "魅力非凡",
   "Chilling Words": "刺骨言语",
   "Choose Attacks to return to your hand.": "选择要移回手中的攻击牌。",
@@ -1087,5 +1086,14 @@
   "Write family motto": "撰写家族格言",
   "Family motto": "家族格言",
   "Shown as flavor text on your Family Motto card. Letters, numbers and simple punctuation, up to {0} characters. Leave it empty for none.": "作为风味文字显示在“家训”牌上。可使用字母、数字和简单标点，最多{0}个字符。留空则不显示。",
-  "Use letters, numbers and simple punctuation.": "请只使用字母、数字和简单标点。"
+  "Use letters, numbers and simple punctuation.": "请只使用字母、数字和简单标点。",
+  "Change banner color": "更换旗帜颜色",
+  "Change banner emblem": "更换旗帜徽记",
+  "Also unlocks the {0} banner color.": "同时解锁{0}旗帜颜色。",
+  "Also unlocks the {0} banner emblem.": "同时解锁{0}旗帜徽记。",
+  "Oath Crimson": "誓约绯红",
+  "Archive Violet": "典藏紫",
+  "Trail Teal": "山径青",
+  "Quill": "羽笔",
+  "Compass": "罗盘"
 }

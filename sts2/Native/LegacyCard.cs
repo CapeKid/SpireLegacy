@@ -109,6 +109,7 @@ public abstract class LegacyCard : CustomCardModel
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         var design = DesignCard;
+        if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
         var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
         // Every Attack resolves its hits, even at 0 base damage, so Strength and
         // Manor bonuses still apply (Double Shot starts at 0).

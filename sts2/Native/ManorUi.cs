@@ -101,11 +101,10 @@ public static partial class ManorUi
         scroll!.ScrollVertical=position;target.GrabFocus();
         if(content!.IsAncestorOf(target))scroll.EnsureControlVisible(target);
     }
-    public static readonly Color[] BannerColors = [new("D8AA47"),new("8798E6"),new("CD6681"),new("76A76C")];
-    private static readonly string[] BannerNames = ["Sun", "Moon", "Rose", "Oak"];
     private const string LauncherText = "Family Manor & Heir Lab (Y)";
-    public static Color BannerColorFor(int banner)=>BannerColors[Math.Clamp(banner,0,3)];
-    public static Color BannerColor => BannerColors[Math.Clamp(Runtime.Profile.banner,0,3)];
+    public static Color BannerColorFor(int banner)=>new(FamilyHeraldry.Color(banner).Text("value"));
+    public static Color BannerColor => BannerColorFor(Runtime.Profile.banner);
+    private static string BannerName(FamilyProfile profile) => L.Text(FamilyHeraldry.Color(profile.banner).Text("name")) + " / " + L.Text(FamilyHeraldry.Emblem(profile.emblem).Text("name"));
     public static void Attach(NCharacterSelectScreen screen, CharacterModel character)
     {
         if (AttachLauncher(screen, character is HeirCharacter, launcher =>
@@ -287,7 +286,7 @@ public static partial class ManorUi
         back=RequestClose;
         BeginPage("manor"); var profile = Runtime.Profile;
         var heading = Text(L.Format($"{profile.family} Family Manor — generation {profile.generation + 1}"),32); heading.Modulate = BannerColor; content!.AddChild(heading);
-        AddText(L.Format($"Crowns: {profile.crowns} · Banner: {L.Text(BannerNames[profile.banner])} · Last heir earned {profile.lastEarned}"));
+        AddText(L.Format($"Crowns: {profile.crowns} · Banner: {BannerName(profile)} · Last heir earned {profile.lastEarned}"));
         AddText($"Spire Legacy {CardPlayDiagnostics.Version} · StS2 {MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version}",20);
         if(Notice is {} notice) AddText(notice,26);
         var recovery = profile.active is { } pending && ownerRun is null ? StuckRunRecovery.Check(pending) : (StuckRunRecovery.Status?)null;
@@ -306,7 +305,8 @@ public static partial class ManorUi
         options.AddChild(MakeButton("Write family motto",EditFamilyMotto,"ManorMotto"));
         var unread=Design.Rows("family_chronicle").Count(r=>profile.chronicle.unlocked.Contains(r.Text("id"))&&!profile.chronicle.read.Contains(r.Text("id")));
         options.AddChild(MakeButton(L.Format($"Family Chronicle · {unread} unread"),ShowChronicle,"ManorChronicle"));
-        options.AddChild(MakeButton("Change banner",() => { profile.banner = (profile.banner + 1) % 4; profile.Save(Runtime.FamilyPath); Render(); }));
+        options.AddChild(MakeButton("Change banner color",() => { profile.banner = FamilyHeraldry.Next(profile,"color",profile.banner); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerColor"));
+        options.AddChild(MakeButton("Change banner emblem",() => { profile.emblem = FamilyHeraldry.Next(profile,"emblem",profile.emblem); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerEmblem"));
         options.AddChild(MakeButton("Close",RequestClose));
         var playing=PlayerBloodlines.State(PlayerBloodlines.LocalPlayer)??profile.active;
         var ready=CoopBloodlines.Lobby is {} lobby&&CoopBloodlines.IsReady(CoopBloodlines.Local(lobby));

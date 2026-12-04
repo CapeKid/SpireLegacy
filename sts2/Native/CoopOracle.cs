@@ -150,7 +150,7 @@ public static class CoopOracle
         var peer=host?1UL:request.TryGetProperty("peer",out var requestedPeer)?requestedPeer.GetUInt64():2UL;
         Runtime.Profile.selected=new FamilyProfile.Heir{name=host?"Host heir":"Guest heir "+peer,classId=choice is "ironclad" or "random"?request.TryGetProperty("heirClass",out var frozenClass)?frozenClass.GetString()!:"knight":choice,traits=request.TryGetProperty("traits",out var traits)?traits.EnumerateArray().Select(t=>t.GetString()!).ToList():[]};
         Runtime.Profile.family=host?"Host family":"Guest family";
-        Runtime.Profile.banner=(int)(peer%4);
+        Runtime.Profile.banner=(int)(peer%4); Runtime.Profile.emblem=(int)((peer+1)%4);
         Runtime.Profile.generation=host?2:4;
         if(request.TryGetProperty("manor",out var manor))Runtime.Profile.manor=manor.EnumerateObject().ToDictionary(p=>p.Name,p=>p.Value.GetInt32());
         Runtime.Profile.crowns=host?123:234;

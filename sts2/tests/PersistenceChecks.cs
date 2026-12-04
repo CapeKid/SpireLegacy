@@ -44,7 +44,7 @@ public static class PersistenceChecks
         var futureHistory=Seed();var futureNode=JsonNode.Parse(File.ReadAllText(futureHistory))!;futureNode["chronicle"]=JsonNode.Parse("{\"schema\":2,\"classes\":[]}");File.WriteAllText(futureHistory,futureNode.ToJsonString());try{FamilyProfile.Load(futureHistory);check(false,"Future Chronicle shape cannot fall back");}catch(UnsupportedFamilySchemaException){check(File.ReadAllText(futureHistory).Contains("schema"),"Future Chronicle checked before old deserialization");}
         var mutations=new List<Action<JsonNode>>{
             n=>n["family"]=null,n=>n["familyId"]=null,n=>n["familyId"]="bad-id",n=>n["family"]=new string('x',25),n=>n["manor"]=null,n=>n["offers"]=null,n=>n["chronicle"]=null,
-            n=>n["crowns"]=-1,n=>n["generation"]=-1,n=>n["lastEarned"]=-1,n=>n["banner"]=4,n=>n["manor"]!["unknown"]=1,n=>n["manor"]!["smith"]=-1,n=>n["manor"]!["smith"]=6,
+            n=>n["crowns"]=-1,n=>n["generation"]=-1,n=>n["lastEarned"]=-1,n=>n["banner"]=7,n=>n["banner"]=-1,n=>n["emblem"]=7,n=>n["emblem"]=-1,n=>n["manor"]!["unknown"]=1,n=>n["manor"]!["smith"]=-1,n=>n["manor"]!["smith"]=6,
             n=>n["offers"]=new JsonArray((JsonNode?)null),n=>n["selected"]=JsonNode.Parse("{\"name\":\"x\",\"classId\":\"invalid\",\"traits\":[]}"),
             n=>n["selected"]=JsonNode.Parse("{\"name\":null,\"classId\":\"mage\",\"traits\":[]}"),n=>n["selected"]=JsonNode.Parse("{\"name\":\"x\",\"classId\":\"mage\",\"traits\":null}"),
             n=>n["selected"]=JsonNode.Parse("{\"name\":\"x\",\"classId\":\"mage\",\"traits\":[\"unknown\"]}"),n=>n["selected"]=JsonNode.Parse("{\"name\":\"x\",\"classId\":\"mage\",\"traits\":[\"easybreakables\",\"easybreakables\"]}"),
@@ -54,6 +54,7 @@ public static class PersistenceChecks
         };
         foreach(var mutate in mutations){var path=Seed();var node=JsonNode.Parse(File.ReadAllText(path))!;mutate(node);File.WriteAllText(path,node.ToJsonString());check(FamilyProfile.Load(path).crowns==100,"Malformed fields recover known backup");}
         foreach(var field in new[]{"generation","banner","lastEarned","offers","settledId"}){var path=Seed();var node=JsonNode.Parse(File.ReadAllText(path))!;node.AsObject().Remove(field);File.WriteAllText(path,node.ToJsonString());check(FamilyProfile.Load(path).crowns==100,"Missing progress field cannot silently default: "+field);}
+        var pairedBanner=Seed();var pairedNode=JsonNode.Parse(File.ReadAllText(pairedBanner))!;pairedNode.AsObject().Remove("emblem");pairedNode["banner"]=3;File.WriteAllText(pairedBanner,pairedNode.ToJsonString());var paired=FamilyProfile.Load(pairedBanner);check(paired.crowns==200&&paired.banner==3&&paired.emblem==3,"Pre-heraldry banner keeps its paired emblem");
         var duplicate=Seed();File.WriteAllText(duplicate,File.ReadAllText(duplicate).Replace("\"crowns\": 200","\"crowns\": 200, \"crowns\": 999"));check(FamilyProfile.Load(duplicate).crowns==100,"Duplicate object keys cannot silently overwrite counters");
         var large=Seed();File.WriteAllText(large,new string(' ',FamilyData.MaxBytes+1));check(FamilyProfile.Load(large).crowns==100,"Oversized primary bounded before parsing");
         foreach(var step in new[]{"before-write","after-write","after-flush","before-backup","before-commit","after-commit"}){

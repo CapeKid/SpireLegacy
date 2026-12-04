@@ -12,7 +12,11 @@ Nine original stories follow the family: its founding, first completed climb, fi
 
 These relics can appear in rewards and shops. Each has an original packaged icon and selection outline. Pacifist heirs can find Guardian Knot and Scholar Bookmark.
 
-A class victory unlocks the corresponding story. Family mottos are not Chronicle rewards: write any motto under **Write family motto** in the manor (letters, numbers and simple punctuation, up to 40 characters). It appears as flavor text on your Family Motto card; in co-op each peer's card shows that peer's frozen motto. Save an empty motto to clear it. Mottos grant no combat stats or crown bonus.
+A class victory unlocks the corresponding story.
+
+Chronicle entries also unlock banner heraldry. The Knight, Mage and Ranger lessons unlock the Guardian Knot, Quill and Compass emblems; the Knight, Mage and Ranger victories unlock Oath Crimson, Archive Violet and Trail Teal. Each entry's reward text names its heraldry. Choose them under **Change banner color** and **Change banner emblem** in the manor; co-op peers see each heir's frozen choice.
+
+Family mottos are not Chronicle rewards: write any motto under **Write family motto** in the manor (letters, numbers and simple punctuation, up to 40 characters). It appears as flavor text on your Family Motto card; in co-op each peer's card shows that peer's frozen motto. Save an empty motto to clear it. Mottos grant no combat stats or crown bonus.
 
 Progress is additive in the existing `family.json`, alongside purchased upgrades and run snapshots. Repeated settlement cannot duplicate class records/unlocks. Existing families retain all crowns, names, offers and manor levels; generation and purchased upgrades recover the first-return/restoration entries. Old saves do not identify past heirs' classes or victories, so those feats begin recording now. No victories are invented. An old unfinished run keeps its old relic pool. Every new run snapshots its eligible Chronicle relics; save/resume uses that snapshot even if the family file later gains a milestone. Progress and read flags use the existing atomic save/backup mechanism.
 

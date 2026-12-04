@@ -10,7 +10,7 @@ public static class CoopChecks
         var node=JsonNode.Parse(FamilySnapshot.Serialize(run))!;node.AsObject().Remove("generation");
         var rejected=false;try{FamilySnapshot.ReadNetwork(node.ToJsonString(),2);}catch(InvalidDataException){rejected=true;}
         check(rejected,"A missing co-op generation must not silently alter starter genetics");
-        var fields=new[]{"family","motto","ownerNetId","generation","banner","coop","floors","quick","chronicleRelics"};
+        var fields=new[]{"family","motto","ownerNetId","generation","banner","emblem","coop","floors","quick","chronicleRelics"};
         foreach(var field in fields) {
             node=JsonNode.Parse(FamilySnapshot.Serialize(run))!;node.AsObject().Remove(field);
             rejected=false;try{FamilySnapshot.ReadNetwork(node.ToJsonString(),2);}catch(InvalidDataException){rejected=true;}

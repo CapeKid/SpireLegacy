@@ -54,12 +54,15 @@ public static class FamilyChronicle
     public static string Reward(Design.Row entry,Func<string,string>? translate=null)
     {
         string Text(string english) => translate?.Invoke(english) ?? english;
-        return entry.Text("rewardKind") switch
+        var reward = entry.Text("rewardKind") switch
         {
             "relic" => string.Format(Text("Unlock: {0} in future Heir reward and shop pools (not a starting relic)."),
                 Text(Design.Get("heir_relics",entry.Text("rewardId")).Text("title"))),
             _ => Text("Unlock: an original family story entry.")
         };
+        foreach (var heraldry in FamilyHeraldry.UnlockedBy(entry.Text("id")))
+            reward += " " + string.Format(Text(heraldry.Text("kind") == "color" ? "Also unlocks the {0} banner color." : "Also unlocks the {0} banner emblem."), Text(heraldry.Text("name")));
+        return reward;
     }
     public const int MottoMaxLength=40;
     private const string MottoPunctuation=" .,'!?-&:;";

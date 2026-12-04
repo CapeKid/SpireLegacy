@@ -1,0 +1,100 @@
+[
+  {
+    "id": "color_sun",
+    "kind": "color",
+    "name": "Sun",
+    "value": "D8AA47",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "color_moon",
+    "kind": "color",
+    "name": "Moon",
+    "value": "8798E6",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "color_rose",
+    "kind": "color",
+    "name": "Rose",
+    "value": "CD6681",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "color_oak",
+    "kind": "color",
+    "name": "Oak",
+    "value": "76A76C",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "color_oath",
+    "kind": "color",
+    "name": "Oath Crimson",
+    "value": "B23A48",
+    "unlockedBy": "knight_victory"
+  },
+  {
+    "id": "color_archive",
+    "kind": "color",
+    "name": "Archive Violet",
+    "value": "9A6BD8",
+    "unlockedBy": "mage_victory"
+  },
+  {
+    "id": "color_trail",
+    "kind": "color",
+    "name": "Trail Teal",
+    "value": "3FA7A0",
+    "unlockedBy": "ranger_victory"
+  },
+  {
+    "id": "emblem_sun",
+    "kind": "emblem",
+    "name": "Sun",
+    "value": "☀",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "emblem_moon",
+    "kind": "emblem",
+    "name": "Moon",
+    "value": "☾",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "emblem_rose",
+    "kind": "emblem",
+    "name": "Rose",
+    "value": "✿",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "emblem_oak",
+    "kind": "emblem",
+    "name": "Oak",
+    "value": "♣",
+    "unlockedBy": "none"
+  },
+  {
+    "id": "emblem_knot",
+    "kind": "emblem",
+    "name": "Guardian Knot",
+    "value": "∞",
+    "unlockedBy": "knight_lesson"
+  },
+  {
+    "id": "emblem_quill",
+    "kind": "emblem",
+    "name": "Quill",
+    "value": "✒",
+    "unlockedBy": "mage_lesson"
+  },
+  {
+    "id": "emblem_compass",
+    "kind": "emblem",
+    "name": "Compass",
+    "value": "✦",
+    "unlockedBy": "ranger_lesson"
+  }
+]

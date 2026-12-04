@@ -48,7 +48,7 @@ try:
   assert x+w<=ox or ox+ow<=x or y+h<=oy or oy+oh<=y,(obstacle,picker)
  key('ui_down');picker=send('select-state');assert picker['focus']=='SpireLegacyManor',picker
  key('ui_select');m=send('manor-state');assert m['focusableLabels']==0 and m['focusText']=='Name your family',m
- key('ui_down');assert send('manor-state')['focusText']=='Change banner'
+ key('ui_down');assert send('manor-state')['focusText']=='Change banner color'
  key('ui_cancel');assert send('select-state')['focus']!='SpireLegacyManor'
  key('ui_accept');assert send('manor-state')['open']
  key('ui_cancel')

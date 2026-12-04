@@ -24,7 +24,7 @@ after=send(host,'lifecycle-state')['profile']
 print(tag,'ready confirmation bank:',before['crowns'],after['crowns'],flush=True)
 if 'baseline' not in tag:assert before['crowns']==after['crowns'] and before['manor']==after['manor']
 send(host,'close');send(host,'coop-ready',ready=False)
-send(host,'manor');send(host,'press',text='Change banner');send(host,'close');send(host,'coop-ready');send(host,'manor');send(guest,'coop-ready')
+send(host,'manor');send(host,'press',text='Change banner color');send(host,'press',text='Change banner emblem');send(host,'close');send(host,'coop-ready');send(host,'manor');send(guest,'coop-ready')
 time.sleep(12);send(host,'coop-vote');send(guest,'coop-vote')
 deadline=time.monotonic()+45
 while True:

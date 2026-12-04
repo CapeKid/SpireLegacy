@@ -40,14 +40,14 @@ public static class FamilyData
     public static void Run(FamilyProfile.FamilyRun? run)
     {
         Require(run!=null,"run");Require(Id(run!.id)&&Id(run.familyId)&&Text(run.family,24)&&Text(run.motto,40),"run identity");
-        Require(run.generation>=0&&run.floors>=0&&run.banner is >=0 and <=3&&(!run.coop||!run.quick),"run counters");Heir(run.heir);
+        Require(run.generation>=0&&run.floors>=0&&run.banner>=0&&run.banner<FamilyHeraldry.Count("color")&&run.emblem>=0&&run.emblem<FamilyHeraldry.Count("emblem")&&(!run.coop||!run.quick),"run counters");Heir(run.heir);
         Require(run.bonuses!=null&&run.bonuses.All(b=>Design.Rows("manor").Any(r=>r.Text("effect")==b.Key)&&b.Value>=0&&b.Value<=Design.Rows("manor").Where(r=>r.Text("effect")==b.Key).Sum(r=>Math.Max(5,r.Number("maxLevel"))*r.Number("perLevel"))),"frozen manor bonuses");
         Require(run.chronicleRelics!=null&&run.chronicleRelics.Count<=3&&run.chronicleRelics.Distinct().Count()==run.chronicleRelics.Count&&run.chronicleRelics.All(r=>r!=null&&Relics.Contains(r)),"run Chronicle relics");
     }
     public static void Profile(FamilyProfile p)
     {
         if(p.schema>1||p.chronicle?.schema>1)throw new UnsupportedFamilySchemaException("This family was written by a newer mod schema; use a compatible version. Primary and backup are preserved.");
-        Require(p.schema is >=0 and <=1&&Id(p.familyId)&&Text(p.family,24)&&p.banner is >=0 and <=3&&p.generation>=0&&p.crowns>=0&&p.lastEarned>=0&&Id(p.settledId,true),"profile identity/counters");
+        Require(p.schema is >=0 and <=1&&Id(p.familyId)&&Text(p.family,24)&&p.banner>=0&&p.banner<FamilyHeraldry.Count("color")&&p.emblem>=0&&p.emblem<FamilyHeraldry.Count("emblem")&&p.generation>=0&&p.crowns>=0&&p.lastEarned>=0&&Id(p.settledId,true),"profile identity/counters");
         Require(p.manor!=null&&p.manor.All(m=>Design.Rows("manor").Any(r=>r.Text("id")==m.Key)&&m.Value>=0&&m.Value<=Math.Max(5,Design.Get("manor",m.Key).Number("maxLevel"))),"manor levels");
         Require(p.offers!=null&&p.offers.Count<=3,"offers");foreach(var heir in p.offers!)Heir(heir);if(p.selected!=null)Heir(p.selected);
         if(p.active!=null){Run(p.active);Require(p.active.familyId==p.familyId,"active family identity");}

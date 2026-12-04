@@ -30,7 +30,7 @@ while True:
     time.sleep(.2)
 for profile in [host,guest]:
     actors=send(profile,'visual');assert len(actors)==2
-    assert all(a['bannerIndex']==a['owner']%4 for a in actors)
+    assert all(a['bannerIndex']==a['owner']%4 and a['emblemIndex']==(a['owner']+1)%4 for a in actors)
     looks={a['classId']:a for a in send(profile,'trait-appearance') if not a['room']}
     assert looks['knight']['gray'] and not looks['knight']['rainbow']
     assert looks[guest_class]['rainbow'] and not looks[guest_class]['gray']

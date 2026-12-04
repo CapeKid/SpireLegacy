@@ -23,7 +23,7 @@ else:
 
 quote = lambda m: '“' + m + '”'
 r = send('motto-card', motto='Ever Onward, Kin & Kith!')
-print(json.dumps(r, ensure_ascii=False), flush=True)
+print(json.dumps(r), flush=True)
 assert r['accepted'] and r['stored'] == 'Ever Onward, Kin & Kith!', r
 for text in (r['run'], r['canonical']):
     assert text.rstrip().endswith(quote(r['stored'])), text
@@ -36,5 +36,9 @@ for bad in ['{Damage}', '[gold]x[/gold]']:   # braces, markup
 
 r = send('motto-card', motto='')
 assert r['accepted'] and r['stored'] == '' and '“' not in r['run'] and '“' not in r['canonical'], r
+v=send('visual');assert v and all(a['reactions']==0 and a['emblemArt'] and not a['emblemText'] for a in v),v
+shot=send('screenshot');assert shot['error']=='Ok',shot;import shutil;shutil.copy(shot['path'],profile/'banner-art.png')
+for card in ['knight_banner_charge','banner_volley','knight_crimson_banner']:send('play',card=card)
+v=send('visual');print(json.dumps(v),flush=True);assert v[0]['reactions']==3,v
 send('abandon')
-print('Family Motto card shows the written motto; banner has no motto label; markup is rejected.')
+print('Family Motto card shows the written motto; banner has no motto label; markup is rejected; banner cards wave the banner.')

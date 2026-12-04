@@ -28,12 +28,15 @@ public static class FamilyStore
         // Missing fields are legacy migrations; explicit nulls remain malformed.
         if(!doc.RootElement.TryGetProperty("familyId",out _))p.familyId="";
         if(!doc.RootElement.TryGetProperty("chronicle",out _))p.chronicle=new();
+        // Before 2.0.6 one banner choice set both color and emblem.
+        if(!doc.RootElement.TryGetProperty("emblem",out _))p.emblem=p.banner;
         if(p.familyId=="")p.familyId=Guid.NewGuid().ToString();
         if(p.active!=null&&doc.RootElement.TryGetProperty("active",out var active)&&active.ValueKind==JsonValueKind.Object){
             if(!active.TryGetProperty("familyId",out _))p.active.familyId=p.familyId;
             if(!active.TryGetProperty("family",out _))p.active.family=p.family;
             if(!active.TryGetProperty("generation",out _))p.active.generation=p.generation;
             if(!active.TryGetProperty("banner",out _))p.active.banner=p.banner;
+            if(!active.TryGetProperty("emblem",out _))p.active.emblem=p.active.banner;
         }
         FamilyData.Profile(p);return p;
     }

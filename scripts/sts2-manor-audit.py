@@ -49,7 +49,9 @@ assert send('lifecycle-state')['profile']['chronicle']['motto']=='Unbroken Oath'
 activate('Cancel');activate('Write family motto');activate('Clear text');activate('Save')
 assert send('lifecycle-state')['profile']['chronicle']['motto']==''
 before=send('lifecycle-state')['profile']
-activate('Change banner');assert send('lifecycle-state')['profile']['banner']==(before['banner']+1)%4
+activate('Change banner color');after=send('lifecycle-state')['profile'];assert after['banner']!=before['banner'] and after['emblem']==before['emblem'],(before,after)
+activate('Change banner emblem');after=send('lifecycle-state')['profile'];assert after['emblem']!=before['emblem'] and after['banner']!=before['banner'],(before,after)
+import re;heading=re.search(r'Banner: [^"]*',json.dumps(send('manor-audit'),ensure_ascii=False));assert heading and ' / ' in heading.group(0),heading
 before=send('lifecycle-state')['profile']
 state=send('manor-state');upgrade=next(b['text'] for b in state['buttons'] if b['text'].startswith('Select upgrade') and not b['disabled'])
 activate(upgrade);state=send('manor-state');assert state['focusText'].startswith('Select upgrade')

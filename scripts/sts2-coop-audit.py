@@ -113,7 +113,7 @@ for i in range(4):
     actors=send(i,'visual');assert len(actors)==4
     for actor in actors:
         player=next(p for p in send(i,'coop-state')['players'] if p['NetId']==actor['owner'])
-        assert actor['classId']==player['heir']['classId'] and actor['bannerIndex']==player['snapshot']['banner']
+        assert actor['classId']==player['heir']['classId'] and actor['bannerIndex']==player['snapshot']['banner'] and actor['emblemIndex']==player['snapshot']['emblem']
 for upgraded in [False,True]:
     for i in range(4):
         if upgraded:upgrade_owner(i,4)

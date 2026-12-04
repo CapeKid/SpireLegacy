@@ -9,8 +9,29 @@ namespace SpireLegacy;
 
 public static class HeirVisuals
 {
-    private static readonly List<(NCreature creature, HeirSprite sprite, Polygon2D banner,Label symbol, TraitAppearance appearance)> actors = new();
-    private static readonly string[] Symbols=["☀","☾","✿","♣"];
+    private sealed class Actor(NCreature creature, HeirSprite sprite, Node2D standard, Polygon2D banner, Sprite2D emblemArt, Label symbol, TraitAppearance appearance)
+    {
+        public readonly NCreature creature = creature; public readonly HeirSprite sprite = sprite; public readonly Node2D standard = standard;
+        public readonly Polygon2D banner = banner; public readonly Sprite2D emblemArt = emblemArt; public readonly Label symbol = symbol;
+        public readonly TraitAppearance appearance = appearance; public int reactions, shownEmblem = -1; public Tween? wave;
+    }
+    private static readonly List<Actor> actors = new();
+    private const float EmblemSize = 44f;
+    /// <summary>Original emblem art when icon_art has it; otherwise the emblem's glyph.</summary>
+    private static Texture2D? EmblemTexture(int emblem)
+    {
+        var id = FamilyHeraldry.Emblem(emblem).Text("id");
+        return Design.Rows("icon_art").FirstOrDefault(r => r.Text("id") == id) is { } art ? Runtime.Texture(art.Text("path")) : null;
+    }
+    private static void ShowEmblem(Actor actor, int emblem)
+    {
+        if (actor.shownEmblem == emblem) return;
+        actor.shownEmblem = emblem;
+        var texture = EmblemTexture(emblem);
+        actor.emblemArt.Texture = texture; actor.emblemArt.Visible = texture != null;
+        if (texture != null) actor.emblemArt.Scale = Vector2.One * (EmblemSize / Math.Max(texture.GetWidth(), texture.GetHeight()));
+        actor.symbol.Text = FamilyHeraldry.Emblem(emblem).Text("value"); actor.symbol.Visible = texture == null;
+    }
     public static void Initialize() => ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Update;
     public static void Shutdown()=>((SceneTree)Engine.GetMainLoop()).ProcessFrame-=Update;
     public static void AttachRoomPortrait(Node2D visual,MegaCrit.Sts2.Core.Entities.Players.Player player)
@@ -40,13 +61,37 @@ public static class HeirVisuals
         visuals.AddChild(sprite);
         var badge = new Sprite2D { Texture = Runtime.ClassIcon(PlayerBloodlines.Heir(player).classId), Position = new(0,-230 * factor - 35), Scale = Vector2.One * .3f };
         visuals.AddChild(badge);
-        var banner = new Polygon2D { Name = "FamilyBanner", Polygon = [new(-190,-210),new(-135,-210),new(-135,-155),new(-163,-135),new(-190,-155)], Color = ManorUi.BannerColorFor(Banner(player)), ZIndex = 2 };
-        visuals.AddChild(banner);
-        var symbol = new Label { Text = Symbols[Banner(player)], Position = new(-184,-201), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // Pivot at the top of the pole so reactions swing the standard like cloth.
+        var standard = new Node2D { Name = "FamilyStandard", Position = new(-163,-210), ZIndex = 2 };
+        visuals.AddChild(standard);
+        var banner = new Polygon2D { Name = "FamilyBanner", Polygon = [new(-27,0),new(28,0),new(28,55),new(0,75),new(-27,55)], Color = ManorUi.BannerColorFor(Banner(player)) };
+        standard.AddChild(banner);
+        var emblemArt = new Sprite2D { Name = "FamilyEmblem", Position = new(0,30) };
+        banner.AddChild(emblemArt);
+        var symbol = new Label { Position = new(-21,9), MouseFilter = Control.MouseFilterEnum.Ignore };
         symbol.AddThemeFontSizeOverride("font_size",32); banner.AddChild(symbol);
-        actors.Add((creature,sprite,banner,symbol,TraitAppearance.Attach(visuals,sprite,factor,PlayerBloodlines.Heir(player))));
+        var actor = new Actor(creature,sprite,standard,banner,emblemArt,symbol,TraitAppearance.Attach(visuals,sprite,factor,PlayerBloodlines.Heir(player)));
+        ShowEmblem(actor,Emblem(player)); actors.Add(actor);
     }
     private static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
+    private static int Emblem(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.emblem:Runtime.Profile.emblem;
+    /// <summary>Banner cards wave and brighten their owner's standard.</summary>
+    public static void BannerReaction(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature)
+    {
+        foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.standard) && a.creature.Entity == creature))
+        {
+            actor.reactions++; actor.wave?.Kill();
+            var standard = actor.standard; standard.Rotation = 0; standard.Scale = Vector2.One; standard.Modulate = Colors.White;
+            var wave = actor.wave = standard.CreateTween();
+            wave.TweenProperty(standard,"scale",Vector2.One*1.3f,.12f);
+            wave.Parallel().TweenProperty(standard,"modulate",new Color(1.8f,1.8f,1.8f),.12f);
+            wave.TweenProperty(standard,"rotation",.22f,.12f);
+            wave.TweenProperty(standard,"rotation",-.16f,.16f);
+            wave.TweenProperty(standard,"rotation",0f,.14f);
+            wave.Parallel().TweenProperty(standard,"scale",Vector2.One,.3f);
+            wave.Parallel().TweenProperty(standard,"modulate",Colors.White,.3f);
+        }
+    }
     public static void Animate(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose)
     {
         foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature)) actor.sprite.PlayPose(pose);
@@ -56,7 +101,7 @@ public static class HeirVisuals
         foreach(var actor in actors.Where(a=>GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity==creature))actor.appearance.DamageFlash();
     }
     public static object Diagnostic() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => new {
-        owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
+        owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),emblemIndex=Emblem(a.creature.Entity.Player!),emblemArt=a.emblemArt.Visible,emblemText=a.symbol.Visible?a.symbol.Text:"",reactions=a.reactions,motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame,
         frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,
@@ -80,7 +125,7 @@ public static class HeirVisuals
             // Reconcile only the stale death pose so other living animations finish.
             else if (actor.sprite.Animation == "dead") actor.sprite.PlayPose("idle");
             actor.banner.Color = ManorUi.BannerColorFor(Banner(player));
-            actor.symbol.Text=Symbols[Banner(player)];
+            ShowEmblem(actor,Emblem(player));
         }
     }
 }

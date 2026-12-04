@@ -135,12 +135,49 @@ ICONS = {
     'antique': compose('star',overlay=circle(64,64,11,'#a791c5')),
 }
 
+IVORY = '#f4ead2'
+EMBLEM_OUTLINE = '#2a1f2b'
+
+# The short overpass interrupts the lower strand at the single knot crossing.
+def knot_strand(d):
+    return (
+        f'<path d="{d}" fill="none" stroke="{EMBLEM_OUTLINE}" stroke-width="18"/>'
+        f'<path d="{d}" fill="none" stroke="{IVORY}" stroke-width="8"/>'
+    )
+
+
+EMBLEMS = {
+    'sun': path('M64 13L74 39L100 27L89 54L115 64L89 74L100 101L74 89L64 115L54 89L28 101L39 74L13 64L39 54L28 27L54 39Z', IVORY)
+           + path('M64 44A20 20 0 1 1 64 84A20 20 0 1 1 64 44Z', IVORY),
+    'moon': path('M88 22A45 45 0 1 0 88 106A48 48 0 0 1 88 22Z', IVORY),
+    'rose': path('M51 45C39 17 89 17 77 45C108 35 121 59 91 71C113 94 85 115 64 88C43 115 15 94 37 71C7 59 20 35 51 45Z', IVORY)
+            + path('M64 52A12 12 0 1 1 64 76A12 12 0 1 1 64 52Z', IVORY),
+    'oak': path('M61 36Q60 24 70 17', 'none')
+           + path('M36 59H92V71C92 89 79 99 64 111C49 99 36 89 36 71Z', IVORY)
+           + path('M29 62C29 44 44 35 64 35S99 44 99 62Q64 73 29 62Z', IVORY),
+    'knot': knot_strand('M64 64L49 47C33 29 18 44 18 64S33 99 49 81L79 47C95 29 110 44 110 64S95 99 79 81Z')
+            + knot_strand('M53 77L75 51'),
+    'quill': path('M36 89C27 57 57 26 104 17C106 43 96 67 74 79L61 77L65 85Q50 94 36 89Z', IVORY)
+             + path('M24 109Q44 76 85 37', 'none'),
+    'compass': path('M64 13L75 53L115 64L75 75L64 115L53 75L13 64L53 53Z', IVORY),
+}
+
+frame = '<rect x="5" y="5" width="118" height="118" rx="27" fill="#514164"/><rect x="10" y="10" width="108" height="108" rx="23" fill="none" stroke="#c9a775" stroke-width="3"/>'
+sources = [
+    ('trait', tables['traits']),
+    ('class', tables['classes']),
+    ('emblem', [row for row in tables['heraldry'] if row['kind'] == 'emblem']),
+]
 rows = []
-for table, kind in [('traits', 'trait'), ('classes', 'class')]:
-    for row in tables[table]:
-        key = row['id']
-        art = ICONS[key] if kind == 'trait' else compose({'knight':'sword', 'mage':'wand', 'ranger':'bow'}[key])
-        svg = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>'+escape(row['name'])+'</title><g stroke="#302432" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="5" width="118" height="118" rx="27" fill="#514164"/><rect x="10" y="10" width="108" height="108" rx="23" fill="none" stroke="#c9a775" stroke-width="3"/>'+art+'</g></svg>\n'
+for kind, subjects in sources:
+    for row in subjects:
+        key = row['id'].removeprefix('emblem_') if kind == 'emblem' else row['id']
+        if kind == 'emblem':
+            art, outline = EMBLEMS[key], EMBLEM_OUTLINE
+        else:
+            glyph = ICONS[key] if kind == 'trait' else compose({'knight':'sword', 'mage':'wand', 'ranger':'bow'}[key])
+            art, outline = frame + glyph, '#302432'
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>'+escape(row['name'])+f'</title><g stroke="{outline}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+art+'</g></svg>\n'
         target = OUT / f'{kind}-{key}.svg'
         target.write_text(svg, encoding='utf-8', newline='\n')
         rows.append(dict(id=f'{kind}_{key}', subjectId=key, kind=kind, name=row['name'], path='heir/icons/'+target.name, sha256=hashlib.sha256(target.read_bytes()).hexdigest(), width=128, height=128, author='CapeKid', license='MIT', provenance='Original hand-authored SVG geometry; scripts/author-heir-icons.py; no imported artwork'))

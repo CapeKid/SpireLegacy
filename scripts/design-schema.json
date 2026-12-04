@@ -224,9 +224,20 @@
       "id": {"types": ["str"], "pattern": "[A-Za-z][A-Za-z0-9_-]*"},
       "requirement": {"types": ["str"]},
       "rewardId": {"types": ["str"]},
-      "rewardKind": {"types": ["str"], "enum": ["motto", "relic", "story"]},
+      "rewardKind": {"types": ["str"], "enum": ["relic", "story"]},
       "story": {"types": ["str"]},
       "title": {"types": ["str"]}
+    }
+  },
+  "heraldry": {
+    "types": ["dict"],
+    "required": ["id", "kind", "name", "unlockedBy", "value"],
+    "fields": {
+      "id": {"types": ["str"], "pattern": "[A-Za-z][A-Za-z0-9_-]*"},
+      "kind": {"types": ["str"], "enum": ["color", "emblem"]},
+      "name": {"types": ["str"]},
+      "unlockedBy": {"types": ["str"]},
+      "value": {"types": ["str"]}
     }
   },
   "heir_potions": {

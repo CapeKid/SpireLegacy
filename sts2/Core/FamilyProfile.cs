@@ -13,7 +13,7 @@ public sealed class FamilyProfile
     internal void CopyStorage(FamilyProfile other){storagePath=other.storagePath;storageRevision=other.storageRevision;}
     public string familyId = Guid.NewGuid().ToString();
     public string family = "Ashford";
-    public int banner, generation, crowns, lastEarned;
+    public int banner, emblem, generation, crowns, lastEarned;
     public Dictionary<string, int> manor = new();
     public List<Heir> offers = new();
     public Heir? selected;
@@ -30,7 +30,7 @@ public sealed class FamilyProfile
         public string id = "";
         public string familyId = "", family = "", motto = "";
         public ulong ownerNetId;
-        public int generation, banner;
+        public int generation, banner, emblem;
         public bool coop;
         public Heir heir = new();
         public int floors;
