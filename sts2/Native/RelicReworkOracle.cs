@@ -153,10 +153,13 @@ internal static class RelicReworkOracle
                 await PlayerCmd.GainEnergy(4, player);
                 await Play("knight_strike");
                 Require(!relic.CombatClaimed, "Unmarked hit triggered Trail Compass.");
+                // Some encounters (Cubex Construct) start with Artifact, which would cancel the Vulnerable.
+                foreach (var power in enemy.Powers.ToArray()) await PowerCmd.Remove(power);
                 await PowerCmd.Apply<VulnerablePower>(context, enemy, 2, owner, null);
+                Require(enemy.GetPowerAmount<VulnerablePower>() > 0, "Vulnerable was not applied.");
                 var hand = state.Hand.Cards.Count;
                 await Play("knight_strike");
-                Require(state.Hand.Cards.Count == hand + 2, "A Vulnerable hit did not draw 2 cards.");
+                Require(state.Hand.Cards.Count == hand + 2, $"A Vulnerable hit did not draw 2 cards (hand {hand}->{state.Hand.Cards.Count}, draw {state.DrawPile.Cards.Count}, claimed {relic.CombatClaimed}, vuln {enemy.GetPowerAmount<VulnerablePower>()}, enemy {enemy.Monster?.Id.Entry} powers [{string.Join(",", enemy.Powers.Select(p => p.Id.Entry + ":" + p.Amount))}]).");
                 hand = state.Hand.Cards.Count;
                 await Play("knight_strike");
                 // For a Ranger, the third Attack still draws normally through Hunter Rhythm.

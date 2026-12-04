@@ -52,7 +52,7 @@ try:
         for key in ['guardian_knot','scholar_bookmark','trail_compass']:send('relic-obtain',relic=key)
         send('save');before=send('chronicle-state');send('resume');ready();after=send('chronicle-state');assert before==after,(before,after);assert len(send('relic-counters'))==3
         send('manor');press(next(b['text'] for b in send('manor-state')['buttons'] if b['text'].startswith('Family Chronicle')))
-        press('NEW Â· Read: '+{'knight':'The oath outlives the armor','mage':'A journal with another page','ranger':'A path that stays open'}[cls])
+        press('NEW · Read: '+{'knight':'The oath outlives the armor','mage':'A journal with another page','ranger':'A path that stays open'}[cls])
         state=send('manor-state');assert not any('motto' in b['text'].lower() for b in state['buttons']),state
         shot(cls+'-victory-story');send('input',action='ui_cancel');shot(cls+'-unlocked-list')
         send('input',action='mega_view_exhaust_pile_and_tab_right');state=send('manor-state');assert state['scroll']>0,state
