@@ -44,12 +44,9 @@ public static class HeirVisuals
         visuals.AddChild(banner);
         var symbol = new Label { Text = Symbols[Banner(player)], Position = new(-184,-201), MouseFilter = Control.MouseFilterEnum.Ignore };
         symbol.AddThemeFontSizeOverride("font_size",32); banner.AddChild(symbol);
-        var motto=new Label {Name="FamilyMotto",Text=L.Text(Motto(player)),Position=new(-225,-125),Size=new(220,50),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
-        motto.AddThemeFontSizeOverride("font_size",18);L.ApplyFont(motto);banner.AddChild(motto);
         actors.Add((creature,sprite,banner,symbol,TraitAppearance.Attach(visuals,sprite,factor,PlayerBloodlines.Heir(player))));
     }
     private static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
-    private static string Motto(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.motto:Runtime.Profile.chronicle.motto;
     public static void Animate(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose)
     {
         foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature)) actor.sprite.PlayPose(pose);
@@ -59,7 +56,7 @@ public static class HeirVisuals
         foreach(var actor in actors.Where(a=>GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity==creature))actor.appearance.DamageFlash();
     }
     public static object Diagnostic() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => new {
-        owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),motto=Motto(a.creature.Entity.Player!),
+        owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame,
         frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,
@@ -84,7 +81,6 @@ public static class HeirVisuals
             else if (actor.sprite.Animation == "dead") actor.sprite.PlayPose("idle");
             actor.banner.Color = ManorUi.BannerColorFor(Banner(player));
             actor.symbol.Text=Symbols[Banner(player)];
-            actor.banner.GetNode<Label>("FamilyMotto").Text=L.Text(Motto(player));
         }
     }
 }

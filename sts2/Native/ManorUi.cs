@@ -303,6 +303,7 @@ public static partial class ManorUi
         }
         var options = new VBoxContainer(); content.AddChild(options);
         options.AddChild(MakeButton("Name your family",EditFamilyName));
+        options.AddChild(MakeButton("Write family motto",EditFamilyMotto,"ManorMotto"));
         var unread=Design.Rows("family_chronicle").Count(r=>profile.chronicle.unlocked.Contains(r.Text("id"))&&!profile.chronicle.read.Contains(r.Text("id")));
         options.AddChild(MakeButton(L.Format($"Family Chronicle · {unread} unread"),ShowChronicle,"ManorChronicle"));
         options.AddChild(MakeButton("Change banner",() => { profile.banner = (profile.banner + 1) % 4; profile.Save(Runtime.FamilyPath); Render(); }));
@@ -360,7 +361,6 @@ public static partial class ManorUi
             var button=MakeButton(string.Format(L.Text(unlocked?profile.chronicle.read.Contains(id)?"Read: {0}":"NEW · Read: {0}":"Locked: {0}"), row.Localized("title")),()=>ReadChronicle(id),"ManorStory_"+id);
             button.Disabled=!unlocked;content!.AddChild(button);
         }
-        if(profile.chronicle.motto.Length>0)AddButton("Clear family motto",()=>{SaveMotto("");ShowChronicle();});
         AddButton("Back to Family Manor",Render);ConfigureNavigation();
     }
     public static void ReadChronicle(string id)
@@ -373,12 +373,7 @@ public static partial class ManorUi
         AddText(row.Localized("story").Replace("{Family}",profile.family),25);
         AddText(FamilyChronicle.Reward(row,L.Text),23);
         if(row.Text("rewardKind")=="relic")AddText(Design.Get("heir_relics",row.Text("rewardId")).Localized("description"));
-        if(row.Text("rewardKind")=="motto")AddButton(L.Format($"Use family motto: {L.Text(row.Text("rewardId"))}"),()=>{SaveMotto(row.Text("rewardId"));ReadChronicle(id);});
         AddButton("Back to Chronicle",ShowChronicle);ConfigureNavigation();
-    }
-    private static void SaveMotto(string motto)
-    {
-        Runtime.Profile.CommitMotto(motto,Runtime.FamilyPath);
     }
     private static void Review()
     {
@@ -406,14 +401,36 @@ public static partial class ManorUi
             Runtime.Profile.Save(Runtime.FamilyPath); Render();
         });
         AddButton("Cancel",Render);
-        AddText("Keyboard / Steam Deck: type normally or use these on-screen keys.");
-        foreach (var letters in new[] {"ABCDEFGHIJKLM","NOPQRSTUVWXYZ","abcdefghijklm","nopqrstuvwxyz"})
+        AddKeyboard(entry,"ABCDEFGHIJKLM","NOPQRSTUVWXYZ","abcdefghijklm","nopqrstuvwxyz");
+    }
+    private static void EditFamilyMotto()
+    {
+        back=Render;var profile=Runtime.Profile;
+        BeginPage("motto"); AddText("Family motto",32);
+        AddText(L.Format($"Shown as flavor text on your Family Motto card. Letters, numbers and simple punctuation, up to {FamilyChronicle.MottoMaxLength} characters. Leave it empty for none."));
+        var entry = new LineEdit { Name="ManorEditor", Text = profile.chronicle.motto, MaxLength = FamilyChronicle.MottoMaxLength, VirtualKeyboardEnabled = true, CustomMinimumSize = new(0,60) };
+        L.ApplyFont(entry);
+        entry.AddThemeFontSizeOverride("font_size",28); content!.AddChild(entry);
+        var error = Text(""); content.AddChild(error);
+        AddButton("Save",() =>
         {
-            var keys = new HFlowContainer(); content.AddChild(keys);
+            var motto = string.Join(' ', entry.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            if (!profile.CommitMotto(motto,Runtime.FamilyPath)) { error.Text = L.Text("Use letters, numbers and simple punctuation."); return; }
+            Render();
+        });
+        AddButton("Cancel",Render);
+        AddKeyboard(entry,"ABCDEFGHIJKLM","NOPQRSTUVWXYZ","abcdefghijklm","nopqrstuvwxyz",".,'!?-&:;");
+    }
+    private static void AddKeyboard(LineEdit entry,params string[] rows)
+    {
+        AddText("Keyboard / Steam Deck: type normally or use these on-screen keys.");
+        foreach (var letters in rows)
+        {
+            var keys = new HFlowContainer(); content!.AddChild(keys);
             foreach (var letter in letters) { var captured = letter; keys.AddChild(MakeButton(letter.ToString(),() => { if (entry.Text.Length < entry.MaxLength) entry.Text += captured; })); }
         }
         AddButton("Backspace",() => { if (entry.Text.Length > 0) entry.Text = entry.Text[..^1]; });
-        AddButton("Space",() => { if (entry.Text.Length < 24) entry.Text += " "; });
+        AddButton("Space",() => { if (entry.Text.Length < entry.MaxLength) entry.Text += " "; });
         AddButton("Clear text",() => entry.Text = ""); ConfigureNavigation(entry.Name);
     }
     private static void RequestClose()

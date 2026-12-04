@@ -31,9 +31,9 @@ try:
     if send('chronicle-state')['snapshot'] is not None:send('abandon')
     r=send('chronicle-fixture',unlocked=False);assert not r['unlockedRelics'] and len(r['availableRelics'])==7,r
     start('knight');r=send('chronicle-eligibility');assert len(r['eligible'])==7 and all(not c['contaminated'] for c in r['native']),r
-    info=send('relic-info');assert len(info['drops'])==len(info['shops'])==7 and len(info['own'])==11,info
+    info=send('relic-info');assert len(info['drops'])==len(info['shops'])==7 and len(info['own'])==len(json.loads((root/'sheets'/'heir_relics.json').read_text(encoding='utf-8')))+2,info
     send('manor');state=send('manor-state');assert state['focusText']=='Name your family',state
-    send('input',action='ui_down');state=send('manor-state');assert state['focusText'].startswith('Family Chronicle'),state
+    send('input',action='ui_down');send('input',action='ui_down');state=send('manor-state');assert state['focusText'].startswith('Family Chronicle'),state
     send('input',action='ui_select');state=send('manor-state');assert state['focusableLabels']==0 and any(b['text'].startswith('Locked:') and b['disabled'] for b in state['buttons']),state
     shot('locked-list');send('input',action='ui_select');r=send('chronicle-state');assert 'founding' in r['chronicle']['read'],r
     shot('founding');send('input',action='ui_cancel');send('input',action='ui_cancel');send('input',action='ui_cancel');assert not send('chronicle-state')['snapshot']==None
@@ -53,8 +53,7 @@ try:
         send('save');before=send('chronicle-state');send('resume');ready();after=send('chronicle-state');assert before==after,(before,after);assert len(send('relic-counters'))==3
         send('manor');press(next(b['text'] for b in send('manor-state')['buttons'] if b['text'].startswith('Family Chronicle')))
         press('NEW Â· Read: '+{'knight':'The oath outlives the armor','mage':'A journal with another page','ranger':'A path that stays open'}[cls])
-        state=send('manor-state');assert state['focusText'].startswith('Use family motto:'),state
-        send('input',action='ui_select');r=send('chronicle-state');assert r['motto']=={'knight':'Unbroken Oath','mage':'Living Archive','ranger':'Open Trail'}[cls],r
+        state=send('manor-state');assert not any('motto' in b['text'].lower() for b in state['buttons']),state
         shot(cls+'-victory-story');send('input',action='ui_cancel');shot(cls+'-unlocked-list')
         send('input',action='mega_view_exhaust_pile_and_tab_right');state=send('manor-state');assert state['scroll']>0,state
         send('input',action='ui_cancel');send('input',action='ui_cancel');assert not send('chronicle-state')['snapshot']==None

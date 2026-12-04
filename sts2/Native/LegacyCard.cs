@@ -60,7 +60,10 @@ public abstract class LegacyCard : CustomCardModel
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)));
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + MottoLine);
+    // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
+    // validated to letters, digits and plain punctuation, so they carry no markup or format braces.
+    private string MottoLine => Key == "family_motto" && PlayerBloodlines.Motto(IsMutable ? Owner : null) is { Length: > 0 } motto ? "\n“" + motto + "”" : "";
     protected override IEnumerable<DynamicVar> CanonicalVars {
         get {
             var design = new CardDesign(Key);

@@ -58,8 +58,8 @@
     "title": "The oath outlives the armor",
     "requirement": "Win a Knight climb.",
     "story": "The Knight stood before the family door without raising a sword. The armor needed repairs; the oath did not. We held long enough for someone else to follow, the heir said. The family wrote those words beneath the banner. Victory had not ended their work. It had proved that a promise could survive the climb.",
-    "rewardKind": "motto",
-    "rewardId": "Unbroken Oath",
+    "rewardKind": "story",
+    "rewardId": "none",
     "classId": "knight"
   },
   {
@@ -67,8 +67,8 @@
     "title": "A journal with another page",
     "requirement": "Win a Mage climb.",
     "story": "The Mage arrived carrying an answer and immediately wrote three new questions. Around the table, the family laughed for the first time that evening. The victorious heir left the final page blank for a different hand. An archive that could no longer change was only a monument. Their house would keep learning.",
-    "rewardKind": "motto",
-    "rewardId": "Living Archive",
+    "rewardKind": "story",
+    "rewardId": "none",
     "classId": "mage"
   },
   {
@@ -76,8 +76,8 @@
     "title": "A path that stays open",
     "requirement": "Win a Ranger climb.",
     "story": "The Ranger reached the house before sunset and took down the oldest map. No route was crossed out. Instead, the heir added a small opening at its edge, where the next traveler might choose to go farther. The family kept the trail open. Coming home had made room for someone else to leave.",
-    "rewardKind": "motto",
-    "rewardId": "Open Trail",
+    "rewardKind": "story",
+    "rewardId": "none",
     "classId": "ranger"
   }
 ]

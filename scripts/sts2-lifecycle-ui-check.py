@@ -1,4 +1,4 @@
-"""Chronicle read/motto and heir selection native routes in disposable labs."""
+"""Chronicle read and heir selection native routes in disposable labs."""
 import hashlib,json,sys,time
 from pathlib import Path
 from oracle_protocol import call
@@ -21,7 +21,7 @@ def ready():
         time.sleep(.15)
 
 send('chronicle-fixture',unlocked=True)
-for cls,title,motto in [('knight','The oath outlives the armor','Unbroken Oath'),('mage','A journal with another page','Living Archive'),('ranger','A path that stays open','Open Trail')]:
+for cls,title in [('knight','The oath outlives the armor'),('mage','A journal with another page'),('ranger','A path that stays open')]:
     send('start',**{'class':cls,'quick':True,'traits':[],'seed':'SPIRELEGACY-LIFECYCLE-49'});ready()
     for upgraded in [False,True]:
         played=send('expansion-play',card=cls+'_strike',upgrade=upgraded)
@@ -33,10 +33,8 @@ for cls,title,motto in [('knight','The oath outlives the armor','Unbroken Oath')
     send('press',text=button)
     button=next(b['text'] for b in send('manor-state')['buttons'] if b['text'].endswith(title) and not b['disabled'])
     send('press',text=button)
-    assert send('manor-state')['focusText'].startswith('Use family motto:')
-    send('input',action='ui_select')
     selected=send('lifecycle-state');assert selected['profile']==selected['persisted']
-    assert selected['profile']['chronicle']['motto']==motto and cls+'_victory' in selected['profile']['chronicle']['read']
+    assert cls+'_victory' in selected['profile']['chronicle']['read']
     assert selected['snapshot']==snapshot,'Menu changes altered frozen run'
     send('close');send('enter',room='Monster');ready()
     progressed=send('lifecycle-state')
@@ -51,7 +49,7 @@ for cls,title,motto in [('knight','The oath outlives the armor','Unbroken Oath')
     send('press',text='',index=1)
     send('input',action='ui_cancel')
     after_picker=send('lifecycle-state');assert after_picker['profile']==after_picker['persisted']==before_picker
-    print(tag,cls,'paid cards, Chronicle controller/read/motto/frozen snapshot and heir-picker cancellation passed',flush=True)
+    print(tag,cls,'paid cards, Chronicle controller/read/frozen snapshot and heir-picker cancellation passed',flush=True)
 
 # Observe progression at normal startup without entering a map point, playing a
 # card or clearing a room. This is measurement, not an assertion of good balance.

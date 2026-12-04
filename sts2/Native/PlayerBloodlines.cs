@@ -14,6 +14,8 @@ public static class PlayerBloodlines
     public static FamilyProfile.FamilyRun? State(Player? player)=>player?.Character is HeirCharacter heir ? heir.Bloodline : null;
     public static FamilyProfile.Heir Heir(Player? player)=>State(player)?.heir??(player==null?Runtime.Heir:new FamilyProfile.Heir());
     public static HeirInheritance Traits(Player? player)=>new(Heir(player));
+    // Co-op peers show their own frozen motto; solo play and the Compendium use the local family.
+    public static string Motto(Player? player)=>State(player) is {coop:true} run?run.motto:Runtime.Profile.chronicle.motto;
     public static int Bonus(Player? player,string effect)=>State(player)?.bonuses.GetValueOrDefault(effect)??(player==null?Runtime.Bonus(effect):0);
     public static HeirCharacter Bind(CharacterModel canonical,FamilyProfile.FamilyRun snapshot)
     {

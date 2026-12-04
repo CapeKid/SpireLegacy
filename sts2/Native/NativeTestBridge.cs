@@ -429,6 +429,13 @@ public static class NativeTestBridge
                     var poolPlayer=RunState().Players.Single();var available=poolPlayer.Character.CardPool.GetUnlockedCards(poolPlayer.UnlockState,poolPlayer.RunState.CardMultiplayerConstraint).OfType<LegacyCard>().ToArray();
                     result=new{expanded=NativePoolParity.Expanded,ids=available.Select(c=>c.Key).ToArray(),compendium=available.All(c=>ModelDb.AllCards.Any(m=>m.Id==c.Id))};break;
                 case "visual": result = HeirVisuals.Diagnostic(); break;
+                case "motto-card":
+                    // Commits the motto through the manor's validated path, then reads the run's Family Motto card
+                    // and the Compendium (canonical) copy, plus the banner diagnostic.
+                    var mottoAccepted=Runtime.Profile.CommitMotto(request.GetProperty("motto").GetString()!,Runtime.FamilyPath);
+                    var mottoRun=RunState().Players.Single().Deck.Cards.OfType<LegacyCard>().First(c=>c.Key=="family_motto");
+                    result=new{accepted=mottoAccepted,stored=Runtime.Profile.chronicle.motto,run=mottoRun.GetDescriptionForPile(PileType.Deck),
+                        canonical=NativeCards.Get("family_motto").GetDescriptionForPile(PileType.None),visual=HeirVisuals.Diagnostic()};break;
                 case "screen-filter": await Tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw); result = ScreenFilter.Diagnostic(); break;
                 case "presentation-resources":result=PresentationAuditOracle.Resources();break;
                 case "presentation-prepare":result=PresentationAuditOracle.Prepare();break;

@@ -233,7 +233,7 @@ def validate(historical_assets=False):
     unlocks=[r['rewardId'] for r in chronicle if r['rewardKind']=='relic']
     if set(unlocks)!={'guardian_knot','scholar_bookmark','trail_compass'}:errors.append('Three class lesson unlocks required')
     for entry in chronicle:
-        if not 200<len(entry['story'])<1200 or entry['rewardKind'] not in {'story','relic','motto'}:errors.append('Incomplete Chronicle entry '+entry['id'])
+        if not 200<len(entry['story'])<1200 or entry['rewardKind'] not in {'story','relic'}:errors.append('Incomplete Chronicle entry '+entry['id'])
         if entry['rewardKind']=='relic' and entry['rewardId'] not in relic_art:errors.append('Missing Chronicle reward/icon '+entry['id'])
     if len(relics)!=10 or set(relic_art)!={r['id'] for r in relics}:errors.append('Ten original exclusive relics/icons required')
     if sorted(r['rarity'] for r in relics)!=sorted(['Common']*2+['Uncommon']*6+['Rare']*2):errors.append('Wrong exclusive relic rarity distribution')

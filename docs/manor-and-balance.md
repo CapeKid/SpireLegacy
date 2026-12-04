@@ -5,7 +5,7 @@ benchmarks and adversarial results are in [adversarial-balance.md](adversarial-b
 
 Full trait details are available by selecting **Read full traits** on an heir offer. Mouse clicks, keyboard navigation and controller A open a wrapped detail panel. Scroll or use Up/Down for long entries; Enter/Back closes it. Hover tips remain available.
 
-**Name your family** opens an in-game editor with a physical-keyboard field and an on-screen keyboard. Use Clear/Backspace, type or Steam+X, then Save; Cancel preserves the existing name. Empty names are rejected. **Change banner** chooses Sun, Moon, Rose or Oak; its color and distinct emblem appear on a standard beside the heir during combat.
+**Name your family** opens an in-game editor with a physical-keyboard field and an on-screen keyboard. Use Clear/Backspace, type or Steam+X, then Save; Cancel preserves the existing name. Empty names are rejected. **Write family motto** uses the same editor with an extra punctuation row; the motto is flavor text on the Family Motto card, and saving it empty clears it. **Change banner** chooses Sun, Moon, Rose or Oak; its color and distinct emblem appear on a standard beside the heir during combat.
 
 Click upgrades to stage levels. The manor shows pending levels, the total cost and crowns remaining after Save. Prerequisites can be satisfied by an earlier staged selection. **Save purchases** opens a review; only **Confirm save** spends crowns. Cancel returns to the pending cart; Clear selections removes it. Leaving with pending selections asks whether to discard them. A failed profile write cannot spend crowns or grant levels.
 

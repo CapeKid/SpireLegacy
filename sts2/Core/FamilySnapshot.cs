@@ -27,7 +27,7 @@ public static class FamilySnapshot
             FamilyData.Required(doc.RootElement.GetProperty("bonuses"),"hp","strength","dexterity","draw","gold","heal");
         }
         var run=Read(json);
-        if(!run.coop||run.quick||run.ownerNetId!=sender||!Guid.TryParse(run.id,out _)||!Guid.TryParse(run.familyId,out _)||run.generation<0||run.banner is <0 or >3||run.family.Length>24||run.motto.Length>40)throw new InvalidDataException("Invalid family snapshot identity.");
+        if(!run.coop||run.quick||run.ownerNetId!=sender||!Guid.TryParse(run.id,out _)||!Guid.TryParse(run.familyId,out _)||run.generation<0||run.banner is <0 or >3||run.family.Length>24||!FamilyChronicle.ValidMottoText(run.motto))throw new InvalidDataException("Invalid family snapshot identity.");
         if(!Design.Rows("classes").Any(r=>r.Text("id")==run.heir.classId)||run.heir.name.Length>40||run.heir.traits.Count>2||run.heir.traits.Distinct().Count()!=run.heir.traits.Count)throw new InvalidDataException("Invalid network heir.");
         var traits=run.heir.traits.Select(t=>Design.Get("traits",t)).ToArray();
         if(traits.Any(t=>!t.Flag("enabled"))||traits.Length==2&&!FamilyProfile.Compatible(traits[0],traits[1]))throw new InvalidDataException("Incompatible network traits.");

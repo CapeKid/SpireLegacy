@@ -124,8 +124,7 @@ public static class LifecycleChecks
             f.generation=1;FamilyChronicle.Reconcile(f);var file=PathFor();f.Save(file);
             check(f.chronicle.unlocked.Contains(cls+"_lesson")== (threshold>=6),"Chronicle floor threshold below/at/above");
             check(f.chronicle.unlocked.Contains(cls+"_victory")== (victories>=1),"Chronicle victory threshold below/at/above");
-            var motto=Design.Get("family_chronicle",cls+"_victory").Text("rewardId");
-            check(FamilyChronicle.SelectMotto(f,motto)==(victories>0),"Motto requires earned class victory");
+            check(FamilyChronicle.SelectMotto(f,cls+" motto "+victories),"Motto is typed freely at any progress");
             foreach(var entry in f.chronicle.unlocked)f.chronicle.read.Add(entry);f.Save(file);
             check(State(FamilyProfile.Load(file))==State(f)&&!FamilyChronicle.Reconcile(f),"Chronicle read/motto/reconciliation restart stable");
             var snapshot=FamilySnapshot.Freeze(f,f.selected!);var captured=FamilySnapshot.Serialize(snapshot);
@@ -152,7 +151,7 @@ public static class LifecycleChecks
         check(!orphan.CommitRunStart(replacement,path)&&orphan.generation==1,"Duplicate embark callback cannot settle the replacement");
         p=Fresh();path=PathFor();p.Save(path);var oldGeneration=p.generation;var oldBank=p.crowns;
         check(p.CommitHeirSelection(new(){name="Cancelled choice",classId="ranger",traits=[]},path)&&p.CommitHeirSelection(null,path)&&p.active==null&&p.selected==null&&p.generation==oldGeneration&&p.crowns==oldBank,"Choose/cancel never starts or settles a climb");
-        check(!p.CommitChronicleRead("knight_victory",path)&&!p.CommitMotto("Unbroken Oath",path),"Locked story/motto cannot be committed");
+        check(!p.CommitChronicleRead("knight_victory",path)&&!p.CommitMotto("{Damage}",path)&&p.chronicle.motto=="","Locked story and malformed motto cannot be committed");
         p=Fresh();path=PathFor();var bound=p.Begin(49);bound.floors=3;p.Save(path);
         check(p.CommitChronicleRead("founding",path)&&ReferenceEquals(p.active,bound),"Story read must preserve the native-bound active run object");
         bound.floors=6;p.Save(path);check(FamilyProfile.Load(path).active!.floors==6,"Room progress after menu transaction must reach the family save");

@@ -25,8 +25,7 @@ assert not any(c['name'].startswith('ManorHeir_') or c['text']=='Choose your nex
 original_crowns=send('lifecycle-state')['profile']['crowns']
 activate(next(b['text'] for b in state['buttons'] if b['text'].startswith('Family Chronicle')))
 story=next(b['text'] for b in send('manor-state')['buttons'] if b['text'].endswith('The oath outlives the armor') and not b['disabled'])
-activate(story);activate('Use family motto: Unbroken Oath')
-assert send('lifecycle-state')['profile']['chronicle']['motto']=='Unbroken Oath'
+activate(story);assert not any('motto' in c['text'].lower() for c in send('manor-audit')['controls'] if c['type']=='Button')
 send('input',action='ui_cancel');assert send('manor-state')['focusText']=='Read: The oath outlives the armor'
 send('input',action='ui_cancel');assert send('manor-state')['focusText'].startswith('Family Chronicle')
 activate('Name your family');time.sleep(.3)
@@ -37,6 +36,19 @@ activate('Save');assert send('lifecycle-state')['profile']['family']=='AB c'
 activate('Name your family');send('edit',value='ABCDEFGHIJKLMNOPQRSTUVWX');activate('Save')
 before=send('lifecycle-state')['profile'];assert before['family']=='ABCDEFGHIJKLMNOPQRSTUVWX'
 assert before['crowns']==original_crowns
+# Family motto: typed with the controller keyboard (incl. punctuation), any text allowed, markup rejected, empty clears.
+activate('Write family motto');time.sleep(.3);assert send('manor-audit')['focusType']=='LineEdit'
+activate('Clear text')
+for key in ['O','a','t','h','!']:activate(key)
+activate('Save');assert send('lifecycle-state')['profile']['chronicle']['motto']=='Oath!'
+activate('Write family motto');send('edit',value='Unbroken Oath');activate('Save')
+assert send('lifecycle-state')['profile']['chronicle']['motto']=='Unbroken Oath'
+activate('Write family motto');send('edit',value='{Damage}');activate('Save')
+state=send('manor-audit');assert any(c['text']=='Use letters, numbers and simple punctuation.' for c in state['controls']),state
+assert send('lifecycle-state')['profile']['chronicle']['motto']=='Unbroken Oath'
+activate('Cancel');activate('Write family motto');activate('Clear text');activate('Save')
+assert send('lifecycle-state')['profile']['chronicle']['motto']==''
+before=send('lifecycle-state')['profile']
 activate('Change banner');assert send('lifecycle-state')['profile']['banner']==(before['banner']+1)%4
 before=send('lifecycle-state')['profile']
 state=send('manor-state');upgrade=next(b['text'] for b in state['buttons'] if b['text'].startswith('Select upgrade') and not b['disabled'])

@@ -67,7 +67,16 @@ Check(stories.Count==9&&stories.Select(r=>r.Text("id")).Distinct().Count()==9,"N
 Check(stories.All(r=>r.Text("story").Length is >200 and <1200&&!r.Text("story").Contains("Ironclad")),"Original readable story entries");
 var freshStory=new FamilyProfile();FamilyChronicle.Reconcile(freshStory);
 Check(freshStory.chronicle.unlocked.SetEquals(["founding"])&&!FamilyChronicle.Relics(freshStory).Any(),"Fresh family baseline story, three relics locked");
-Check(!FamilyChronicle.SelectMotto(freshStory,"Unbroken Oath"),"Locked motto cannot be selected");
+{var typed=new FamilyProfile();FamilyChronicle.Reconcile(typed);Check(FamilyChronicle.SelectMotto(typed,"Unbroken Oath")&&!stories.Any(r=>r.Text("rewardKind")=="motto"),"Mottos are typed freely, not Chronicle rewards");}
+{
+    var written=new FamilyProfile();FamilyChronicle.Reconcile(written);
+    Check(FamilyChronicle.SelectMotto(written,"Never the same climb twice!")&&written.chronicle.motto=="Never the same climb twice!"&&!FamilyChronicle.Reconcile(written)&&written.chronicle.motto=="Never the same climb twice!","Written family motto is kept through reconciliation");
+    Check(FamilyChronicle.SelectMotto(written,"家族永存"),"Written motto accepts non-Latin letters");
+    foreach(var bad in new[]{"{Damage}","[gold]x[/gold]","Two\nlines"," padded","double  space",new string('a',FamilyChronicle.MottoMaxLength+1)})
+        Check(!FamilyChronicle.SelectMotto(written,bad)&&written.chronicle.motto=="家族永存","Written motto rejects markup, braces, control text and overlong text: "+bad.Length);
+    written.chronicle.motto="{Damage}";Check(FamilyChronicle.Reconcile(written)&&written.chronicle.motto=="","Reconciliation clears a malformed stored motto");
+    Check(FamilyChronicle.SelectMotto(written,"")&&written.chronicle.motto=="","Motto can be cleared");
+}
 foreach(var storyClass in new[]{"knight","mage","ranger"}) {
     freshStory.selected=new(){classId=storyClass,traits=[]};var lessonRun=freshStory.Begin(81);
     Check(lessonRun.chronicleRelics.Count==FamilyChronicle.Relics(freshStory).Count(),"Run unlock snapshot");
@@ -82,8 +91,9 @@ foreach(var storyClass in new[]{"knight","mage","ranger"}) {
     freshStory.selected=new(){classId=storyClass,traits=[]};var wonStoryRun=freshStory.Begin(83);
     freshStory.Settle(wonStoryRun.id,50,0,true);
     var victoryStory=Design.Get("family_chronicle",storyClass+"_victory");
-    Check(freshStory.chronicle.unlocked.Contains(storyClass+"_victory")&&FamilyChronicle.SelectMotto(freshStory,victoryStory.Text("rewardId")),"Victory unlocks original motto");
+    Check(freshStory.chronicle.unlocked.Contains(storyClass+"_victory")&&victoryStory.Text("rewardKind")=="story","Victory unlocks its original story");
 }
+Check(FamilyChronicle.SelectMotto(freshStory,"Open Trail"),"Family motto can be written");
 Check(FamilyChronicle.Relics(freshStory).Distinct().Count()==3,"All class lessons unlock three shared family relics");
 var frozenStory=new FamilyProfile();FamilyChronicle.Reconcile(frozenStory);frozenStory.selected=new(){classId="mage",traits=[]};var frozenStoryRun=frozenStory.Begin(1);
 frozenStory.chronicle.classes["knight"]=new(){maxFloor=6};FamilyChronicle.Reconcile(frozenStory);
