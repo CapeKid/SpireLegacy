@@ -255,7 +255,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; At the start of your turn, if you Retained any cards last turn, draw 2 cards. |
 | Loose Fletching | Common | Attack | 1 | Class unique; 6 damage; When discarded during your turn, draw 1 card(s). Triggers at most once per copy each turn. |
 | Pocket Wind | Common | Skill | 1 | Class unique; 5 Block; When discarded during your turn, gain 1 Energy. Triggers at most once per copy each turn. |
-| Sort Quiver | Common | Skill | 1 | Class unique; 2 draw; 1 discard; If you discarded an Attack, gain 1 Energy. |
+| Sort Quiver | Common | Skill | 1 | Class unique; 2 draw; 1 discard; If you discarded an Attack, gain 1 Energy. Once per turn. |
 | Light Pack | Uncommon | Power | 1 | Class unique; Whenever you discard a card during your turn, gain 2 Block. |
 | Tailwind | Rare | Power | 1 | Class unique; The first time you discard a card each turn, gain 1 Energy. |
 | Spring Nock | Uncommon | Attack | 1 | Class unique; 6 damage; When discarded during your turn, gain 3 Vigor. Triggers at most once per copy each turn. |

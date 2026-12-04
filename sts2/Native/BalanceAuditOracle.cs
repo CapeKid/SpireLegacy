@@ -144,6 +144,28 @@ public static class BalanceAuditOracle
             return new{key,upgraded,rarity=card.Rarity.ToString(),cost=card.EnergyCost.GetWithModifiers(CostModifiers.All),energySpent=before-player.PlayerCombatState.Energy,drawn=fuel.Count(c=>c.Pile?.Type!=PileType.Draw),discarded=fuel.Count(c=>c.Pile?.Type==PileType.Discard),hand=fuel.Count(c=>c.Pile?.Type==PileType.Hand),pile=card.Pile?.Type.ToString()};
         }
     }
+    // Sort Quiver's Attack-discard Energy refund pays once per turn (2.0.7 infinite fix).
+    // Draw only Attacks so every discard qualifies, then replay the same copy in one turn.
+    public static async Task<object> SortQuiverRefund(RunState run,bool upgraded,IDisposable selector)
+    {
+        using(selector) {
+            var player=run.Players.Single();var combat=player.Creature.CombatState!;
+            await CardPileCmd.RemoveFromCombat(CardPile.GetCards(player,Piles).ToArray(),skipVisuals:true);
+            await PlayerCmd.GainEnergy(5-player.PlayerCombatState!.Energy,player);
+            var fuel=new List<CardModel>();
+            for(var i=0;i<12;i++){var f=combat.CreateCard(ModelDb.Card<StrikeIronclad>(),player);await CardPileCmd.Add(f,PileType.Draw,skipVisuals:true);fuel.Add(f);}
+            var card=(LegacyCard)combat.CreateCard(NativeCards.Get("ranger_sort_quiver"),player);
+            if(upgraded)CardCmd.Upgrade(card);
+            var plays=new List<object>();
+            for(var i=0;i<2;i++) {
+                await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
+                var before=player.PlayerCombatState.Energy;var drawPile=fuel.Count(c=>c.Pile?.Type==PileType.Draw);var discardPile=fuel.Count(c=>c.Pile?.Type==PileType.Discard);
+                await BalanceOracle.Play(card);
+                plays.Add(new{energySpent=before-player.PlayerCombatState.Energy,drawn=drawPile-fuel.Count(c=>c.Pile?.Type==PileType.Draw),discarded=fuel.Count(c=>c.Pile?.Type==PileType.Discard)-discardPile,pile=card.Pile?.Type.ToString()});
+            }
+            return new{upgraded,plays,rewardTurn=card.DiscardRewardTurn,turn=player.PlayerCombatState.TurnNumber};
+        }
+    }
     public static async Task<object> CoopDrawPrepare(RunState run,bool upgraded)
     {
         foreach(var player in run.Players.OrderBy(p=>p.NetId)) {

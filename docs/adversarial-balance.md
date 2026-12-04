@@ -24,7 +24,7 @@ Numbers below mean base/upgraded, before traits, manor and combat powers.
 | --- | --- | --- |
 | Basic Attack/defense | Strike: 1 Energy, 6/9 damage; Defend: 1, 5/8 Block | Starters: 1, 5/7 damage or 4/6 Block. Full Smith/Armory supplies +2; class priming remains conditional. |
 | Free draw/discard | Prepared: 0 Energy, 1/1 then 2/2 | Shared Cold Read matches these amounts. Every reusable literal zero-cost draw form has matching discard; conditional engine draw is audited separately. |
-| Paid draw/discard | Uncommon Acrobatics: 1 Energy, 3/4 draw, one discard | Meditation now matches that budget. Common Sort Quiver draws 3/4 but discards 2/3. |
+| Paid draw/discard | Uncommon Acrobatics: 1 Energy, 3/4 draw, one discard | Meditation now matches that budget. Common Sort Quiver draws 2/3, discards 1/2, and refunds 1 Energy once per turn if it discards an Attack. |
 | Finite free resources | Adrenaline: 0 Energy, two draw, 1/2 Energy, Exhaust | Second Quiver retains that finite budget. Mana Fountain grants 2/3 Energy and Exhausts; paid Spellweave delays its 1 Energy/two cards. |
 | Weak plus defense | Leg Sweep: 2 Energy, 11/14 Block and 2/3 Weak | Common Tripwire: 1 Energy, 3/5 Block and one Weak at either level. It trades raw defense/duration for affordability. |
 | Delayed defense | Common Dodge and Roll: 1 Energy, 4/6 Block now and next turn | Uncommon Reinforce: 1, 5/7 now and 5/6 next turn. Its base is modestly stronger at higher rarity; the upgrade trades immediate versus delayed protection. |

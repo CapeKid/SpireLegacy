@@ -136,7 +136,7 @@ CARD_OVERRIDES = {
     'ranger_unseen_hunter': dict(cost=1, block=0, power='tools', magic=2, upgradeMagic=0),
     'mage_book_of_embers': dict(power='exhaust_charge', cost=1, magic=1, upgradeMagic=0, upgradeCost=True),
     'knight_twin_cut': dict(damage=2, block=2, upgradeDamage=0, upgradeHits=0, upgradeBlock=2),
-    'ranger_sort_quiver': dict(draw=2, discard=1, special='discard_attack_energy', specialAmount=1, upgradeSpecial=0, upgradeMagic=0, upgradeDraw=1, upgradeDiscard=0),
+    'ranger_sort_quiver': dict(draw=2, discard=1, special='discard_attack_energy', specialAmount=1, upgradeSpecial=0, upgradeMagic=0, upgradeDraw=1, upgradeDiscard=1),  # 2.0.7: refund once per turn; upgrade draws 3, discards 2
     'knight_pommel_knock': dict(damage=5, weak=0, special='skill_damage', specialAmount=2, upgradeDamage=0, upgradeMagic=0, upgradeSpecial=1),
     'knight_tower_guard': dict(block=5, retain=False, exhaust=True, special='guard_strength', specialAmount=1, upgradeBlock=3, upgradeSpecial=0),  # 2.0.3: Block-archetype setup; Fortify is raw Block, Clean Armor cleanses
     'knight_flanking_march': dict(damage=2, nextBlock=2, upgradeDamage=1, upgradeMagic=1),

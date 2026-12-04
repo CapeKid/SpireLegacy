@@ -22659,9 +22659,9 @@
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
-      "upgradeDiscard": 0
+      "upgradeDiscard": 1
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Sort Quiver pays Energy for discarding an Attack instead of being a weaker Battle Meditation."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Sort Quiver pays Energy for discarding an Attack instead of being a weaker Battle Meditation. 2.0.7: the Energy refund triggers once per turn and the upgrade discards 2, so Sort Quiver cannot fuel a free draw loop."
   },
   {
     "id": "ranger_quick_exchange",

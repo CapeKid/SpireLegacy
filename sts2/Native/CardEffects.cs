@@ -63,7 +63,7 @@ public static class CardEffects
   }
   if(row.Text("special")=="scry")await Scry(card,context,d.SpecialAmount);
   if(d.Amount("draw")>0)await CardPileCmd.Draw(context,d.Amount("draw"),player);
-  if(d.Amount("discard")>0){var discarded=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHandForDiscard(context,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,d.Amount("discard")),null,card))).ToArray();await CardCmd.Discard(context,discarded);if(row.Text("special")=="discard_attack_energy"&&discarded.Any(c=>c.Type==CardType.Attack))await PlayerCmd.GainEnergy(d.SpecialAmount,player);}
+  if(d.Amount("discard")>0){var discarded=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHandForDiscard(context,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,d.Amount("discard")),null,card))).ToArray();await CardCmd.Discard(context,discarded);if(row.Text("special")=="discard_attack_energy"&&discarded.Any(c=>c.Type==CardType.Attack)&&player.PlayerCombatState is {} turnState&&card.DiscardRewardTurn!=turnState.TurnNumber){card.DiscardRewardTurn=turnState.TurnNumber;await PlayerCmd.GainEnergy(d.SpecialAmount,player);}}
   if(d.Amount("energy")>0)await PlayerCmd.GainEnergy(d.Amount("energy"),player);
   await Apply(context,"strength",creature,d.Amount("strength"),creature,card);await Apply(context,"dexterity",creature,d.Amount("dexterity"),creature,card);
   foreach(var enemy in enemies.Where(e=>e.IsAlive)){

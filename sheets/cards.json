@@ -14376,7 +14376,7 @@
     "special": "discard_attack_energy",
     "specialAmount": 1,
     "upgradeSpecial": 0,
-    "upgradeDiscard": 0,
+    "upgradeDiscard": 1,
     "upgradeDraw": 1
   },
   {

@@ -201,7 +201,7 @@
   },
   {
     "id": "discard_attack_energy",
-    "summary": "If you discarded an Attack, gain {n} Energy."
+    "summary": "If you discarded an Attack, gain {n} Energy. Once per turn."
   },
   {
     "id": "guard_block",
