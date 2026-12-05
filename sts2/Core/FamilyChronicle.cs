@@ -24,6 +24,9 @@ public static class FamilyChronicle
             if(history.wins>0)changed|=state.unlocked.Add(cls+"_victory");
         }
         if(!ValidMottoText(state.motto)) {state.motto="";changed=true;}
+        // Load only range-checks heraldry, so a locked color or emblem (an edited save) falls back to the first free one.
+        if(!FamilyHeraldry.Unlocked(profile,FamilyHeraldry.Color(profile.banner))) {profile.banner=0;changed=true;}
+        if(!FamilyHeraldry.Unlocked(profile,FamilyHeraldry.Emblem(profile.emblem))) {profile.emblem=0;changed=true;}
         return changed;
     }
     public static void Record(FamilyProfile profile,FamilyProfile.FamilyRun run,int floors,bool victory)
@@ -64,6 +67,8 @@ public static class FamilyChronicle
             reward += " " + string.Format(Text(heraldry.Text("kind") == "color" ? "Also unlocks the {0} banner color." : "Also unlocks the {0} banner emblem."), Text(heraldry.Text("name")));
         return reward;
     }
+    /// <summary>Before 2.0.6 these were earned preset mottos, saved as their English text; they still display translated.</summary>
+    public static readonly string[] PresetMottos=["Unbroken Oath","Living Archive","Open Trail"];
     public const int MottoMaxLength=40;
     private const string MottoPunctuation=" .,'!?-&:;";
     /// <summary>Written mottos: letters, digits and plain punctuation only, so they cannot inject card markup or format braces.</summary>

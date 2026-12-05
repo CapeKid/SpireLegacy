@@ -66,7 +66,7 @@ public abstract class LegacyCard : CustomCardModel
         ? "\n" + (counter.AttacksThisTurn == 1 ? HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} time)") : HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} times)")) : "";
     // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
     // validated to letters, digits and plain punctuation, so they carry no markup or format braces.
-    private string MottoLine => Key == "family_motto" && PlayerBloodlines.Motto(IsMutable ? Owner : null) is { Length: > 0 } motto ? "\n“" + motto + "”" : "";
+    private string MottoLine => Key == "family_motto" && PlayerBloodlines.Motto(IsMutable ? Owner : null) is { Length: > 0 } motto ? "\n“" + (FamilyChronicle.PresetMottos.Contains(motto) ? HeirLocalization.Text(motto) : motto) + "”" : "";
     protected override IEnumerable<DynamicVar> CanonicalVars {
         get {
             var design = new CardDesign(Key);

@@ -82,6 +82,12 @@ Check(freshStory.chronicle.unlocked.SetEquals(["founding"])&&!FamilyChronicle.Re
     Check(heraldPeer.banner==4&&heraldPeer.emblem==6&&FamilySnapshot.SameInheritance(heraldRun,heraldPeer),"Co-op snapshot freezes color and emblem");
     var pairedRun=System.Text.Json.Nodes.JsonNode.Parse(FamilySnapshot.Serialize(heraldRun))!;pairedRun.AsObject().Remove("emblem");pairedRun["banner"]=2;
     Check(FamilySnapshot.Read(pairedRun.ToJsonString()).emblem==2,"Saved run without emblem keeps its old paired emblem");
+    Check(!FamilyChronicle.Reconcile(herald)&&herald.banner==4&&herald.emblem==6,"Unlocked heraldry survives reconciliation");
+    var edited=new FamilyProfile{banner=5,emblem=4};
+    Check(FamilyChronicle.Reconcile(edited)&&edited.banner==0&&edited.emblem==0,"Locked heraldry in a save falls back to the first free choice");
+    var zhsDir=new DirectoryInfo(AppContext.BaseDirectory);while(zhsDir!=null&&!File.Exists(Path.Combine(zhsDir.FullName,"sts2","Localization","zhs.json")))zhsDir=zhsDir.Parent;
+    var zhs=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(zhsDir!.FullName,"sts2","Localization","zhs.json"))).RootElement;
+    Check(FamilyChronicle.PresetMottos.All(m=>zhs.TryGetProperty(m,out _)),"Pre-2.0.6 preset mottos keep their zhs translation");
 }
 {var typed=new FamilyProfile();FamilyChronicle.Reconcile(typed);Check(FamilyChronicle.SelectMotto(typed,"Unbroken Oath")&&!stories.Any(r=>r.Text("rewardKind")=="motto"),"Mottos are typed freely, not Chronicle rewards");}
 {

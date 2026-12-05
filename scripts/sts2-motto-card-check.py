@@ -34,6 +34,19 @@ for bad in ['{Damage}', '[gold]x[/gold]']:   # braces, markup
     r = send('motto-card', motto=bad)
     assert not r['accepted'] and r['stored'] == 'Ever Onward, Kin & Kith!', (bad, r)
 
+# Pre-2.0.6 earned mottos were saved as English preset text and still display translated.
+r = send('motto-card', motto='Unbroken Oath')
+assert r['accepted'] and r['canonical'].rstrip().endswith(quote('Unbroken Oath')), r
+language = send('localization')['Language']
+try:
+    send('localization', language='zhs')
+    r = send('motto-card', motto='Unbroken Oath')
+    assert r['stored'] == 'Unbroken Oath' and r['canonical'].rstrip().endswith(quote('不破誓约')), r
+    r = send('motto-card', motto='Ever Onward')
+    assert r['canonical'].rstrip().endswith(quote('Ever Onward')), r   # written mottos are never translated
+finally:
+    send('localization', language=language)
+
 r = send('motto-card', motto='')
 assert r['accepted'] and r['stored'] == '' and '“' not in r['run'] and '“' not in r['canonical'], r
 v=send('visual');assert v and all(a['reactions']==0 and a['emblemArt'] and not a['emblemText'] for a in v),v
@@ -41,4 +54,4 @@ shot=send('screenshot');assert shot['error']=='Ok',shot;import shutil;shutil.cop
 for card in ['knight_banner_charge','banner_volley','knight_crimson_banner']:send('play',card=card)
 v=send('visual');print(json.dumps(v),flush=True);assert v[0]['reactions']==3,v
 send('abandon')
-print('Family Motto card shows the written motto; banner has no motto label; markup is rejected; banner cards wave the banner.')
+print('Family Motto card shows the written motto; old preset mottos translate in zhs; banner has no motto label; markup is rejected; banner cards wave the banner.')
