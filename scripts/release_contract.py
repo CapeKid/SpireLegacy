@@ -118,16 +118,20 @@ def payloads(root,expected_hash,baselib=None):
     require(base_manifest.get('id')=='BaseLib' and base_manifest.get('version','').lstrip('v')==pinned_baselib.VERSION,'Wrong bundled BaseLib version')
     require([d.get('id') for d in base_manifest.get('dependencies',[])]==['BaseLibCompatibilityHelper'],'BaseLib bundle must include its compatibility helper')
     require(base_manifest.get('has_dll') is True and base_manifest.get('has_pck') is True,'Incomplete BaseLib bundle')
-    image=io.BytesIO()
-    with Image.open(root/'src/main/resources/heir/ui/select-bg.png') as source:
-        source.convert('RGB').resize((640,400),Image.Resampling.LANCZOS).save(image,format='PNG',optimize=True)
-    require(len(image.getvalue())<1_000_000,'Workshop preview exceeds 1MB')
+    image=workshop_cover(root/'sts2/workshop-cover.png')
     standalone={'mods/SpireLegacy/'+name:data for name,data in mod.items()}
     workspace={'content/SpireLegacy/'+name:data for name,data in mod.items()}
-    workspace.update({'workshop.json':(root/'sts2/workshop.json').read_bytes(),'README.md':mod['README.md'],'traits.md':mod['traits.md'],'image.png':image.getvalue()})
+    workspace.update({'workshop.json':(root/'sts2/workshop.json').read_bytes(),'README.md':mod['README.md'],'traits.md':mod['traits.md'],'image.png':image})
     bundle=dict(standalone);bundle.update({'mods/BaseLib/'+name:data for name,data in base_files.items()});bundle['melty.json']=(root/'sts2/melty.json').read_bytes()
     for files in (standalone,workspace,bundle):exclude_historical_files(files)
     return v,dict(standalone=standalone,workshop=workspace,melty=bundle)
+
+def workshop_cover(path):
+    # The approved Steam cover, used as-is so a content upload never replaces it.
+    data=path.read_bytes()
+    with Image.open(io.BytesIO(data)) as cover:require(cover.format=='PNG' and cover.width==cover.height,'Workshop cover must be a square PNG '+path.name)
+    require(len(data)<1_000_000,'Workshop preview exceeds 1MB')
+    return data
 
 def check_links(mod):
     for name,data in mod.items():

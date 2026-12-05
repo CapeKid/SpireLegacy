@@ -1,7 +1,7 @@
 """Create a separate-ID private beta workspace from the validated payload; upload nothing."""
 import argparse,json
 from pathlib import Path
-from release_contract import payloads,write_archive,digest,ReleaseError,ITEM_ID
+from release_contract import payloads,write_archive,digest,ReleaseError,ITEM_ID,workshop_cover
 
 repo=Path(__file__).resolve().parents[1]
 def build(output,expected_hash):
@@ -27,7 +27,7 @@ def build(output,expected_hash):
     for relative,data in files.items():
         target=workspace/'content/SpireLegacyBeta'/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
     (workspace/'workshop.json').write_text(json.dumps(config,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    (workspace/'image.png').write_bytes(formats['workshop']['image.png'])
+    (workspace/'image.png').write_bytes(workshop_cover(repo/'sts2/workshop-beta-cover.png'))
     (workspace/'README.md').write_bytes((repo/'docs/beta-workshop.md').read_bytes())
     (workspace/'mod_id.txt').write_text(str(item)+'\n',encoding='utf-8')
     archive=output/f'SpireLegacyBeta-StS2-{v}.zip';write_archive(archive,{'mods/SpireLegacyBeta/'+n:d for n,d in files.items()})
