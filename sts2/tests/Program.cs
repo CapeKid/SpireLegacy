@@ -222,24 +222,26 @@ foreach (var upgraded in new[] { false, true })
     var siege = new CardDesign("knight_siege_tomorrow", upgraded);
     Check(siege.Cost == 1 && siege.Amount("nextEnergy") == 3 && siege.Amount("nextBlock") == (upgraded ? 20 : 15), "Siege Tomorrow upgrades delayed Block only");
     var comet = new CardDesign("mage_comet_calendar", upgraded);
-    Check(comet.Cost == 1 && comet.Amount("nextEnergy") == 3 && comet.Amount("nextDraw") == (upgraded ? 5 : 4), "Comet Calendar upgrades delayed draw only");
+    Check(comet.Cost == 1 && comet.Amount("nextEnergy") == 2 && comet.Amount("nextDraw") == (upgraded ? 4 : 3), "Comet Calendar upgrades delayed draw only");
     var mantle = new CardDesign("mage_astral_mantle", upgraded);
     Check(mantle.Cost == 1 && mantle.Magic == 1 && mantle.Innate == upgraded, "Astral Mantle upgrades to Innate without doubling permanent Block");
 }
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
-foreach (var (multiId, baseHits) in new[] { ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3), ("ranger_ricochet", 4),
-    ("volley", 3), ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4),
+foreach (var (multiId, baseHits) in new[] { ("knight_sword_dance", 3), ("knight_grand_melee", 5), ("mage_arcane_missile", 3),
+    ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4),
     })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
     Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
 }
 // 1.0.84: these upgrades add per-hit damage, Block or Poison instead of a hit.
-foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3) })
+foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3), ("volley", 3), ("ranger_ricochet", 4) })
     Check(new CardDesign(sameHitsId).Hits == hits && new CardDesign(sameHitsId, true).Hits == hits, sameHitsId + " keeps its hit count when upgraded");
 Check(new CardDesign("knight_twin_cut", true).Block == new CardDesign("knight_twin_cut").Block + 2, "Twin Cut upgrades its Block");
 Check(new CardDesign("knight_meteor_hammer", true).Damage == new CardDesign("knight_meteor_hammer").Damage + 1 && new CardDesign("mage_starfall", true).Damage == new CardDesign("mage_starfall").Damage + 1, "Meteor Hammer and Starfall upgrade per-hit damage");
+// 2.0.10: per-hit boosts already scale multi-hit, so Volley and Ricochet upgrade damage, not hits.
+Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Damage == 4 && new CardDesign("ranger_ricochet").Damage == 2 && new CardDesign("ranger_ricochet", true).Damage == 3, "Volley and Ricochet upgrade per-hit damage");
 Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
 foreach (var exhaustId in new[] { "knight_double_guard" })
     Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");
