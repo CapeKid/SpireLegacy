@@ -360,7 +360,8 @@ public static partial class PowerAuditOracle
         // Heraldry starts the next turn one Rhythm step in.
         await Apply(player,"heraldry",1);
         await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
-        Require(counter.RhythmAttacks==1&&counter.AttacksThisTurn==1,"Heraldry Rhythm start.");RequireCountdown(counter,2);
+        // The head start is Rhythm only: chain cards (Arrow Cascade, Finishing Flurry, Heirloom Blade, Hunt Without End) still see no Attacks played.
+        Require(counter.RhythmAttacks==1&&counter.AttacksThisTurn==0,$"Heraldry Rhythm start: rhythm {counter.RhythmAttacks}/1, attacks {counter.AttacksThisTurn}/0.");RequireCountdown(counter,2);
         return new{mode="paid",up,steps,heraldryStart=counter.RhythmAttacks,saveRoundTrip=true};
     }
     public static async Task<object> Rhythm(RunState run,bool up,string mode,IDisposable selector)
