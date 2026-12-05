@@ -1813,7 +1813,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 4,
+      "damage": 3,
       "block": 0,
       "hits": 3,
       "draw": 0,
@@ -1837,14 +1837,14 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "2.0.10: multi-hit is easy to boost per hit (Strength, Vigor, manor), so cut base to 3x3 and make the upgrade +1 damage (4x3) instead of an extra hit."
   },
   {
     "id": "mark",
@@ -13677,7 +13677,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 3,
+      "damage": 2,
       "block": 0,
       "hits": 4,
       "draw": 0,
@@ -13701,14 +13701,14 @@
       "special": "random_attack",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "2.0.10: multi-hit is easy to boost per hit, so cut base to 2x4 and make the upgrade +1 damage (3x4) instead of an extra hit; stays below Storm of Arrows."
   },
   {
     "id": "ranger_snakebite",
@@ -21864,8 +21864,8 @@
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
-      "nextEnergy": 3,
-      "nextDraw": 4,
+      "nextEnergy": 2,
+      "nextDraw": 3,
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
@@ -21880,7 +21880,7 @@
       "upgradeDiscard": 0,
       "upgradeNextDraw": 1
     },
-    "reason": "Rare delayed-resource payoff: costs 1 so it nets 2 Energy; upgrade adds 1 delayed draw instead of a 0-cost version."
+    "reason": "2.0.10: was a delayed Master of Strategy plus 2 net Energy. Now next turn gives 2 Energy (1 net) and draws 3; upgrade adds 1 delayed draw."
   },
   {
     "id": "mage_stasis_dome",

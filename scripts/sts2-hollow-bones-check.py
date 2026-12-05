@@ -23,6 +23,8 @@ def appearance(room=False,opacity=.75):
  if not room:
   visual=[r for r in send('visual') if r['visible']];assert len(visual)==1,visual
   assert visual[0]['bannerVisible'] and visual[0]['bannerOpacity']==1 and visual[0]['symbolOpacity']==1,visual
+  # A raised ZIndex draws the standard over the native end-of-run fade.
+  assert visual[0]['bannerZ']==0 and visual[0]['standardLast'],visual
  return look
 def scale(look):return [abs(float(n)) for n in re.findall(r'-?\d+(?:\.\d+)?',look['spriteScale'])]
 classes=json.loads((root/'sheets/classes.json').read_text(encoding='utf-8'))

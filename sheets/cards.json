@@ -1131,7 +1131,7 @@
     "type": "ATTACK",
     "cost": 2,
     "rarity": "COMMON",
-    "damage": 4,
+    "damage": 3,
     "block": 0,
     "draw": 0,
     "energy": 0,
@@ -1141,7 +1141,7 @@
     "vulnerable": 0,
     "hits": 3,
     "exhaust": false,
-    "upgradeDamage": 0,
+    "upgradeDamage": 1,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -1168,7 +1168,7 @@
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
     "upgradeDraw": -1,
-    "upgradeHits": 1
+    "upgradeHits": 0
   },
   {
     "id": "mark",
@@ -8662,7 +8662,7 @@
     "type": "ATTACK",
     "cost": 2,
     "rarity": "UNCOMMON",
-    "damage": 3,
+    "damage": 2,
     "block": 0,
     "draw": 0,
     "energy": 0,
@@ -8672,7 +8672,7 @@
     "vulnerable": 0,
     "hits": 4,
     "exhaust": false,
-    "upgradeDamage": 0,
+    "upgradeDamage": 1,
     "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_BowClass",
@@ -8699,7 +8699,7 @@
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
     "upgradeDraw": -1,
-    "upgradeHits": 1
+    "upgradeHits": 0
   },
   {
     "id": "ranger_snakebite",
@@ -13875,8 +13875,8 @@
     "vigor": 0,
     "thorns": 0,
     "plated": 0,
-    "nextEnergy": 3,
-    "nextDraw": 4,
+    "nextEnergy": 2,
+    "nextDraw": 3,
     "nextBlock": 0,
     "special": "none",
     "specialAmount": 0,

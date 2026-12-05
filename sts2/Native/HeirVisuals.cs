@@ -80,7 +80,8 @@ public static class HeirVisuals
         var badge = new Sprite2D { Texture = Runtime.ClassIcon(PlayerBloodlines.Heir(player).classId), Position = new(0,-230 * factor - 35), Scale = Vector2.One * .3f };
         visuals.AddChild(badge);
         // Pivot at the top of the pole so reactions swing the standard like cloth.
-        var standard = new Node2D { Name = "FamilyStandard", Position = new(-163,-210), ZIndex = 2 };
+        // Keep the default ZIndex: a raised one draws over the native fade-out transition.
+        var standard = new Node2D { Name = "FamilyStandard", Position = new(-163,-210) };
         visuals.AddChild(standard);
         var banner = new Polygon2D { Name = "FamilyBanner", Polygon = BannerShape, Color = ManorUi.BannerColorFor(Banner(player)) };
         standard.AddChild(banner);
@@ -89,6 +90,7 @@ public static class HeirVisuals
         var symbol = new Label { Position = new(-21,9), MouseFilter = Control.MouseFilterEnum.Ignore };
         symbol.AddThemeFontSizeOverride("font_size",32); banner.AddChild(symbol);
         var actor = new Actor(creature,sprite,standard,banner,emblemArt,symbol,TraitAppearance.Attach(visuals,sprite,factor,PlayerBloodlines.Heir(player)));
+        visuals.MoveChild(standard,-1); // Tree order keeps the standard above the heir and trait effects.
         ShowEmblem(actor,Emblem(player)); actors.Add(actor);
     }
     private static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
@@ -123,7 +125,7 @@ public static class HeirVisuals
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame,
         frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,
-        bannerVisible = a.banner.IsVisibleInTree(), bannerZ = a.banner.ZIndex,
+        bannerVisible = a.banner.IsVisibleInTree(), bannerZ = a.standard.ZIndex, standardLast = a.standard.GetIndex() == a.standard.GetParent().GetChildCount() - 1,
         bannerOpacity = a.banner.Modulate.A, symbolOpacity = a.symbol.Modulate.A
     }).ToArray();
     private static void Update()
