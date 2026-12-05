@@ -158,7 +158,7 @@ public sealed class FamilyProfile
     }
     internal bool CommitClearStuckRun(string expectedRunId, string path)
     {
-        if (active is not { coop: false } run || run.id != expectedRunId) return false;
+        if (active is not { } run || run.id != expectedRunId) return false;
         var trial = Trial();
         trial.active = null;
         Persist(trial, path);

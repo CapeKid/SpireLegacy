@@ -9,13 +9,13 @@ namespace SpireLegacy;
 
 internal static class StuckRunRecovery
 {
-    internal enum Status { Clearable, LiveRun, CoOp, CurrentSave, OtherProfile, Unknown }
+    internal enum Status { Clearable, LiveRun, Lobby, CurrentSave, CoOpSave, OtherProfile, Unknown }
 
     // Use the game's own save store so this checks both local and Steam-backed saves.
     private static readonly System.Reflection.FieldInfo? SaveStore = AccessTools.Field(typeof(SaveManager), "_saveStore");
-    private static readonly string[] RunFiles = ["current_run.save", "current_run_mp.save"];
+    private const string SoloFile = "current_run.save", CoOpFile = "current_run_mp.save";
 
-    internal static Status Check(FamilyProfile.FamilyRun run)
+    internal static Status Check()
     {
         if (NRun.Instance is not null || RunManager.Instance.IsInProgress) return Status.LiveRun;
         var saves = SaveManager.Instance;
@@ -23,22 +23,27 @@ internal static class StuckRunRecovery
         {
             if (!saves.IsProfileInitialized || saves.CurrentRunSaveTask is { IsCompleted: false })
                 return Status.Unknown;
-            if (saves.HasRunSave || saves.HasMultiplayerRunSave) return Status.CurrentSave;
+            if (saves.HasRunSave) return Status.CurrentSave;
+            // The main menu hides co-op saves; the Multiplayer menu continues or abandons them.
+            if (saves.HasMultiplayerRunSave) return Status.CoOpSave;
             if (SaveStore?.GetValue(saves) is not ISaveStore store) return Status.Unknown;
 
             // The family file is shared across the game's three profile slots.
             // Check modded paths directly, even when a mod mismatch hides Continue.
             for (var profile = 1; profile <= 3; profile++)
-            foreach (var file in RunFiles)
+            foreach (var file in (string[])[SoloFile, CoOpFile])
             {
                 var path = RunSaveManager.GetRunSavePath(profile, file, true);
-                if (store.FileExists(path) || store.FileExists(path + ".backup"))
-                    return profile == saves.CurrentProfileId ? Status.CurrentSave : Status.OtherProfile;
+                if (!store.FileExists(path) && !store.FileExists(path + ".backup")) continue;
+                if (profile != saves.CurrentProfileId) return Status.OtherProfile;
+                return file == CoOpFile ? Status.CoOpSave : Status.CurrentSave;
             }
 
-            // A client's game may have no local copy of the host's resumable run.
-            if (run.coop || CoopBloodlines.Lobby?.NetService.Type is NetGameType.Host or NetGameType.Client)
-                return Status.CoOp;
+            // A lobby may be about to resume the recorded climb.
+            if (CoopBloodlines.Lobby?.NetService.Type is NetGameType.Host or NetGameType.Client)
+                return Status.Lobby;
+            // A co-op client keeps no local save of the host's climb. If the host resumes it
+            // later, rejoining adopts the record again, so clearing it loses nothing.
             return Status.Clearable;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -50,8 +55,9 @@ internal static class StuckRunRecovery
     internal static string? Guidance(Status status) => status switch
     {
         Status.LiveRun => "Finish or abandon the current climb before starting another.",
-        Status.CoOp => "Ask the co-op host to resume or abandon that climb. Leave the lobby before clearing an old solo climb.",
-        Status.CurrentSave => "A saved climb still exists. Use Continue or Abandon on the main menu. If those options are hidden, restore the mod setup used for that run.",
+        Status.Lobby => "Leave the co-op lobby to clear an old run record.",
+        Status.CurrentSave => "A saved climb still exists. Use Continue or Abandon on the main menu. Abandon works even if the climb can no longer be continued.",
+        Status.CoOpSave => "A saved co-op climb still exists. Open Multiplayer on the main menu to continue or abandon it.",
         Status.OtherProfile => "Another game profile has a saved climb. Switch profiles to check for Continue or Abandon.",
         Status.Unknown => "The game could not check for saved climbs. Return to the main menu and try again.",
         _ => null

@@ -302,7 +302,7 @@ public static partial class ManorUi
         info.AddChild(Text($"Spire Legacy {CardPlayDiagnostics.Version} · StS2 {MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version}",20));
         header.AddChild(BannerPreview(profile));
         if(Notice is {} notice) AddText(notice,26);
-        var recovery = profile.active is { } pending && ownerRun is null ? StuckRunRecovery.Check(pending) : (StuckRunRecovery.Status?)null;
+        var recovery = profile.active is not null && ownerRun is null ? StuckRunRecovery.Check() : (StuckRunRecovery.Status?)null;
         if (recovery is { } status)
         {
             if (status == StuckRunRecovery.Status.Clearable && profile.active is { } stuck)
@@ -460,6 +460,8 @@ public static partial class ManorUi
         BeginPage("clear-stuck-run");
         AddText("Clear stuck run?", 32);
         AddText("This clears the old run record and keeps your crowns and Manor upgrades.");
+        if (Runtime.Profile.active is { coop: true })
+            AddText("If the co-op host resumes that climb later, rejoining restores it.");
         content!.AddChild(MakeButton("Cancel", Render, "ManorCancelClearStuckRun"));
         content.AddChild(MakeButton("Clear run record", () =>
         {
@@ -468,7 +470,7 @@ public static partial class ManorUi
             {
                 Notice = "The active run changed. Review its status before trying again.";
             }
-            else if (StuckRunRecovery.Check(pending) != StuckRunRecovery.Status.Clearable)
+            else if (StuckRunRecovery.Check() != StuckRunRecovery.Status.Clearable)
             {
                 Notice = null;
             }

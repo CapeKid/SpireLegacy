@@ -52,6 +52,7 @@ public static class ManorAuditOracle
         var (store, solo) = SoloSave();
         var otherProfile = saves.CurrentProfileId == 1 ? 2 : 1;
         var backup = RunSaveManager.GetRunSavePath(otherProfile, "current_run_mp.save", true) + ".backup";
+        var coOp = RunSaveManager.GetRunSavePath(saves.CurrentProfileId, "current_run_mp.save", true);
         void WithSave(string path, Action check)
         {
             Require(!store.FileExists(path), "Fixture attempted to overwrite a save.");
@@ -65,27 +66,24 @@ public static class ManorAuditOracle
             finally { store.DeleteFile(path); }
         }
 
-        WithSave(solo, () =>
+        bool Says(string text) => NativeTestBridge.Descendants(Tree.Root).OfType<Label>()
+            .Any(label => label.IsVisibleInTree() && label.Text == text);
+        void Blocked(string path, StuckRunRecovery.Status expected, string message) => WithSave(path, () =>
         {
             Open();
-            var status = StuckRunRecovery.Check(run);
-            Require(Find(clear) is null && status == StuckRunRecovery.Status.CurrentSave,
-                $"A current native save should block recovery. Status={status}, visible={Find(clear) is not null}, found={saves.HasRunSave}, initialized={saves.IsProfileInitialized}, pending={saves.CurrentRunSaveTask?.Status}.");
+            var status = StuckRunRecovery.Check();
+            Require(Find(clear) is null && status == expected,
+                $"{message} Status={status}, visible={Find(clear) is not null}, solo={saves.HasRunSave}, coOp={saves.HasMultiplayerRunSave}, initialized={saves.IsProfileInitialized}, pending={saves.CurrentRunSaveTask?.Status}.");
         });
-        WithSave(backup, () =>
-        {
-            Open();
-            Require(Find(clear) is null && StuckRunRecovery.Check(run) == StuckRunRecovery.Status.OtherProfile,
-                "A different profile's backup should block recovery.");
-        });
+        Blocked(solo, StuckRunRecovery.Status.CurrentSave, "A current native save should block recovery.");
+        Blocked(coOp, StuckRunRecovery.Status.CoOpSave, "A current co-op save should block recovery.");
+        Blocked(backup, StuckRunRecovery.Status.OtherProfile, "A different profile's backup should block recovery.");
+
+        // A co-op record without a local save is clearable outside a lobby.
         run.coop = true;
         Open();
-        Require(Find(clear) is null && StuckRunRecovery.Check(run) == StuckRunRecovery.Status.CoOp,
-            "A remote co-op record should block recovery.");
-        run.coop = false;
-
-        Open();
         Press(clear);
+        Require(Says("If the co-op host resumes that climb later, rejoining restores it."), "Missing the co-op rejoin note.");
         Press(cancel);
         Require(profile.active?.id == run.id && Find(clear) is not null, "Cancelling changed the active record.");
         Press(clear);
@@ -102,7 +100,7 @@ public static class ManorAuditOracle
         Require(profile.active is null && JsonNode.DeepEquals(original, after), "Recovery changed more than the active record.");
         Require(Find(clear) is null, "Recovery was still available after clearing the record.");
         ManorUi.Close();
-        return new { cleared = true, currentSaveProtected = true, otherProfileBackupProtected = true, coOpProtected = true,
+        return new { cleared = true, currentSaveProtected = true, coOpSaveProtected = true, otherProfileBackupProtected = true, coOpRecordCleared = true,
             cancelPreservedRecord = true, recheckedAtConfirmation = true, progressPreserved = true };
     }
 

@@ -179,6 +179,18 @@ public static class LifecycleChecks
                 if(victory)largestWin=Math.Max(largestWin,amount);else largestEarly=Math.Max(largestEarly,amount);payoutCount++;
             }
         }
+        // A co-op heir record left behind by a climb that never settled locally can be cleared,
+        // and rejoining a host who resumes that climb adopts it again.
+        {
+            var f=Fresh();var file=PathFor();f.Save(file);
+            var coop=FamilySnapshot.Freeze(f,f.selected!,owner:2,coop:true);
+            check(f.CommitAdoption(coop,2,file),"Co-op heir adopted");
+            var crownsBefore=f.crowns;
+            check(!f.CommitClearStuckRun("other-run",file)&&f.active?.id==coop.id,"Clearing requires the expected run id");
+            check(f.CommitClearStuckRun(coop.id,file)&&f.active is null&&FamilyProfile.Load(file).active is null,"Stuck co-op record cleared durably");
+            check(f.crowns==crownsBefore&&!f.chronicle.settledRuns.Contains(coop.id),"Clearing neither pays nor settles the co-op run");
+            check(f.CommitAdoption(coop,2,file)&&f.active?.id==coop.id&&FamilyProfile.Load(file).active?.id==coop.id,"Rejoining a resumed co-op climb adopts it again");
+        }
         Console.WriteLine(JsonSerializer.Serialize(new{lifecycle="passed",modelSeeds=12,modelTransitions=1200,faultTransitions=42,chronicleThresholds=27,crashBoundaries=4,payoutCount,largestEarly,largestWin}));
     }
 }
