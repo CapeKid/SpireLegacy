@@ -281,13 +281,26 @@ public static partial class ManorUi
     private static void AddText(string text, int size = 23) => content!.AddChild(Text(text,size));
     private static bool CanConfigure() => (PlayerBloodlines.State(PlayerBloodlines.LocalPlayer)??Runtime.Profile.active) is null
         && !(CoopBloodlines.Lobby is {} lobby && CoopBloodlines.IsReady(CoopBloodlines.Local(lobby)));
+    private static Control BannerPreview(FamilyProfile profile)
+    {
+        var holder = new Control { Name = "ManorBannerPreview", CustomMinimumSize = new(190,170), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // The right 40px keeps the standard clear of the overlaid scroll bar.
+        var standard = HeirVisuals.BannerPreview(profile.banner,profile.emblem);
+        standard.Scale = Vector2.One * 2f; standard.Position = new(75,10);
+        holder.AddChild(standard);
+        return holder;
+    }
     private static void Render()
     {
         back=RequestClose;
         BeginPage("manor"); var profile = Runtime.Profile;
-        var heading = Text(L.Format($"{profile.family} Family Manor — generation {profile.generation + 1}"),32); heading.Modulate = BannerColor; content!.AddChild(heading);
-        AddText(L.Format($"Crowns: {profile.crowns} · Banner: {BannerName(profile)} · Last heir earned {profile.lastEarned}"));
-        AddText($"Spire Legacy {CardPlayDiagnostics.Version} · StS2 {MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version}",20);
+        // Header text on the left, a live preview of the family banner on the right.
+        var header = new HBoxContainer(); content!.AddChild(header);
+        var info = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; header.AddChild(info);
+        var heading = Text(L.Format($"{profile.family} Family Manor — generation {profile.generation + 1}"),32); heading.Modulate = BannerColor; info.AddChild(heading);
+        info.AddChild(Text(L.Format($"Crowns: {profile.crowns} · Banner: {BannerName(profile)} · Last heir earned {profile.lastEarned}")));
+        info.AddChild(Text($"Spire Legacy {CardPlayDiagnostics.Version} · StS2 {MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version}",20));
+        header.AddChild(BannerPreview(profile));
         if(Notice is {} notice) AddText(notice,26);
         var recovery = profile.active is { } pending && ownerRun is null ? StuckRunRecovery.Check(pending) : (StuckRunRecovery.Status?)null;
         if (recovery is { } status)

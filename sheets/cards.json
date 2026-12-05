@@ -6958,7 +6958,7 @@
     "hits": 1,
     "exhaust": true,
     "upgradeDamage": 0,
-    "upgradeBlock": 3,
+    "upgradeBlock": 0,
     "upgradeMagic": 0,
     "asset": "Icons_Classes_MagicWandClass",
     "art": "mage_perfect_ward",
@@ -6983,7 +6983,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeRetain": true
   },
   {
     "id": "mage_mana_fountain",

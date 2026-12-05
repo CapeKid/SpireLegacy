@@ -202,8 +202,8 @@ Check(pacifistPayout.Settle(pacifistRun.id, 50, 200, true) == 382, "Pacifist gra
 foreach (var upgraded in new[] { false, true })
 {
     var ward = new CardDesign("mage_perfect_ward", upgraded);
-    Check(ward.Cost == 1 && ward.Magic == 1 && ward.Block == (upgraded ? 8 : 5) && ward.Row.Flag("exhaust"),
-        "Ward upgrades Block and keeps one stack of Intangible");
+    Check(ward.Cost == 1 && ward.Magic == 1 && ward.Block == 5 && ward.Retain == upgraded && ward.Row.Flag("exhaust"),
+        "Ward upgrades to Retain and keeps one stack of Intangible");
     var timing = new CardDesign("ranger_perfect_timing", upgraded);
     Check(timing.Cost == (upgraded ? 2 : 3) && timing.Magic == 1 && timing.Amount("hpLoss") == 3, "Timing upgrade lowers setup cost without doubling recurring energy");
     Check(timing.Rules().Contains("gain 1 Energy") && timing.Rules().Contains("Lose 3 HP"), "Timing text matches its recurring energy and HP price");

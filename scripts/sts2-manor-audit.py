@@ -22,6 +22,16 @@ send('select',previewAscension=10);send('input',action='controller_face_button_n
 state=send('manor-state');assert state['paused'] and state['focusableLabels']==0
 assert not any('set crown' in b['text'].lower() or 'playtest' in b['text'].lower() for b in state['buttons']),state
 assert not any(c['name'].startswith('ManorHeir_') or c['text']=='Choose your next heir' for c in send('manor-audit')['controls'])
+# The banner preview sits top-right of the Manor header and follows the chosen color and emblem.
+def preview():
+    state=send('manor-audit');rect=next(c['rect'] for c in state['controls'] if c['name']=='ManorBannerPreview')
+    width=max(c['rect']['x']+c['rect']['width'] for c in state['controls'] if c['type']=='Label')
+    assert rect['width']>=150 and rect['height']>=170 and rect['x']+rect['width']>=width-1,(rect,width)
+    return rect
+before=preview();banner=send('lifecycle-state')['profile']['banner']
+path=send('screenshot')['path'];shutil.copyfile(path,root/'private/sts2-evidence'/f'manor-{tag}-banner.png')
+activate('Change banner color');assert send('lifecycle-state')['profile']['banner']!=banner and preview()==before
+path=send('screenshot')['path'];shutil.copyfile(path,root/'private/sts2-evidence'/f'manor-{tag}-banner-next.png')
 original_crowns=send('lifecycle-state')['profile']['crowns']
 activate(next(b['text'] for b in state['buttons'] if b['text'].startswith('Family Chronicle')))
 story=next(b['text'] for b in send('manor-state')['buttons'] if b['text'].endswith('The oath outlives the armor') and not b['disabled'])

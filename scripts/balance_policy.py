@@ -50,7 +50,7 @@ CARD_OVERRIDES = {
     'mage_mana_shield': dict(block=3, upgradeBlock=3),
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
     'mage_woven_incantation': dict(magic=7, upgradeMagic=2),
-    'mage_perfect_ward': dict(cost=1, block=5, upgradeBlock=3, power='intangible', magic=1, upgradeMagic=0),
+    'mage_perfect_ward': dict(cost=1, block=5, upgradeBlock=0, power='intangible', magic=1, upgradeMagic=0, upgradeRetain=True),
     'ranger_perfect_timing': dict(cost=3, magic=1, upgradeMagic=0, upgradeCost=True),
     'ranger_tripwire': dict(block=4, upgradeBlock=3, upgradeMagic=0),
     'mage_chilling_words': dict(block=2, weak=1, special='scry', specialAmount=2),

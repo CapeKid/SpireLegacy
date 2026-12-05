@@ -32,6 +32,24 @@ public static class HeirVisuals
         if (texture != null) actor.emblemArt.Scale = Vector2.One * (EmblemSize / Math.Max(texture.GetWidth(), texture.GetHeight()));
         actor.symbol.Text = FamilyHeraldry.Emblem(emblem).Text("value"); actor.symbol.Visible = texture == null;
     }
+    private static readonly Vector2[] BannerShape = [new(-27,0),new(28,0),new(28,55),new(0,75),new(-27,55)];
+    /// <summary>A standalone copy of the in-combat family standard, used by the manor's banner preview.</summary>
+    public static Node2D BannerPreview(int banner,int emblem)
+    {
+        var root = new Node2D { Name = "FamilyBannerPreview" };
+        var flag = new Polygon2D { Name = "FamilyBanner", Polygon = BannerShape, Color = ManorUi.BannerColorFor(banner) };
+        root.AddChild(flag);
+        flag.AddChild(new Line2D { Points = [..BannerShape, BannerShape[0]], Width = 2, DefaultColor = new(0,0,0,.6f) });
+        root.AddChild(new Line2D { Name = "BannerRod", Points = [new(-34,0),new(34,0)], Width = 5, DefaultColor = new("6B4A2B") });
+        if (EmblemTexture(emblem) is { } texture)
+            flag.AddChild(new Sprite2D { Name = "FamilyEmblem", Texture = texture, Position = new(0,30), Scale = Vector2.One * (EmblemSize / Math.Max(texture.GetWidth(), texture.GetHeight())) });
+        else
+        {
+            var symbol = new Label { Text = FamilyHeraldry.Emblem(emblem).Text("value"), Position = new(-21,9), MouseFilter = Control.MouseFilterEnum.Ignore };
+            symbol.AddThemeFontSizeOverride("font_size",32); flag.AddChild(symbol);
+        }
+        return root;
+    }
     public static void Initialize() => ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Update;
     public static void Shutdown()=>((SceneTree)Engine.GetMainLoop()).ProcessFrame-=Update;
     public static void AttachRoomPortrait(Node2D visual,MegaCrit.Sts2.Core.Entities.Players.Player player)
@@ -64,7 +82,7 @@ public static class HeirVisuals
         // Pivot at the top of the pole so reactions swing the standard like cloth.
         var standard = new Node2D { Name = "FamilyStandard", Position = new(-163,-210), ZIndex = 2 };
         visuals.AddChild(standard);
-        var banner = new Polygon2D { Name = "FamilyBanner", Polygon = [new(-27,0),new(28,0),new(28,55),new(0,75),new(-27,55)], Color = ManorUi.BannerColorFor(Banner(player)) };
+        var banner = new Polygon2D { Name = "FamilyBanner", Polygon = BannerShape, Color = ManorUi.BannerColorFor(Banner(player)) };
         standard.AddChild(banner);
         var emblemArt = new Sprite2D { Name = "FamilyEmblem", Position = new(0,30) };
         banner.AddChild(emblemArt);

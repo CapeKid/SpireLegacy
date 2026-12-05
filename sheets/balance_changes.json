@@ -11000,13 +11000,14 @@
       "specialAmount": 0,
       "exhaust": true,
       "upgradeDamage": 0,
-      "upgradeBlock": 3,
+      "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
-      "upgradeDiscard": 0
+      "upgradeDiscard": 0,
+      "upgradeRetain": true
     },
-    "reason": "One Intangible priced at 1 Energy, matching its single-use power level."
+    "reason": "One Intangible priced at 1 Energy, matching its single-use power level. 2.0.8: upgrade +3 Block to Retain; Intangible already caps hits at 1, so extra Block did little."
   },
   {
     "id": "mage_mana_fountain",

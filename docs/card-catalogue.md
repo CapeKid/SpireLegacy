@@ -148,7 +148,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Celestial Spear | Rare | Attack | 3 | Class unique; 30 damage; If this Attack consumes 2 or more Arcane Charges, deal 8 additional damage. |
 | Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Attack consumes 2 or more Arcane Charges, deal 3 additional damage. |
 | Soulfire | Rare | Attack | 2 | Class unique; 13 damage; 3 Poison; If you start this Attack with 2 or more Arcane Charges and Arcane Flow ready, apply that Poison again. |
-| Perfect Ward | Rare | Skill | 1 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust |
+| Perfect Ward | Rare | Skill | 1 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust; Upgrade: Retain |
 | Mana Fountain | Rare | Skill | 1 | Class unique; At the start of each of your next 3 turns, gain 1 Energy.; Exhaust |
 | Grand Thesis | Rare | Skill | 1 | Class unique; 2 draw; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
 | Hourglass | Rare | Skill | 1 | Class unique; Choose a card in your hand. Reduce its cost by 2 this turn.; Exhaust; Upgrade: Retain |
