@@ -21,4 +21,4 @@ for upgrade in [False,True]:
     result=send('power-rhythm',mode='paid',upgrade=upgrade)
     print('rhythm paid',upgrade,[(s['name'],s['spent'],s['RhythmAttacks']) for s in result['steps']],'heraldry',result['heraldryStart'],'passed',flush=True)
     send('abandon')
-print('0-cost and discounted Attacks skip Hunter Rhythm; paid Attacks, Family Motto and Heraldry count; the counter saves.')
+print('0-cost and discounted Attacks skip Hunter Rhythm; paid Attacks, Family Motto and Heraldry count; Heraldry adds no played Attack; the counter saves.')

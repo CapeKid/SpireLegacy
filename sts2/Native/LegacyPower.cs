@@ -164,7 +164,7 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
    case "knight":Charges=1;break;
    case "mage":Charges+=heraldry;break;
-   case "ranger":AttacksThisTurn=RhythmAttacks=Math.Min(RhythmThreshold-1,heraldry);break;
+   case "ranger":RhythmAttacks=Math.Min(RhythmThreshold-1,heraldry);break;
   }
   switch(Key){
    case "discard_return":await GhostLuggage.Recover(this,context,player);break;
