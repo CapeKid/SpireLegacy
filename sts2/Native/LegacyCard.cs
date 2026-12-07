@@ -25,6 +25,12 @@ public abstract class LegacyCard : CustomCardModel
     [SavedProperty] public string TraitSnapshot { get; set; } = "";
     [SavedProperty] public int DiscardRewardTurn { get; set; } = -1;
     [SavedProperty] public int RetainedGrowth { get; set; }
+    // Which stat grows while Retained. The "_reset" forms spend the growth when played.
+    internal static string? GrowthStat(string special) => special switch {
+        "retain_damage" or "retain_damage_reset" => "damage",
+        "retain_block" or "retain_block_reset" => "block",
+        _ => null };
+    private string? Growth => GrowthStat(Row.Text("special"));
     public CardDesign DesignCard => new(Key, IsUpgraded, IsMutable && TraitSnapshot.Length > 0 ? JsonSerializer.Deserialize<string[]>(TraitSnapshot)! : IsMutable && Owner!=null ? PlayerBloodlines.Heir(Owner).traits : PlayerBloodlines.Creating.Value?.heir.traits ?? Runtime.Heir.traits);
     protected Design.Row Row => Design.Get("cards", Key);
     protected LegacyCard(string key) : base(Design.Get("cards", key).Number("cost"), Enum.Parse<CardType>(Design.Get("cards", key).Text("type"), true), Enum.Parse<CardRarity>(Design.Get("cards", key).Text("rarity"), true), GetTarget(key), autoAdd: false) { }
@@ -99,8 +105,8 @@ public abstract class LegacyCard : CustomCardModel
     protected override void AfterDowngraded() { base.AfterDowngraded(); RefreshInheritedStats(); }
     private void RefreshInheritedStats()
     {
-        DynamicVars.Damage.BaseValue = DesignCard.Damage + (Row.Text("special")=="retain_damage" ? RetainedGrowth : 0);
-        DynamicVars.Block.BaseValue = DesignCard.Block + (Row.Text("special")=="retain_block" ? RetainedGrowth : 0);
+        DynamicVars.Damage.BaseValue = DesignCard.Damage + (Growth=="damage" ? RetainedGrowth : 0);
+        DynamicVars.Block.BaseValue = DesignCard.Block + (Growth=="block" ? RetainedGrowth : 0);
         if (Row.Number("nextBlock") > 0) NextBlock.BaseValue = DesignCard.Amount("nextBlock");
         if (HasSpecialBlock) SpecialBlock.BaseValue = DesignCard.SpecialAmount;
     }
@@ -145,6 +151,13 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Text("special") == "guard_strength" && hadBlock) await CardEffects.Apply(context, "strength", Owner.Creature, DesignCard.SpecialAmount, Owner.Creature, this);
         await CardEffects.Execute(this, context, play, repeatPoison);
         await ClassReactions.OnPlay(this, context, play);
+        if (Row.Text("special").EndsWith("_reset")) SpendRetainedGrowth();
+    }
+    private void SpendRetainedGrowth()
+    {
+        if (Growth == "damage") DynamicVars.Damage.BaseValue -= RetainedGrowth;
+        if (Growth == "block") DynamicVars.Block.BaseValue -= RetainedGrowth;
+        RetainedGrowth = 0;
     }
     protected override void OnUpgrade()
     {
@@ -229,19 +242,17 @@ public abstract class LegacyCard : CustomCardModel
     }
     public override Task BeforeCombatStart() {
         DiscardRewardTurn = -1;
-        if(Row.Text("special")=="retain_damage")DynamicVars.Damage.BaseValue-=RetainedGrowth;
-        if(Row.Text("special")=="retain_block")DynamicVars.Block.BaseValue-=RetainedGrowth;
-        RetainedGrowth=0;
+        SpendRetainedGrowth();
         return Task.CompletedTask;
     }
     public override Task AfterFlush(PlayerChoiceContext context, Player player, IReadOnlyCollection<CardModel> flushed, IReadOnlyCollection<CardModel> retained)
     {
         if (player == Owner && retained.Contains(this)) {
-            if(Row.Text("special") is "retain_damage" or "retain_block") {
+            if(Growth is not null) {
                 var next=(int)Math.Min(int.MaxValue,(long)RetainedGrowth+DesignCard.SpecialAmount);
                 var added=next-RetainedGrowth;RetainedGrowth=next;
-                if (Row.Text("special") == "retain_damage") DynamicVars.Damage.BaseValue += added;
-                if (Row.Text("special") == "retain_block") DynamicVars.Block.BaseValue += added;
+                if (Growth == "damage") DynamicVars.Damage.BaseValue += added;
+                if (Growth == "block") DynamicVars.Block.BaseValue += added;
             }
         }
         return Task.CompletedTask;

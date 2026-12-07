@@ -19,7 +19,7 @@ public static class CardFlushOracle
             await BalanceOracle.End(player,true);
             var expected=row.Flag("ethereal")?PileType.Exhaust:retain?PileType.Hand:PileType.Discard;
             if(card.Pile?.Type!=expected)throw new InvalidDataException("Flush result differs: "+key);
-            var growth=row.Text("special") is "retain_damage" or "retain_block"?i*card.DesignCard.SpecialAmount:0;
+            var growth=LegacyCard.GrowthStat(row.Text("special")) is not null?i*card.DesignCard.SpecialAmount:0;
             if(card.RetainedGrowth!=growth||original.RetainedGrowth!=0)throw new InvalidDataException("Retention growth leaked to the deck: "+key);
             var loaded=(LegacyCard)run.LoadCard(card.ToSerializable(),player);
             if(loaded.RetainedGrowth!=card.RetainedGrowth||loaded.DynamicVars.Damage.BaseValue!=card.DynamicVars.Damage.BaseValue||loaded.DynamicVars.Block.BaseValue!=card.DynamicVars.Block.BaseValue)throw new InvalidDataException("Retained combat copy did not serialize: "+key);

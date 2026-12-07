@@ -136,6 +136,14 @@
     "summary": "Whenever this is Retained, gain {n} Block this combat."
   },
   {
+    "id": "retain_damage_reset",
+    "summary": "Whenever this is Retained, gain {n} damage until played."
+  },
+  {
+    "id": "retain_block_reset",
+    "summary": "Whenever this is Retained, gain {n} Block until played."
+  },
+  {
     "id": "refill_hand",
     "summary": "Discard your hand, then draw that many cards."
   },

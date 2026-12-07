@@ -85,6 +85,7 @@
     "spellweave-nerf": [{"script": "sts2-spellweave-nerf-check.py"}],
     "three-card-balance": [{"script": "sts2-three-card-balance-check.py"}],
     "transmutation": [{"script": "sts2-transmutation-check.py"}],
-    "weak-balance": [{"script": "sts2-weak-balance-check.py"}]
+    "weak-balance": [{"script": "sts2-weak-balance-check.py"}],
+    "retain-reset": [{"script": "sts2-retain-reset-check.py", "args": ["{profile}", "{tag}"]}]
   }
 }

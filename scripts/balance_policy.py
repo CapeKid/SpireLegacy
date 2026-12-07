@@ -82,7 +82,7 @@ CARD_OVERRIDES = {
     'knight_salvage_guard': dict(special='exhaust_block', specialAmount=2, upgradeSpecial=1),
     'ranger_tracking_rhythm': dict(magic=4),
     'ranger_owl_watch': dict(magic=3),
-    'mage_time_pocket': dict(draw=2),
+    'mage_time_pocket': dict(draw=2, upgradeMagic=0, upgradeDraw=1),  # 2.0.12: retain 1 turn even upgraded
     'ranger_patient_hunter': dict(vigor=5),
     'ranger_pocket_wind': dict(block=5),
     'ranger_loose_fletching': dict(damage=6),
@@ -116,8 +116,8 @@ CARD_OVERRIDES = {
     'mage_witchfire': dict(damage=5, poison=0, upgradeMagic=0, special='arcane_aftershock', specialAmount=4),
     'mage_memory_prism': dict(block=3, upgradeBlock=2),
     'meditate': dict(draw=2),
-    'mage_stored_ember': dict(damage=4, specialAmount=3, upgradeSpecial=1),
-    'mage_crystal_seed': dict(block=4, specialAmount=3, upgradeSpecial=1),
+    'mage_stored_ember': dict(damage=5, special='retain_damage_reset', specialAmount=3, upgradeSpecial=1),  # 2.0.12: growth resets on play
+    'mage_crystal_seed': dict(block=5, special='retain_block_reset', specialAmount=3, upgradeSpecial=1),  # 2.0.12: growth resets on play
     'knight_veteran_training': dict(rarity='RARE'),
     'knight_meteor_hammer': dict(rarity='UNCOMMON', upgradeDamage=1, upgradeHits=0),
     'knight_blood_price': dict(rarity='UNCOMMON', energy=2, exhaust=True),

@@ -9936,12 +9936,13 @@
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
-      "upgradeDiscard": 0
+      "upgradeDiscard": 0,
+      "upgradeDraw": 1
     },
-    "reason": "Uncommon pass: draw 2 (3 upgraded) with Equilibrium so the 1-Energy retain card replaces itself and more."
+    "reason": "Uncommon pass: draw 2 (3 upgraded) with Equilibrium so the 1-Energy retain card replaces itself and more. 2.0.12: retains your hand for 1 turn even upgraded, so a small deck can't keep holding its hand."
   },
   {
     "id": "mage_ice_mirror",
@@ -19859,7 +19860,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 4,
+      "damage": 5,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -19880,7 +19881,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_damage",
+      "special": "retain_damage_reset",
       "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -19890,7 +19891,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Retain payoff grew too slowly to justify holding it; 4 base and +3 per retain."
+    "reason": "Retain payoff grew too slowly to justify holding it; 4 base and +3 per retain. 2.0.12: growth now resets when played, so one copy can't keep a growing hit all fight; base 5 damage (7 upgraded) to compensate."
   },
   {
     "id": "mage_crystal_seed",
@@ -19931,7 +19932,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 5,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -19951,7 +19952,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_block",
+      "special": "retain_block_reset",
       "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -19961,7 +19962,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Retain payoff grew too slowly to justify holding it; 4 base and +3 per retain."
+    "reason": "Retain payoff grew too slowly to justify holding it; 4 base and +3 per retain. 2.0.12: growth now resets when played, so one copy can't carry boss defence; base 5 Block (7 upgraded) to compensate."
   },
   {
     "id": "mage_patient_study",

@@ -46,7 +46,7 @@ for kind in ['vulnerable','exhaust','lethal','area','execute','execute-upgraded'
         assert r['targetDead'] and r['damage']==r['expected'] and r['Reason']=='estimated-lethal',r
         if 'finisher' in kind:
             if not kind.startswith('exhaust'):assert r['dormantDeclined'],r
-        else:assert r['rewardSpecial'] in {'execute','guard_bonus','marked_bonus','retain_damage'},r
+        else:assert r['rewardSpecial'] in {'execute','guard_bonus','marked_bonus','retain_damage','retain_damage_reset'},r
     print(tag,r,flush=True)
 for kind in ['bash','shrug','repeat','skip','lethal-cost','avoid-offering','avoid-bloodletting','avoid-hemokinesis','safe-offering','only-fatal']:
     send('start',**{'class':'ironclad','manorTier':0,'quick':False,'traits':[],'seed':'SPIRELEGACY-CONTROL-CHECK'})

@@ -77,8 +77,8 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Warlord's Command | Rare | Skill | 2 | Class unique; 1 Strength; Your next 2 Attack(s) this turn are played twice.; Exhaust |
 | Iron Furnace | Rare | Power | 2 | Class unique; Whenever you draw a Status, Exhaust it and gain 5 Block. |
 | Siege Tomorrow | Rare | Skill | 1 | Class unique; 3 Energy next turn; 15 Block next turn; Exhaust |
-| Stored Ember | Common | Attack | 1 | Shared family card; 4 damage; Whenever this is Retained, gain 3 damage this combat.; Retain |
-| Crystal Seed | Common | Skill | 1 | Shared family card; 4 Block; Whenever this is Retained, gain 3 Block this combat.; Retain |
+| Stored Ember | Common | Attack | 1 | Shared family card; 5 damage; Whenever this is Retained, gain 3 damage until played.; Retain |
+| Crystal Seed | Common | Skill | 1 | Shared family card; 5 Block; Whenever this is Retained, gain 3 Block until played.; Retain |
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 7 Block. |
 | Mirror Manuscript | Rare | Skill | 1 | Shared family card; Your next 1 Skill(s) this turn are played twice.; Retain; Exhaust |
 | Comet Calendar | Rare | Skill | 1 | Shared family card; 3 draw next turn; 2 Energy next turn; Exhaust |
@@ -159,8 +159,8 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Ancestral Salvage | Rare | Skill | 2 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | Warding Verse | Common | Skill | 0 | Class unique; 2 Block; Retain |
 | Ash Reading | Common | Skill | 0 | Class unique; 1 draw; Exhaust 1 card(s) from your hand.; Exhaust |
-| Stored Ember | Common | Attack | 1 | Shared family card; 4 damage; Whenever this is Retained, gain 3 damage this combat.; Retain |
-| Crystal Seed | Common | Skill | 1 | Shared family card; 4 Block; Whenever this is Retained, gain 3 Block this combat.; Retain |
+| Stored Ember | Common | Attack | 1 | Shared family card; 5 damage; Whenever this is Retained, gain 3 damage until played.; Retain |
+| Crystal Seed | Common | Skill | 1 | Shared family card; 5 Block; Whenever this is Retained, gain 3 Block until played.; Retain |
 | Chilling Words | Common | Skill | 1 | Class unique; 2 Block; Scry 2.; 1 Weak |
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 7 Block. |
 | Arcane Meter | Uncommon | Power | 1 | Class unique; Every third Skill you play each turn grants 1 Energy NEXT turn. |
@@ -247,8 +247,8 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Poisoned Arsenal | Rare | Power | 2 | Class unique; Whenever an Attack deals unblocked damage, apply 1 Poison. |
 | Unseen Hunter | Rare | Power | 1 | Class unique; Public-beta only; At the start of your turn, draw 2 card(s), then discard 2 card(s). |
 | Ancestral Salvage | Rare | Skill | 2 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
-| Stored Ember | Common | Attack | 1 | Shared family card; 4 damage; Whenever this is Retained, gain 3 damage this combat.; Retain |
-| Crystal Seed | Common | Skill | 1 | Shared family card; 4 Block; Whenever this is Retained, gain 3 Block this combat.; Retain |
+| Stored Ember | Common | Attack | 1 | Shared family card; 5 damage; Whenever this is Retained, gain 3 damage until played.; Retain |
+| Crystal Seed | Common | Skill | 1 | Shared family card; 5 Block; Whenever this is Retained, gain 3 Block until played.; Retain |
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 7 Block. |
 | Mirror Manuscript | Rare | Skill | 1 | Shared family card; Your next 1 Skill(s) this turn are played twice.; Retain; Exhaust |
 | Comet Calendar | Rare | Skill | 1 | Shared family card; 3 draw next turn; 2 Energy next turn; Exhaust |

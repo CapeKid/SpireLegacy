@@ -243,18 +243,30 @@ public static class BalanceOracle
     public static async Task<object> RetentionSnapshots(RunState run)
     {
         var player=run.Players.Single();var checks=0;
-        foreach(var row in Design.Rows("cards").Where(r=>r.Text("special") is "retain_damage" or "retain_block"))
+        // The reset checks play attacks; keep the fight going.
+        foreach(var enemy in player.Creature.CombatState!.GetOpponentsOf(player.Creature)){enemy.SetMaxHpInternal(10000);enemy.SetCurrentHpInternal(10000);}
+        foreach(var row in Design.Rows("cards").Where(r=>LegacyCard.GrowthStat(r.Text("special")) is not null))
         foreach(var upgraded in new[]{false,true}){
+            // A full hand would send the card to the discard pile, so the play below would not happen.
+            foreach(var old in PileType.Hand.GetPile(player).Cards.ToArray())await CardPileCmd.Add(old,PileType.Draw,skipVisuals:true);
             var card=await Add(player,row.Text("id"),upgraded);
+            if(card.Pile?.Type!=PileType.Hand)throw new InvalidDataException("Retention fixture card not in hand: "+card.Key);
             await card.AfterFlush(new BlockingPlayerChoiceContext(),player,[],[card]);
             await card.AfterFlush(new BlockingPlayerChoiceContext(),player,[],[card]);
             var saved=(LegacyCard)run.LoadCard(card.ToSerializable(),player);
-            decimal Value(LegacyCard c)=>row.Text("special")=="retain_damage"?c.DynamicVars.Damage.BaseValue:c.DynamicVars.Block.BaseValue;
+            decimal Value(LegacyCard c)=>LegacyCard.GrowthStat(row.Text("special"))=="damage"?c.DynamicVars.Damage.BaseValue:c.DynamicVars.Block.BaseValue;
             if(Value(saved)!=Value(card)||saved.RetainedGrowth!=card.RetainedGrowth)throw new InvalidDataException("Retained growth lost: "+card.Key);
             var growth=saved.RetainedGrowth;CardCmd.Downgrade(saved);CardCmd.Upgrade(saved);
             if(saved.RetainedGrowth!=growth)throw new InvalidDataException("Retained growth lost during upgrade: "+card.Key);
+            if(row.Text("special").EndsWith("_reset")){
+                // Playing spends the growth: the play uses it, then the card starts over.
+                var grown=Value(card);var block=player.Creature.Block;card.EnergyCost.SetThisCombat(0);await Play(card);
+                var designed=LegacyCard.GrowthStat(row.Text("special"))=="damage"?card.DesignCard.Damage:card.DesignCard.Block;
+                if(card.RetainedGrowth!=0||Value(card)!=designed||grown<=designed)throw new InvalidDataException($"Retained growth kept after play: {card.Key} up={card.IsUpgraded}");
+                if(LegacyCard.GrowthStat(row.Text("special"))=="block"&&player.Creature.Block-block<grown)throw new InvalidDataException("Play did not use retained growth: "+card.Key);
+            }
             await saved.BeforeCombatStart();
-            var baseline=row.Text("special")=="retain_damage"?saved.DesignCard.Damage:saved.DesignCard.Block;
+            var baseline=LegacyCard.GrowthStat(row.Text("special"))=="damage"?saved.DesignCard.Damage:saved.DesignCard.Block;
             if(saved.RetainedGrowth!=0||Value(saved)!=baseline)throw new InvalidDataException("Retained growth leaked to a new combat: "+card.Key);
             run.RemoveCard(saved);checks++;
         }

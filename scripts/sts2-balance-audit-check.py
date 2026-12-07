@@ -44,9 +44,8 @@ try:
         assert courier['firstEnergyReward']==courier['secondEnergyReward']==3+int(upgrade),courier
         assert courier['firstDiscardPile']==courier['secondDiscardPile']=='Exhaust',courier
     start('mage');pocket=send('play',card='mage_time_pocket',upgrade=True)
-    assert power(pocket,'equilibrium')==2,pocket
-    send('turn');assert power(ready(2),'equilibrium')==1
-    send('turn');assert power(ready(3),'equilibrium')==0
+    assert power(pocket,'equilibrium')==1,pocket
+    send('turn');assert power(ready(2),'equilibrium')==0
     start('mage');send('play',card='mage_astral_mantle',upgrade=True)
     before=send('state');after=send('play',card='mage_guard')
     assert power(after,'afterimage')==1,after
@@ -58,6 +57,6 @@ try:
         else:assert power(upgraded,'energy_next_turn')==power(base,'energy_next_turn')+1,(base,upgraded)
     start('mage');cards=send('cards');assert cards['count']==720,cards['count']
     send('abandon')
-    print(tag+': multi-hit class bonuses on every hit; saved discard rewards bounded; two retention turns; fixed Mantle Block; meaningful charge upgrades; 720 native base/upgraded card checks.')
+    print(tag+': multi-hit class bonuses on every hit; saved discard rewards bounded; one retention turn; fixed Mantle Block; meaningful charge upgrades; 720 native base/upgraded card checks.')
 finally:
     (root/'private/sts2-evidence'/f'balance114-{tag}.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')

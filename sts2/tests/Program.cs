@@ -507,8 +507,12 @@ foreach(var upgraded in new[]{false,true}){
         fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),
         "Razor Fletching trims damage and preserves Poison per hit");
 }
-foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto"))){
+foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto" or "mage_time_pocket"))){
     Check(card.Number("upgradeDraw")==-1,"Existing draw upgrades preserve the shared resource increment: "+card.Text("id"));
+}
+foreach(var upgraded in new[]{false,true}){
+    var timePocket=new CardDesign("mage_time_pocket",upgraded);
+    Check(timePocket.Magic==1&&timePocket.Amount("draw")==(upgraded?3:2),"Time Pocket retains the hand for 1 turn even upgraded");
 }
 foreach(var upgraded in new[]{false,true}){
     var spellweave=new CardDesign("mage_spellweave",upgraded);

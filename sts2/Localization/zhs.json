@@ -953,6 +953,8 @@
   "Whenever an enemy attacks you, deal !M! damage to it.": "每当敌人攻击你时，对其造成!M!点伤害。",
   "Whenever this is Retained, gain {n} Block this combat.": "每当此牌被保留，其在本场战斗中提供的格挡增加{n}点。",
   "Whenever this is Retained, gain {n} damage this combat.": "每当此牌被保留，其在本场战斗中的伤害增加{n}点。",
+  "Whenever this is Retained, gain {n} Block until played.": "每当此牌被保留，其提供的格挡增加{n}点，直到打出此牌。",
+  "Whenever this is Retained, gain {n} damage until played.": "每当此牌被保留，其伤害增加{n}点，直到打出此牌。",
   "Whenever you Exhaust 3 cards, deal !M! damage to ALL enemies.": "每消耗3张牌，对所有敌人造成!M!点伤害。",
   "Whenever you Exhaust 3 cards, deal {Amount} damage to ALL enemies. Progress: {Counter}/3.": "每消耗3张牌，对所有敌人造成{Amount}点伤害。进度：{Counter}/3。",
   "Whenever you Exhaust a card, deal !M! damage to ALL enemies.": "每当你消耗一张牌时，对所有敌人造成!M!点伤害。",

@@ -18,7 +18,7 @@ public static class PilotRewards
             "chain_volley"=>offer.SpecialAmount*Math.Min(2,deck.Count(c=>c.Attack&&c.Cost<=1)/3d)*.75,
             "exhaust_damage"=>offer.SpecialAmount*Math.Min(3,deck.Count(c=>c.Exhaust||c.SelfExhaust)*.5)*Math.Max(1,offer.Hits),
             // One possible retention, discounted for the turn spent holding the card.
-            "retain_damage" or "retain_block"=>offer.SpecialAmount*.5,
+            "retain_damage" or "retain_block" or "retain_damage_reset" or "retain_block_reset"=>offer.SpecialAmount*.5,
             // Mage Skills build a charge or two before a later Attack spends them.
             "charge_poison"=>offer.SpecialAmount*1.5,
             // Retain lines it up with a Rhythm Attack, but not every turn.
