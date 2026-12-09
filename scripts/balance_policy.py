@@ -4,7 +4,7 @@ CARD_OVERRIDES = {
     'mage_transmutation': dict(draw=0, energy=0, special='exhaust_mana'),
     'snipe': dict(damage=16, upgradeDamage=0, special='rhythm_bonus', specialAmount=10, retain=True, upgradeCost=True),
     'knight_patient_riposte': dict(damage=10, special='guard_bonus', specialAmount=6, upgradeSpecial=2),
-    'mage_soulfire': dict(poison=3, special='arcane_poison'),
+    'mage_soulfire': dict(poison=0, upgradeMagic=0, special='hex_bonus', specialAmount=8),  # 2.0.13: Weak/Vulnerable payoff
     'challenge': dict(damage=11),
     'ranger_serpent_oil': dict(poison=5, upgradeMagic=0, upgradeRetain=True),
     'knight_serrated_spear': dict(upgradeMagic=1, vulnerable=2),  # 2 Vulnerable (3 upgraded)
@@ -18,7 +18,7 @@ CARD_OVERRIDES = {
     'mage_slow_incantation': dict(upgradeCost=False, upgradeBlock=2),
     'mage_mana_fountain': dict(energy=0, power='mana_fountain', magic=3, upgradeMagic=1, cost=1),
     'mage_thunderchain': dict(damage=6, hits=1, upgradeDamage=3, special='thunder_splash', specialAmount=3, upgradeSpecial=1),
-    'mage_venom_rune': dict(poison=0, upgradeMagic=0, special='skill_poison', specialAmount=2, upgradeDamage=0, upgradeSpecial=1),
+    'mage_venom_rune': dict(poison=0, upgradeMagic=0, special='skill_weak', specialAmount=1, upgradeDamage=2, upgradeSpecial=0),  # 2.0.13: Hex Rune
     'ranger_razor_fletching': dict(damage=2, hits=2, poison=0, upgradeMagic=0, upgradeDamage=0, special='hit_poison', specialAmount=2, upgradeSpecial=1, upgradeHits=0),
     'ranger_pocket_arsenal': dict(special='pocket_stash', cost=1, draw=0, specialAmount=1, upgradeSpecial=0, exhaust=True, retain=True, upgradeCost=True),
     'ranger_spring_nock': dict(special='discard_vigor', specialAmount=3, upgradeSpecial=1),
@@ -38,14 +38,14 @@ CARD_OVERRIDES = {
     'mage_rune_familiar': dict(cost=1, magic=1, upgradeMagic=1, upgradeCost=False),
     'ranger_long_vigil': dict(cost=2, upgradeDamage=4),
     'ranger_poison_tip': dict(poison=5, upgradeMagic=2),
-    'mage_toxic_cloud': dict(poison=5, upgradeMagic=2, special='charge_poison', specialAmount=1, upgradeSpecial=0),
+    'mage_toxic_cloud': dict(cost=1, poison=0, vulnerable=1, upgradeMagic=1, special='charge_vulnerable', specialAmount=1, upgradeSpecial=0),  # 2.0.13: Withering Cloud
     'mage_rekindle': dict(specialAmount=1),
     'knight_arms_vault': dict(specialAmount=1),
     'ranger_second_quiver': dict(cost=0, hpLoss=0, draw=0, energy=0, special='reload_attacks', specialAmount=2, upgradeSpecial=1, upgradeMagic=0, upgradeDraw=-1, exhaust=True),
     'volley': dict(damage=3, upgradeDamage=1, upgradeHits=0),
     'mage_returned_prophecy': dict(cost=1, draw=0, upgradeMagic=0, special='exhume_next_turn', specialAmount=1, upgradeSpecial=1),
     'mage_ash_reading': dict(cost=0, hpLoss=0, draw=1, upgradeMagic=1, exhaust=True, upgradeCost=False),
-    'mage_geode_ward': dict(block=13, upgradeBlock=3),
+    'mage_geode_ward': dict(block=13, upgradeBlock=3, special='retain_block_reset'),  # 2.0.13: growth resets on play
     'knight_battle_meditation': dict(draw=3, upgradeDiscard=0),
     'mage_mana_shield': dict(block=3, upgradeBlock=3),
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
@@ -95,13 +95,13 @@ CARD_OVERRIDES = {
     'knight_sword_dance': dict(hits=3, rarity='COMMON', retain=True, upgradeDamage=0, upgradeHits=1, damage=1),
     'ranger_rapid_fire': dict(hits=3, retain=False, special='marked_bonus', specialAmount=1, upgradeSpecial=0, upgradeDamage=0, upgradeHits=1),
     'ranger_ricochet': dict(damage=2, cost=2, hits=4, upgradeDamage=1, upgradeHits=0),
-    'knight_heavy_harness': dict(block=8),
+    'knight_heavy_harness': dict(block=13, upgradeBlock=3, specialAmount=2),  # 2.0.13: 2 Wounds base, stats-only upgrade
     'knight_reinforce': dict(block=4, nextBlock=4),
     'ranger_finishing_flurry': dict(specialAmount=5, upgradeSpecial=1),
     'knight_sweeping_edge': dict(damage=5),
     'ranger_scattershot': dict(damage=4, discard=1),
     'knight_long_reach': dict(damage=5, upgradeDamage=3, weak=1, draw=0),
-    'knight_executioner_axe': dict(damage=11, hpLoss=2),
+    'knight_executioner_axe': dict(damage=11, hpLoss=2, special='blood_double'),  # 2.0.13: self-HP payoff
     'knight_unbroken_wall': dict(block=28, upgradeBlock=6, upgradeRetain=True),
     'bastion': dict(dexterity=2, power='counterguard_plus', magic=1),
     'fireball': dict(damage=16, retain=True),
@@ -121,7 +121,7 @@ CARD_OVERRIDES = {
     'knight_veteran_training': dict(rarity='RARE'),
     'knight_meteor_hammer': dict(rarity='UNCOMMON', upgradeDamage=1, upgradeHits=0),
     'knight_blood_price': dict(rarity='UNCOMMON', energy=2, exhaust=True),
-    'knight_bloodied_blade': dict(damage=7),
+    'knight_bloodied_blade': dict(damage=4, hpLoss=2, special='blood_scaling', specialAmount=2),  # 2.0.13: self-HP payoff
     'knight_grit_teeth': dict(block=4),
     'knight_shield_drill': dict(cost=1, block=4),
     'knight_burning_orders': dict(nextDraw=1),
@@ -139,7 +139,9 @@ CARD_OVERRIDES = {
     'ranger_storm_of_arrows': dict(damage=3, special='marked_bonus', specialAmount=2, upgradeDamage=0, upgradeHits=1),
     'ranger_unseen_hunter': dict(cost=1, block=0, power='tools', magic=2, upgradeMagic=0),
     'mage_book_of_embers': dict(power='exhaust_charge', cost=1, magic=1, upgradeMagic=0, upgradeCost=True),
-    'knight_twin_cut': dict(damage=2, block=2, upgradeDamage=0, upgradeHits=0, upgradeBlock=2),
+    'knight_twin_cut': dict(damage=4, block=0, upgradeDamage=1, upgradeHits=0, upgradeBlock=0, special='wounds', specialAmount=1),  # 2.0.13: Status setup
+    'knight_iron_resolve': dict(cost=1, block=0, vigor=0, draw=3, upgradeMagic=1, special='wounds', specialAmount=1),  # 2.0.13: Status setup
+    'knight_bloodfire_mantle': dict(power='bloodfire', magic=4, upgradeMagic=2),  # 2.0.13: self-HP payoff
     'ranger_sort_quiver': dict(draw=2, discard=1, special='discard_attack_energy', specialAmount=1, upgradeSpecial=0, upgradeMagic=0, upgradeDraw=1, upgradeDiscard=1),  # 2.0.7: refund once per turn; upgrade draws 3, discards 2
     'knight_pommel_knock': dict(damage=5, weak=0, special='skill_damage', specialAmount=2, upgradeDamage=0, upgradeMagic=0, upgradeSpecial=1),
     'knight_tower_guard': dict(block=5, retain=False, exhaust=True, special='guard_strength', specialAmount=1, upgradeBlock=3, upgradeSpecial=0),  # 2.0.3: Block-archetype setup; Fortify is raw Block, Clean Armor cleanses

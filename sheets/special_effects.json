@@ -270,5 +270,25 @@
   {
     "id": "transcribe_plus",
     "summary": "Choose a non-Power card in your hand that does not Exhaust. Shuffle {n} upgraded copies of it into your draw pile. The copies Exhaust."
+  },
+  {
+    "id": "skill_weak",
+    "summary": "Apply {n} Weak per Skill played this turn, counting up to 3 Skills."
+  },
+  {
+    "id": "charge_vulnerable",
+    "summary": "Apply {n} additional Vulnerable for each Arcane Charge you have, up to 2."
+  },
+  {
+    "id": "hex_bonus",
+    "summary": "Deal {n} additional damage if the target is Weak or Vulnerable."
+  },
+  {
+    "id": "blood_double",
+    "summary": "Hits twice if you lost HP from a card this turn."
+  },
+  {
+    "id": "blood_scaling",
+    "summary": "Deal {n} additional damage for each time you lost HP from a card this combat (up to 6 times)."
   }
 ]

@@ -44,7 +44,7 @@ try:
     if after and not bench_only:
         retained=send('balance-retention');assert retained['checks']>0 and retained['saveRoundTrip'] and retained['newCombatReset'] and retained['upgradePreservesGrowth'],retained
         print(tag,'all retention cards',retained,flush=True)
-    probe_cases=[('knight','knight_second_wind'),('mage','mage_rune_familiar'),('ranger','ranger_long_vigil'),('ranger','ranger_poison_tip'),('mage','mage_toxic_cloud')]+([('mage','mage_rekindle')] if after else [])
+    probe_cases=[('knight','knight_second_wind'),('mage','mage_rune_familiar'),('ranger','ranger_long_vigil'),('ranger','ranger_poison_tip')]+([('mage','mage_rekindle')] if after else [])
     for cls,card in [] if bench_only else probe_cases:
         for upgraded in [False,True]:
             start(cls);r=send('balance-probe',card=card,upgrade=upgraded)
@@ -59,7 +59,7 @@ try:
                 initial=(19 if after else 17) if upgraded else 15;growth=7 if upgraded else 6
                 assert r['values']==[initial,initial+growth,initial+2*growth] and r['roundTrip']==after,r
                 assert r['energySpent']==(2 if after else 3) and r['damage']==initial+2*growth+2,r
-            elif card in ['ranger_poison_tip','mage_toxic_cloud']:
+            elif card=='ranger_poison_tip':
                 amount=(7 if upgraded else 5) if after else (4 if upgraded else 3)
                 assert r['initial'][0]==amount and r['twoTurnDamage'][0]==2*amount-1,r
             else:assert r['returned'] and r['pile']=='Exhaust',r

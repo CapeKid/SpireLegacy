@@ -32,7 +32,7 @@ public static class HealthPlanningOracle
             if(cls!="knight")throw new InvalidDataException("Reward calibration requires Knight.");
             player.Creature.SetCurrentHpInternal(kind=="reward-low"?3:player.Creature.MaxHp);
             var hpBefore=player.Creature.CurrentHp;var turnBefore=player.PlayerCombatState!.TurnNumber;
-            var options=new[]{"knight_bloodied_blade","knight_measured_cut"}.Select(key=>run.CreateCard(NativeCards.Get(key),player)).ToArray();
+            var options=new[]{"knight_painful_lesson","knight_measured_cut"}.Select(key=>run.CreateCard(NativeCards.Get(key),player)).ToArray();
             var reward=NativeTestBridge.CreateCardReward(options,CardCreationSource.Encounter,player,CardCreationOptions.ForRoom(player,run.CurrentRoom!.RoomType));
             var set=new RewardsSet(player);set.Rewards.Add(reward);var offering=set.Offer();
             for(var frame=0;frame<20&&NOverlayStack.Instance?.Peek() is not NRewardsScreen;frame++)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
@@ -41,7 +41,7 @@ public static class HealthPlanningOracle
             if(NOverlayStack.Instance?.Peek() is NRewardsScreen)await CampaignOracle.Step(run,"tactical",new BorrowedSelector(),"defensive");
             await offering.WaitAsync(TimeSpan.FromSeconds(10));
             return new{cls,kind,hpBefore,hp=player.Creature.CurrentHp,turnBefore,turnAfter=player.PlayerCombatState!.TurnNumber,choice,successfullySelected=reward.SuccessfullySelected,
-                acquired=player.Deck.Cards.OfType<LegacyCard>().Where(c=>c.Key is "knight_bloodied_blade" or "knight_measured_cut").Select(c=>c.Key).ToArray()};
+                acquired=player.Deck.Cards.OfType<LegacyCard>().Where(c=>c.Key is "knight_painful_lesson" or "knight_measured_cut").Select(c=>c.Key).ToArray()};
         }
         var deck=player.Deck.Cards.Select(PilotCardInfo.Describe).ToArray();
         var canonical=native?new CardModel[]{ModelDb.Card<Offering>(),ModelDb.Card<Bloodletting>(),ModelDb.Card<Hemokinesis>(),ModelDb.Card<Haunt>()}

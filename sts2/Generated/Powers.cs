@@ -68,6 +68,7 @@ public sealed class P_counterguard_plus : LegacyPower { }
 public sealed class P_block_retaliate : LegacyPower { }
 public sealed class P_charge_persist : LegacyPower { }
 public sealed class P_pocket_stash : LegacyPower { }
+public sealed class P_bloodfire : LegacyPower { }
 public sealed class P_plated : LegacyPower { }
 public sealed class P_reservoir : LegacyPower { }
 public sealed class P_quiver : LegacyPower { }

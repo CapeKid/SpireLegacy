@@ -2879,8 +2879,8 @@
     },
     "after": {
       "cost": 1,
-      "damage": 2,
-      "block": 2,
+      "damage": 4,
+      "block": 0,
       "hits": 2,
       "draw": 0,
       "discard": 0,
@@ -2900,17 +2900,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "wounds",
+      "specialAmount": 1,
       "exhaust": false,
-      "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeDamage": 1,
+      "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 Block instead of a 3rd hit."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 Block instead of a 3rd hit. 2.0.13 Status setup: 4x2 damage (5x2 upgraded) and shuffles a Wound; the Block moved to Heavy Harness and Iron Resolve."
   },
   {
     "id": "knight_shoulder_check",
@@ -3235,9 +3235,9 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 0,
       "hits": 1,
-      "draw": 0,
+      "draw": 3,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -3247,7 +3247,7 @@
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
-      "vigor": 2,
+      "vigor": 0,
       "thorns": 0,
       "plated": 0,
       "nextEnergy": 0,
@@ -3255,17 +3255,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "wounds",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 0,
       "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.13 Status setup: 1 Energy, draw 3 (4 upgraded), shuffle a Wound; Painful Lesson with a Wound instead of 2 HP. A 0-cost version would be a free positive-draw cycle."
   },
   {
     "id": "knight_blood_price",
@@ -4107,8 +4107,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "execute",
-      "specialAmount": 2,
+      "special": "blood_double",
+      "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -4117,7 +4117,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2-cost conditional execute was under native 2-cost attacks; 11 (13 upgraded). After 2.0.0: lose 2 HP, tying the finisher to the Knight's HP-cost cards."
+    "reason": "2-cost conditional execute was under native 2-cost attacks; 11 (13 upgraded). After 2.0.0: lose 2 HP, tying the finisher to the Knight's HP-cost cards. 2.0.13 self-HP payoff: hits twice if you lost HP from a card this turn, replacing the half-HP execute. Its own HP cost is paid after it hits."
   },
   {
     "id": "knight_counter_lunge",
@@ -4512,7 +4512,7 @@
     },
     "after": {
       "cost": 0,
-      "damage": 7,
+      "damage": 4,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -4524,7 +4524,7 @@
       "vulnerable": 0,
       "poison": 0,
       "heal": 0,
-      "hpLoss": 3,
+      "hpLoss": 2,
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
@@ -4533,8 +4533,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "blood_scaling",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -4543,7 +4543,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.11: 9 damage for 0 Energy beat most 1-cost Attacks; now 7 (9 upgraded)."
+    "reason": "2.0.11: 9 damage for 0 Energy beat most 1-cost Attacks; now 7 (9 upgraded). 2.0.13 self-HP payoff: 4 damage (6 upgraded), lose 2 HP, +2 damage per time you lost HP from a card this combat (up to +12)."
   },
   {
     "id": "knight_knight_hammer",
@@ -8653,17 +8653,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "skill_poison",
-      "specialAmount": 2,
+      "special": "skill_weak",
+      "specialAmount": 1,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
+      "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 2.0.13 Poison removed from Mage: renamed Hex Rune, 4 damage (6 upgraded), 1 Weak per Skill played this turn (up to 3)."
   },
   {
     "id": "mage_cinder_volley",
@@ -9270,7 +9270,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -9280,8 +9280,8 @@
       "strength": 0,
       "dexterity": 0,
       "weak": 0,
-      "vulnerable": 0,
-      "poison": 5,
+      "vulnerable": 1,
+      "poison": 0,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -9292,17 +9292,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "charge_poison",
+      "special": "charge_vulnerable",
       "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 2,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. 1.0.84: 5 Poison to ALL (7 upgraded). After 2.0.0: +1 Poison per Arcane Charge, up to 4 (Charges are not spent). A flat 7 would have matched the Ranger Rare Venom Eclipse, so the buff uses the Mage's own resource instead."
+    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. 1.0.84: 5 Poison to ALL (7 upgraded). After 2.0.0: +1 Poison per Arcane Charge, up to 4 (Charges are not spent). A flat 7 would have matched the Ranger Rare Venom Eclipse, so the buff uses the Mage's own resource instead. 2.0.13 Poison removed from Mage: renamed Withering Cloud, 1 Energy, 1 Vulnerable to ALL (2 upgraded) plus 1 per Arcane Charge (up to 2)."
   },
   {
     "id": "mage_crystal_shell",
@@ -10844,7 +10844,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 3,
+      "poison": 0,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -10855,17 +10855,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "arcane_poison",
-      "specialAmount": 0,
+      "special": "hex_bonus",
+      "specialAmount": 8,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Tie the second Poison application to two starting Arcane Charges and an available Arcane Flow trigger."
+    "reason": "Tie the second Poison application to two starting Arcane Charges and an available Arcane Flow trigger. 2.0.13 Poison removed from Mage: Soulfire is now a Weak/Vulnerable payoff, +8 damage if the target is Weak or Vulnerable."
   },
   {
     "id": "mage_spell_cascade",
@@ -16733,7 +16733,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 8,
+      "block": 13,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -16754,16 +16754,16 @@
       "power": "none",
       "magic": 0,
       "special": "wounds",
-      "specialAmount": 1,
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 3,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Pilot took it 13 of 13 offers in the 1.0.80 campaign; 8 Block (10 upgraded) with the Wound tax sits below native-equivalent once manor Dexterity applies."
+    "reason": "Pilot took it 13 of 13 offers in the 1.0.80 campaign; 8 Block (10 upgraded) with the Wound tax sits below native-equivalent once manor Dexterity applies. 2.0.13 Status setup: 13 Block (16 upgraded) with 2 Wounds as the base; the upgrade is stats only."
   },
   {
     "id": "knight_rationed_assault",
@@ -18883,8 +18883,8 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "combust",
-      "magic": 5,
+      "power": "bloodfire",
+      "magic": 4,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -18895,7 +18895,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 damage as well as Innate."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 2 damage as well as Innate. 2.0.13 self-HP payoff: whenever you lose HP from a card, deal 4 damage (6 upgraded) to ALL enemies, replacing end-of-turn Combust."
   },
   {
     "id": "knight_grand_melee",
@@ -21373,7 +21373,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_block",
+      "special": "retain_block_reset",
       "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -21383,7 +21383,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Uncommon pass: 13 Block (16 upgraded) for 2 Energy plus Retain growth; full-manor Dexterity still adds on top."
+    "reason": "Uncommon pass: 13 Block (16 upgraded) for 2 Energy plus Retain growth; full-manor Dexterity still adds on top. 2.0.13: retained Block growth now resets when played, like Crystal Seed."
   },
   {
     "id": "mage_hex_rain",

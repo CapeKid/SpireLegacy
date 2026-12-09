@@ -19,12 +19,12 @@ try:
         send('start',**{'class':cls,'manorTier':0,'quick':False,'traits':[],'seed':'HEALTHPLAN146','ascension':0})
         result=send('balance-health-planning-probe',kind=kind);report['cases'].append(result);save()
         if kind=='models':
-            assert len(result['rows'])==dict(knight=20,mage=6,ranger=4,ironclad=8)[cls],result
+            assert len(result['rows'])==dict(knight=22,mage=4,ranger=4,ironclad=8)[cls],result
             if cls=='knight':
                 u=result['upgrade'];assert u['lowPicked']=='knight_guard' and u['highPicked']=='knight_blood_price',u
                 assert u['guardUpgraded'] and u['paidUnchanged'],u
         else:
-            picked='knight_measured_cut' if kind=='reward-low' else 'knight_bloodied_blade'
+            picked='knight_measured_cut' if kind=='reward-low' else 'knight_painful_lesson'
             assert result['successfullySelected'] and result['acquired']==[picked],result
             assert result['choice']['detail']['picked']==picked,result
             assert result['hpBefore']==result['hp']==result['choice']['state']['hp'] and result['turnBefore']==result['turnAfter'],result

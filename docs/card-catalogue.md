@@ -18,19 +18,19 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
 | Pommel Knock | Common | Attack | 1 | Class unique; 5 damage; Deal 2 additional damage for each Skill played this turn (up to 3 Skills). |
 | Sweeping Edge | Common | Attack | 1 | Class unique; 5 damage to all enemies |
-| Twin Cut | Common | Attack | 1 | Class unique; 2 damage ×2; 2 Block |
+| Twin Cut | Common | Attack | 1 | Class unique; 4 damage ×2; Shuffle 1 Wound(s) into your draw pile. |
 | Tower Guard | Common | Skill | 1 | Class unique; 5 Block; If you already have Block, gain 1 Strength.; Exhaust |
-| Iron Resolve | Common | Skill | 1 | Class unique; 4 Block; 2 next Attack damage |
+| Iron Resolve | Common | Skill | 1 | Class unique; 3 draw; Shuffle 1 Wound(s) into your draw pile. |
 | Blood Price | Uncommon | Skill | 0 | Class unique; 2 Energy; 3 HP cost; Exhaust |
 | Brave Advance | Common | Attack | 1 | Shared family card; 5 damage; 1 Energy next turn |
 | Long Reach | Common | Attack | 1 | Shared family card; 5 damage; 1 Weak |
 | Reforge | Uncommon | Skill | 1 | Shared family card; 3 Block; 1 draw; Exhaust 1 card(s) from your hand. |
 | Shield Slam | Uncommon | Attack | 1 | Class unique; Deal damage equal to your current Block. |
-| Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; 2 HP cost; Deal 2 times damage if the target is at or below half HP. |
+| Executioner Axe | Uncommon | Attack | 2 | Class unique; 11 damage; 2 HP cost; Hits twice if you lost HP from a card this turn. |
 | Counter Lunge | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 4 additional damage if you have Block. |
 | Banner Charge | Uncommon | Attack | 1 | Class unique; 4 damage to all enemies; 2 Vulnerable to all enemies |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
-| Bloodied Blade | Uncommon | Attack | 0 | Class unique; 7 damage; 3 HP cost |
+| Bloodied Blade | Uncommon | Attack | 0 | Class unique; 4 damage; 2 HP cost; Deal 2 additional damage for each time you lost HP from a card this combat (up to 6 times). |
 | Serrated Spear | Uncommon | Attack | 1 | Class unique; Public-beta only; 5 damage; 2 Vulnerable |
 | Sword Dance | Common | Attack | 1 | Class unique; 1 damage ×3; Retain; Upgrade: +1 hit(s) |
 | Second Wind | Uncommon | Skill | 1 | Class unique; 9 Block; Exhaust 1 card(s) from your hand. |
@@ -59,7 +59,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Shield Drill | Common | Skill | 1 | Class unique; 4 Block; Exhaust 1 card(s) from your hand. |
 | Grit Teeth | Common | Skill | 0 | Class unique; 4 Block; 2 HP cost |
 | Splintered Pike | Common | Attack | 1 | Class unique; 9 damage; Shuffle 1 Wound(s) into your draw pile. |
-| Heavy Harness | Common | Skill | 1 | Class unique; 8 Block; Shuffle 1 Wound(s) into your draw pile. |
+| Heavy Harness | Common | Skill | 1 | Class unique; 13 Block; Shuffle 2 Wound(s) into your draw pile. |
 | Cast Off | Uncommon | Skill | 1 | Class unique; Exhaust all non-Attacks in your hand. Gain 3 Block per card Exhausted. |
 | Forge Sparks | Uncommon | Power | 1 | Class unique; Whenever you Exhaust a card, deal 2 damage to ALL enemies. |
 | Ashen Advance | Uncommon | Attack | 1 | Class unique; 3 damage; Deal 2 additional damage per card in your Exhaust pile (up to 10 cards). |
@@ -72,7 +72,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Phoenix Forge | Rare | Power | 2 | Class unique; Whenever you Exhaust 3 cards, deal 15 damage to ALL enemies.; Upgrade: Innate |
 | Ancestral Salvage | Rare | Skill | 2 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | King's Ransom | Rare | Skill | 1 | Class unique; 2 Strength; 1 Dexterity; 4 HP cost; Exhaust |
-| Bloodfire Mantle | Rare | Power | 1 | Class unique; At the end of your turn, lose 1 HP and deal 5 damage to ALL enemies.; Upgrade: Innate |
+| Bloodfire Mantle | Rare | Power | 1 | Class unique; Whenever you lose HP from a card, deal 4 damage to ALL enemies.; Upgrade: Innate |
 | Grand Melee | Rare | Attack | 3 | Class unique; 3 damage ×5 to all enemies; Upgrade: +1 hit(s) |
 | Warlord's Command | Rare | Skill | 2 | Class unique; 1 Strength; Your next 2 Attack(s) this turn are played twice.; Exhaust |
 | Iron Furnace | Rare | Power | 2 | Class unique; Whenever you draw a Status, Exhaust it and gain 5 Block. |
@@ -131,10 +131,10 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
 | Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If Arcane Flow has triggered this turn, deal 4 additional damage. |
 | Frozen Spear | Uncommon | Attack | 2 | Class unique; Public-beta only; 10 damage; 2 Weak; 1 Vulnerable |
-| Venom Rune | Uncommon | Attack | 1 | Class unique; 4 damage; Apply 2 Poison per Skill played this turn, counting up to 3 Skills. |
+| Hex Rune | Uncommon | Attack | 1 | Class unique; 4 damage; Apply 1 Weak per Skill played this turn, counting up to 3 Skills. |
 | Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 5 additional damage.; Exhaust |
 | Rune Detonation | Uncommon | Attack | 1 | Class unique; 6 damage; If you have 2 or more Arcane Charges and Arcane Flow is ready, gain 1 Energy.; Retain |
-| Toxic Cloud | Uncommon | Skill | 2 | Class unique; 5 Poison to all enemies; Apply 1 additional Poison for each Arcane Charge you have, up to 4. |
+| Withering Cloud | Uncommon | Skill | 1 | Class unique; 1 Vulnerable to all enemies; Apply 1 additional Vulnerable for each Arcane Charge you have, up to 2. |
 | Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 1 Energy next turn; Gain 2 Arcane Charge(s).; Exhaust |
 | Rewrite | Uncommon | Skill | 1 | Class unique; 2 draw; Exhaust 1 card(s) from your hand. |
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |
@@ -147,7 +147,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Toxic Theory | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, gain 1 Arcane Charge(s). |
 | Celestial Spear | Rare | Attack | 3 | Class unique; 30 damage; If this Attack consumes 2 or more Arcane Charges, deal 8 additional damage. |
 | Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Attack consumes 2 or more Arcane Charges, deal 3 additional damage. |
-| Soulfire | Rare | Attack | 2 | Class unique; 13 damage; 3 Poison; If you start this Attack with 2 or more Arcane Charges and Arcane Flow ready, apply that Poison again. |
+| Soulfire | Rare | Attack | 2 | Class unique; 13 damage; Deal 8 additional damage if the target is Weak or Vulnerable. |
 | Perfect Ward | Rare | Skill | 1 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust; Upgrade: Retain |
 | Mana Fountain | Rare | Skill | 1 | Class unique; At the start of each of your next 3 turns, gain 1 Energy.; Exhaust |
 | Grand Thesis | Rare | Skill | 1 | Class unique; 2 draw; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
@@ -166,7 +166,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Arcane Meter | Uncommon | Power | 1 | Class unique; Every third Skill you play each turn grants 1 Energy NEXT turn. |
 | Tower Library | Uncommon | Power | 2 | Class unique; Whenever a card is Retained, reduce its cost by 1 until it is played. |
 | Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Attack consumes 2 or more Arcane Charges, deal 6 additional damage. |
-| Geode Ward | Uncommon | Skill | 2 | Class unique; 13 Block; Whenever this is Retained, gain 3 Block this combat.; Retain |
+| Geode Ward | Uncommon | Skill | 2 | Class unique; 13 Block; Whenever this is Retained, gain 3 Block until played.; Retain |
 | Hex Rain | Uncommon | Attack | 2 | Class unique; 5 damage to all enemies; 2 Weak to all enemies; 1 Vulnerable to all enemies |
 | Rune Familiar | Uncommon | Power | 1 | Class unique; Whenever you play a Power, draw 1 card(s). |
 | Archmage Thesis | Rare | Power | 2 | Class unique; After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn. |

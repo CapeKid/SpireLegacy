@@ -128,7 +128,7 @@ public abstract class LegacyCard : CustomCardModel
                 // multi-hit command, rather than being consumed by its first hit.
                 // Arrow Cascade makes one separate hit per OTHER Attack counted this turn.
                 var hits = Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
-                    : design.Hits + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+                    : design.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0) + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
                 if (hits > 0) {
                 var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCardCompatibility(this, play);
                 var victim = play.Target; var victimAlive = victim?.IsAlive == true;
@@ -198,6 +198,8 @@ public abstract class LegacyCard : CustomCardModel
             "execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
             "rhythm_bonus" when PlayerBloodlines.Heir(Owner).classId=="ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this) => n,
             "full_hp_bonus" when target is not null && target.CurrentHp == target.MaxHp => n,
+            "blood_scaling" => Math.Min(6, Owner.Creature.GetPower<P_class>()?.CardHpLossesThisCombat ?? 0) * n,
+            "hex_bonus" when target is not null && (target.GetPowerAmount<WeakPower>() > 0 || target.GetPowerAmount<VulnerablePower>() > 0) => n,
             "marked_bonus" when target is not null && (target.GetPowerAmount<VulnerablePower>() > 0 || target.GetPowerAmount<PoisonPower>() > 0) => n,
             _ => 0 } + ClassReactions.DamageBonus(this);
     }

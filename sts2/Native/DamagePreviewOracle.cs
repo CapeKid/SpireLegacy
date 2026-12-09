@@ -28,10 +28,13 @@ public static partial class PowerAuditOracle
                 case "execute":enemy.SetCurrentHpInternal(4000);break;
                 case "rhythm_bonus":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;
+                case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
+                case "blood_double":counter.CardHpLossesThisTurn=1;break;
+                case "blood_scaling":counter.CardHpLossesThisCombat=3;break;
             }
             card.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,card.DynamicVars);
             var shown=card.DynamicVars.Damage.PreviewValue;var text=card.GetDescriptionForPile(PileType.Hand);
-            var hits=card.DesignCard.Hits is var h&&h>0?h:1;if(special=="chain_volley")hits=counter.AttacksThisTurn;
+            var hits=card.DesignCard.Hits is var h&&h>0?h:1;if(special=="chain_volley")hits=counter.AttacksThisTurn;if(special=="blood_double")hits=2;
             var hp=enemy.CurrentHp;await Play(card,enemy);var dealt=hp-enemy.CurrentHp;
             return new{key,up,special,shown=(int)shown,perHit=hits==0?0:dealt/hits,hits,dealt,text};
         }

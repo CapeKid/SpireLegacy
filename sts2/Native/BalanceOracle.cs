@@ -214,7 +214,13 @@ public static class BalanceOracle
                 var restored=(LegacyCard)run.LoadCard(card.ToSerializable(),player);var roundTrip=restored.DynamicVars.Damage.BaseValue==card.DynamicVars.Damage.BaseValue;run.RemoveCard(restored);
                 return new{key,upgraded,values,damage=hp-targets[0].CurrentHp+block-targets[0].Block,energySpent=beforeEnergy-player.PlayerCombatState.Energy,roundTrip};
             }
-            if(key is "ranger_poison_tip" or "mage_toxic_cloud"){
+            if(key=="mage_toxic_cloud"){
+                // 2.0.13 Withering Cloud: Vulnerable to ALL enemies, +1 per Arcane Charge (up to 2).
+                if(player.Creature.GetPower<P_class>() is {} counter)counter.Charges=startCharges;
+                beforeEnergy=player.PlayerCombatState.Energy;await Play(card);
+                return new{key,upgraded,charges=startCharges,initial=targets.Select(e=>e.GetPowerAmount<VulnerablePower>()).ToArray(),cost=card.DesignCard.Cost,energySpent=beforeEnergy-player.PlayerCombatState.Energy,rules=card.DesignCard.Rules()};
+            }
+            if(key=="ranger_poison_tip"){
                 if(player.Creature.GetPower<P_class>() is {} counter)counter.Charges=startCharges;
                 await Play(card);var initial=targets.Select(e=>e.GetPowerAmount<PoisonPower>()).ToArray();
                 var hp=targets.Select(e=>e.CurrentHp).ToArray();await End(player,true);await End(player,true);

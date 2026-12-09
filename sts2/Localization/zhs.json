@@ -1104,5 +1104,13 @@
   "Archive Violet": "典藏紫",
   "Trail Teal": "山径青",
   "Quill": "羽笔",
-  "Compass": "罗盘"
+  "Compass": "罗盘",
+  "Hex Rune": "诅咒符文",
+  "Withering Cloud": "凋零之云",
+  "Apply {n} Weak per Skill played this turn, counting up to 3 Skills.": "本回合每打出过一张技能牌，施加{n}层虚弱，最多计算3张。",
+  "Apply {n} additional Vulnerable for each Arcane Charge you have, up to 2.": "你每有1层奥术充能，就额外给予{n}层易伤，最多额外2层。",
+  "Deal {n} additional damage if the target is Weak or Vulnerable.": "如果目标处于虚弱或易伤状态，额外造成{n}点伤害。",
+  "Hits twice if you lost HP from a card this turn.": "如果本回合你因卡牌失去过生命值，此牌攻击两次。",
+  "Deal {n} additional damage for each time you lost HP from a card this combat (up to 6 times).": "本场战斗中你每因卡牌失去一次生命值，额外造成{n}点伤害（最多6次）。",
+  "Whenever you lose HP from a card, deal !M! damage to ALL enemies.": "每当你因卡牌失去生命值时，对所有敌人造成!M!点伤害。"
 }

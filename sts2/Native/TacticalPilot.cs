@@ -185,7 +185,7 @@ public static class TacticalPilot
                 return new{kind,key,upgraded,expected,damage=hp-target.CurrentHp,targetDead=!target.IsAlive,dormantDeclined=before==null,decision.Reason};
             }
             if(scenario is "execute" or "guarded" or "marked" or "retained"){
-                var key=scenario switch{"execute"=>"knight_executioner_axe","guarded"=>"knight_counter_lunge","marked"=>"ranger_ambush",_=>"knight_patient_riposte"};
+                var key=scenario switch{"execute"=>"knight_royal_execution","guarded"=>"knight_counter_lunge","marked"=>"ranger_ambush",_=>"knight_patient_riposte"};
                 var conditional=await Add(key,upgraded);await Add("knight_strike");
                 var target=enemies.Last();var design=conditional.DesignCard;
                 var expected=design.Damage;

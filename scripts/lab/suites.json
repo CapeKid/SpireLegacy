@@ -67,6 +67,8 @@
     "class-theme": [{"script": "sts2-class-theme-check.py"}],
     "screen-filter": [{"script": "sts2-screen-filter-check.py"}],
     "damage-preview": [{"script": "sts2-damage-preview-check.py"}],
+    "tactical": [{"script": "sts2-tactical-check.py", "args": ["{profile}", "{tag}"]}],
+    "health-planning": [{"script": "sts2-health-planning-check.py", "args": ["{profile}", "{tag}"]}],
     "motto-card": [{"script": "sts2-motto-card-check.py"}],
     "sort-quiver": [{"script": "sts2-sort-quiver-check.py"}],
     "manor-audit": [{"script": "sts2-manor-audit.py", "args": ["{profile}", "{tag}"]}],

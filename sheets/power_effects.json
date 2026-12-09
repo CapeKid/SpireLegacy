@@ -270,5 +270,9 @@
   {
     "id": "pocket_stash",
     "summary": "At the start of your next turn, return !M! pocketed card(s) to your hand. They cost 0 that turn."
+  },
+  {
+    "id": "bloodfire",
+    "summary": "Whenever you lose HP from a card, deal !M! damage to ALL enemies."
   }
 ]

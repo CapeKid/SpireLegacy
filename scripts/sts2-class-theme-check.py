@@ -18,7 +18,7 @@ def send(command, **args):
 cases = {
     'knight': {
         'bastion': ['full'],
-        'knight_executioner_axe': ['full', 'execute'],
+        'knight_executioner_axe': ['full', 'blood'],
         'knight_battlefield_recovery': ['full', 'none'],
         'knight_vengeful_armor': ['full'],
     },

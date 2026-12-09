@@ -40,6 +40,8 @@ public static class CardResolutionOracle
             creature.LoseBlockInternal(creature.Block);
             // "guarded": the hero already has Block when the card is played (guard_block, guard_strength).
             if(mode=="guarded")await CreatureCmd.GainBlock(creature,1,ValueProp.Unpowered,null);
+            // "hexed": the target is already Weak (hex_bonus).
+            if(mode=="hexed")await PowerCmd.Apply<WeakPower>(context,enemies[0],1,creature,null);
             async Task<LegacyCard> Add(string id,PileType pile)
             {
                 var item=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);

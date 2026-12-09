@@ -51,6 +51,8 @@ public static class CardEffects
   IEnumerable<Creature> enemies=row.Flag("aoe")?card.CombatState!.GetOpponentsOf(creature):play.Target is {} target?new[]{target}:[];
   // Toxic Cloud reads the Mage's charges once, before Toxic Theory can add more mid-cloud. Skills never spend charges.
   var chargePoison=row.Text("special")=="charge_poison"&&PlayerBloodlines.Heir(player).classId=="mage"?Math.Min(4,(creature.GetPower<P_class>()?.Charges??0)*d.SpecialAmount):0;
+  // Withering Cloud reads charges the same way, capped at 2 extra Vulnerable.
+  var chargeVulnerable=row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(player).classId=="mage"?Math.Min(2,(creature.GetPower<P_class>()?.Charges??0)*d.SpecialAmount):0;
   if(d.Amount("hpLoss")>0)await BranchCommands.DamageFromCard(context,creature,d.Amount("hpLoss"),ValueProp.Unblockable|ValueProp.Unpowered,creature,card,play);
   if(d.Amount("heal")+d.Gene("heal")>0)await CreatureCmd.Heal(creature,d.Amount("heal")+d.Gene("heal"));
   foreach(var key in new[]{"vigor","thorns","plated","nextEnergy","nextDraw"})await Apply(context,key,creature,d.Amount(key),creature,card);
@@ -67,7 +69,7 @@ public static class CardEffects
   if(d.Amount("energy")>0)await PlayerCmd.GainEnergy(d.Amount("energy"),player);
   await Apply(context,"strength",creature,d.Amount("strength"),creature,card);await Apply(context,"dexterity",creature,d.Amount("dexterity"),creature,card);
   foreach(var enemy in enemies.Where(e=>e.IsAlive)){
-   foreach(var key in new[]{"poison","weak","vulnerable"})await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:0),creature,card);
+   foreach(var key in new[]{"poison","weak","vulnerable"})await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:key=="vulnerable"?chargeVulnerable:0),creature,card);
    if(repeatPoison&&enemy.IsAlive)await Apply(context,"poison",enemy,d.Amount("poison"),creature,card);
    if(d.Mercy)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
   }
@@ -98,7 +100,7 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":return;
+   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -106,6 +108,10 @@ public static class CardEffects
    case "skill_poison":
     var poison = amount * Math.Min(3,creature.GetPower<P_class>()?.SkillsThisTurn ?? 0);
     if(play.Target is { IsAlive: true } poisoned)await Apply(context,"poison",poisoned,poison,creature,card);
+    break;
+   case "skill_weak":
+    var weak = amount * Math.Min(3,creature.GetPower<P_class>()?.SkillsThisTurn ?? 0);
+    if(play.Target is { IsAlive: true } hexed)await Apply(context,"weak",hexed,weak,creature,card);
     break;
    case "wounds":for(var i=0;i<amount;i++)await CardPileCmd.AddGeneratedCardToCombat(card.CombatState!.CreateCard(ModelDb.Card<MegaCrit.Sts2.Core.Models.Cards.Wound>(),player),PileType.Draw,player,CardPilePosition.Random);break;
    // The native combined command defers Sly autoplay until the exchange draw

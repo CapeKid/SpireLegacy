@@ -238,7 +238,9 @@ foreach (var (multiId, baseHits) in new[] { ("knight_sword_dance", 3), ("knight_
 // 1.0.84: these upgrades add per-hit damage, Block or Poison instead of a hit.
 foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3), ("volley", 3), ("ranger_ricochet", 4) })
     Check(new CardDesign(sameHitsId).Hits == hits && new CardDesign(sameHitsId, true).Hits == hits, sameHitsId + " keeps its hit count when upgraded");
-Check(new CardDesign("knight_twin_cut", true).Block == new CardDesign("knight_twin_cut").Block + 2, "Twin Cut upgrades its Block");
+// 2.0.13: Twin Cut trades its Block for a Wound and upgrades per-hit damage.
+Check(new CardDesign("knight_twin_cut").Damage == 4 && new CardDesign("knight_twin_cut", true).Damage == 5 && new CardDesign("knight_twin_cut", true).Block == 0
+    && new CardDesign("knight_twin_cut").Row.Text("special") == "wounds" && new CardDesign("knight_twin_cut", true).SpecialAmount == 1, "Twin Cut upgrades per-hit damage and shuffles a Wound");
 Check(new CardDesign("knight_meteor_hammer", true).Damage == new CardDesign("knight_meteor_hammer").Damage + 1 && new CardDesign("mage_starfall", true).Damage == new CardDesign("mage_starfall").Damage + 1, "Meteor Hammer and Starfall upgrade per-hit damage");
 // 2.0.10: per-hit boosts already scale multi-hit, so Volley and Ricochet upgrade damage, not hits.
 Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Damage == 4 && new CardDesign("ranger_ricochet").Damage == 2 && new CardDesign("ranger_ricochet", true).Damage == 3, "Volley and Ricochet upgrade per-hit damage");
@@ -251,11 +253,14 @@ Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("ma
 Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");
 Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("ranger_empty_quiver", true).Rules().EndsWith("draw that many cards plus 1.")
     && new CardDesign("ranger_empty_quiver").Rules().EndsWith("draw that many cards."), "Empty Quiver upgrades to draw one extra card");
-foreach (var (perSkillId, perSkill) in new[] { ("mage_venom_rune", 2), ("knight_pommel_knock", 2) })
+foreach (var (perSkillId, perSkill) in new[] { ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
         && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Skill effect, not its base damage");
 Check(new CardDesign("knight_unbroken_wall", true).Block == 34 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
 Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
+// 2.0.13 Hex Rune: Weak per Skill played this turn; the upgrade adds damage.
+Check(new CardDesign("mage_venom_rune").Row.Text("name") == "Hex Rune" && new CardDesign("mage_venom_rune").Row.Text("special") == "skill_weak" && new CardDesign("mage_venom_rune").Amount("poison") == 0
+    && new CardDesign("mage_venom_rune", true).SpecialAmount == new CardDesign("mage_venom_rune").SpecialAmount && new CardDesign("mage_venom_rune", true).Damage == new CardDesign("mage_venom_rune").Damage + 2, "Hex Rune applies Weak per Skill and upgrades its damage");
 foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch", "ranger_forest_oracle", "ranger_venom_eclipse" })
     Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate, innateId + " upgrades to Innate");
 foreach (var (sameMagicId, raise) in new[] { ("ranger_forest_oracle", 0), ("ranger_venom_eclipse", 0), ("knight_bloodfire_mantle", 2), ("ranger_owl_watch", 1) })
@@ -311,10 +316,21 @@ foreach (var upgraded in new[] {false,true})
     Check(familiar.Cost==1&&familiar.Magic==(upgraded?2:1),"Rune Familiar upgrade improves payoff rather than repairing cost");
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
     Check(vigil.Cost==2&&vigil.Damage==(upgraded?19:15),"Long Vigil has an affordable retained finisher budget");
-    foreach(var poisonId in new[]{"ranger_poison_tip","mage_toxic_cloud"})
-        Check(new CardDesign(poisonId,upgraded).Amount("poison")== (upgraded?7:5),poisonId+" supplies a useful Poison seed without global manor scaling");
+    Check(new CardDesign("ranger_poison_tip",upgraded).Amount("poison")==(upgraded?7:5),"Poison Tip supplies a useful Poison seed without global manor scaling");
+    // 2.0.13: Toxic Cloud became Withering Cloud, a Mage Vulnerable setup.
     var cloud=new CardDesign("mage_toxic_cloud",upgraded);
-    Check(cloud.Cost==2&&cloud.Row.Flag("aoe")&&!cloud.Row.Flag("exhaust")&&cloud.Row.Text("special")=="charge_poison"&&cloud.SpecialAmount==1&&cloud.Rules().EndsWith("Apply 1 additional Poison for each Arcane Charge you have, up to 4."),"Toxic Cloud scales with Arcane Charges instead of matching Venom Eclipse");
+    Check(cloud.Row.Text("name")=="Withering Cloud"&&cloud.Cost==1&&cloud.Row.Flag("aoe")&&!cloud.Row.Flag("exhaust")&&cloud.Amount("poison")==0&&cloud.Amount("vulnerable")==(upgraded?2:1)&&cloud.Row.Text("special")=="charge_vulnerable"&&cloud.SpecialAmount==1
+        &&cloud.Rules().EndsWith("Apply 1 additional Vulnerable for each Arcane Charge you have, up to 2."),"Withering Cloud applies Vulnerable that scales with Arcane Charges");
+    var soulfire=new CardDesign("mage_soulfire",upgraded);
+    Check(soulfire.Cost==2&&soulfire.Damage==(upgraded?15:13)&&soulfire.Amount("poison")==0&&soulfire.Row.Text("special")=="hex_bonus"&&soulfire.SpecialAmount==8&&soulfire.Rules().Contains("Deal 8 additional damage if the target is Weak or Vulnerable."),"Soulfire pays off Weak or Vulnerable");
+    var harness=new CardDesign("knight_heavy_harness",upgraded);
+    Check(harness.Cost==1&&harness.Block==(upgraded?16:13)&&harness.Row.Text("special")=="wounds"&&harness.SpecialAmount==2,"Heavy Harness always shuffles 2 Wounds; its upgrade adds Block");
+    var resolve=new CardDesign("knight_iron_resolve",upgraded);
+    Check(resolve.Cost==1&&resolve.Block==0&&resolve.Amount("draw")==(upgraded?4:3)&&resolve.Row.Text("special")=="wounds"&&resolve.SpecialAmount==1,"Iron Resolve draws for a Wound");
+    var blade=new CardDesign("knight_bloodied_blade",upgraded);
+    Check(blade.Cost==0&&blade.Amount("hpLoss")==2&&blade.Row.Text("special")=="blood_scaling"&&blade.SpecialAmount==2,"Bloodied Blade scales with HP lost from cards");
+    var mantle=new CardDesign("knight_bloodfire_mantle",upgraded);
+    Check(mantle.Row.Text("power")=="bloodfire"&&mantle.Magic==(upgraded?6:4)&&mantle.Rules().Contains($"Whenever you lose HP from a card, deal {mantle.Magic} damage to ALL enemies."),"Bloodfire Mantle pays off HP lost from cards");
 }
 foreach (var traitId in new[] { "nocolor", "oldyellowtint", "colortrails", "fmffan" }) Check(Design.Get("traits", traitId).Number("goldBonus") == 0, "No free crown bonus: " + traitId);
 foreach(var upgraded in new[]{false,true}){
@@ -486,7 +502,7 @@ foreach(var upgraded in new[]{false,true}){
     var surge=new CardDesign("surge",upgraded);
     Check(surge.Cost==(upgraded?2:3)&&!surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
     var axe=new CardDesign("knight_executioner_axe",upgraded);
-    Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="execute","Executioner Axe costs HP");
+    Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="blood_double"&&axe.Rules().Contains("Hits twice if you lost HP from a card this turn."),"Executioner Axe costs HP and pays off earlier HP costs");
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
     Check(vengeful.Cost==1&&vengeful.Block==3&&vengeful.Row.Text("power")=="block_retaliate"&&vengeful.Magic==(upgraded?5:4),"Vengeful Armor rewards fully Blocked hits");
     var snipe=new CardDesign("snipe",upgraded);

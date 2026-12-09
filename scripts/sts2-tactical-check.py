@@ -38,7 +38,7 @@ for kind in ['vulnerable','exhaust','lethal','area','execute','execute-upgraded'
         if time.monotonic()>deadline:raise TimeoutError('Tactical check play phase')
         time.sleep(.2)
     r=send('balance-tactical-probe',kind=kind)
-    if kind=='vulnerable':assert r['vulnerable']==2 and r['followUpDamage']==7 and r['energySpent']==3,r
+    if kind=='vulnerable':assert r['vulnerable']==2 and r['followUpDamage']==6 and r['energySpent']==3,r
     elif kind=='exhaust':assert r['fuelExhausted'] and r['blockGained']==6,r
     elif kind=='lethal':assert r['targetDead'] and r['Reason']=='estimated-lethal',r
     elif kind=='area':assert r['picked']=='knight_sweeping_edge' and len(r['damage'])>1 and all(d==5 for d in r['damage']),r

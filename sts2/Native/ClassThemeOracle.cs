@@ -34,10 +34,15 @@ public static partial class PowerAuditOracle
                     return new{key,up,mode,before,after,spent};
                 }
                 case "knight_executioner_axe":{
-                    if(mode=="execute")enemy.SetCurrentHpInternal(4000);
-                    var hp=owner.CurrentHp;var damage=await Hit(card,enemy);var expected=(up?13:11)*(mode=="execute"?2:1);
+                    // 2.0.13: hits twice after any card cost HP this turn. Its own cost is paid after it hits.
+                    var lead=0;
+                    if(mode=="blood"){
+                        lead=await Hit(await Add(player,NativeCards.Get(key)),enemy);
+                        Require(lead==11&&counter.CardHpLossesThisTurn==1,$"Lead Executioner Axe dealt {lead} with {counter.CardHpLossesThisTurn} card HP losses.");
+                    }
+                    var hp=owner.CurrentHp;var damage=await Hit(card,enemy);var expected=(up?13:11)*(mode=="blood"?2:1);
                     Require(damage==expected&&hp-owner.CurrentHp==2,$"Executioner Axe dealt {damage} (expected {expected}) and cost {hp-owner.CurrentHp} HP (expected 2).");
-                    return new{key,up,mode,damage,hpLoss=2};
+                    return new{key,up,mode,lead,damage,hpLoss=2};
                 }
                 case "knight_battlefield_recovery":{
                     for(var i=0;i<3;i++)await Add(player,ModelDb.Card<DefendIronclad>());

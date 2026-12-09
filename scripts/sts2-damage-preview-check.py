@@ -17,7 +17,8 @@ def send(command, **args):
 root = Path(__file__).resolve().parents[1]
 rows = json.loads((root/'sheets'/'cards.json').read_text(encoding='utf-8'))
 scaling = {'block_damage', 'chain_damage', 'chain_volley', 'power_damage', 'exhaust_damage', 'arcane_aftershock', 'charge_burst',
-           'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'rhythm_bonus', 'full_hp_bonus', 'marked_bonus'}
+           'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'rhythm_bonus', 'full_hp_bonus', 'marked_bonus',
+           'hex_bonus', 'blood_double', 'blood_scaling'}
 owners = {'nova': 'mage', 'snipe': 'ranger', 'lineage_strike': 'knight'}
 cases = {}
 for row in rows:

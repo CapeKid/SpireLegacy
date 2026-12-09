@@ -21,6 +21,11 @@ public static class PilotRewards
             "retain_damage" or "retain_block" or "retain_damage_reset" or "retain_block_reset"=>offer.SpecialAmount*.5,
             // Mage Skills build a charge or two before a later Attack spends them.
             "charge_poison"=>offer.SpecialAmount*1.5,
+            "charge_vulnerable"=>offer.SpecialAmount*2,
+            "hex_bonus"=>offer.SpecialAmount*Math.Max(1,offer.Hits)*Coverage(c=>c.Weak>0||c.Vulnerable>0),
+            // Self-HP payoffs need cards with an HP cost in the deck.
+            "blood_double"=>offer.Damage*Coverage(c=>c.HpLoss>0),
+            "blood_scaling"=>offer.SpecialAmount*Math.Min(6,2*deck.Count(c=>c.HpLoss>0)),
             // Retain lines it up with a Rhythm Attack, but not every turn.
             "rhythm_bonus"=>offer.SpecialAmount*.5,
             "exhaust_recover"=>offer.SpecialAmount*3,

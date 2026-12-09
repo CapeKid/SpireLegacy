@@ -36,29 +36,21 @@ def play(card, upgraded, mode='normal'):
     assert not any(result['damage'][1:]), result
     return result
 
-def check_soulfire(upgraded, expected_poison, expected_draw):
-    result = play('mage_soulfire', upgraded)
-    assert (result['damage'][0], result['pile'], result['hand']) == (15 if upgraded else 13, 'Discard', 3 + expected_draw), result
+def check_soulfire(upgraded, hexed):
+    base = 15 if upgraded else 13
+    expected = base + 8 if hexed else base  # 2.0.13: +8 if the target is Weak or Vulnerable
+    result = play('mage_soulfire', upgraded, 'hexed' if hexed else 'normal')
+    assert (result['damage'][0], result['pile'], result['hand']) == (expected, 'Discard', 3), (expected, result)
     enemies = [enemy for enemy in send('state')['enemies'] if enemy['hp'] > 0]
-    assert [amount(enemy, 'poison_power') for enemy in enemies] == [expected_poison] + [0] * (len(enemies) - 1), enemies
+    assert all(amount(enemy, 'poison_power') == 0 for enemy in enemies), enemies
 
 send('trait-speed', value=8)
 for upgraded in (False, True):
     if upgraded: send('abandon')
     start('mage')
-    poison = 4 if upgraded else 3
-    check_soulfire(upgraded, poison, 0)
-    send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
-    check_soulfire(upgraded, poison, 1)
-    send('enter', room='Monster')
-    wait_for_play()
-    for _ in range(2):
-        send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
-    check_soulfire(upgraded, 2 * poison, 2)
-    for _ in range(2):
-        send('card-resolution', card='mage_guard', upgrade=False, mode='normal')  # paid: only Energy-paid Skills charge
-    check_soulfire(upgraded, poison, 0)
-    print(f'Soulfire base, one charge, full Arcane Flow and spent Arcane Flow verified, upgraded={upgraded}', flush=True)
+    check_soulfire(upgraded, False)
+    check_soulfire(upgraded, True)
+    print(f'Soulfire plain and Weak-target bonus verified, upgraded={upgraded}', flush=True)
 
 for upgraded in (False, True):
     send('abandon')

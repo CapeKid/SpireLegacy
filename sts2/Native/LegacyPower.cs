@@ -43,7 +43,7 @@ public abstract class LegacyPower:CustomPowerModel
   "prophecy_return" or "discard_return" or "pocket_stash"=>ModelDb.Power<ReboundPower>(),
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
   "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
-  "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
+  "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "bloodfire" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
   "reservoir" or "class" or "debuff_charge" or "exhaust_charge" or "heraldry"=>ModelDb.Power<FocusPower>(),
   "hearth_memory"=>ModelDb.Power<PlatingPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
@@ -124,6 +124,9 @@ public abstract class LegacyPower:CustomPowerModel
  [SavedProperty] public bool EchoTriggered {get;set;}
  [SavedProperty] public int MomentumAttacks {get;set;}
  [SavedProperty] public int GhostRecoveryTurn {get;set;} = -1;
+ // Knight self-HP payoffs: times the owner lost HP from a card (Executioner Axe per turn, Bloodied Blade per combat).
+ [SavedProperty] public int CardHpLossesThisTurn {get;set;}
+ [SavedProperty] public int CardHpLossesThisCombat {get;set;}
  public override int DisplayAmount=>Key switch {
   "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-RhythmAttacks%RhythmThreshold:Charges,
   "skill_echo"=>EchoTriggered?0:PlayThreshold-Math.Clamp(SkillsThisTurn,0,PlayThreshold),
@@ -158,7 +161,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered);
-  plays=0;discardPaid=false;AttacksThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
+  plays=0;discardPaid=false;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
@@ -376,6 +379,11 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="debuff_charge"&&power.Owner!=Owner&&power.Type==PowerType.Debuff&&applier==Owner&&amount>0)GainArcaneCharges(Amount);
  }
  public override async Task AfterDamageReceived(PlayerChoiceContext context,Creature target,DamageResult result,ValueProp props,Creature? dealer,CardModel? card){
+  // Like native Rupture: HP lost from one of the owner's cards (hpLoss costs, Blood Price and the like).
+  if(target==Owner&&card?.Owner?.Creature==Owner&&result.UnblockedDamage>0){
+   if(Key=="class"){CardHpLossesThisTurn++;CardHpLossesThisCombat++;}
+   if(Key=="bloodfire")await DamageAll(context,Amount);
+  }
   if(Key=="plated"&&target==Owner&&dealer!=Owner&&result.UnblockedDamage>0&&props.IsPoweredAttack())await PowerCmd.Decrement(this);
   // Vengeful Armor: each enemy attack hit stopped entirely by Block strikes back.
   if(Key=="block_retaliate"&&target==Owner&&dealer is {IsAlive:true}&&dealer.Side!=Owner.Side&&props.IsPoweredAttack()&&result.WasFullyBlocked&&result.BlockedDamage>0)
