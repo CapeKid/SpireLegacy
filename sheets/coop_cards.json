@@ -1,0 +1,77 @@
+[
+  {
+    "id": "knight_squires_guard",
+    "classId": "knight",
+    "cardId": "knight_squires_guard"
+  },
+  {
+    "id": "knight_hold_the_gate",
+    "classId": "knight",
+    "cardId": "knight_hold_the_gate"
+  },
+  {
+    "id": "knight_muster",
+    "classId": "knight",
+    "cardId": "knight_muster"
+  },
+  {
+    "id": "knight_sworn_protector",
+    "classId": "knight",
+    "cardId": "knight_sworn_protector"
+  },
+  {
+    "id": "knight_household_guard",
+    "classId": "knight",
+    "cardId": "knight_household_guard"
+  },
+  {
+    "id": "mage_shared_study",
+    "classId": "mage",
+    "cardId": "mage_shared_study"
+  },
+  {
+    "id": "mage_charge_gift",
+    "classId": "mage",
+    "cardId": "mage_charge_gift"
+  },
+  {
+    "id": "mage_ward_circle",
+    "classId": "mage",
+    "cardId": "mage_ward_circle"
+  },
+  {
+    "id": "mage_arcane_tether",
+    "classId": "mage",
+    "cardId": "mage_arcane_tether"
+  },
+  {
+    "id": "mage_margin_notes",
+    "classId": "mage",
+    "cardId": "mage_margin_notes"
+  },
+  {
+    "id": "ranger_quarry_call",
+    "classId": "ranger",
+    "cardId": "ranger_quarry_call"
+  },
+  {
+    "id": "ranger_pass_the_quiver",
+    "classId": "ranger",
+    "cardId": "ranger_pass_the_quiver"
+  },
+  {
+    "id": "ranger_screening_volley",
+    "classId": "ranger",
+    "cardId": "ranger_screening_volley"
+  },
+  {
+    "id": "ranger_lead_the_hunt",
+    "classId": "ranger",
+    "cardId": "ranger_lead_the_hunt"
+  },
+  {
+    "id": "ranger_crossfire",
+    "classId": "ranger",
+    "cardId": "ranger_crossfire"
+  }
+]

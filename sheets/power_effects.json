@@ -274,5 +274,29 @@
   {
     "id": "bloodfire",
     "summary": "Whenever you lose HP from a card, deal !M! damage to ALL enemies."
+  },
+  {
+    "id": "squire_edge",
+    "summary": "Your next Attack this turn deals !M! additional damage per hit."
+  },
+  {
+    "id": "sworn_protector",
+    "summary": "Whenever the Knight who swore to protect you plays a Skill, gain !M! Block."
+  },
+  {
+    "id": "household_guard",
+    "summary": "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn."
+  },
+  {
+    "id": "arcane_tether",
+    "summary": "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge."
+  },
+  {
+    "id": "quarry_mark",
+    "summary": "This turn, whenever another player attacks this creature, it gains !M! Poison."
+  },
+  {
+    "id": "lead_the_hunt",
+    "summary": "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target."
   }
 ]

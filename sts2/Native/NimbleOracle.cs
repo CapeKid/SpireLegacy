@@ -22,7 +22,7 @@ public static class NimbleOracle
             for(var up=0;up<2;up++) {
                 if(up==1)CardCmd.Upgrade(card);
                 var d=card.DesignCard;
-                var expected=d.Block>0||row.Number("nextBlock")>0||row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "double_block";
+                var expected=d.Block>0||row.Number("nextBlock")>0||row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "double_block" or "screen_allies";
                 if(ModelDb.Enchantment<Nimble>().CanEnchant(card)!=expected)throw new InvalidDataException("Nimble eligibility: "+card.Key);
                 if(expected) {
                     eligible++;

@@ -38,14 +38,20 @@ public abstract class LegacyCard : CustomCardModel
     {
         var row = Design.Get("cards", key);
         if (row.Flag("aoe") || row.Text("special") == "random_attack") return TargetType.AllEnemies;
+        if (AllyTargeted(row.Text("special"))) return TargetType.AnyAlly;
         return row.Text("type") == "ATTACK" || row.Number("poison") + row.Number("weak") + row.Number("vulnerable") > 0 || row.Text("special") is "double_poison" or "poison_twice" ? TargetType.AnyEnemy : TargetType.Self;
     }
+    // Co-op cards choose another player, like native Lift or Tutor.
+    internal static bool AllyTargeted(string special) => special is "ally_guard" or "sworn_protector" or "ally_draw_charge" or "charge_gift" or "arcane_tether" or "margin_notes" or "loaned_arrows";
+    public override CardMultiplayerConstraint MultiplayerConstraint => Design.Rows("coop_cards").Any(r => r.Text("cardId") == Key) ? CardMultiplayerConstraint.MultiplayerOnly : CardMultiplayerConstraint.None;
+    // Living players on the owner's side, other than the owner.
+    internal IEnumerable<Creature> OtherPlayers => CombatState?.GetTeammatesOf(Owner.Creature).Where(c => c != null && c != Owner.Creature && c.IsAlive && c.IsPlayer).ToArray() ?? [];
     public override CardPoolModel Pool => IsMutable && Owner?.Character is HeirCharacter heir ? heir.CardPool : ModelDb.Character<HeirCharacter>().CardPool;
     public override CardType Type => DesignCard.Mercy ? CardType.Skill : base.Type;
     // BaseLib infers this from the presence of a BlockVar, including our zero-value
     // compatibility slot. Enchantment eligibility must reflect actual card effects.
     public override bool GainsBlock => DesignCard.Block > 0 || Row.Number("nextBlock") > 0 || HasSpecialBlock || Row.Text("special") == "double_block";
-    public bool HasSpecialBlock => Row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "guard_block";
+    public bool HasSpecialBlock => Row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "guard_block" or "screen_allies";
     public BlockVar NextBlock => (BlockVar)DynamicVars["BlockNextTurn"];
     public BlockVar SpecialBlock => (BlockVar)DynamicVars["SpecialBlock"];
     public override Texture2D CustomPortrait => Runtime.Texture(Design.Get("card_art", Row.Text("art")).Text("path"));
@@ -89,7 +95,8 @@ public abstract class LegacyCard : CustomCardModel
             yield return new DamageVar(design.Damage, ValueProp.Move);
             yield return new BlockVar(design.Block, ValueProp.Move);
             if (Row.Number("nextBlock") > 0) yield return new BlockVar("BlockNextTurn", design.Amount("nextBlock"), ValueProp.Move);
-            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, ValueProp.Unpowered);
+            // Screening Volley's ally Block is card Block, so the Heir's Dexterity applies (like Lift).
+            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") == "screen_allies" ? ValueProp.Move : ValueProp.Unpowered);
         }
     }
     protected override void DeepCloneFields()
@@ -156,7 +163,14 @@ public abstract class LegacyCard : CustomCardModel
                 }
             }
         var hadBlock = Owner.Creature.Block > 0;
-        if (DynamicVars.Block.BaseValue > 0) await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        // Card Block given to another player uses the card owner's Dexterity, like native Lift.
+        if (DynamicVars.Block.BaseValue > 0) {
+            if (Row.Text("special") == "ally_guard") { if (play.Target is { IsAlive: true } ally) await CreatureCmd.GainBlock(ally, DynamicVars.Block, play); }
+            else {
+                await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+                if (Row.Text("special") == "ward_circle") foreach (var ally in OtherPlayers) await CreatureCmd.GainBlock(ally, DynamicVars.Block, play);
+            }
+        }
         if (Row.Text("special") == "guard_block" && hadBlock) await CreatureCmd.GainBlock(Owner.Creature, SpecialBlock, play);
         // Checked before this card's own Block, like guard_block.
         if (Row.Text("special") == "guard_strength" && hadBlock) await CardEffects.Apply(context, "strength", Owner.Creature, DesignCard.SpecialAmount, Owner.Creature, this);

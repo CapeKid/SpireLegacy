@@ -25,7 +25,7 @@ try:
     for cls in ['knight','mage','ranger']:
         start(cls);counts=send('pool-parity')
         pools=[r for r in counts['heirs'] if cls.upper() in r['pool']]
-        assert len(pools)==1 and pools[0]['ancient']==2 and pools[0]['ordinary'] in [82,85],pools
+        assert len(pools)==1 and pools[0]['ancient']==2 and pools[0]['ordinary'] in [87,90],pools  # 82 or 85 solo cards plus 5 co-op cards
         rewards=send('ancients');assert rewards['ancientChecks']==90,rewards
         shot=send('screenshot');shutil.copy2(shot['path'],root/'private/sts2-evidence'/f'ancient-{tag}-{cls}-tome.png')
     powers={c['id']:c['power'] for c in json.loads((root/'sheets/cards.json').read_text(encoding='utf-8'))}

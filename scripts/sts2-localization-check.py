@@ -2,6 +2,7 @@
 import json, os, shutil, sys, time
 from pathlib import Path
 from oracle_protocol import call
+sys.stdout.reconfigure(encoding="utf-8")
 
 profile = Path(sys.argv[1])
 root = Path(__file__).resolve().parents[1]

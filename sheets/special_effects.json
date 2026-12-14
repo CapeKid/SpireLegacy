@@ -290,5 +290,61 @@
   {
     "id": "blood_scaling",
     "summary": "Deal {n} additional damage for each time you lost HP from a card this combat (up to 6 times)."
+  },
+  {
+    "id": "ally_guard",
+    "summary": "Another player gains {Block} Block. Their next Attack this turn deals {n} additional damage per hit."
+  },
+  {
+    "id": "cover_allies",
+    "summary": "This turn, enemy attacks aimed at other players target you instead."
+  },
+  {
+    "id": "muster",
+    "summary": "If another player attacked this enemy this turn, prime Counterguard."
+  },
+  {
+    "id": "sworn_protector",
+    "summary": "Choose another player. Whenever you play a Skill, they gain {n} Block."
+  },
+  {
+    "id": "ally_draw_charge",
+    "summary": "Another player draws {n} card(s). Gain 1 Arcane Charge."
+  },
+  {
+    "id": "charge_gift",
+    "summary": "Spend all your Arcane Charges. Another player draws that many cards."
+  },
+  {
+    "id": "charge_gift_plus",
+    "summary": "Spend all your Arcane Charges. Another player draws that many cards, plus {n}."
+  },
+  {
+    "id": "ward_circle",
+    "summary": "ALL players gain {Block} Block. Gain 1 Arcane Charge for each other player."
+  },
+  {
+    "id": "arcane_tether",
+    "summary": "Choose another player. Whenever they play a Skill that costs Energy, gain {n} Arcane Charge."
+  },
+  {
+    "id": "margin_notes",
+    "summary": "Another player chooses up to {n} cards in their hand to Upgrade for this combat."
+  },
+  {
+    "id": "quarry_call",
+    "summary": "This turn, whenever another player attacks this enemy, apply {n} Poison to it."
+  },
+  {
+    "id": "loaned_arrows",
+    "summary": "Another player adds {n} Loaned Arrows to their hand."
+  },
+  {
+    "id": "screen_allies",
+    "summary": "ALL other players gain {n} Block."
+  },
+  {
+    "id": "crossfire",
+    "summary": "If another player attacked this enemy this turn, trigger your Hunter Rhythm."
   }
 ]

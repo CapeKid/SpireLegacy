@@ -44,6 +44,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         ("exhaust_one", > 1) => "exhaust_up_to",
         ("refill_hand", > 0) => "refill_hand_plus",
         ("transcribe", _) when upgraded => "transcribe_plus",
+        ("charge_gift", > 0) => "charge_gift_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
     public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null)
@@ -60,7 +61,8 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
             (false, true) => Format($"Deal {{Damage}} damage {hits} times."),
             _ => Text("Deal {Damage} damage.")
         });
-        if (Block > 0) lines.Add(Text("Gain {Block} Block."));
+        // Ally-targeted Block reads in the special line instead.
+        if (Block > 0 && Row.Text("special") is not ("ally_guard" or "ward_circle")) lines.Add(Text("Gain {Block} Block."));
         foreach (var key in new[] { "hpLoss", "heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "nextBlock", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard" })
         {
             if (key == "draw" && Row.Text("special") == "scry") lines.Add(Text(Design.Get("special_effects", "scry").Text("summary")).Replace("{n}", SpecialAmount.ToString()));

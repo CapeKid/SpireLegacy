@@ -9,7 +9,10 @@ param(
  [Parameter(Mandatory)][string]$ExpectedVersion,
  [Parameter(Mandatory)][string]$Tag,
  [string[]]$Suite=@('release'),
- [switch]$StopOnFailure)
+ [switch]$StopOnFailure,
+ # Card behaviour does not differ between game branches (check-branch-compat.py covers API breaks),
+ # so secondary branches can run the 45-card smoke sweep instead of the full card sweep.
+ [switch]$SmokeSweep)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
@@ -52,6 +55,7 @@ foreach($name in $names){
   $log=if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'}
   $err=Join-Path $profile 'errors.log'
   $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
+  if($SmokeSweep -and $name -eq 'card-sweep'){$arguments=@($arguments | ForEach-Object { $_ -replace '-all$','-smoke' })}
   $env:HEIR_TEST_MODE='1';$env:HEIR_TEST_ROOT=$private;$env:HEIR_DATA_DIR=$profile;$env:HEIR_EXPECTED_DLL_SHA256=$hash
   $child=$null
   try{

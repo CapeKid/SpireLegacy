@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.ValueProps;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 namespace SpireLegacy;
 public static class CardEffects
 {
@@ -78,6 +80,9 @@ public static class CardEffects
   if(d.Power!="none")await Apply(context,d.Power,creature,d.Magic,creature,card);
   await Special(card,context,play,enemies);
  }
+ // Like native Gang Up: another player on this side hit the target with a powered attack this turn.
+ internal static bool AllyAttacked(CardModel card,Creature? target)=>target!=null&&CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>().Any(e=>e.Receiver==target&&e.Result.Props.IsPoweredAttack()&&e.HappenedThisTurn(card.CombatState)&&e.Dealer!=null&&e.Dealer!=card.Owner.Creature&&e.Dealer.Side==card.Owner.Creature.Side);
+ private static void GainCharges(Player player,int amount){if(amount>0&&PlayerBloodlines.Heir(player).classId=="mage"&&player.Creature.GetPower<P_class>() is {} counter)counter.Charges+=amount;}
  public static Task Scry(CardModel card,PlayerChoiceContext context,int amount)=>Scry(card.Owner,context,amount);
  public static async Task<bool> RecoverFromExhaust(Player player,PlayerChoiceContext context,bool attacksOnly,int discount=0)
  {
@@ -224,6 +229,40 @@ public static class CardEffects
     break;
    // Serpent Oil keeps 0 (double); Venom Reserve adds its multiplier, so 2 triples.
    case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>()*Math.Max(1,amount),creature,card);break;
+   // Co-op cards (#220). Ally targets are chosen like native Lift and Tutor.
+   case "ally_guard":if(play.Target is {IsAlive:true} guarded)await Apply(context,"squire_edge",guarded,amount,creature,card);break;
+   case "cover_allies":foreach(var ally in card.OtherPlayers)await PowerCmd.Apply<CoveredPower>(context,ally,1,creature,card);break;
+   // Muster primes Counterguard in P_class.AfterCardPlayed, after its own Attack spends the old one.
+   case "muster":break;
+   case "sworn_protector":if(play.Target is {IsAlive:true} sworn)await Apply(context,"sworn_protector",sworn,amount,creature,card);break;
+   case "arcane_tether":if(play.Target is {IsAlive:true} tethered)await Apply(context,"arcane_tether",tethered,amount,creature,card);break;
+   case "ally_draw_charge":
+    if(play.Target is {IsAlive:true,Player:{} reader})await CardPileCmd.DrawWithoutBlockingOnOtherPlayers(context,amount,reader,card);
+    GainCharges(player,1);break;
+   case "charge_gift":
+   {
+    var spent=0;
+    if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} gift){spent=gift.Charges;gift.Charges=0;}
+    if(spent+amount>0&&play.Target is {IsAlive:true,Player:{} receiver})await CardPileCmd.DrawWithoutBlockingOnOtherPlayers(context,spent+amount,receiver,card);
+    break;
+   }
+   case "ward_circle":GainCharges(player,card.OtherPlayers.Count());break;
+   case "margin_notes":
+    if(play.Target is {IsAlive:true,Player:{} student}){
+     // The other player chooses from their own hand, like native Tutor.
+     var notes=await CardChoiceLifetime.Run(student,()=>CardSelectCmd.FromHand(context,student,new CardSelectorPrefs(CardSelectorPrefs.UpgradeSelectionPrompt,0,amount),c=>c.IsUpgradable,card));
+     foreach(var noted in notes.Where(c=>c.IsUpgradable))CardCmd.Upgrade(noted);
+    }
+    break;
+   case "quarry_call":foreach(var quarry in enemies.Where(e=>e.IsAlive))await Apply(context,"quarry_mark",quarry,amount,creature,card);break;
+   case "loaned_arrows":
+    if(play.Target is {IsAlive:true,Player:{} archer})
+     for(var i=0;i<amount;i++)await CardPileCmd.AddGeneratedCardToCombat(card.CombatState!.CreateCard(NativeCards.Get("ranger_loaned_arrow"),archer),PileType.Hand,archer);
+    break;
+   case "screen_allies":foreach(var ally in card.OtherPlayers)await CreatureCmd.GainBlock(ally,card.SpecialBlock,play);break;
+   case "crossfire":
+    if(AllyAttacked(card,play.Target)&&PlayerBloodlines.Heir(player).classId=="ranger"&&creature.GetPower<P_class>() is {} hunter)await hunter.RhythmReward(context,card,play);
+    break;
    default:throw new InvalidDataException("Unmapped StS2 card effect: "+row.Text("special"));
   }
  }

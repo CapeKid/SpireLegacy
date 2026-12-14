@@ -145,6 +145,18 @@ def validate(historical_assets=False):
             if signature in signatures:errors.append(cls+': duplicate beta mechanics '+card['id'])
             signatures.add(signature)
     active.update(r['cardId'] for r in sheets.get('branch_cards',[]))
+    coop=sheets.get('coop_cards',[])
+    for row in coop:
+        ref('coop_cards',row,'classId',classes);ref('coop_cards',row,'cardId',cards)
+        if row['id']!=row['cardId']:errors.append('coop_cards.'+row['id']+': id/card mismatch')
+        if row['cardId'] in active:errors.append('Co-op card duplicates solo membership '+row['cardId'])
+        card=next((c for c in sheets['cards'] if c['id']==row['cardId']),None)
+        if card and card['classId']!=row['classId']:errors.append('Foreign co-op class card '+row['id'])
+    for cls in classes:
+        group=[next(c for c in sheets['cards'] if c['id']==r['cardId']) for r in coop if r['classId']==cls and r['cardId'] in cards]
+        if len(group)!=5 or sum(c['rarity']=='UNCOMMON' for c in group)!=3 or sum(c['rarity']=='RARE' for c in group)!=2:errors.append(cls+': expected 3 uncommon and 2 rare co-op cards')
+    for row in sheets['cards']:
+        if row['rarity']=='TOKEN' and (row['id'] in active or row['id'] in {r['cardId'] for r in coop}):errors.append('Token card in a reward pool '+row['id'])
     for row in sheets['cards']:
         if row['id'] not in active:continue
         for upgraded in (False,True):

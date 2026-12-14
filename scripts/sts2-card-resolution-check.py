@@ -59,6 +59,8 @@ def play(row,up,mode='normal'):
     if mode=='normal' and row.get('upgradeNoExhaust'):assert result['pile']==('Discard' if up else 'Exhaust'),result
     return result
 cards=json.loads((root/'sheets/cards.json').read_text())
+# Co-op cards target another player; a solo oracle run cannot play them.
+coop={r['cardId'] for r in json.loads((root/'sheets/coop_cards.json').read_text())};cards=[r for r in cards if r['id'] not in coop]
 send('trait-speed',value=8)
 if 'zero' in tag:
     for cls in ['knight','mage','ranger']:

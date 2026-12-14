@@ -27,9 +27,10 @@ public static class LegacyPowers
 public abstract class LegacyPower:CustomPowerModel
 {
  public string Key=>GetType().Name[2..];
- public override PowerType Type=>PowerType.Buff;
+ public override PowerType Type=>Key=="quarry_mark"?PowerType.Debuff:PowerType.Buff;
  public override PowerStackType StackType=>PowerStackType.Counter;
- public override PowerInstanceType InstanceType=>Key=="mana_fountain"?PowerInstanceType.Instanced:base.InstanceType;
+ // Co-op powers placed on another creature belong to whoever applied them, like native Impaled.
+ public override PowerInstanceType InstanceType=>Key=="mana_fountain"?PowerInstanceType.Instanced:Key is "sworn_protector" or "arcane_tether" or "quarry_mark"?PowerInstanceType.InstancedPerApplier:base.InstanceType;
  // Choose the same source for the status-bar and tooltip icons. Never silently
  // turn a new draw/defense/utility power into the Strength sword again.
  private PowerModel IconSource=>LegacyPowers.NativeIconSource(Key)??Key switch {
@@ -57,6 +58,11 @@ public abstract class LegacyPower:CustomPowerModel
   "counterguard_plus"=>ModelDb.Power<VigorPower>(),
   "charge_persist"=>ModelDb.Power<RetainHandPower>(),
   "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
+  "squire_edge" or "household_guard"=>ModelDb.Power<VigorPower>(),
+  "sworn_protector"=>ModelDb.Power<PlatingPower>(),
+  "arcane_tether"=>ModelDb.Power<FocusPower>(),
+  "quarry_mark"=>ModelDb.Power<PoisonPower>(),
+  "lead_the_hunt"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
  public override string CustomPackedIconPath=>IconSource.PackedIconPath;
@@ -71,6 +77,9 @@ public abstract class LegacyPower:CustomPowerModel
   "exhaust_charge"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
   "quiver_of_ages"=>"Quiver of Ages",
+  "squire_edge"=>"Squire's Edge",
+  "quarry_mark"=>"Quarry",
+  "lead_the_hunt"=>"Lead the Hunt",
   _=>System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Key.Replace('_',' '))
  })),("description",DescriptionText),("selectionScreenPrompt",HeirLocalization.Text("Choose up to {Amount} card(s) to Retain this turn."))];
  public override LocString Title {get {var title=base.Title;if(Key=="class")title.Add("ClassTitle",Design.Get("class_mechanics",PlayerBloodlines.Heir(Owner.Player).classId).Localized("name"));return title;}}
@@ -98,7 +107,9 @@ public abstract class LegacyPower:CustomPowerModel
  private CardModel[] pocketed=[];
  public IReadOnlyList<CardModel> Pocketed=>pocketed;
  public void Pocket(CardModel card)=>pocketed=[..pocketed,card];
- private int plays;private CardModel? runeSource;private bool discardPaid;private bool cyclingDamage;
+ private int plays;private CardModel? runeSource;
+ // Co-op state: Household Guard's pending bonus and triggers this turn, Lead the Hunt's paid Attacks, Quarry's last counted card.
+ private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
  [SavedProperty] public int Charges {get=>charges;set{charges=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
@@ -128,6 +139,7 @@ public abstract class LegacyPower:CustomPowerModel
  [SavedProperty] public int CardHpLossesThisTurn {get;set;}
  [SavedProperty] public int CardHpLossesThisCombat {get;set;}
  public override int DisplayAmount=>Key switch {
+  "household_guard"=>guardBonus,
   "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-RhythmAttacks%RhythmThreshold:Charges,
   "skill_echo"=>EchoTriggered?0:PlayThreshold-Math.Clamp(SkillsThisTurn,0,PlayThreshold),
   "echoing_tome"=>EchoTriggered?0:Amount,
@@ -161,7 +173,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered);
-  plays=0;discardPaid=false;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
+  plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
@@ -208,7 +220,13 @@ public abstract class LegacyPower:CustomPowerModel
  }
  public override async Task AfterCardPlayed(PlayerChoiceContext context,CardPlay play)
  {
-  var card=play.Card;if(card.Owner.Creature!=Owner)return;
+  var card=play.Card;
+  await AfterAnyCardPlayed(context,play);
+  if(card.Owner.Creature!=Owner)return;
+  if(card.Type==CardType.Attack){
+   if(Key=="squire_edge"){await PowerCmd.Remove(this);return;}
+   if(Key=="household_guard"&&guardBonus>0){guardBonus=0;InvokeDisplayAmountChanged();}
+  }
   if(Owner.CombatState?.CurrentSide==Owner.Side){
    if(Key=="hunt_momentum"&&card.Type==CardType.Attack)MomentumAttacks=Math.Min(3,MomentumAttacks+1);
    if(Key=="rune_storm"){
@@ -232,6 +250,7 @@ public abstract class LegacyPower:CustomPowerModel
     var keep=ClassReactions.Is(card,"birthright","mage");
     var vow=PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&FindAmount("unbroken_vow")>0;
     var spent=Charges;if(!keep&&!vow&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")Charges=0;
+    if(card is LegacyCard{Key:"knight_muster"}&&PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&CardEffects.AllyAttacked(card,play.Target))Charges=1;
     // Claim before awaiting: replays and further Attacks cannot draw again this turn.
     if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&spent>0&&(!ArcaneDrawUsed||FindAmount("unbound_codex")>0)&&!keep){
      ArcaneDrawUsed=true;await CardPileCmd.Draw(context,spent+FindAmount("flow_draw"),Owner.Player!);
@@ -254,12 +273,26 @@ public abstract class LegacyPower:CustomPowerModel
    }
   }
  }
+ // Co-op powers (#220) that react to cards played by other players on this side.
+ private async Task AfterAnyCardPlayed(PlayerChoiceContext context,CardPlay play)
+ {
+  var card=play.Card;var player=card.Owner;var actor=player.Creature;
+  if(Key=="quarry_mark"){quarryCard=null;return;}
+  if(Key=="sworn_protector"&&actor==Applier&&card.Type==CardType.Skill&&Owner.IsAlive)await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
+  if(Key=="arcane_tether"&&actor==Owner&&card.Type==CardType.Skill&&play.Resources.EnergySpent>0&&Applier is {IsAlive:true,Player:{} mage}&&PlayerBloodlines.Heir(mage).classId=="mage"&&Applier.GetPower<P_class>() is {} counter)counter.Charges+=Amount;
+  if(Key=="household_guard"&&actor!=Owner&&actor.Side==Owner.Side&&actor.IsPlayer&&card.Type==CardType.Skill&&guardTriggers<3){guardTriggers++;guardBonus+=Amount;InvokeDisplayAmountChanged();}
+  if(Key=="lead_the_hunt"&&actor.Side==Owner.Side&&actor.IsPlayer&&card.Type==CardType.Attack&&play.Resources.EnergySpent>0&&++huntAttacks%3==0){
+   if(actor.IsAlive){if(player==Owner.Player)await CardPileCmd.Draw(context,Amount,player);else await CardPileCmd.DrawWithoutBlockingOnOtherPlayers(context,Amount,player,card);}
+   IEnumerable<Creature> marked=card.TargetType==TargetType.AllEnemies?Owner.CombatState?.GetOpponentsOf(Owner).ToArray()??[]:play.Target is {} target&&target.Side!=Owner.Side?[target]:[];
+   foreach(var enemy in marked.Where(e=>e.IsAlive))await CardEffects.Apply(context,"vulnerable",enemy,1,Owner,card);
+  }
+ }
  // Shared family cards can count extra Attacks toward Hunter Rhythm.
  internal async Task AdvanceRhythm(PlayerChoiceContext context,CardModel card,CardPlay play,int steps,bool rhythm=true){
   if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
   for(var i=0;i<steps;i++){AttacksThisTurn++;if(rhythm&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
  }
- private async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
+ internal async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
   await CardPileCmd.Draw(context,1+FindAmount("quiver"),Owner.Player!);
   var opponents=Owner.CombatState!.GetOpponentsOf(Owner).Where(e=>e.IsAlive).ToArray();
   var random=card is LegacyCard legacy&&legacy.DesignCard.Row.Text("special")=="random_attack";
@@ -285,7 +318,10 @@ public abstract class LegacyPower:CustomPowerModel
  {
   // Like native additive attack bonuses, apply to every powered hit. Charges
   // remain available for the whole card and are consumed in AfterCardPlayed.
-  if(Key!="class"||dealer!=Owner||card?.Type!=CardType.Attack||!props.IsPoweredAttack()||target is null)return 0;
+  if(dealer!=Owner||card?.Type!=CardType.Attack||!props.IsPoweredAttack()||target is null)return 0;
+  if(Key=="squire_edge")return Amount;
+  if(Key=="household_guard")return guardBonus;
+  if(Key!="class")return 0;
   return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges>0?2+FindAmount("counterguard_plus"):0,"mage"=>Charges*FindAmount("reservoir"),_=>0};
  }
  private void GainArcaneCharges(int amount){if(Owner.GetPower<P_class>() is {} counter&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")counter.Charges+=amount;}
@@ -361,7 +397,7 @@ public abstract class LegacyPower:CustomPowerModel
   return Task.CompletedTask;
  }
  public override bool ShouldFlush(Player player)=>Key!="equilibrium"||player!=Owner.Player;
- public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(!participants.Contains(Owner))return;if(Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&FindAmount("charge_persist")==0)Charges=0;if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
+ public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(Key=="quarry_mark"&&Applier?.Side==side){await PowerCmd.Remove(this);return;}if(!participants.Contains(Owner))return;if(Key=="squire_edge"){await PowerCmd.Remove(this);return;}if(Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&FindAmount("charge_persist")==0)Charges=0;if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
  public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature!=Owner?count:card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"thesis_ready"=>count+Amount,_=>count}:EchoPending(card)?count+1:count;
  public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key=="double_tap")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);else if(EchoPending(card)){EchoTriggered=true;InvokeDisplayAmountChanged();}}
  // Echoing Tome: the first Skill each turn is played twice and costs more.
@@ -383,6 +419,10 @@ public abstract class LegacyPower:CustomPowerModel
   if(target==Owner&&card?.Owner?.Creature==Owner&&result.UnblockedDamage>0){
    if(Key=="class"){CardHpLossesThisTurn++;CardHpLossesThisCombat++;}
    if(Key=="bloodfire")await DamageAll(context,Amount);
+  }
+  // Quarry: once per card, a powered attack from a player other than the Ranger who marked it adds Poison.
+  if(Key=="quarry_mark"&&target==Owner&&Owner.IsAlive&&card!=null&&card!=quarryCard&&props.IsPoweredAttack()&&dealer is {IsPlayer:true}&&Applier is {} ranger&&dealer!=ranger&&dealer.Side==ranger.Side){
+   quarryCard=card;await CardEffects.Apply(context,"poison",Owner,Amount,ranger,card);
   }
   if(Key=="plated"&&target==Owner&&dealer!=Owner&&result.UnblockedDamage>0&&props.IsPoweredAttack())await PowerCmd.Decrement(this);
   // Vengeful Armor: each enemy attack hit stopped entirely by Block strikes back.

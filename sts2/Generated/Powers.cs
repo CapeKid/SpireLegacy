@@ -69,6 +69,12 @@ public sealed class P_block_retaliate : LegacyPower { }
 public sealed class P_charge_persist : LegacyPower { }
 public sealed class P_pocket_stash : LegacyPower { }
 public sealed class P_bloodfire : LegacyPower { }
+public sealed class P_squire_edge : LegacyPower { }
+public sealed class P_sworn_protector : LegacyPower { }
+public sealed class P_household_guard : LegacyPower { }
+public sealed class P_arcane_tether : LegacyPower { }
+public sealed class P_quarry_mark : LegacyPower { }
+public sealed class P_lead_the_hunt : LegacyPower { }
 public sealed class P_plated : LegacyPower { }
 public sealed class P_reservoir : LegacyPower { }
 public sealed class P_quiver : LegacyPower { }

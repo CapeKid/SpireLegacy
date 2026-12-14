@@ -169,7 +169,17 @@ foreach (var firstEnding in new[] { false, true })
     Check(lines.All(l => !string.IsNullOrWhiteSpace(l.Text) && !l.Text.Contains('{')), cls + " ending has complete literal dialogue");
     Check(endingScripts.Add(string.Join("\n", lines.Select(l => l.Text))), cls + " unique first/return ending");
 }
-Check(Design.Rows("cards").Count == 377, "Preserve every historical card");
+Check(Design.Rows("cards").Count == 393, "Preserve every historical card");
+var coopCards = Design.Rows("coop_cards");
+Check(coopCards.Count == 15 && coopCards.Select(r => r.Text("cardId")).Distinct().Count() == 15, "Fifteen co-op cards");
+foreach (var cls in new[] { "knight", "mage", "ranger" })
+{
+    var group = coopCards.Where(r => r.Text("classId") == cls).Select(r => Design.Get("cards", r.Text("cardId"))).ToArray();
+    Check(group.Length == 5 && group.Count(c => c.Text("rarity") == "UNCOMMON") == 3 && group.Count(c => c.Text("rarity") == "RARE") == 2, cls + " co-op rarity split");
+    Check(group.All(c => !Design.Pool(cls).Any(r => r.Text("id") == c.Text("id"))), cls + " co-op cards stay out of the solo pool");
+    foreach (var card in group) Check(new CardDesign(card.Text("id")).Rules().Length > 0 && !new CardDesign(card.Text("id")).Rules().Contains("{n}"), "Co-op rules render " + card.Text("id"));
+}
+Check(Design.Get("cards", "ranger_loaned_arrow").Text("rarity") == "TOKEN" && !Design.Pool("ranger").Any(r => r.Text("id") == "ranger_loaned_arrow"), "Loaned Arrow is an unpooled token");
 foreach (var cls in new[] { "knight", "mage", "ranger" })
 {
     var pool = Design.Pool(cls).ToArray();
