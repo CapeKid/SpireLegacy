@@ -21,16 +21,16 @@ After qualifying combat progress, earn 2 crowns per completed non-Ancient map po
 | Death with 17 qualifying points and 100 earned gold | 38 |
 | Victory with 50 qualifying points and 200 earned gold | 153 |
 
-| First upgrade | Previous cost | Current cost |
-| --- | ---: | ---: |
-| Living Quarters | 80 | 30 |
-| Healing Garden | 100 | 35 |
-| Treasury | 100 | 40 |
-| Blacksmith | 120 | 55 |
-| Armory | 120 | 55 |
-| Library | 350 | 275 |
+| First upgrade | Before 1.0.52 | 1.0.52 | Current |
+| --- | ---: | ---: | ---: |
+| Living Quarters | 80 | 30 | 12 |
+| Healing Garden | 100 | 35 | 20 |
+| Treasury | 100 | 40 | 25 |
+| Blacksmith | 120 | 55 | 55 |
+| Armory | 120 | 55 | 55 |
+| Library | 350 | 275 | 275 |
 
-A 38-crown loss can fund Living Quarters or Healing Garden. The 153-crown victory example can fund Living Quarters, Blacksmith and Healing Garden with 33 crowns left. Blacksmith and Armory require Living Quarters, and Library requires Armory. Levels two and above keep their previous prices. The total cost falls from 2,620 to 2,240 crowns.
+Issue #225 lowered the three unlocked first levels again so an early loss buys something. A 19-crown Act 1 loss now funds Living Quarters. Three such losses (57 crowns) fund Living Quarters, Healing Garden and Treasury, so a new family makes three purchases in three climbs instead of one purchase in two. A 38-crown loss funds two of them. Blacksmith and Armory require Living Quarters, and Library requires Armory. Levels two and above keep their previous prices. The total cost falls from 2,240 to 2,192 crowns, so the late game is unchanged.
 
 Repricing the [two recorded loss-heavy trajectories](long-term-manor-pacing.md) with their original earnings, purchase order and one-purchase-per-return limit moves the first upgrade from return 5 to 2 for Knight and from 7 to 3 for Ranger. Library moves from return 34 to 22 and from 48 to 32. This is a replay of recorded earnings. A new campaign can earn different amounts as bonuses come online earlier.
 

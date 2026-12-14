@@ -410,7 +410,9 @@ profile.selected = new() { name = "Test", classId = "knight", traits = [] };
 var run = profile.Begin(4);
 Check(profile.Settle(run.id, 50, 200, true) == 153, "Victory payout includes the larger clear bonus");
 Check(profile.Settle(run.id, 50, 200, true) == 0 && profile.generation == 1, "Idempotent settlement");
-Check(profile.PreviewPurchases(["vitality", "smith", "garden"])?.crowns == 33, "A neutral clear can buy three distinct starter upgrades");
+Check(profile.PreviewPurchases(["vitality", "smith", "garden"])?.crowns == 66, "A neutral clear can buy three distinct starter upgrades");
+{ var banked = profile.crowns; profile.crowns = 19; Check(profile.PreviewPurchases(["vitality"]) is not null, "An early Act 1 loss (19 crowns) buys a first upgrade (#225)");
+  profile.crowns = 57; Check(profile.PreviewPurchases(["vitality", "garden", "vault"])?.crowns == 0, "Three early losses buy three upgrades (#225)"); profile.crowns = banked; }
 var directory = Path.Combine(Path.GetTempPath(), "SpireLegacy2Checks-" + Guid.NewGuid());
 var path = Path.Combine(directory, "family.json");
 var storyPath=Path.Combine(directory,"chronicle.json");freshStory.chronicle.read.Add("mage_lesson");freshStory.Save(storyPath);

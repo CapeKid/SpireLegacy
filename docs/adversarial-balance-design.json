@@ -1,6 +1,6 @@
 {
   "issue": 60,
-  "sourceSha": "ae32650c0428fe4a415811e576b432bda13737aa",
+  "sourceSha": "0ad74c9ff9261f0797a309cf39bb016aeb18acd4",
   "cards": 377,
   "forms": 754,
   "activeRegistered": 197,
@@ -54,22 +54,22 @@
       "hpCost": 0
     }
   ],
-  "manorTotal": 2240,
+  "manorTotal": 2192,
   "manorCosts": {
-    "vitality": 700,
+    "vitality": 682,
     "smith": 255,
     "armory": 255,
-    "vault": 580,
+    "vault": 565,
     "library": 275,
-    "garden": 175
+    "garden": 160
   },
   "sheetHashes": {
-    "cards": "9b1282f9b26a582d4b9f7d8af9d3abc93ef40ce9eecc7d99d9963aa249cf95bf",
+    "cards": "ecd15de2286db6f7a97df2535230279f40c54424658047cd032172d304b9a11e",
     "card_builds": "6734ecb9d3ee574b6d06064b721ae427e8b9dcf9e0392828e4cef6343510dbdf",
-    "balance_changes": "d9ddc1e4b84d88bf56d1f6802ce76732e89ddbdb5049377f58b3d1bb3ff54e67",
+    "balance_changes": "14e53543168edf0b11f601a596c15e9ba2f476e062451d49221916b440c51894",
     "class_mechanics": "ca9f2c794d4b94ebb7feedc453aa8f16a8e639448a76b1d852e8051eef00de5d",
     "traits": "071356b266ca3c537daf4e81af000691d4a093a5cc1afd3f85a8a2cd0c047058",
-    "manor": "94605cc74bc8da922b34fe900fcf821dea2fa356ab19763d01e77a323f30ead0",
+    "manor": "6a78fad42a260f9a5eeb36205c2d4301932beec013ab8b9d4661af0cdf282d4e",
     "systems": "0ba1bec0b9efc77cda477511d2c5099522cdf67e00ff1cb25354072a13da7aa6"
   },
   "limits": [

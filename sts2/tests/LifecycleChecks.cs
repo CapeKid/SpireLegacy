@@ -138,11 +138,11 @@ public static class LifecycleChecks
         }
         var max=Fresh();max.crowns=max.generation=int.MaxValue;var maxRun=max.Begin(49);path=PathFor();max.Save(path);
         check(max.CommitSettlement(maxRun,0,int.MaxValue,int.MaxValue,true,path)>0&&max.crowns==int.MaxValue&&max.generation==int.MaxValue,"Extreme settlement saturates bank/generation");
-        p=Fresh();p.crowns=85;path=PathFor();p.Save(path);
+        p=Fresh();p.crowns=67;path=PathFor();p.Save(path);
         check(p.PreviewPurchases(["vitality","smith"])?.crowns==0,"Prerequisites may be purchased in order in a single queue");
         check(p.PreviewPurchases(["smith","vitality"])==null,"Wrong prerequisite order rejects entire queue");
-        p.crowns=84;p.Save(path);check(!p.CommitPurchases(["vitality","smith"],path)&&p.Level("vitality")==0,"Confirmation rechecks changed crown balance atomically");
-        p.crowns=85;p.Save(path);check(p.CommitPurchases(["vitality","smith"],path)&&p.crowns==0,"Exact-cost queue leaves zero crowns");
+        p.crowns=66;p.Save(path);check(!p.CommitPurchases(["vitality","smith"],path)&&p.Level("vitality")==0,"Confirmation rechecks changed crown balance atomically");
+        p.crowns=67;p.Save(path);check(p.CommitPurchases(["vitality","smith"],path)&&p.crowns==0,"Exact-cost queue leaves zero crowns");
         p=Fresh();p.crowns=int.MaxValue;path=PathFor();p.Save(path);
         check(!p.CommitPurchases(Enumerable.Repeat("vitality",6).ToArray(),path)&&p.Level("vitality")==0,"Repeated IDs cannot exceed cap or partially spend");
         check(p.CommitPurchases(Enumerable.Repeat("vitality",5).ToArray(),path)&&p.Level("vitality")==5,"Repeated IDs within cap are valid staged levels");

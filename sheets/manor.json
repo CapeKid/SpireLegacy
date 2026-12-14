@@ -9,7 +9,7 @@
     "costStep": 35,
     "requires": "none",
     "summary": "+4 maximum health per level.",
-    "firstCost": 30
+    "firstCost": 12
   },
   {
     "id": "smith",
@@ -45,7 +45,7 @@
     "costStep": 40,
     "requires": "none",
     "summary": "+5% legacy earnings per level, applied after trait bonuses.",
-    "firstCost": 40
+    "firstCost": 25
   },
   {
     "id": "library",
@@ -69,6 +69,6 @@
     "costStep": 40,
     "requires": "none",
     "summary": "+1 healing after combat per level.",
-    "firstCost": 35
+    "firstCost": 20
   }
 ]
