@@ -432,6 +432,9 @@ public static class NativeTestBridge
                     var poolPlayer=RunState().Players.Single();var available=poolPlayer.Character.CardPool.GetUnlockedCards(poolPlayer.UnlockState,poolPlayer.RunState.CardMultiplayerConstraint).OfType<LegacyCard>().ToArray();
                     result=new{expanded=NativePoolParity.Expanded,ids=available.Select(c=>c.Key).ToArray(),compendium=available.All(c=>ModelDb.AllCards.Any(m=>m.Id==c.Id))};break;
                 case "visual": result = HeirVisuals.Diagnostic(); break;
+                case "hand-textures": result = HeirHandOracle.Textures(); break;
+                case "hand-gesture": result = HeirHandOracle.Gesture(request.GetProperty("gesture").GetString()!); break;
+                case "hand-open-chest": await HeirHandOracle.OpenChest(); result = new { opened = true }; break;
                 case "heir-layout": result = HeirVisuals.Layout(); break;
                 case "motion-probe": result = await HeirVisuals.MotionProbe(RunState().Players.Single().Creature, request.GetProperty("pose").GetString()!); break;
                 case "motto-card":

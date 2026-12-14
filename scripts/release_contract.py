@@ -84,7 +84,7 @@ def payloads(root,expected_hash,baselib=None):
          'asset-provenance.json':(json.dumps(provenance,indent=2)+'\n').encode('utf-8')}
     for name in GUIDES:mod[name+'.md']=text(root/'docs'/f'{name}.md')
     # Package every declared original asset, never an arbitrary staging directory.
-    for table in ['card_art','ui_art','icon_art','character_art','relic_art','potion_art','presentation_art']:
+    for table in ['card_art','ui_art','icon_art','character_art','relic_art','potion_art','presentation_art','hand_art']:
         for row in tables[table]:
             parts=[row]+([row['death']] if isinstance(row.get('death'),dict) else [])
             for part in parts:

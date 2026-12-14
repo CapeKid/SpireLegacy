@@ -2,9 +2,10 @@
 import hashlib
 from pathlib import PurePosixPath
 
-TABLES=('card_art','ui_art','character_art','icon_art','relic_art','potion_art','presentation_art')
+TABLES=('card_art','ui_art','character_art','icon_art','relic_art','potion_art','presentation_art','hand_art')
 GUIDES={'card_art':'README.md','ui_art':'docs/heir-portrait.md','character_art':'docs/character-sprites.md','icon_art':'docs/original-icons.md',
-        'relic_art':'docs/heir-relics.md','potion_art':'docs/heir-potions.md','presentation_art':'docs/heir-presentation.md'}
+        'relic_art':'docs/heir-relics.md','potion_art':'docs/heir-potions.md','presentation_art':'docs/heir-presentation.md',
+        'hand_art':'docs/heir-presentation.md'}
 
 def inventory(root,tables):
     retired={row['output'].casefold() for row in tables['assets']}

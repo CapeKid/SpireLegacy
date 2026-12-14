@@ -4,6 +4,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 
 namespace SpireLegacy;
 
@@ -78,8 +79,6 @@ public static class HeirVisuals
         sprite.Name = "SpireLegacyHeir";
         visuals.AddChild(sprite);
         if (factor != 1) ScaleBounds(creature, factor);
-        var badge = new Sprite2D { Texture = Runtime.ClassIcon(PlayerBloodlines.Heir(player).classId), Position = new(0,-230 * factor - 35), Scale = Vector2.One * .3f };
-        visuals.AddChild(badge);
         // Pivot at the top of the pole so reactions swing the standard like cloth.
         // Keep the default ZIndex: a raised one draws over the native fade-out transition.
         var standard = new Node2D { Name = "FamilyStandard", Position = new(-163,-210) };
@@ -257,30 +256,68 @@ public static class HeirSelectIcon
 [HarmonyPatch(typeof(NRun),nameof(NRun._Ready))]
 public static class HeirRunDetailsButton
 {
+    internal const string ButtonName = "SpireLegacyRunDetails";
+
     public static void Postfix(NRun __instance)
     {
-        var state = (MegaCrit.Sts2.Core.Runs.RunState)AccessTools.Field(typeof(NRun),"_state").GetValue(__instance)!;
-        if (!state.Players.Any(p=>p.Character is HeirCharacter)) return;
-        var player=state.Players.FirstOrDefault(p=>p.NetId==MegaCrit.Sts2.Core.Runs.RunManager.Instance.NetService.NetId);
-        if(player?.Character is not HeirCharacter)return;
+        var state = (MegaCrit.Sts2.Core.Runs.RunState)AccessTools.Field(typeof(NRun), "_state").GetValue(__instance)!;
+        var player = MegaCrit.Sts2.Core.Context.LocalContext.GetMe(state);
+        if (player?.Character is not HeirCharacter) return;
+
+        var topBar = __instance.GlobalUi.TopBar;
         var heir = PlayerBloodlines.Heir(player);
-        var family=PlayerBloodlines.State(player) is {coop:true} bloodline?bloodline.family:Runtime.Profile.family;
-        var button = ManorUi.MakeButton(L.Format($"{heir.name} {family} · Family / Traits"),ManorUi.Open);
-        button.Position = new(30,150); button.Size = new(580,54);
-        button.Name="SpireLegacyRunDetails";__instance.AddChild(button);
-        var traits=new HBoxContainer {Name="SpireLegacyRunTraits",Position=new(30,212)};
-        __instance.AddChild(traits);
-        foreach(var row in Inheritance.Rows(heir)) {
-            var info=L.Format($"{row.Localized("name")}: {row.Localized("summary")}\nCrown bonus: {row.Number("goldBonus")}%");
-            traits.AddChild(new TextureRect {Texture=Runtime.TraitIcon(row.Text("id")),CustomMinimumSize=new(48,48),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TooltipText=info,MouseFilter=Control.MouseFilterEnum.Stop});
-            var label = new Label {Text=row.Localized("name"),TooltipText=info,MouseFilter=Control.MouseFilterEnum.Stop};
-            L.ApplyFont(label);
-            traits.AddChild(label);
+        var bloodline = PlayerBloodlines.State(player);
+        var profile = Runtime.Profile;
+        var family = bloodline is { coop: true } ? bloodline.family : profile.family;
+        var title = L.Format($"{heir.name} {family} · Family / Traits");
+        var traits = Inheritance.Rows(heir).Select(row =>
+            L.Format($"{row.Localized("name")}: {row.Localized("summary")}\nCrown bonus: {row.Number("goldBonus")}%"));
+        var button = ManorUi.MakeButton("", ManorUi.Open, ButtonName);
+        button.CustomMinimumSize = Vector2.Zero;
+        button.Flat = true;
+        button.TooltipText = string.Join("\n\n", traits.Prepend(title));
+        topBar.Portrait.AddChild(button);
+        button.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+        var crest = HeirVisuals.BannerPreview(bloodline?.banner ?? profile.banner, bloodline?.emblem ?? profile.emblem);
+        crest.Position = new(49, 34);
+        crest.Scale = Vector2.One * .25f;
+        button.AddChild(crest);
+        Callable.From(() => HeirTopBarNavigation.Refresh(topBar)).CallDeferred();
+
+        var tree = __instance.GetTree();
+        void Sync()
+        {
+            var visible = !CompendiumHidesRunDetails.Showing;
+            if (button.Visible == visible) return;
+            button.Visible = visible;
+            HeirTopBarNavigation.Refresh(topBar);
         }
-        // The run node draws these above the Compendium's screens; hide them while one is showing.
-        var tree=(SceneTree)Engine.GetMainLoop();
-        void Sync(){if(GodotObject.IsInstanceValid(button)&&GodotObject.IsInstanceValid(traits))button.Visible=traits.Visible=!CompendiumHidesRunDetails.Showing;}
-        tree.ProcessFrame+=Sync;__instance.TreeExiting+=()=>tree.ProcessFrame-=Sync;
+        tree.ProcessFrame += Sync;
+        button.TreeExiting += () => tree.ProcessFrame -= Sync;
+    }
+}
+
+[HarmonyPatch(typeof(NTopBar), "UpdateNavigation")]
+internal static class HeirTopBarNavigation
+{
+    private static readonly System.Reflection.MethodInfo UpdateNavigation = AccessTools.Method(typeof(NTopBar), "UpdateNavigation");
+
+    internal static void Refresh(NTopBar topBar) => UpdateNavigation.Invoke(topBar, null);
+
+    private static void Postfix(NTopBar __instance)
+    {
+        var portrait = __instance.Portrait;
+        if (portrait?.GetNodeOrNull<Button>(HeirRunDetailsButton.ButtonName) is not { } button || !button.IsVisibleInTree()) return;
+        var hp = __instance.Hp;
+        var previous = hp.FocusNeighborLeft;
+        button.FocusNeighborLeft = previous.IsEmpty || previous == hp.GetPath() ? button.GetPath() : previous;
+        button.FocusNeighborRight = hp.GetPath();
+        button.FocusNeighborTop = button.GetPath();
+        button.FocusNeighborBottom = hp.FocusNeighborBottom;
+        if (!previous.IsEmpty && hp.GetNodeOrNull<Control>(previous) is { } left && left != hp && left != button)
+            left.FocusNeighborRight = button.GetPath();
+        hp.FocusNeighborLeft = button.GetPath();
     }
 }
 

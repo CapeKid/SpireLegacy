@@ -327,8 +327,9 @@ public static class PoolAuditOracle
     {
         var tree=(SceneTree)Engine.GetMainLoop();MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NSubmenuStack stack=run==null?MegaCrit.Sts2.Core.Nodes.NGame.Instance!.MainMenu!.SubmenuStack:MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.SubmenuStack.Stack;
         var library=stack.GetSubmenuType<NCardLibrary>();library.Initialize(run!);
-        // The run's heir name/traits overlay must not draw over the Compendium.
-        var details=run==null?[]:MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GetChildren().OfType<Control>().Where(c=>c.Name.ToString() is "SpireLegacyRunDetails" or "SpireLegacyRunTraits").ToArray();
+        // The crest is part of top-bar navigation but must not appear over the Compendium.
+        var crest = run == null ? null : MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.TopBar.Portrait.GetNodeOrNull<Button>(HeirRunDetailsButton.ButtonName);
+        var details = crest == null ? Array.Empty<Button>() : new[] { crest };
         object result;
         try
         {

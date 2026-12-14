@@ -40,6 +40,7 @@
     "fragile-start": [{"script": "sts2-fragile-start-check.py"}],
     "algesia": [{"script": "sts2-algesia-check.py"}],
     "heir-motion": [{"script": "sts2-heir-motion-check.py", "args": ["{profile}", "{tag}"]}],
+    "class-size": [{"script": "sts2-class-size-check.py", "args": ["{profile}", "{profile}/captures"]}],
     "choice-lifetime": [{"script": "sts2-choice-lifetime-check.py"}],
     "revival": [{"script": "sts2-revival-visual-check.py"}],
     "hidden-health": [

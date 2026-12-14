@@ -18,5 +18,5 @@ send('trait-speed',value=8)
 for cls in ['knight','mage','ranger']:
     send('start',**{'class':cls,'quick':True,'traits':[],'seed':'SPIRELEGACY-COMPENDIUM-OVERLAY','manorTier':0});ready()
     library=send('pool-audit-library')
-    assert library['runDetails']==2 and library['filtered']>0,library
+    assert library['runDetails']==1 and library['filtered']>0,library
     print(cls,'compendium hides run details and restores them: pass',flush=True)

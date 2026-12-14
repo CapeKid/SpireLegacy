@@ -20,7 +20,8 @@ expected = hashlib.sha256((root / "sts2/bin/Release/net9.0/SpireLegacy.dll").rea
 records = []
 measurements = []
 art = {row["id"]: row for row in json.loads((root / "sheets/character_art.json").read_text())}
-output = root / "media/workshop-gallery"
+output = (Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else root / "media/workshop-gallery")
+output.mkdir(parents=True, exist_ok=True)
 
 
 def send(command, **args):
@@ -66,10 +67,17 @@ for cls in ["knight", "mage", "ranger"]:
         measurements.append(dict(cls=cls, traits=traits, normalizedHeight=normalized,
                                  idleAlphaHeights=bounds, visual=visual[0]))
         if not traits:
+            if len(sys.argv) > 2:
+                send("manor-resize", width=1280, height=800)
             shot = send("screenshot")
             assert shot["error"] == "Ok", shot
             ordinal = {"knight": "01", "mage": "02", "ranger": "03"}[cls]
             shutil.copy2(shot["path"], output / f"{ordinal}-{cls}-combat.png")
+            if len(sys.argv) > 2:
+                send("manor-resize", width=1920, height=1080)
+                wide = send("screenshot")
+                assert wide["error"] == "Ok", wide
+                shutil.copy2(wide["path"], output / f"{ordinal}-{cls}-combat-1920x1080.png")
         print(cls, traits, "normalized height", round(normalized, 3), "idle bounds", bounds, flush=True)
 
 send("abandon")

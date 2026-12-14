@@ -196,7 +196,13 @@ public static class ManorAuditOracle
 
     public static object LaunchRun()
     {
-        var button=NativeTestBridge.Descendants(Tree.Root).OfType<Button>().Single(b=>b.IsVisibleInTree()&&b.Text.EndsWith(" · Family / Traits"));
+        var bar = MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.TopBar;
+        var button = bar.Portrait.GetNode<Button>(HeirRunDetailsButton.ButtonName);
+        Require(button.IsVisibleInTree() && !string.IsNullOrWhiteSpace(button.TooltipText), "The Family / Traits crest has no visible entry or tooltip.");
+        Require(bar.Hp.FindValidFocusNeighbor(Side.Left) == button && button.FindValidFocusNeighbor(Side.Right) == bar.Hp,
+            "The Family / Traits crest is missing from controller navigation.");
+        button.GrabFocus();
+        Require(button.HasFocus(), "The Family / Traits crest could not receive focus.");
         button.EmitSignal(Button.SignalName.Pressed);return Inspect();
     }
     public static object Duplicate(string text)

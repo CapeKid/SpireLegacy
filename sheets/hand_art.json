@@ -1,0 +1,98 @@
+[
+  {
+    "id": "knight-rock",
+    "path": "heir/hands/knight-rock.png",
+    "sha256": "df7cd0bd5f65e1fb8115c31a267cc2c831d2f75b9f781b170cca7170910467c1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "knight-paper",
+    "path": "heir/hands/knight-paper.png",
+    "sha256": "7de16de4d9001db3c25effdce4fe007d89244bc26b38893eb1af40fc71fee1c7",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "knight-scissors",
+    "path": "heir/hands/knight-scissors.png",
+    "sha256": "b07e1fc974f92a35a796c2b5adb4b204fe1f23f238e7e3a199e4a1430eae0287",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "knight-point",
+    "path": "heir/hands/knight-point.png",
+    "sha256": "60a8c039bac6d7c4af277f7f2f657aad02bb023bdb4ab8d90077bf04189ade7b",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "mage-rock",
+    "path": "heir/hands/mage-rock.png",
+    "sha256": "2f23d93cb65e334a9df24df927b77be2b5808a13c52f6b4028b0caf708dc3da1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "mage-paper",
+    "path": "heir/hands/mage-paper.png",
+    "sha256": "1ebc3a425c6d463ebf958534a7164e16a7c4819a3b206a714d9cc2ab89f2df02",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "mage-scissors",
+    "path": "heir/hands/mage-scissors.png",
+    "sha256": "fdce3da6c17dd0df8117abf19565078068c373e7f49b478d3ab16f64df318fd4",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "mage-point",
+    "path": "heir/hands/mage-point.png",
+    "sha256": "fdd4ea505810e855088cf4fc52fd2161a0d0330f0216f540957409505b53f183",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "ranger-rock",
+    "path": "heir/hands/ranger-rock.png",
+    "sha256": "dcb360eb1c273788d4d5669750f17feee815be606cbf097a4fced245a1743afd",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "ranger-paper",
+    "path": "heir/hands/ranger-paper.png",
+    "sha256": "f8d38b6077355ada292ff1dc8d099c6ab5089d2f758af71c0fd0e776fa4ff225",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "ranger-scissors",
+    "path": "heir/hands/ranger-scissors.png",
+    "sha256": "b457d353a8c5c33051d19def4b1b0b2caf2dc219e4e7aaf66f4ec745a69b0161",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  },
+  {
+    "id": "ranger-point",
+    "path": "heir/hands/ranger-point.png",
+    "sha256": "06c698a6a311f05d93ced652c2ed0c6a90ba66178ed0dad182d2c1ed0571271b",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original ImageGen illustration from the Heir class art brief. Sized to the measured native canvas and gesture anchors. No game art used."
+  }
+]

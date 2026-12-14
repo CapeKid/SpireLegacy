@@ -6,9 +6,9 @@
     "path": "heir/cards/knight_strike.png",
     "width": 250,
     "height": 190,
-    "artDirection": "Current art direction, not a verbatim generation record: Create an original card illustration matching playful fantasy playful 2D cartoon art style. Use the reference ONLY for visual style: chibi medieval adventurers, oversized rounded helmets and hands, thick dark brown/black outlines, compact clean silhouettes, small expressive faces, saturated cheerful colors, flat base colors with just one hard cel-shaded shadow. No painterly texture, realism, gritty details, glowing cinematic castle, intricate armor, gradients or concept-art look. Simple muted parchment-color backdrop with at most a few bold flat scenery shapes. The central action should look like game sprite artwork, extremely legible at a thumbnail. Landscape 5:4 composition, keep complete subject inside central crop-safe region. Artwork only: NO text, card frame, numbers, letters, UI, logos or watermark. A distinct original action composition for this card; do not simply reuse the reference portrait.\nCard: Sword Strike. Action: An armored gauntlet swinging ONE one-handed steel sword in a red-orange diagonal slash; single basic melee attack.",
+    "artDirection": "Silver-armored Knight with a gold crown and green scarf, swinging a sword through a red-orange slash.",
     "generator": "built-in imagegen",
-    "sha256": "4ff848c44ae18c14cb6277bf27b7e4a6751c64d8b17115433653a541b3701907",
+    "sha256": "2a68e69239a1c53928e092849aed23a64f27ac5964c10709233c57f819ddefa9",
     "gameStyleReferenceDeclared": true
   },
   {
@@ -18,9 +18,9 @@
     "path": "heir/cards/knight_guard.png",
     "width": 250,
     "height": 190,
-    "artDirection": "Current art direction, not a verbatim generation record: Create an original card illustration matching playful fantasy playful 2D cartoon art style. Use the reference ONLY for visual style: chibi medieval adventurers, oversized rounded helmets and hands, thick dark brown/black outlines, compact clean silhouettes, small expressive faces, saturated cheerful colors, flat base colors with just one hard cel-shaded shadow. No painterly texture, realism, gritty details, glowing cinematic castle, intricate armor, gradients or concept-art look. Simple muted parchment-color backdrop with at most a few bold flat scenery shapes. The central action should look like game sprite artwork, extremely legible at a thumbnail. Landscape 5:4 composition, keep complete subject inside central crop-safe region. Artwork only: NO text, card frame, numbers, letters, UI, logos or watermark. A distinct original action composition for this card; do not simply reuse the reference portrait.\nCard: Guard. Action: An armored knight crouches behind ONE blue kite shield, bracing against incoming arrows; defensive block, calm blue light.",
+    "artDirection": "Silver-armored Knight with a gold crown and green scarf, blocking arrows with a gold-rimmed green fleur-de-lis shield.",
     "generator": "built-in imagegen",
-    "sha256": "7152da377162605ce1daca0bacbc6b50eded8d7accd301e3dd32e174aba50d33",
+    "sha256": "25bd79d259510880379bc83f6cc47095d0e8dda9d17460d3279d0215e4375fa0",
     "gameStyleReferenceDeclared": true
   },
   {
@@ -30,9 +30,9 @@
     "path": "heir/cards/mage_strike.png",
     "width": 250,
     "height": 190,
-    "artDirection": "Current art direction, not a verbatim generation record: Create an original card illustration matching playful fantasy playful 2D cartoon art style. Use the reference ONLY for visual style: chibi medieval adventurers, oversized rounded helmets and hands, thick dark brown/black outlines, compact clean silhouettes, small expressive faces, saturated cheerful colors, flat base colors with just one hard cel-shaded shadow. No painterly texture, realism, gritty details, glowing cinematic castle, intricate armor, gradients or concept-art look. Simple muted parchment-color backdrop with at most a few bold flat scenery shapes. The central action should look like game sprite artwork, extremely legible at a thumbnail. Landscape 5:4 composition, keep complete subject inside central crop-safe region. Artwork only: NO text, card frame, numbers, letters, UI, logos or watermark. A distinct original action composition for this card; do not simply reuse the reference portrait.\nCard: Spark. Action: A wizard's fingertips release ONE small electric spark toward a shadow creature; basic magical attack, vivid violet lightning zigzag.",
+    "artDirection": "Crowned Mage in a violet hood and gold-trimmed robe, casting one spark at a shadow creature with a cyan-crystal staff.",
     "generator": "built-in imagegen",
-    "sha256": "6093dd1a985ef4ab7bb5bdb239b20025349d845fe9c07d181f13446e6c12b059",
+    "sha256": "8373baf53f5400b918a88571b61b92011b23939f3c931c2461da9bf6b47c2165",
     "gameStyleReferenceDeclared": true
   },
   {
@@ -42,9 +42,9 @@
     "path": "heir/cards/mage_guard.png",
     "width": 250,
     "height": 190,
-    "artDirection": "Current art direction, not a verbatim generation record: Create an original card illustration matching playful fantasy playful 2D cartoon art style. Use the reference ONLY for visual style: chibi medieval adventurers, oversized rounded helmets and hands, thick dark brown/black outlines, compact clean silhouettes, small expressive faces, saturated cheerful colors, flat base colors with just one hard cel-shaded shadow. No painterly texture, realism, gritty details, glowing cinematic castle, intricate armor, gradients or concept-art look. Simple muted parchment-color backdrop with at most a few bold flat scenery shapes. The central action should look like game sprite artwork, extremely legible at a thumbnail. Landscape 5:4 composition, keep complete subject inside central crop-safe region. Artwork only: NO text, card frame, numbers, letters, UI, logos or watermark. A distinct original action composition for this card; do not simply reuse the reference portrait.\nCard: Ward. Action: Two robed hands conjure a compact circular CYAN runic ward that catches incoming projectiles; simple protective magic, circular silhouette.",
+    "artDirection": "Crowned Mage in a violet hood and teal scarf, holding up a cyan ward that catches arrows.",
     "generator": "built-in imagegen",
-    "sha256": "9104d3e6d52d1d94ca5505b3cd204740a2fa6528bd7f2d4ca8c002ab7560c00b",
+    "sha256": "6b8e4d5fb3242d474a6e137154b5dad5142aa952ea04403d85275b31bbbd8009",
     "gameStyleReferenceDeclared": true
   },
   {
@@ -66,9 +66,9 @@
     "path": "heir/cards/ranger_guard.png",
     "width": 250,
     "height": 190,
-    "artDirection": "Current art direction, not a verbatim generation record: Create an original card illustration matching playful fantasy playful 2D cartoon art style. Use the reference ONLY for visual style: chibi medieval adventurers, oversized rounded helmets and hands, thick dark brown/black outlines, compact clean silhouettes, small expressive faces, saturated cheerful colors, flat base colors with just one hard cel-shaded shadow. No painterly texture, realism, gritty details, glowing cinematic castle, intricate armor, gradients or concept-art look. Simple muted parchment-color backdrop with at most a few bold flat scenery shapes. The central action should look like game sprite artwork, extremely legible at a thumbnail. Landscape 5:4 composition, keep complete subject inside central crop-safe region. Artwork only: NO text, card frame, numbers, letters, UI, logos or watermark. A distinct original action composition for this card; do not simply reuse the reference portrait.\nCard: Sidestep. Action: A green-cloaked ranger stepping sideways out of the path of an incoming spear; clear evasive movement, trailing cape.",
+    "artDirection": "Crowned Ranger in a green hood and cape and mustard tunic, dodging an incoming arrow.",
     "generator": "built-in imagegen",
-    "sha256": "d5918e60e1b1f08201c852a19ce26ad19213e10158c93e57d7fab6eb028e437e",
+    "sha256": "f18b6a9ac98f4f567e2e944ceba6e7ef322dd7b7770123c1701e9196fec9c10f",
     "gameStyleReferenceDeclared": true
   },
   {

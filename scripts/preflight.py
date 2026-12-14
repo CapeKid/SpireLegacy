@@ -268,6 +268,20 @@ def validate(historical_assets=False):
             svg=ET.fromstring(path.read_text())
             if svg.get('viewBox')!='0 0 128 128' or any(e.tag.split('}')[-1] in {'image','text','script','foreignObject'} for e in svg.iter()):errors.append('Potion icon is not self-contained '+art['id'])
     if len({r['sha256'] for r in potion_art.values()})!=3:errors.append('Potion artwork must be distinct')
+    hands = sheets.get('hand_art', [])
+    expected_hands = {f'{cls}-{gesture}' for cls in ('knight', 'mage', 'ranger')
+                      for gesture in ('rock', 'paper', 'scissors', 'point')}
+    if {art['id'] for art in hands} != expected_hands or len({art['sha256'] for art in hands}) != len(expected_hands):
+        errors.append('Each Heir class needs four distinct co-op hand textures')
+    for art in hands:
+        expected_path = f"heir/hands/{art['id']}.png"
+        path = ROOT / 'src/main/resources' / expected_path
+        if art['path'] != expected_path or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != art['sha256']:
+            errors.append('Unverified co-op hand texture ' + art['id'])
+            continue
+        with Image.open(path) as image:
+            if image.mode != 'RGBA' or image.size != (424, 1200) or image.getchannel('A').getextrema() != (0, 255):
+                errors.append('Co-op hand texture must be transparent 424×1200 RGBA: ' + art['id'])
     for art in sheets.get('presentation_art',[]):
         path=ROOT/'src/main/resources'/art['path']
         if art['license']!='MIT' or art['author']!='CapeKid' or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=art['sha256']:

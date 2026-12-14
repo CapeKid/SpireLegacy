@@ -20,7 +20,7 @@ namespace SpireLegacy;
 [HarmonyPatch(typeof(MegaCrit.Sts2.Core.Assets.AssetCache), nameof(MegaCrit.Sts2.Core.Assets.AssetCache.CreateSession))]
 public static class HeirRuntimeTexturePreload
 {
-    public static bool Owns(string path)=>path.StartsWith("res://SpireLegacy/heir/identity/",StringComparison.Ordinal)||path.StartsWith("res://SpireLegacy/heir/presentation/",StringComparison.Ordinal)||path.StartsWith("res://SpireLegacy/heir/relics/",StringComparison.Ordinal);
+    public static bool Owns(string path)=>path.StartsWith("res://SpireLegacy/heir/identity/",StringComparison.Ordinal)||path.StartsWith("res://SpireLegacy/heir/presentation/",StringComparison.Ordinal)||path.StartsWith("res://SpireLegacy/heir/relics/",StringComparison.Ordinal)||path.StartsWith("res://SpireLegacy/heir/hands/",StringComparison.Ordinal);
     public static void Prefix(ref IEnumerable<string> paths)=>paths=paths.Where(p=>!Owns(p)).ToArray();
 }
 [HarmonyPatch(typeof(MegaCrit.Sts2.Core.Assets.AssetCache), nameof(MegaCrit.Sts2.Core.Assets.AssetCache.GetTexture2D))]
@@ -32,6 +32,8 @@ public static class HeirRuntimeTextureLookup
         __result=path.StartsWith("res://SpireLegacy/heir/identity/",StringComparison.Ordinal)
             ?Runtime.ClassIcon(Path.GetFileNameWithoutExtension(path))
             :Runtime.Texture(path["res://SpireLegacy/".Length..]);
+        if (path.StartsWith("res://SpireLegacy/heir/hands/", StringComparison.Ordinal) && __result.ResourcePath != path)
+            __result.TakeOverPath(path);
         return false;
     }
 }
@@ -71,6 +73,7 @@ public static class HeirPresentation
         var relative="heir/presentation/"+name+".svg";var path="res://SpireLegacy/"+relative;
         var tex=Runtime.Texture(relative);if(tex.ResourcePath!=path)tex.TakeOverPath(path);return path;
     }
+    public static string HandPath(string classId, string gesture) => $"res://SpireLegacy/heir/hands/{classId}-{gesture}.png";
     public static string IconPath
     {
         get => IconFor(ClassId);

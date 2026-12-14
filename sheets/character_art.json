@@ -2,7 +2,7 @@
   {
     "id": "knight",
     "path": "heir/characters/knight.png",
-    "sha256": "800defce56041325d083fd43876fe8c06cd866548427824332df14eb158dd8a6",
+    "sha256": "82a602fe19352a852a93a7de2e958837bd738362b4a101aaf45b9ebde1c69b26",
     "cell": 362,
     "height": 202,
     "regions": [
@@ -112,7 +112,7 @@
   {
     "id": "mage",
     "path": "heir/characters/mage.png",
-    "sha256": "1857344d009efad0f09e12160112d56c9492d80af9c05243a8afa61c15e894f5",
+    "sha256": "8afbf7b72e444b3e98d6b2e8556147003e0387d37283dbad354636d8b07de42e",
     "cell": 362,
     "height": 212,
     "regions": [
@@ -219,7 +219,7 @@
     ],
     "death": {
       "path": "heir/characters/mage-death.png",
-      "sha256": "6c343c73076380553787ded3929ac9810887d1ee845d24b93e00e20a1d68d03d",
+      "sha256": "1414da86d76ffe16f367fcd0210e0ac1ca7f11d6f47619f0428555bc42ccd6c8",
       "cell": 627,
       "height": 323,
       "regions": [
@@ -259,7 +259,7 @@
   {
     "id": "ranger",
     "path": "heir/characters/ranger.png",
-    "sha256": "a865ebc89ce745067ba11afa7ecbcc05a18b902afa555d08bf1230a0ba6028ac",
+    "sha256": "815815a740d122e56b6fd0d147c4724838f38d72251d63a47c1c190c4c04cee2",
     "cell": 362,
     "height": 219,
     "regions": [

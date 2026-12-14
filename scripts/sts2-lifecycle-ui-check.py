@@ -28,7 +28,7 @@ for cls,title in [('knight','The oath outlives the armor'),('mage','A journal wi
         assert played['pile']=='Discard' and not played['tableNodePresent']
     initial=send('lifecycle-state');snapshot=initial['snapshot']
     eligibility=send('chronicle-eligibility');assert len(eligibility['eligible'])==10
-    send('manor')
+    assert send('manor-run-launch')['open']
     button=next(b['text'] for b in send('manor-state')['buttons'] if b['text'].startswith('Family Chronicle'))
     send('press',text=button)
     button=next(b['text'] for b in send('manor-state')['buttons'] if b['text'].endswith(title) and not b['disabled'])

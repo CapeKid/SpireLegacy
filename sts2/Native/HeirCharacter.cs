@@ -18,6 +18,10 @@ public sealed class HeirCharacter : PlaceholderCharacterModel
     public override Control CustomIcon => new TextureRect { Texture = Runtime.ClassIcon(ClassId), CustomMinimumSize = new(64,64), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
     public override string CustomIconTexturePath=>HeirPresentation.IconFor(ClassId);
     public override string CustomIconOutlineTexturePath=>HeirPresentation.TexturePath(ClassId+"-outline");
+    public override string CustomArmRockTexturePath => HeirPresentation.HandPath(ClassId, "rock");
+    public override string CustomArmPaperTexturePath => HeirPresentation.HandPath(ClassId, "paper");
+    public override string CustomArmScissorsTexturePath => HeirPresentation.HandPath(ClassId, "scissors");
+    public override string CustomArmPointingTexturePath => HeirPresentation.HandPath(ClassId, "point");
     public override CustomEnergyCounter? CustomEnergyCounter=>new(i=>HeirPresentation.TexturePath(ClassId+"-energy-"+i),new Color("20232D"),HeirPresentation.Accent(ClassId));
     public override string CustomTrailPath=>HeirPresentation.TrailFor(ClassId);
     public override string CustomCharacterSelectTransitionPath=>HeirPresentation.TransitionFor(ClassId);

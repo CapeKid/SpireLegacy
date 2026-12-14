@@ -240,6 +240,18 @@
       "value": {"types": ["str"]}
     }
   },
+  "hand_art": {
+    "types": ["dict"],
+    "required": ["author", "id", "license", "path", "provenance", "sha256"],
+    "fields": {
+      "author": {"types": ["str"], "enum": ["CapeKid"]},
+      "id": {"types": ["str"], "pattern": "(knight|mage|ranger)-(rock|paper|scissors|point)"},
+      "license": {"types": ["str"], "enum": ["MIT"]},
+      "path": {"types": ["str"]},
+      "provenance": {"types": ["str"]},
+      "sha256": {"types": ["str"], "pattern": "[a-f0-9]{64}"}
+    }
+  },
   "heir_potions": {
     "types": ["dict"],
     "required": ["amount", "baseline", "description", "extra", "id", "rarity", "target", "title"],
