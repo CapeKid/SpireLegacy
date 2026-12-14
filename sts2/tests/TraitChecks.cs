@@ -12,12 +12,20 @@ public static class TraitChecks
             check(FamilySnapshot.ReadPlayerSave(FamilySnapshot.Serialize(snapshot),2).heir.traits.Contains(retired.Text("id")),"Known retired traits preserve historical saved inheritance");
             try{FamilySnapshot.ReadNetwork(FamilySnapshot.Serialize(snapshot),2);check(false,"Retired trait cannot enter a new network selection");}catch(InvalidDataException){check(true,"Retired trait cannot enter a new network selection");}
         }
+        check(Design.Rows("manor").Where(r=>r.Text("effect")=="hp").All(r=>r.Number("perLevel")>0),"Manor HP upgrades only add HP");
+        foreach(var row in rows)foreach(var cls in Design.Rows("classes"))check(new HeirInheritance(new FamilyProfile.Heir{traits=[row.Text("id")]}).MaxHp(cls.Number("hp"))>=1,"Single trait starts above 0 HP "+row.Text("id"));
         var pairs=0;
         foreach(var first in rows)foreach(var second in rows.Where(r=>string.CompareOrdinal(first.Text("id"),r.Text("id"))<0&&FamilyProfile.Compatible(first,r))) {
             var selected=new[]{first,second};var heir=new FamilyProfile.Heir{traits=selected.Select(r=>r.Text("id")).ToList()};var rules=new HeirInheritance(heir);
             foreach(var cls in Design.Rows("classes")) {
                 var hp=cls.Number("hp");var expected=selected.Any(r=>r.Text("effect")=="fragile")?1:Math.Max(20,hp+selected.Sum(r=>r.Number("hp")));
                 check(rules.MaxHp(hp)==expected,"Pair HP override/clamp "+string.Join("/",heir.traits));
+                // #224: every Manor Living Quarters level keeps every pair playable at the start of a run.
+                var vitality=Design.Rows("manor").Single(r=>r.Text("effect")=="hp");
+                for(var level=0;level<=vitality.Number("maxLevel");level++) {
+                    var start=rules.MaxHp(hp+level*vitality.Number("perLevel"));
+                    check(start>=1&&(heir.traits.Any(t=>Design.Get("traits",t).Text("effect")=="fragile")?start==1:start>=20),"Pair starts playable at every Manor HP level "+string.Join("/",heir.traits));
+                }
             }
             foreach(var amount in new[]{0m,1m,9m,10m,101m}) {
                 var expected=amount;
