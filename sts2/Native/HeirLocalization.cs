@@ -10,14 +10,27 @@ namespace SpireLegacy;
 
 internal static class HeirLocalization
 {
-    private static readonly Lazy<Dictionary<string, string>> Chinese = new(() =>
+    // Every language the base game ships besides English. Each file is keyed by the exact English text.
+    internal static readonly string[] Languages =
+        ["zhs", "zht", "jpn", "kor", "deu", "fra", "ita", "spa", "esp", "ptb", "pol", "rus", "tur", "tha", "ind", "ara"];
+
+    private static readonly Dictionary<string, Dictionary<string, string>?> Translations = new();
+
+    private static Dictionary<string, string>? Table(string? language)
     {
-        using var stream = typeof(HeirLocalization).Assembly.GetManifestResourceStream("SpireLegacy.Localization.zhs.json")!;
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
-    });
+        if (language is null or "eng") return null;
+        lock (Translations)
+        {
+            if (Translations.TryGetValue(language, out var cached)) return cached;
+            using var stream = typeof(HeirLocalization).Assembly.GetManifestResourceStream($"SpireLegacy.Localization.{language}.json");
+            var table = stream == null ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(stream);
+            Translations[language] = table;
+            return table;
+        }
+    }
 
     internal static string Text(string english) =>
-        LocManager.Instance?.Language == "zhs" ? Chinese.Value.GetValueOrDefault(english, english) : english;
+        Table(LocManager.Instance?.Language) is {} table ? table.GetValueOrDefault(english, english) : english;
 
     internal static string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
 
@@ -28,7 +41,7 @@ internal static class HeirLocalization
 
     internal static void ApplyFont(Control control)
     {
-        if (LocManager.Instance?.Language == "zhs" && FontManager.GetSubstituteFont("zhs", FontType.Regular) is {} font)
+        if (LocManager.Instance?.Language is {} language && language != "eng" && FontManager.GetSubstituteFont(language, FontType.Regular) is {} font)
             control.AddThemeFontOverride("font", font);
         else
             control.RemoveThemeFontOverride("font");

@@ -88,6 +88,19 @@ Check(freshStory.chronicle.unlocked.SetEquals(["founding"])&&!FamilyChronicle.Re
     var zhsDir=new DirectoryInfo(AppContext.BaseDirectory);while(zhsDir!=null&&!File.Exists(Path.Combine(zhsDir.FullName,"sts2","Localization","zhs.json")))zhsDir=zhsDir.Parent;
     var zhs=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(zhsDir!.FullName,"sts2","Localization","zhs.json"))).RootElement;
     Check(FamilyChronicle.PresetMottos.All(m=>zhs.TryGetProperty(m,out _)),"Pre-2.0.6 preset mottos keep their zhs translation");
+    var l10nDir=Path.Combine(zhsDir.FullName,"sts2","Localization");var l10nTokens=new System.Text.RegularExpressions.Regex(@"\{\{[^}]*\}\}|\{[^{}]*\}|!M!|\n");
+    var heirLangs=System.Text.RegularExpressions.Regex.Match(File.ReadAllText(Path.Combine(zhsDir.FullName,"sts2","Native","HeirLocalization.cs")),@"Languages\s*=\s*\[([^\]]*)\]").Groups[1].Value.Split(',').Select(s=>s.Trim().Trim('"')).OrderBy(s=>s).ToArray();
+    var l10nFiles=Directory.GetFiles(l10nDir,"*.json").Select(Path.GetFileNameWithoutExtension).OrderBy(s=>s).ToArray();
+    Check(l10nFiles.Length==16&&l10nFiles.SequenceEqual(heirLangs),"Every shipped translation is registered in HeirLocalization.Languages");
+    var zhsKeys=zhs.EnumerateObject().Select(p=>p.Name).OrderBy(s=>s,StringComparer.Ordinal).ToArray();
+    foreach(var lang in l10nFiles) {
+        var table=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(l10nDir,lang+".json"))).RootElement;
+        Check(table.EnumerateObject().Select(p=>p.Name).OrderBy(s=>s,StringComparer.Ordinal).SequenceEqual(zhsKeys),lang+" translates exactly the same English strings as zhs");
+        foreach(var entry in table.EnumerateObject()) {
+            var want=l10nTokens.Matches(entry.Name).Select(m=>m.Value).OrderBy(s=>s,StringComparer.Ordinal);var got=l10nTokens.Matches(entry.Value.GetString()!).Select(m=>m.Value).OrderBy(s=>s,StringComparer.Ordinal);
+            Check(entry.Value.GetString()!.Trim().Length>0&&want.SequenceEqual(got),lang+" keeps placeholders in: "+entry.Name);
+        }
+    }
 }
 {var typed=new FamilyProfile();FamilyChronicle.Reconcile(typed);Check(FamilyChronicle.SelectMotto(typed,"Unbroken Oath")&&!stories.Any(r=>r.Text("rewardKind")=="motto"),"Mottos are typed freely, not Chronicle rewards");}
 {
