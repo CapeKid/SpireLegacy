@@ -142,6 +142,12 @@ public static class NativeTestBridge
                 case "coop-join":result=await CoopOracle.Lobby(request,false);break;
                 case "coop-ready":CoopBloodlines.Lobby!.SetReady(request.TryGetProperty("ready",out var coopReady)?coopReady.GetBoolean():true);result=CoopOracle.State();break;
                 case "coop-state":result=CoopOracle.State();break;
+                case "coop-card-rewards":result=CoopClassCardOracle.Rewards(RunState(),request.TryGetProperty("owner",out var rewardOwner)?rewardOwner.GetUInt64():null);break;
+                case "coop-card-portraits":result=CoopClassCardOracle.Portraits();break;
+                case "coop-card-prepare":await CoopClassCardOracle.Prepare(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("owner").GetUInt64(),request.GetProperty("upgrade").GetBoolean());result=CoopClassCardOracle.Snapshot(RunState());break;
+                case "coop-card-snapshot":result=CoopClassCardOracle.Snapshot(RunState());break;
+                case "coop-card-play":result=await CoopClassCardOracle.Play(request.GetProperty("card").GetString()!);break;
+                case "coop-card-choose":result=await CoopClassCardOracle.ChooseUpgrades(request.GetProperty("count").GetInt32());break;
                 case "coop-ui-select":result=await CoopTimingOracle.Select(request.GetProperty("control").GetString()!);break;
                 case "coop-disconnect":result=CoopTimingOracle.Disconnect();break;
                 case "coop-survival-enter":result=await CoopSurvivalOracle.Enter();break;

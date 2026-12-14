@@ -6,6 +6,9 @@
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
   },
   "suites": {
+    "coop-class-solo": [
+      {"script": "sts2-coop-class-cards.py"}
+    ],
     "rhythm": [
       {"script": "sts2-rhythm-paid-check.py"}
     ],
