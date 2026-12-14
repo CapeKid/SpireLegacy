@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using SpireLegacy;
 
 public static class LifecycleChecks
@@ -186,10 +187,27 @@ public static class LifecycleChecks
             var coop=FamilySnapshot.Freeze(f,f.selected!,owner:2,coop:true);
             check(f.CommitAdoption(coop,2,file),"Co-op heir adopted");
             var crownsBefore=f.crowns;
-            check(!f.CommitClearStuckRun("other-run",file)&&f.active?.id==coop.id,"Clearing requires the expected run id");
-            check(f.CommitClearStuckRun(coop.id,file)&&f.active is null&&FamilyProfile.Load(file).active is null,"Stuck co-op record cleared durably");
+            check(!f.CommitResetHeir("other-run",file)&&!f.CommitResetHeir(null,file)&&f.active?.id==coop.id,"Reset requires the expected run id");
+            check(f.CommitResetHeir(coop.id,file)&&f.active is null&&FamilyProfile.Load(file).active is null,"Stuck co-op record cleared durably");
             check(f.crowns==crownsBefore&&!f.chronicle.settledRuns.Contains(coop.id),"Clearing neither pays nor settles the co-op run");
             check(f.CommitAdoption(coop,2,file)&&f.active?.id==coop.id&&FamilyProfile.Load(file).active?.id==coop.id,"Rejoining a resumed co-op climb adopts it again");
+        }
+        // Reset current heir (#223) changes only the run record and heir selection in family.json,
+        // for a solo record, a co-op record, a dead heir from an old save, and a selection alone.
+        foreach(var shape in new[]{"solo","coop","dead","selection"}) {
+            var f=Fresh();var file=PathFor();
+            f.family="Resetwood";f.banner=2;f.emblem=3;f.generation=4;f.manor["vitality"]=2;f.Save(file);
+            string? id=null;
+            if(shape=="coop"){var heir=FamilySnapshot.Freeze(f,f.selected!,owner:2,coop:true);check(f.CommitAdoption(heir,2,file),"Reset fixture adopts co-op heir");id=heir.id;}
+            else if(shape!="selection"){var heir=f.Begin(61);if(shape=="dead")heir.floors=7;f.Save(file);id=heir.id;}
+            var stored=JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+            check(!f.CommitResetHeir(id==null?"missing":null,file),"Reset refuses a stale expectation: "+shape);
+            check(f.CommitResetHeir(id,file)&&f.active is null&&f.selected is null,"Reset clears the heir: "+shape);
+            var after=JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+            check(after["active"] is null&&after["selected"] is null,"Reset is durable: "+shape);
+            foreach(var key in stored.Select(kv=>kv.Key).Union(after.Select(kv=>kv.Key)).Where(k=>k is not ("active" or "selected")))
+                check(JsonNode.DeepEquals(stored[key],after[key]),"Reset keeps "+key+": "+shape);
+            check(FamilyProfile.Load(file).crowns==1000&&FamilyProfile.Load(file).Level("vitality")==2,"Reset keeps crowns and upgrades on reload: "+shape);
         }
         Console.WriteLine(JsonSerializer.Serialize(new{lifecycle="passed",modelSeeds=12,modelTransitions=1200,faultTransitions=42,chronicleThresholds=27,crashBoundaries=4,payoutCount,largestEarly,largestWin}));
     }

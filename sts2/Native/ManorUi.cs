@@ -305,11 +305,8 @@ public static partial class ManorUi
         var recovery = profile.active is not null && ownerRun is null ? StuckRunRecovery.Check() : (StuckRunRecovery.Status?)null;
         if (recovery is { } status)
         {
-            if (status == StuckRunRecovery.Status.Clearable && profile.active is { } stuck)
-            {
-                AddText("An old run record is blocking your heir. No saved climb was found.");
-                content.AddChild(MakeButton("Clear stuck run", () => ConfirmStuckRun(stuck.id), "ManorClearStuckRun"));
-            }
+            if (status == StuckRunRecovery.Status.Clearable)
+                AddText("An old run record is blocking your heir. No saved climb was found. Use Reset current heir below.");
             else if (StuckRunRecovery.Guidance(status) is { } guidance)
                 AddText(guidance);
         }
@@ -320,6 +317,8 @@ public static partial class ManorUi
         options.AddChild(MakeButton(L.Format($"Family Chronicle · {unread} unread"),ShowChronicle,"ManorChronicle"));
         options.AddChild(MakeButton("Change banner color",() => { profile.banner = FamilyHeraldry.Next(profile,"color",profile.banner); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerColor"));
         options.AddChild(MakeButton("Change banner emblem",() => { profile.emblem = FamilyHeraldry.Next(profile,"emblem",profile.emblem); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerEmblem"));
+        // Always offered outside a climb, whether or not a stuck state is detected (#223).
+        if (ownerRun is null) options.AddChild(MakeButton("Reset current heir",ConfirmResetHeir,"ManorResetHeir"));
         options.AddChild(MakeButton("Close",RequestClose));
         var playing=PlayerBloodlines.State(PlayerBloodlines.LocalPlayer)??profile.active;
         var ready=CoopBloodlines.Lobby is {} lobby&&CoopBloodlines.IsReady(CoopBloodlines.Local(lobby));
@@ -454,32 +453,59 @@ public static partial class ManorUi
         AddButton("Keep selecting",Render); AddButton("Discard and close",Close); ConfigureNavigation();
     }
 
-    private static void ConfirmStuckRun(string expectedRunId)
+    private static void ConfirmResetHeir()
     {
         back = Render;
-        BeginPage("clear-stuck-run");
-        AddText("Clear stuck run?", 32);
-        AddText("This clears the old run record and keeps your crowns and Manor upgrades.");
-        if (Runtime.Profile.active is { coop: true })
+        BeginPage("reset-heir");
+        var profile = Runtime.Profile;
+        var expected = profile.active;
+        var status = StuckRunRecovery.Check();
+        AddText("Reset current heir?", 32);
+        if (status is StuckRunRecovery.Status.LiveRun || StuckRunRecovery.InLobby)
+        {
+            AddText(StuckRunRecovery.Guidance(StuckRunRecovery.InLobby ? StuckRunRecovery.Status.Lobby : status)!);
+            content!.AddChild(MakeButton("Back", Render, "ManorCancelResetHeir"));
+            ConfigureNavigation("ManorCancelResetHeir");
+            return;
+        }
+        AddText(expected is { } run ? L.Format($"This clears {run.heir.name}'s run record and your heir selection.")
+            : profile.selected is { } chosen ? L.Format($"No climb is recorded. This clears your selection of {chosen.name}.")
+            : "No heir or climb is recorded, so there is nothing to clear.");
+        AddText(L.Format($"Kept: {profile.crowns} crowns, Manor upgrades, the {profile.family} family name, motto, banner, Chronicle and generation {profile.generation + 1}."));
+        if (expected is { coop: true })
             AddText("If the co-op host resumes that climb later, rejoining restores it.");
-        content!.AddChild(MakeButton("Cancel", Render, "ManorCancelClearStuckRun"));
-        content.AddChild(MakeButton("Clear run record", () =>
+        switch (status)
+        {
+            case StuckRunRecovery.Status.CurrentSave:
+                AddText("A saved solo climb exists on this game profile. Abandon it here to record it as abandoned and settle its crowns. Resetting only the heir leaves the save to continue later.");
+                content!.AddChild(MakeButton("Abandon saved solo climb", () => AbandonSave(false, expected?.id), "ManorAbandonSoloSave"));
+                break;
+            case StuckRunRecovery.Status.CoOpSave:
+                AddText("A saved co-op climb exists on this game profile. Abandon it here to end it on this device. Resetting only the heir leaves the save to continue later.");
+                content!.AddChild(MakeButton("Abandon saved co-op climb", () => AbandonSave(true, expected?.id), "ManorAbandonCoOpSave"));
+                break;
+            case StuckRunRecovery.Status.OtherProfile or StuckRunRecovery.Status.Unknown:
+                AddText(StuckRunRecovery.Guidance(status)!);
+                break;
+        }
+        content!.AddChild(MakeButton("Cancel", Render, "ManorCancelResetHeir"));
+        content.AddChild(MakeButton("Reset heir", () =>
         {
             var profile = Runtime.Profile;
-            if (profile.active is not { } pending || pending.id != expectedRunId)
-            {
+            var now = StuckRunRecovery.Check();
+            if (now is StuckRunRecovery.Status.LiveRun || StuckRunRecovery.InLobby)
+                Notice = StuckRunRecovery.Guidance(StuckRunRecovery.InLobby ? StuckRunRecovery.Status.Lobby : now);
+            else if (profile.active?.id != expected?.id)
                 Notice = "The active run changed. Review its status before trying again.";
-            }
-            else if (StuckRunRecovery.Check() != StuckRunRecovery.Status.Clearable)
-            {
-                Notice = null;
-            }
             else
             {
                 try
                 {
-                    if (profile.CommitClearStuckRun(expectedRunId, Runtime.FamilyPath))
-                        Notice = "Run record cleared. Close the Manor and embark again.";
+                    var done = profile.CommitResetHeir(expected?.id, Runtime.FamilyPath);
+                    StuckRunRecovery.Log("reset", now, expected, done);
+                    Notice = now is StuckRunRecovery.Status.CurrentSave or StuckRunRecovery.Status.CoOpSave
+                        ? "Heir reset. Your crowns and Manor upgrades are unchanged. The saved climb remains; continuing it restores that heir."
+                        : "Heir reset. Your crowns and Manor upgrades are unchanged. Close the Manor and embark again.";
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
@@ -487,8 +513,36 @@ public static partial class ManorUi
                 }
             }
             Render();
-        }, "ManorConfirmClearStuckRun"));
-        ConfigureNavigation("ManorCancelClearStuckRun");
+        }, "ManorConfirmResetHeir"));
+        ConfigureNavigation("ManorCancelResetHeir");
+    }
+
+    // Abandon the native save through the game's own confirmation, then reset whatever heir
+    // record is left and reopen the Manor. A solo abandon settles crowns first (SettleMainMenuAbandon).
+    private static async void AbandonSave(bool coOp, string? expectedRunId)
+    {
+        var expected = Runtime.Profile.active;
+        Close();
+        var status = coOp ? StuckRunRecovery.Status.CoOpSave : StuckRunRecovery.Status.CurrentSave;
+        try
+        {
+            await StuckRunRecovery.AbandonNative(coOp);
+            var saves = MegaCrit.Sts2.Core.Saves.SaveManager.Instance;
+            var gone = coOp ? !saves.HasMultiplayerRunSave : !saves.HasRunSave;
+            var profile = Runtime.Profile;
+            if (gone && (profile.active is null || profile.active.id == expectedRunId))
+                profile.CommitResetHeir(profile.active?.id, Runtime.FamilyPath);
+            StuckRunRecovery.Log(coOp ? "abandon-coop" : "abandon-solo", status, expected, gone);
+            Notice = gone ? "Saved climb abandoned and heir reset. Your crowns and Manor upgrades are unchanged." : "The saved climb was kept.";
+        }
+        catch (Exception error)
+        {
+            GD.PrintErr("Spire Legacy could not abandon the saved climb: ", error);
+            StuckRunRecovery.Log(coOp ? "abandon-coop" : "abandon-solo", status, expected, false);
+            Notice = coOp ? "The game's Abandon could not open here. Open Multiplayer on the main menu to abandon the climb."
+                : "The game's Abandon could not open here. Use Abandon on the main menu instead.";
+        }
+        Open();
     }
     public static void Close()
     {

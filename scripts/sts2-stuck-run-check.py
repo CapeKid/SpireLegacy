@@ -1,4 +1,4 @@
-"""Native: Manor stuck-run recovery blocks on real saves and clears solo or co-op records that have none."""
+"""Native: Manor Reset current heir (#223) is always offered, keeps progress and native saves, and abandons saves in place."""
 import hashlib,json,sys,time
 from pathlib import Path
 from oracle_protocol import call
@@ -23,6 +23,11 @@ send('crown-play',upgrade=False,win=True)
 saved=send('manor-capture-run-save')
 r=send('main-menu-abandon');assert r['hadSave'] and not r['saveRemains'] and not r['active'],r
 result=send('manor-stuck-run',savedRun=saved)
-assert all(result.values()) and set(result)=={'cleared','currentSaveProtected','coOpSaveProtected','otherProfileBackupProtected',
-    'coOpRecordCleared','cancelPreservedRecord','recheckedAtConfirmation','progressPreserved'},result
-print(tag,'stuck-run recovery pass',flush=True)
+assert all(result.values()) and set(result)=={'soloSaveKept','coOpSaveKept','otherProfileBackupKept','coOpRecordCleared',
+    'cancelPreservedRecord','recheckedAtConfirmation','deadHeirCleared','emptyReset','progressPreserved','diagnostic'},result
+for coop in (False,True):
+    for confirm in (False,True):
+        r=send('manor-abandon-in-place',savedRun=saved,coOp=coop,confirm=confirm)
+        assert r['saveRemains']!=confirm and r['active']!=confirm,r
+        print(tag,'abandon in place','co-op' if coop else 'solo','confirmed' if confirm else 'declined',r,flush=True)
+print(tag,'reset-heir pass',flush=True)

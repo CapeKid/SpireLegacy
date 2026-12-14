@@ -156,11 +156,14 @@ public sealed class FamilyProfile
         var trial=Trial();var earned=trial.Settle(run.id,floors,gold,victory,reachedFloor);
         Persist(trial,path);return earned;
     }
-    internal bool CommitClearStuckRun(string expectedRunId, string path)
+    // Reset current heir: drop the run record and heir selection only. Crowns, upgrades,
+    // offers, name, motto, heraldry and the Chronicle stay as they are. A null id expects no record.
+    internal bool CommitResetHeir(string? expectedRunId, string path)
     {
-        if (active is not { } run || run.id != expectedRunId) return false;
+        if (active?.id != expectedRunId) return false;
         var trial = Trial();
         trial.active = null;
+        trial.selected = null;
         Persist(trial, path);
         return true;
     }

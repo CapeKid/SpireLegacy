@@ -65,7 +65,7 @@ internal static class RandomEmbarkOracle
                 try
                 {
                     embark.Invoke(screen, [button]);
-                    Require(Find("ManorClearStuckRun") is not null && Find("SpireLegacyConfirmHeir") is null && NRun.Instance is null,
+                    Require(Find("ManorResetHeir") is not null && Find("SpireLegacyConfirmHeir") is null && NRun.Instance is null,
                         "A Random Heir skipped stuck-run recovery.");
                 }
                 finally

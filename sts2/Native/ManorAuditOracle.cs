@@ -23,31 +23,43 @@ public static class ManorAuditOracle
         var (store, path) = SoloSave();
         return store.ReadFile(path) ?? throw new InvalidDataException("Missing native recovery fixture save.");
     }
+    private static Button? Find(string name) => NativeTestBridge.Descendants(Tree.Root).OfType<Button>()
+        .SingleOrDefault(button => button.IsVisibleInTree() && button.Name == name);
+    private static void Press(string name) => (Find(name) ?? throw new InvalidDataException("Missing button " + name))
+        .EmitSignal(Button.SignalName.Pressed);
+    private static bool Says(string text) => NativeTestBridge.Descendants(Tree.Root).OfType<Label>()
+        .Any(label => label.IsVisibleInTree() && label.Text.Contains(text));
+    private static void Require(bool condition, string message)
+    {
+        if (!condition) throw new InvalidDataException(message);
+    }
+    private static void OpenManor()
+    {
+        ManorUi.Close();
+        ManorUi.Notice = null;
+        ManorUi.Open();
+    }
+    // family.json apart from the run fields, which Reset current heir may change.
+    private static JsonObject Progress()
+    {
+        var node = JsonSerializer.SerializeToNode(FamilyProfile.Load(Runtime.FamilyPath), FamilyProfile.JsonOptions)!.AsObject();
+        node.Remove("active"); node.Remove("selected");
+        return node;
+    }
+    private static string Diff(JsonObject a, JsonObject b) => string.Join(", ", a.Select(p => p.Key).Union(b.Select(p => p.Key))
+        .Where(k => !JsonNode.DeepEquals(a[k], b[k])).Select(k => $"{k}: {a[k]?.ToJsonString()} -> {b[k]?.ToJsonString()}"));
+    private const string Reset = "ManorResetHeir", Confirm = "ManorConfirmResetHeir", Cancel = "ManorCancelResetHeir";
+
+    // #223: Reset current heir is always offered, keeps progress byte-identical, and leaves native saves alone.
     public static object StuckRun(string fixture)
     {
-        void Require(bool condition, string message)
-        {
-            if (!condition) throw new InvalidDataException(message);
-        }
-        Button? Find(string name) => NativeTestBridge.Descendants(Tree.Root).OfType<Button>()
-            .SingleOrDefault(button => button.IsVisibleInTree() && button.Name == name);
-        void Press(string name) => (Find(name) ?? throw new InvalidDataException("Missing button " + name))
-            .EmitSignal(Button.SignalName.Pressed);
-        void Open()
-        {
-            ManorUi.Close();
-            ManorUi.Notice = null;
-            ManorUi.Open();
-        }
-        const string clear = "ManorClearStuckRun", confirm = "ManorConfirmClearStuckRun", cancel = "ManorCancelClearStuckRun";
         var profile = Runtime.Profile;
         Require(profile.active is null, "Expected a fresh isolated family.");
         profile.crowns = 250;
         profile.manor[Design.Rows("manor").First().Text("id")] = 1;
         var run = profile.Begin(178);
         profile.Save(Runtime.FamilyPath);
-        var original = JsonSerializer.SerializeToNode(profile, FamilyProfile.JsonOptions)!.AsObject();
-        original["active"] = null;
+        var original = Progress();
         var saves = SaveManager.Instance;
         var (store, solo) = SoloSave();
         var otherProfile = saves.CurrentProfileId == 1 ? 2 : 1;
@@ -61,47 +73,125 @@ public static class ManorAuditOracle
             try
             {
                 check();
-                Require(store.ReadFile(path) == fixture, "Recovery changed the native save.");
+                Require(store.ReadFile(path) == fixture, "Reset changed the native save.");
             }
             finally { store.DeleteFile(path); }
         }
-
-        bool Says(string text) => NativeTestBridge.Descendants(Tree.Root).OfType<Label>()
-            .Any(label => label.IsVisibleInTree() && label.Text == text);
-        void Blocked(string path, StuckRunRecovery.Status expected, string message) => WithSave(path, () =>
+        void ResetWith(string path, StuckRunRecovery.Status expected, string? abandon, string message) => WithSave(path, () =>
         {
-            Open();
+            if (profile.active is null) { run = profile.Begin(178); profile.Save(Runtime.FamilyPath); }
+            original = Progress();
+            OpenManor();
             var status = StuckRunRecovery.Check();
-            Require(Find(clear) is null && status == expected,
-                $"{message} Status={status}, visible={Find(clear) is not null}, solo={saves.HasRunSave}, coOp={saves.HasMultiplayerRunSave}, initialized={saves.IsProfileInitialized}, pending={saves.CurrentRunSaveTask?.Status}.");
+            Require(status == expected && Find(Reset) is not null, $"{message} Status={status}.");
+            Press(Reset);
+            foreach (var name in (string[])["ManorAbandonSoloSave", "ManorAbandonCoOpSave"])
+                Require((Find(name) is not null) == (name == abandon), message + " Wrong abandon offer: " + name);
+            Require(Says("Kept: 250 crowns, Manor upgrades"), message + " Missing the kept-progress summary.");
+            Press(Confirm);
+            Require(profile.active is null && profile.selected is null && JsonNode.DeepEquals(original, Progress()),
+                message + " Reset changed more than the run fields: " + Diff(original, Progress()));
+            Require(StuckRunRecovery.LastDiagnostic?.Contains("action=reset done=True status=" + expected) == true,
+                message + " Missing diagnostic: " + StuckRunRecovery.LastDiagnostic);
         });
-        Blocked(solo, StuckRunRecovery.Status.CurrentSave, "A current native save should block recovery.");
-        Blocked(coOp, StuckRunRecovery.Status.CoOpSave, "A current co-op save should block recovery.");
-        Blocked(backup, StuckRunRecovery.Status.OtherProfile, "A different profile's backup should block recovery.");
+        ResetWith(solo, StuckRunRecovery.Status.CurrentSave, "ManorAbandonSoloSave", "Solo save.");
+        ResetWith(coOp, StuckRunRecovery.Status.CoOpSave, "ManorAbandonCoOpSave", "Co-op save.");
+        ResetWith(backup, StuckRunRecovery.Status.OtherProfile, null, "Other profile backup.");
 
-        // A co-op record without a local save is clearable outside a lobby.
+        // A co-op record without a local save (a client after the host stopped).
+        run = profile.Begin(178);
         run.coop = true;
-        Open();
-        Press(clear);
+        profile.Save(Runtime.FamilyPath);
+        OpenManor();
+        Require(Says("Use Reset current heir below."), "Missing the stuck-run pointer.");
+        Press(Reset);
         Require(Says("If the co-op host resumes that climb later, rejoining restores it."), "Missing the co-op rejoin note.");
-        Press(cancel);
-        Require(profile.active?.id == run.id && Find(clear) is not null, "Cancelling changed the active record.");
-        Press(clear);
-        WithSave(solo, () =>
-        {
-            Press(confirm);
-            Require(profile.active?.id == run.id && Find(clear) is null, "Confirmation did not recheck for a save.");
-        });
-        Open();
-        Press(clear);
-        Press(confirm);
-        var reloaded = FamilyProfile.Load(Runtime.FamilyPath);
-        var after = JsonSerializer.SerializeToNode(reloaded, FamilyProfile.JsonOptions);
-        Require(profile.active is null && JsonNode.DeepEquals(original, after), "Recovery changed more than the active record.");
-        Require(Find(clear) is null, "Recovery was still available after clearing the record.");
+        Press(Cancel);
+        Require(profile.active?.id == run.id && Find(Reset) is not null, "Cancelling changed the active record.");
+
+        // A dead heir from an old save, and a record that changes while the page is open.
+        run.coop = false;
+        run.floors = 9;
+        Press(Reset);
+        var stale = run.id;
+        profile.active = null;
+        run = profile.Begin(179);
+        profile.Save(Runtime.FamilyPath);
+        original = Progress();
+        Press(Confirm);
+        Require(profile.active?.id == run.id && Says("The active run changed."), "Confirmation did not recheck the record.");
+        Press(Reset);
+        Press(Confirm);
+        Require(profile.active is null && JsonNode.DeepEquals(original, Progress()), "Dead heir reset changed progress.");
+        Require(stale != run.id, "Fixture reused a run id.");
+
+        // Nothing recorded: still offered, and harmless.
+        OpenManor();
+        Press(Reset);
+        Require(Says("nothing to clear"), "Missing the empty-state text.");
+        Press(Confirm);
+        Require(JsonNode.DeepEquals(original, Progress()), "Empty reset changed progress.");
         ManorUi.Close();
-        return new { cleared = true, currentSaveProtected = true, coOpSaveProtected = true, otherProfileBackupProtected = true, coOpRecordCleared = true,
-            cancelPreservedRecord = true, recheckedAtConfirmation = true, progressPreserved = true };
+        return new { soloSaveKept = true, coOpSaveKept = true, otherProfileBackupKept = true, coOpRecordCleared = true,
+            cancelPreservedRecord = true, recheckedAtConfirmation = true, deadHeirCleared = true, emptyReset = true, progressPreserved = true, diagnostic = true };
+    }
+
+    // #223: abandon a native save in place through the game's own confirmation.
+    public static async Task<object> AbandonInPlace(string fixture, bool coOp, bool confirm)
+    {
+        var profile = Runtime.Profile;
+        Require(profile.active is null, "Expected no active record.");
+        var saves = SaveManager.Instance;
+        var (store, solo) = SoloSave();
+        var path = coOp ? RunSaveManager.GetRunSavePath(saves.CurrentProfileId, "current_run_mp.save", true) : solo;
+        Require(!store.FileExists(path), "Fixture attempted to overwrite a save.");
+        store.CreateDirectory(path[..path.LastIndexOf('/')]);
+        store.WriteFile(path, fixture);
+        var run = profile.Begin(180);
+        if (coOp) run.coop = true;
+        profile.Save(Runtime.FamilyPath);
+        var before = Progress();
+        try
+        {
+            OpenManor();
+            Press(Reset);
+            Press(coOp ? "ManorAbandonCoOpSave" : "ManorAbandonSoloSave");
+            Node? popup = null;
+            for (var frame = 0; frame < 60 && popup is null; frame++)
+            {
+                await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+                popup = NativeTestBridge.Descendants(Tree.Root).FirstOrDefault(node => node.IsInsideTree() &&
+                    (coOp ? node is MegaCrit.Sts2.Core.Nodes.Multiplayer.NGenericPopup : node is MegaCrit.Sts2.Core.Nodes.CommonUi.NAbandonRunConfirmPopup));
+            }
+            Require(popup is not null && !ManorUi.IsOpen, "The native Abandon confirmation did not open over a closed Manor.");
+            var answer = AccessTools.Method(popup!.GetType(), confirm ? "OnYesButtonPressed" : "OnNoButtonPressed");
+            answer.Invoke(popup, answer.GetParameters().Select(_ => (object?)null).ToArray());
+            for (var frame = 0; frame < 120 && !ManorUi.IsOpen; frame++)
+                await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+            Require(ManorUi.IsOpen && Find(Reset) is not null, "The Manor did not reopen after the native popup.");
+            var exists = store.FileExists(path);
+            if (confirm)
+            {
+                Require(!exists && profile.active is null && Says("Saved climb abandoned and heir reset."), "Abandon in place did not clear the save and record.");
+                var after = Progress();
+                foreach (var key in new[] { "manor", "family", "motto", "banner", "emblem", "familyId" })
+                    Require(JsonNode.DeepEquals(before[key], after[key]), "Abandon in place changed " + key);
+                Require(after["crowns"]!.GetValue<int>() >= before["crowns"]!.GetValue<int>(), "Abandon in place lost crowns.");
+            }
+            else
+                Require(exists && profile.active?.id == run.id && Says("The saved climb was kept.") && JsonNode.DeepEquals(before, Progress()),
+                    "Declining the native popup changed the save or record.");
+            Require(StuckRunRecovery.LastDiagnostic?.Contains("action=abandon-" + (coOp ? "coop" : "solo") + " done=" + confirm) == true,
+                "Missing abandon diagnostic: " + StuckRunRecovery.LastDiagnostic);
+            ManorUi.Close();
+            return new { coOp, confirm, saveRemains = exists, active = profile.active is not null, profile.crowns };
+        }
+        finally
+        {
+            if (store.FileExists(path)) store.DeleteFile(path);
+            if (store.FileExists(path + ".backup")) store.DeleteFile(path + ".backup");
+            if (profile.active is { } left) { profile.CommitResetHeir(left.id, Runtime.FamilyPath); }
+        }
     }
 
     public static object LaunchRun()
