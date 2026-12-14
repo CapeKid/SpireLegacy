@@ -48,3 +48,31 @@ public static class NativeCompat
     private static object?[] Fill(MethodBase m, object?[] args) =>
         args.Concat(m.GetParameters().Skip(args.Length).Select(p => p.DefaultValue)).ToArray();
 }
+
+/// <summary>
+/// Progress statistics moved between branches: v0.115 replaced ProgressState.NumberOfRuns with
+/// GetTotalNumberOfRuns() and moved CharacterStats.TotalWins into per-mode stats (StandardStats).
+/// Test helpers read and seed them through here so one DLL works on every supported branch.
+/// </summary>
+public static class ProgressCompat
+{
+    private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+    public static int NumberOfRuns(object progress)
+    {
+        var type = progress.GetType();
+        if (type.GetProperty("NumberOfRuns", Inst) is { } prop) return Convert.ToInt32(prop.GetValue(progress));
+        return Convert.ToInt32(NativeCompat.Call(type, progress, "GetTotalNumberOfRuns"));
+    }
+
+    /// <summary>Sets a character's standard single-player win total.</summary>
+    public static void SetTotalWins(object characterStats, int wins)
+    {
+        var type = characterStats.GetType();
+        if (type.GetProperty("TotalWins", Inst) is { CanWrite: true } direct) { direct.SetValue(characterStats, wins); return; }
+        var standard = type.GetProperty("StandardStats", Inst)?.GetValue(characterStats)
+            ?? throw new MissingMemberException(type.FullName, "TotalWins/StandardStats");
+        var wins115 = standard.GetType().GetProperty("TotalWins", Inst) ?? throw new MissingMemberException(standard.GetType().FullName, "TotalWins");
+        wins115.SetValue(standard, wins);
+    }
+}

@@ -20,7 +20,7 @@ public static class LifecycleOracle
         profile=JsonSerializer.SerializeToElement(Runtime.Profile,FamilyProfile.JsonOptions),
         persisted=JsonSerializer.SerializeToElement(Persisted(),FamilyProfile.JsonOptions),
         snapshot=PlayerBloodlines.State(PlayerBloodlines.LocalPlayer) is {} frozen?JsonSerializer.SerializeToElement(frozen,FamilyProfile.JsonOptions):(JsonElement?)null,
-        nativeRuns=SaveManager.Instance.Progress.NumberOfRuns,
+        nativeRuns=ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress),
         nativeSave=SaveManager.Instance.LoadRunSave().Success
     };
     public static object Completion(RunState state,bool victory,string fault)
@@ -28,7 +28,7 @@ public static class LifecycleOracle
         var player=PlayerBloodlines.LocalPlayer!;var profile=Runtime.Profile;
         var run=PlayerBloodlines.State(player)!;var id=run.id;
         var before=State();var bank=profile.crowns;var generation=profile.generation;
-        var nativeRuns=SaveManager.Instance.Progress.NumberOfRuns;
+        var nativeRuns=ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress);
         var save=SaveManager.Instance.LoadRunSave();Require(save.Success,"Fixture must begin with a real native save.");
         var oldNative=JsonSerializer.Serialize(save.SaveData!,JsonSerializationUtility.GetTypeInfo<SerializableRun>());
         var percent=Math.Max(0,100+run.heir.traits.Sum(t=>Design.Get("traits",t).Number("goldBonus")));
@@ -39,7 +39,7 @@ public static class LifecycleOracle
             try {NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);throw new InvalidDataException("Native fault was not reached.");}
             catch(IOException) { }
             finally {FamilyStore.Fault.Value=null;}
-            Require(SaveManager.Instance.Progress.NumberOfRuns==nativeRuns,"Failed family write ran native end-of-run history.");
+            Require(ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress)==nativeRuns,"Failed family write ran native end-of-run history.");
             var retained=SaveManager.Instance.LoadRunSave();
             Require(retained.Success&&JsonSerializer.Serialize(retained.SaveData!,JsonSerializationUtility.GetTypeInfo<SerializableRun>())==oldNative,"Interrupted completion deleted or rewrote the native resumable save.");
             Require(State()==JsonSerializer.Serialize(Persisted(),FamilyProfile.JsonOptions),"Live/durable family disagree after interruption.");
@@ -51,7 +51,7 @@ public static class LifecycleOracle
         var settled=State();NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);
         Require(State()==settled&&State()==JsonSerializer.Serialize(Persisted(),FamilyProfile.JsonOptions),"Repeated callback changed completed family.");
         Require(profile.CommitSettlement(run,player.NetId,50,999,true,Runtime.FamilyPath)==0,"Older snapshot received another payout.");
-        Require(SaveManager.Instance.Progress.NumberOfRuns==nativeRuns+1&&!SaveManager.Instance.LoadRunSave().Success,"Native completion history/deletion did not occur exactly once.");
+        Require(ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress)==nativeRuns+1&&!SaveManager.Instance.LoadRunSave().Success,"Native completion history/deletion did not occur exactly once.");
         return new {id,heir=run.heir.classId,victory,fault,expected,bankBefore=bank,bankAfter=profile.crowns,generationBefore=generation,generationAfter=profile.generation,floors=state.TotalFloor,gold=player.Gold,repeatStable=true,nativeSaveRetainedDuringFailure=fault!="none",nativeHistoryExactlyOnce=true};
     }
     public static object OwnerIsolation(RunState state)

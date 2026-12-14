@@ -1,5 +1,5 @@
 """Scaling Attacks must show the damage their next hit deals, like native calculated-damage cards."""
-import json, os, sys, time
+import json, os, re, sys, time
 from pathlib import Path
 from oracle_protocol import call
 
@@ -42,9 +42,26 @@ for cls, keys in cases.items():
             if not ok: wrong.append((key, up, r['shown'], r['perHit']))
             # Variable hit counts show a native-style "(Hits N times)" line in combat.
             line = '(Hits %d time%s)' % (r['hits'], '' if r['hits'] == 1 else 's')
-            if (r['special'] == 'chain_volley') != (line in r['text']) or (r['special'] == 'chain_volley' and r['hits'] != 2):
+            live = r['special'] in ('chain_volley', 'blood_double')
+            if live != (line in r['text']) or (live and r['hits'] != 2):
                 wrong.append((key, up, 'hits line', r['hits'], r['text']))
+            # Executioner Axe before any card HP loss: one hit, and its own HP loss does not prime this play (#219).
+            if r['special'] == 'blood_double':
+                r = send('damage-preview', card=key, upgrade=up, primed=False)
+                print(('ok   ' if r['hits'] == 1 and '(Hits 1 time)' in r['text'] and r['shown'] == r['perHit'] else 'WRONG'), cls, up, key, 'unprimed x', r['hits'], flush=True)
+                if r['hits'] != 1 or '(Hits 1 time)' not in r['text'] or r['shown'] != r['perHit']: wrong.append((key, up, 'unprimed', r))
+        if cls == 'mage':
+            # Withering Cloud shows the total Vulnerable it applies: base 1 plus charges, capped at 2 extra (#219).
+            base = None
+            for charges in [0, 1, 2, 3]:
+                r = send('vulnerable-preview', upgrade=up, charges=charges)
+                m = re.search(r'\(Applies (\d+) Vulnerable\)', r['text'])
+                total = int(m.group(1)) if m else None
+                base = total if charges == 0 else base
+                ok = m is not None and all(a == total for a in r['applied']) and base is not None and total == base + min(2, charges)
+                print(('ok   ' if ok else 'WRONG'), 'mage', up, 'withering cloud charges', charges, r['applied'], flush=True)
+                if not ok: wrong.append(('mage_toxic_cloud', up, charges, r))
         send('abandon')
 assert not wrong, wrong
 
-print('All scaling Attacks preview the damage they deal; Arrow Cascade shows its hit count.')
+print('All scaling Attacks preview the damage they deal; live hit counts and Withering Cloud Vulnerable match paid plays.')

@@ -33,7 +33,7 @@ for method, effects in {
     'AfterCardDrawn / InheritedDamageMultiplicative': ['costly'],
     'InheritedDamageAdditive': ['first_attack_damage'],
     'InheritedDamageMultiplicative': ['perfectionist'],
-    'ModifyHpLostAfterOsty': ['algesia'],
+    'InheritedHpLostAfterOsty (BloodlineHpLostHook)': ['algesia'],
     'AfterDamageReceived': ['first_hurt_block', 'hurt_energy', 'hurt_weak', 'shock'],
     'AfterRoomEntered': ['chest', 'treasure_gold'], 'AfterDeath': ['explosions'],
     'AfterCombatVictory': ['coin_loss'],

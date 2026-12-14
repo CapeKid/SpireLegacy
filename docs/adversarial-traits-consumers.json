@@ -781,7 +781,7 @@
         "sts2/Core/HeirInheritance.cs",
         "sts2/Native/HeirCharacter.cs",
         "sts2/Native/BloodlineRelic.cs",
-        "sts2/Native/BloodlineRelic.cs:ModifyHpLostAfterOsty",
+        "sts2/Native/BloodlineRelic.cs:InheritedHpLostAfterOsty (BloodlineHpLostHook)",
         "sts2/Core/FamilyProfile.cs:Settle"
       ],
       "summary": "Each enemy attack that penetrates Block deals 2 extra damage.",

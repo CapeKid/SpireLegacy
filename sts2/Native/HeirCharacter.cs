@@ -30,6 +30,13 @@ public sealed class HeirCharacter : PlaceholderCharacterModel
     public override Color DialogueColor=>new("3E344A");
     public override Color MapDrawingColor=>HeirPresentation.Accent(ClassId);
     public override Color RemoteTargetingLineColor=>HeirPresentation.Accent(ClassId);
+    // Darker accent outline, like the base characters' targeting lines (#215).
+    public override Color RemoteTargetingLineOutline=>new(ClassId switch {"mage"=>"4A2A78","ranger"=>"1F5A2C",_=>"6E5218"});
+    // Only colors that exist on every supported branch; Fool/Necrobinder are v0.115-only.
+    public override MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor SpeechBubbleColor=>ClassId switch {"mage"=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Purple,"ranger"=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Green,_=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Gold};
+    // Hits land on the third attack frame (10 fps), so damage waits for the swing (#213).
+    public override float AttackAnimDelay=>.2f;
+    public override float CastAnimDelay=>.25f;
     public override List<string> GetArchitectAttackVfx()=>Enumerable.Range(0,5).Select(i=>"spirelegacy/architect/"+ClassId+"/"+i).ToList();
     public override int StartingHp => Inheritance.MaxHp(Design.Get("classes", ClassId).Number("hp") + Bonus("hp"));
     public override CardPoolModel CardPool => ClassId switch { "mage" => ModelDb.CardPool<MageCardPool>(), "ranger" => ModelDb.CardPool<RangerCardPool>(), _ => ModelDb.CardPool<KnightCardPool>() };

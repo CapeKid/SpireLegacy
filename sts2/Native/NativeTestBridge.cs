@@ -97,7 +97,8 @@ public static class NativeTestBridge
                 case "mana-burn":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.ManaBurn(RunState(),request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!);break;
                 case "rare-engines":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.RareEngines(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!,UseTestSelector(int.MaxValue));break;
                 case "class-theme":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.ClassTheme(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!,UseTestSelector(request.GetProperty("mode").GetString()=="none"?0:3));break;
-                case "damage-preview":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.DamagePreview(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("upgrade").GetBoolean(),UseTestSelector(1));break;
+                case "damage-preview":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.DamagePreview(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("upgrade").GetBoolean(),UseTestSelector(1),!request.TryGetProperty("primed",out var primed)||primed.GetBoolean());break;
+                case "vulnerable-preview":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.VulnerablePreview(RunState(),request.GetProperty("upgrade").GetBoolean(),request.GetProperty("charges").GetInt32());break;
                 case "card-roles":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.CardRoles(RunState(),request.GetProperty("card").GetString()!,request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!,UseTestSelector(request.GetProperty("mode").GetString()=="cancel"?0:1));break;
                 case "second-quiver":await WaitForPlay(RunState().Players.Single());result=await PowerAuditOracle.SecondQuiver(RunState(),request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!,UseTestSelector(request.GetProperty("mode").GetString()=="cancel"?0:int.MaxValue));break;
                 case "power-damage-control":result=await PowerAuditOracle.DamageControl(RunState(),request.GetProperty("power").GetString()!,request.GetProperty("upgrade").GetBoolean());break;
@@ -430,6 +431,8 @@ public static class NativeTestBridge
                     var poolPlayer=RunState().Players.Single();var available=poolPlayer.Character.CardPool.GetUnlockedCards(poolPlayer.UnlockState,poolPlayer.RunState.CardMultiplayerConstraint).OfType<LegacyCard>().ToArray();
                     result=new{expanded=NativePoolParity.Expanded,ids=available.Select(c=>c.Key).ToArray(),compendium=available.All(c=>ModelDb.AllCards.Any(m=>m.Id==c.Id))};break;
                 case "visual": result = HeirVisuals.Diagnostic(); break;
+                case "heir-layout": result = HeirVisuals.Layout(); break;
+                case "motion-probe": result = await HeirVisuals.MotionProbe(RunState().Players.Single().Creature, request.GetProperty("pose").GetString()!); break;
                 case "motto-card":
                     // Commits the motto through the manor's validated path, then reads the run's Family Motto card
                     // and the Compendium (canonical) copy, plus the banner diagnostic.

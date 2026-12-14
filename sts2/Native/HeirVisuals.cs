@@ -77,6 +77,7 @@ public static class HeirVisuals
         var sprite = HeirSprite.Create(PlayerBloodlines.Heir(player).classId, factor);
         sprite.Name = "SpireLegacyHeir";
         visuals.AddChild(sprite);
+        if (factor != 1) ScaleBounds(creature, factor);
         var badge = new Sprite2D { Texture = Runtime.ClassIcon(PlayerBloodlines.Heir(player).classId), Position = new(0,-230 * factor - 35), Scale = Vector2.One * .3f };
         visuals.AddChild(badge);
         // Pivot at the top of the pole so reactions swing the standard like cloth.
@@ -116,6 +117,49 @@ public static class HeirVisuals
     {
         foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature)) actor.sprite.PlayPose(pose);
     }
+    /// <summary>Plays a pose and samples the #212 tween every frame: peak travel, squash, glow and the resting transform afterwards.</summary>
+    public static async Task<object> MotionProbe(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose)
+    {
+        var actor = actors.Single(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature);
+        var sprite = actor.sprite; var tree = (SceneTree)Engine.GetMainLoop();
+        sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        var rest = sprite.Scale; var restPosition = sprite.Position;
+        Animate(creature, pose);
+        float forward = 0, back = 0, minY = 1, maxY = 1, glow = 1; var start = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() - start < 900)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            var dx = (sprite.Position.X - restPosition.X) * Math.Sign(rest.X);
+            forward = Math.Max(forward, dx); back = Math.Min(back, dx);
+            var ratio = sprite.Scale.Y / rest.Y; minY = Math.Min(minY, ratio); maxY = Math.Max(maxY, ratio);
+            glow = Math.Max(glow, sprite.SelfModulate.R);
+        }
+        sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        return new { pose, forward, back, minY, maxY, glow, restScale = rest.ToString(), endScale = sprite.Scale.ToString(), restPosition = restPosition.ToString(), endPosition = sprite.Position.ToString(), endSelfModulate = sprite.SelfModulate.ToString(), tint = sprite.Modulate.ToString() };
+    }
+    /// <summary>Size traits scale the drawn heir, so scale the native hitbox, VFX and intent anchors about the feet to match (#217).</summary>
+    private static readonly System.Reflection.MethodInfo UpdateBounds = AccessTools.Method(typeof(NCreature), "UpdateBounds", [typeof(Node)]) ?? throw new MissingMethodException("NCreature.UpdateBounds(Node)");
+    private static void ScaleBounds(NCreature creature, float factor)
+    {
+        var visuals = creature.Visuals; var bounds = visuals.Bounds;
+        var feet = new Vector2(bounds.Position.X + bounds.Size.X / 2, bounds.Position.Y + bounds.Size.Y);
+        var size = bounds.Size * factor;
+        bounds.Size = size; bounds.Position = feet - new Vector2(size.X / 2, size.Y);
+        foreach (var marker in new Node2D[] { visuals.VfxSpawnPosition, visuals.IntentPosition })
+            if (marker != null) marker.Position = feet + (marker.Position - feet) * factor;
+        UpdateBounds.Invoke(creature, [visuals]);
+    }
+    /// <summary>#217: global rects of the drawn heir against the native hitbox, bounds, health bar and VFX anchor.</summary>
+    public static object Layout() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => {
+        static object R(Rect2 r) => new { x = r.Position.X, y = r.Position.Y, w = r.Size.X, h = r.Size.Y };
+        static object P(Vector2 v) => new { x = v.X, y = v.Y };
+        var s = a.sprite; var c = a.creature;
+        var drawn = s.GetGlobalTransform() * new Rect2(s.Offset, s.SpriteFrames.GetFrameTexture(s.Animation, s.Frame).GetSize());
+        var display = HarmonyLib.AccessTools.Field(typeof(NCreature), "_stateDisplay").GetValue(c) as Control;
+        return (object)new { classId = s.ClassId, pose = s.Animation.ToString(), scale = s.Scale.ToString(), sprite = R(drawn), hitbox = R(c.Hitbox.GetGlobalRect()), bounds = R(c.Visuals.Bounds.GetGlobalRect()),
+            stateDisplay = display == null ? null : R(display.GetGlobalRect()), vfx = P(c.Visuals.VfxSpawnPosition.GlobalPosition), powerVfx = P(c.PowerAppliedVfxSpawnPosition), intent = P(c.Visuals.IntentPosition.GlobalPosition),
+            top = P(c.GetTopOfHitbox()), bottom = P(c.GetBottomOfHitbox()) };
+    }).ToArray();
     public static void DamageFlash(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature)
     {
         foreach(var actor in actors.Where(a=>GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity==creature))actor.appearance.DamageFlash();
@@ -123,7 +167,7 @@ public static class HeirVisuals
     public static object Diagnostic() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => new {
         owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),emblemIndex=Emblem(a.creature.Entity.Player!),emblemArt=a.emblemArt.Visible,emblemText=a.symbol.Visible?a.symbol.Text:"",reactions=a.reactions,motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame,
-        frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(),
+        frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(), motion = a.sprite.LastMotion, motions = a.sprite.Motions.ToArray(), localPosition = a.sprite.Position.ToString(), selfModulate = a.sprite.SelfModulate.ToString(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,
         bannerVisible = a.banner.IsVisibleInTree(), bannerZ = a.standard.ZIndex, standardLast = a.standard.GetIndex() == a.standard.GetParent().GetChildCount() - 1,
         bannerOpacity = a.banner.Modulate.A, symbolOpacity = a.symbol.Modulate.A

@@ -50,7 +50,7 @@ Synesthesia remains cosmetic and has no crown bonus. This audit does not change 
 | Super IBS (`superfart`) | Selectable | At combat start, apply 3 Poison to every enemy. | Native/BloodlineRelic.cs: BeforeCombatStart |
 | Vampirism (`vampire`) | Selectable | Lose 14 maximum HP. Heal 3 HP after each combat. | Inheritance stats / BloodlineRelic / HeirCharacter |
 | Cartographer (`mapreveal`) | Selectable | On the first turn of each combat, draw 1 extra card but lose 1 Energy. | Native/BloodlineRelic.cs: ModifyHandDraw / AfterPlayerTurnStart |
-| Algesia (`noimmunitywindow`) | Selectable | Each enemy attack that penetrates Block deals 2 extra damage. | Native/BloodlineRelic.cs: ModifyHpLostAfterOsty |
+| Algesia (`noimmunitywindow`) | Selectable | Each enemy attack that penetrates Block deals 2 extra damage. | Native/BloodlineRelic.cs: InheritedHpLostAfterOsty (BloodlineHpLostHook) |
 | Limitless (`nomanacap`) | Selectable | Gain 1 extra Energy each turn, but start each turn with 1 Vulnerable. | Native/BloodlineRelic.cs: ModifyMaxEnergy / AfterPlayerTurnStart |
 | Hero Complex (`megahealth`) | Selectable | Gain 40 maximum HP. Healing is disabled. | Inheritance stats / BloodlineRelic / HeirCharacter; Core/Inheritance.cs: Healing |
 | Butter Fingers (`itemsgoflying`) | Selectable | Lose up to 5 gold after each battle. | Native/BloodlineRelic.cs: AfterCombatVictory |

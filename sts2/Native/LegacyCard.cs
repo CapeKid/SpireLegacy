@@ -67,9 +67,19 @@ public abstract class LegacyCard : CustomCardModel
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
         HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
-    // Like native variable multi-hit cards (My Shinies, Flechettes), show the current hit count in combat.
-    private string HitsLine => Row.Text("special") == "chain_volley" && IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() is { } counter
-        ? "\n" + (counter.AttacksThisTurn == 1 ? HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} time)") : HeirLocalization.Format($"(Hits {counter.AttacksThisTurn} times)")) : "";
+    // Hit count for a play, shared by the card text and the attack itself (#219).
+    // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
+    internal int AttackHits(Creature? target) => Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
+        : DesignCard.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
+        + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+    // Like native variable multi-hit cards (My Shinies, Flechettes), show live values in combat.
+    private bool InCombat => IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() != null;
+    private string HitsLine => !InCombat ? "" : Row.Text("special") switch
+    {
+        "chain_volley" or "blood_double" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
+        "charge_vulnerable" => "\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
+        _ => ""
+    };
     // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
     // validated to letters, digits and plain punctuation, so they carry no markup or format braces.
     private string MottoLine => Key == "family_motto" && PlayerBloodlines.Motto(IsMutable ? Owner : null) is { Length: > 0 } motto ? "\n“" + (FamilyChronicle.PresetMottos.Contains(motto) ? HeirLocalization.Text(motto) : motto) + "”" : "";
@@ -127,10 +137,11 @@ public abstract class LegacyCard : CustomCardModel
                 // Native Vigor and other attack-scoped effects last for the complete
                 // multi-hit command, rather than being consumed by its first hit.
                 // Arrow Cascade makes one separate hit per OTHER Attack counted this turn.
-                var hits = Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
-                    : design.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0) + (Row.Text("special") == "grudge_repeat" && play.Target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+                var hits = AttackHits(play.Target);
                 if (hits > 0) {
                 var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCardCompatibility(this, play);
+                var (hitVfx, hitSfx) = HeirPresentation.HitFx(PlayerBloodlines.Heir(Owner).classId, DynamicVars.Damage.BaseValue);
+                attack.WithHitFx(hitVfx, null, hitSfx);
                 var victim = play.Target; var victimAlive = victim?.IsAlive == true;
                 if (Row.Flag("aoe") || ClassReactions.Is(this, "birthright", "ranger")) attack.TargetingAllOpponents(CombatState!);
                 else if (Row.Text("special") == "random_attack") attack.TargetingRandomOpponents(CombatState!);

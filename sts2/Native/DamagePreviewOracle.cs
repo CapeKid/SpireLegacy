@@ -11,7 +11,7 @@ namespace SpireLegacy;
 public static partial class PowerAuditOracle
 {
     // Scaling Attacks must preview the damage their next hit will deal; entered only via HEIR_TEST_MODE.
-    public static async Task<object> DamagePreview(RunState run,string key,bool up,IDisposable selector)
+    public static async Task<object> DamagePreview(RunState run,string key,bool up,IDisposable selector,bool primed=true)
     {
         using(selector) {
             var player=run.Players.Single();var enemies=await Setup(player);var enemy=enemies[0];
@@ -29,14 +29,26 @@ public static partial class PowerAuditOracle
                 case "rhythm_bonus":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;
                 case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
-                case "blood_double":counter.CardHpLossesThisTurn=1;break;
+                case "blood_double":counter.CardHpLossesThisTurn=primed?1:0;break;
                 case "blood_scaling":counter.CardHpLossesThisCombat=3;break;
             }
             card.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,card.DynamicVars);
             var shown=card.DynamicVars.Damage.PreviewValue;var text=card.GetDescriptionForPile(PileType.Hand);
-            var hits=card.DesignCard.Hits is var h&&h>0?h:1;if(special=="chain_volley")hits=counter.AttacksThisTurn;if(special=="blood_double")hits=2;
+            var hits=card.AttackHits(enemy) is var h&&(h>0||special=="chain_volley")?h:1;
             var hp=enemy.CurrentHp;await Play(card,enemy);var dealt=hp-enemy.CurrentHp;
             return new{key,up,special,shown=(int)shown,perHit=hits==0?0:dealt/hits,hits,dealt,text};
         }
+    }
+    // Withering Cloud must show the Vulnerable total it applies (#219); entered only via HEIR_TEST_MODE.
+    public static async Task<object> VulnerablePreview(RunState run,bool up,int charges)
+    {
+        var player=run.Players.Single();var enemies=await Setup(player);var enemy=enemies[0];
+        player.Creature.GetPower<P_class>()!.Charges=charges;
+        var card=(LegacyCard)await Add(player,NativeCards.Get("mage_toxic_cloud"),up);
+        var text=card.GetDescriptionForPile(PileType.Hand);
+        var before=enemies.Select(e=>e.GetPowerAmount<VulnerablePower>()).ToArray();
+        await Play(card,enemy);
+        var applied=enemies.Select((e,i)=>e.GetPowerAmount<VulnerablePower>()-before[i]).ToArray();
+        return new{up,charges,text,applied};
     }
 }

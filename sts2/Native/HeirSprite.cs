@@ -19,6 +19,11 @@ public partial class HeirSprite : AnimatedSprite2D
     private float deathScale = 1;
     private Vector2 normalScale;
     private bool facingLeft;
+    // Tween motion (#212) layered over the frames: Position plus a scale multiplier, so trait size and facing stay intact.
+    private Vector2 motionScale = Vector2.One;
+    private Tween? motion;
+    public string LastMotion { get; private set; } = "";
+    public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
     private readonly ShaderMaterial material = new() { Shader = new Shader { Code = "shader_type canvas_item; uniform bool gray = false; uniform float damage_flash = 0.0; void fragment() { vec4 c = texture(TEXTURE, UV) * COLOR; if (c.a < 0.06) { discard; } if (gray) { float g = dot(c.rgb, vec3(0.299,0.587,0.114)); c.rgb = vec3(g); } c.rgb = mix(c.rgb, vec3(1.0,0.2,0.2), damage_flash * 0.7); COLOR = c; }" } };
 
@@ -76,6 +81,43 @@ public partial class HeirSprite : AnimatedSprite2D
         if (Events.Count > 24) Events.RemoveAt(0);
         Play(pose);
         AlignFeet();
+        Move(pose);
+    }
+    private void SetMotion(Vector2 offset, Vector2 scale) { Position = offset; motionScale = scale; AlignFeet(); }
+    private void Move(string pose)
+    {
+        motion?.Kill(); motion = null; SelfModulate = Colors.White; SetMotion(Vector2.Zero, Vector2.One);
+        LastMotion = pose is "attack" or "hurt" or "skill" ? pose : "";
+        if (LastMotion == "") return;
+        Motions.Add(pose); if (Motions.Count > 24) Motions.RemoveAt(0);
+        var forward = facingLeft ? -1f : 1f;
+        var tween = motion = CreateTween();
+        (Vector2 offset, Vector2 scale) at = (Vector2.Zero, Vector2.One);
+        MethodTweener Step(Vector2 offset, Vector2 scale, float seconds, Tween.TransitionType transition)
+        {
+            var from = at; at = (offset, scale);
+            return tween.TweenMethod(Callable.From<float>(t => SetMotion(from.offset.Lerp(offset, t), from.scale.Lerp(scale, t))), 0f, 1f, seconds).SetTrans(transition).SetEase(Tween.EaseType.Out);
+        }
+        switch (pose)
+        {
+            case "attack": // wind up, lunge into the third-frame impact (~0.2 s), recover
+                Step(new(-8 * forward, 0), new(.97f, 1.03f), .08f, Tween.TransitionType.Sine);
+                Step(new(34 * forward, 0), new(1.04f, .97f), .1f, Tween.TransitionType.Expo);
+                tween.TweenInterval(.06f);
+                Step(Vector2.Zero, Vector2.One, .22f, Tween.TransitionType.Quad);
+                break;
+            case "hurt": // knocked back away from the enemy, then settle
+                Step(new(-22 * forward, 0), new(1.05f, .95f), .06f, Tween.TransitionType.Expo);
+                Step(Vector2.Zero, Vector2.One, .28f, Tween.TransitionType.Back);
+                break;
+            default: // cast/power-up: squash with a glow, stretch, settle
+                Step(Vector2.Zero, new(1.08f, .92f), .08f, Tween.TransitionType.Sine);
+                tween.Parallel().TweenProperty(this, "self_modulate", new Color(1.45f, 1.4f, 1.25f), .1f);
+                Step(Vector2.Zero, new(.95f, 1.07f), .1f, Tween.TransitionType.Sine);
+                Step(Vector2.Zero, Vector2.One, .16f, Tween.TransitionType.Back);
+                tween.Parallel().TweenProperty(this, "self_modulate", Colors.White, .3f);
+                break;
+        }
     }
     private void AlignFeet()
     {
@@ -84,12 +126,12 @@ public partial class HeirSprite : AnimatedSprite2D
             if (!DeathFrames.Contains(Frame)) DeathFrames.Add(Frame);
             if (deathFeet.Length > 0)
             {
-                Scale = normalScale * deathScale * new Vector2(facingLeft?-1:1,1);
+                Scale = normalScale * deathScale * motionScale * new Vector2(facingLeft?-1:1,1);
                 Offset = new Vector2(-deathCell / 2f,-deathFeet[Math.Clamp(Frame,0,deathFeet.Length-1)]);
                 return;
             }
         }
-        Scale = normalScale * new Vector2(facingLeft?-1:1,1);
+        Scale = normalScale * motionScale * new Vector2(facingLeft?-1:1,1);
         if (!Poses.TryGetValue(Animation.ToString(),out var indices) || feet.Length == 0) return;
         var index = indices[Math.Clamp(Frame,0,indices.Length - 1)];
         Offset = new Vector2(-cell / 2f + insets[index],-feet[index]);

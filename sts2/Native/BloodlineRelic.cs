@@ -165,7 +165,8 @@ public class BloodlineRelic : CustomRelicModel
         if (Inheritance.Has("perfectionist")) factor *= Owner.Creature.Block > 0 ? 1.5m : .75m;
         return factor;
     }
-    public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? card) => target == Owner.Creature && amount > 0 && props.IsPoweredAttack() ? amount + Inheritance.Amount("algesia") : amount;
+    // v0.115 adds a DamagePreviewTiming parameter, so BloodlineHpLostHook dispatches this on every branch.
+    public decimal InheritedHpLostAfterOsty(Creature target, decimal amount, ValueProp props) => target == Owner.Creature && amount > 0 && props.IsPoweredAttack() ? amount + Inheritance.Amount("algesia") : amount;
     public override async Task AfterDamageReceived(PlayerChoiceContext context, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? card)
     {
         if(target==Owner.Creature && result.UnblockedDamage>0)HeirVisuals.DamageFlash(target);

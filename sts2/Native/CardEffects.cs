@@ -45,6 +45,8 @@ public static class CardEffects
   if(power is null)await PowerCmd.Apply(context,canonical.ToMutable(),target,amount,source,card);
   else await PowerCmd.ModifyAmount(context,power,amount,source,card);
  }
+ // Withering Cloud's extra Vulnerable, also shown live on the card (#219).
+ public static int ChargeVulnerable(LegacyCard card)=>card.DesignCard.Row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(card.Owner).classId=="mage"?Math.Min(2,(card.Owner.Creature.GetPower<P_class>()?.Charges??0)*card.DesignCard.SpecialAmount):0;
  public static async Task Execute(LegacyCard card,PlayerChoiceContext context,CardPlay play,bool repeatPoison=false)
  {
   var d=card.DesignCard;var row=d.Row;var player=card.Owner;var creature=player.Creature;
@@ -52,7 +54,7 @@ public static class CardEffects
   // Toxic Cloud reads the Mage's charges once, before Toxic Theory can add more mid-cloud. Skills never spend charges.
   var chargePoison=row.Text("special")=="charge_poison"&&PlayerBloodlines.Heir(player).classId=="mage"?Math.Min(4,(creature.GetPower<P_class>()?.Charges??0)*d.SpecialAmount):0;
   // Withering Cloud reads charges the same way, capped at 2 extra Vulnerable.
-  var chargeVulnerable=row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(player).classId=="mage"?Math.Min(2,(creature.GetPower<P_class>()?.Charges??0)*d.SpecialAmount):0;
+  var chargeVulnerable=ChargeVulnerable(card);
   if(d.Amount("hpLoss")>0)await BranchCommands.DamageFromCard(context,creature,d.Amount("hpLoss"),ValueProp.Unblockable|ValueProp.Unpowered,creature,card,play);
   if(d.Amount("heal")+d.Gene("heal")>0)await CreatureCmd.Heal(creature,d.Amount("heal")+d.Gene("heal"));
   foreach(var key in new[]{"vigor","thorns","plated","nextEnergy","nextDraw"})await Apply(context,key,creature,d.Amount(key),creature,card);

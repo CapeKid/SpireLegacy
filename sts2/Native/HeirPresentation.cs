@@ -59,6 +59,12 @@ public static class HeirPresentation
         }
         return Runtime.Heir.classId;
     }
+    // Base-game hit FX per class (#211): vfx plus the base temp sfx, heavier at 15+ damage per hit.
+    // Every asset here exists on v0.111, v0.114 and v0.115.
+    public static (string vfx,string? sfx) HitFx(string cls,decimal damage)=>(cls,damage>=15) switch {
+        ("mage",false)=>("vfx/vfx_attack_blunt","blunt_attack.mp3"), ("mage",true)=>("vfx/vfx_heavy_blunt","heavy_attack.mp3"),
+        ("ranger",false)=>("vfx/vfx_attack_slash","dagger_throw.mp3"), ("ranger",true)=>("vfx/vfx_attack_slash","heavy_attack.mp3"),
+        (_,false)=>("vfx/vfx_attack_slash",null), _=>("vfx/vfx_giant_horizontal_slash","slash_attack.mp3") };
     public static Color Accent(string? cls=null)=>new((cls??ClassId) switch {"mage"=>"BB94E9","ranger"=>"83C690",_=>"DFB968"});
     public static string TexturePath(string name)
     {

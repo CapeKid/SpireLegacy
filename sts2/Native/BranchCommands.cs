@@ -39,6 +39,23 @@ public static class BloodlineDeathHook
     }
 }
 
+[HarmonyPatch]
+public static class BloodlineHpLostHook
+{
+    private static readonly Type? PreviewTiming = typeof(Creature).Assembly.GetType("MegaCrit.Sts2.Core.Entities.Creatures.DamagePreviewTiming");
+    private static readonly Type[] Regular = [typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(Creature), typeof(CardModel)];
+
+    public static MethodBase TargetMethod() => PreviewTiming == null
+        ? ApiContract.Require(typeof(AbstractModel), nameof(AbstractModel.ModifyHpLostAfterOsty), typeof(decimal), Regular)
+        : ApiContract.Require(typeof(AbstractModel), nameof(AbstractModel.ModifyHpLostAfterOsty), typeof(decimal), [.. Regular, PreviewTiming], Regular);
+
+    public static void Postfix(AbstractModel __instance, object[] __args, ref decimal __result)
+    {
+        if (__instance is BloodlineRelic relic)
+            __result = relic.InheritedHpLostAfterOsty((Creature)__args[0], __result, (ValueProp)__args[2]);
+    }
+}
+
 public static class BranchCommands
 {
     // Beta adds CardPlay to card-sourced damage. Resolve once against the running game.

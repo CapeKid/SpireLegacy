@@ -63,7 +63,7 @@ public static class AncientAuditOracle
         if (forceLowHp) player.Creature.SetCurrentHpInternal(1);
         var hp = player.Creature.CurrentHp;
         var deck = player.Deck.Cards.Count;
-        var completedRuns = SaveManager.Instance.Progress.NumberOfRuns;
+        var completedRuns = ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress);
         var eligible = ModelDb.Relic<PrecariousShears>().IsAllowedAtNeow(player);
         var offered = neow.CurrentOptions.FirstOrDefault(option => option.Relic is PrecariousShears);
         await (offered ?? neow.AllPossibleOptions.Single(option => option.Relic is PrecariousShears)).Chosen();
@@ -71,7 +71,7 @@ public static class AncientAuditOracle
         for (var i = 0; i < 10; i++) await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         var save = SaveManager.Instance.LoadRunSave();
         return new { eligible, offered = offered != null, hpBefore = hp, hp = player.Creature.CurrentHp, removed = deck - player.Deck.Cards.Count,
-            finished = neow.IsFinished, ended = SaveManager.Instance.Progress.NumberOfRuns > completedRuns, resumable = save.Success };
+            finished = neow.IsFinished, ended = ProgressCompat.NumberOfRuns(SaveManager.Instance.Progress) > completedRuns, resumable = save.Success };
     }
 
     public static async Task<object> OtherMaxHpChoice(RunState run, bool vakuu)
@@ -168,7 +168,7 @@ public static class AncientAuditOracle
     }
     public static async Task<object> EndingEnter(RunState run,int wins)
     {
-        SaveManager.Instance.Progress.GetOrCreateCharacterStats(run.Players.Single().Character.Id).TotalWins=wins;
+        ProgressCompat.SetTotalWins(SaveManager.Instance.Progress.GetOrCreateCharacterStats(run.Players.Single().Character.Id),wins);
         run.CurrentActIndex=run.Acts.Count-1;
         await RunManager.Instance.EnterRoomDebug(RoomType.Event,model:ModelDb.Event<TheArchitect>(),showTransition:false);
         RunManager.Instance.ActionExecutor.Unpause();await Wait(()=>Event(run).CurrentOptions.Count>0);

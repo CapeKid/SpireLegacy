@@ -259,6 +259,7 @@
   "Deal {{Damage}} damage {0} times.": "造成{{Damage}}点伤害{0}次。",
   "(Hits {0} time)": "（攻击{0}次）",
   "(Hits {0} times)": "（攻击{0}次）",
+  "(Applies {0} Vulnerable)": "（施加{0}层易伤）",
   "Deep Cover": "深度隐蔽",
   "Delayed Nova": "延时新星",
   "Demon Form": "恶魔形态",
