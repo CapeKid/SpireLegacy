@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -68,7 +69,8 @@ public static class PresentationAuditOracle
         var enemies=combat.GetOpponentsOf(player.Creature).Where(e=>e.IsAlive).ToArray();
         var target=enemies.FirstOrDefault(e=>left?e.HasPower<BackAttackLeftPower>():e.HasPower<BackAttackRightPower>())??enemies[0];
         foreach(var e in enemies){e.SetMaxHpInternal(10000);e.SetCurrentHpInternal(10000);}
-        var card=combat.CreateCard(NativeCards.Get(key),player);if(upgrade)CardCmd.Upgrade(card);
+        var canonical = key == "native_demon_form" ? ModelDb.Card<DemonForm>() : NativeCards.Get(key);
+        var card=combat.CreateCard(canonical,player);if(upgrade)CardCmd.Upgrade(card);
         await CardPileCmd.Add(card,PileType.Hand,skipVisuals:false);await PlayerCmd.GainEnergy(10,player);
         var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var before=player.PlayerCombatState!.Energy;
         var accepted=card.TryManualPlay(card.TargetType==TargetType.AnyEnemy?target:null);

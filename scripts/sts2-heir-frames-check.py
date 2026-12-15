@@ -38,9 +38,8 @@ for cls in ('knight', 'mage', 'ranger'):
     declared = {row['state']: row['frames'] for row in animations if row['classId'] == cls}
     for source, target in [('cast', 'skill'), ('die', 'dead')]:
         declared[target] = declared.pop(source)
-    # Without an authored power-up strip (#240), the power pose reuses the cast frames.
-    declared.setdefault('power', declared['skill'])
     combat, = send('visual')
+    assert 'power' in declared and combat['hasPowerStrip'], (cls, declared, combat)
     assert all(combat['poseFrames'][pose] == count for pose, count in declared.items()), combat
     assert send('heir-frame-fallback', **{'class': cls}) == {'idle': 4, 'cast': 1, 'hurt': 1}
     screenshot(f'{cls}-first-fight')
