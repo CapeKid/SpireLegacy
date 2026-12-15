@@ -26,6 +26,20 @@ def ready():
     raise TimeoutError('First fight did not become playable')
 def shot(name):
     path = Path(send('screenshot')['path']); shutil.copy(path, evidence / f'heir-motion-{tag}-{name}.png')
+
+def check_paid_pose(card, pose):
+    before, = send('visual')
+    assert before['pose'] == 'idle' and before['hasPowerStrip'], before
+    play = send('presentation-paid', card=card, upgrade=False)
+    assert play['accepted'] and play['energySpent'] == play['cost'], play
+    for _ in range(30):
+        after, = send('visual')
+        if after['pose'] == 'idle':
+            break
+        time.sleep(.1)
+    transitions = after['events'][len(before['events']):]
+    assert transitions == [pose, 'idle'], (card, transitions, after)
+
 layouts = {}
 for cls, traits in [('knight', []), ('knight', ['small', 'mushroomgrow']), ('knight', ['large']), ('mage', []), ('ranger', ['large'])]:
     label = cls + '-' + ('+'.join(traits) or 'neutral')
@@ -47,11 +61,11 @@ for cls, traits in [('knight', []), ('knight', ['small', 'mushroomgrow']), ('kni
     send('trait-hit', amount=1)
     motions = send('visual')[0]['motions']
     assert 'attack' in motions and 'hurt' in motions, motions
-    # Playing a Heir Power uses the power-up, not the ordinary cast (#240).
-    send('expansion-play', card={'knight': 'valor', 'mage': 'reservoir', 'ranger': 'quiver'}[cls], upgrade=False)
-    motions = send('visual')[0]['motions']
-    assert motions[-1] == 'power', motions
-    time.sleep(1)
+    time.sleep(.6)
+    if label in ('knight-neutral', 'mage-neutral', 'ranger-large'):
+        check_paid_pose(cls + '_guard', 'skill')
+        check_paid_pose({'knight': 'valor', 'mage': 'reservoir', 'ranger': 'quiver'}[cls], 'power')
+        check_paid_pose('native_demon_form', 'power')
     layouts[label] = send('heir-layout')[0]; shot(label)
     print(label, 'layout', json.dumps(layouts[label]), flush=True)
     send('abandon')

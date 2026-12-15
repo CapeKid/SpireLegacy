@@ -165,7 +165,7 @@
     "fields": {
       "id": {"types": ["str"], "pattern": "[a-z]+-[a-z]+"},
       "classId": {"types": ["str"], "enum": ["knight", "mage", "ranger"]},
-      "state": {"types": ["str"], "enum": ["idle", "attack", "cast", "hurt", "die"]},
+      "state": {"types": ["str"], "enum": ["idle", "attack", "cast", "power", "hurt", "die"]},
       "path": {"types": ["str"]},
       "frames": {"types": ["int"], "min": 4, "max": 12},
       "fps": {"types": ["int"], "min": 1, "max": 24},

@@ -40,4 +40,4 @@ Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt,
 
 `sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses were generated from the mod's own 2.0.14 costumes using built-in ImageGen, then aligned and sequenced as transparent horizontal strips. The original atlases provide the victory pose and the fallback for any class without a strip.
 
-Powers and native `PowerUp` triggers use a separate `power` pose (#240). A class may add an optional `<cls>-power` strip in the same format as its cast strip. Without one, the power pose reuses the cast frames with a stronger rising glow.
+Powers and native `PowerUp` triggers use each class's six-frame `power` strip (#240). The Knight raises their sword, the Mage lifts their staff into a cyan halo, and the Ranger raises their bow through a green wind arc. All three strips finish on the class's idle pose.
