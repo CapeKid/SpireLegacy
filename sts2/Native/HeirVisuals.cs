@@ -218,6 +218,32 @@ public static class HeirHistoryPortrait
     }
 }
 
+// Run History stores only the shared Heir character ID, so the icon getter above would show the
+// family's current class. Use the completed run's own Bloodline snapshot, then its deck (#231).
+[HarmonyPatch(typeof(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon),"LoadRun")]
+public static class HeirRunHistoryIcon
+{
+    private static readonly AccessTools.FieldRef<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,TextureRect> Icon=
+        AccessTools.FieldRefAccess<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,TextureRect>("_icon");
+    public static void Postfix(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon __instance,MegaCrit.Sts2.Core.Runs.RunHistoryPlayer player) {
+        if(ClassOf(player) is {} cls)Icon(__instance).Texture=Runtime.ClassIcon(cls);
+    }
+    internal static string? ClassOf(MegaCrit.Sts2.Core.Runs.RunHistoryPlayer player) {
+        if(ModelDb.GetByIdOrNull<CharacterModel>(player.Character) is not HeirCharacter)return null;
+        foreach(var relic in player.Relics){
+            if(relic.Id is not {} id||ModelDb.GetByIdOrNull<RelicModel>(id) is not BloodlineRelic)continue;
+            var json=relic.Props?.strings?.FirstOrDefault(p=>p.name==nameof(BloodlineRelic.FamilyRunSnapshot)).value;
+            if(string.IsNullOrEmpty(json))continue;
+            try{var cls=FamilySnapshot.Read(json).heir.classId;if(Known(cls))return cls;}catch(Exception){}
+        }
+        // Older entries without a readable snapshot: the most common class among the deck's class cards.
+        return player.Deck.Select(c=>c.Id is {} id?ModelDb.GetByIdOrNull<CardModel>(id) as LegacyCard:null).OfType<LegacyCard>()
+            .Select(c=>Design.Get("cards",c.Key).Text("classId")).Where(Known)
+            .GroupBy(c=>c).OrderByDescending(g=>g.Count()).Select(g=>g.Key).FirstOrDefault();
+    }
+    private static bool Known(string cls)=>cls is "knight" or "mage" or "ranger";
+}
+
 [HarmonyPatch(typeof(MegaCrit.sts2.Core.Nodes.TopBar.NTopBarPortrait),"Initialize")]
 public static class HeirTopBarPortrait
 {

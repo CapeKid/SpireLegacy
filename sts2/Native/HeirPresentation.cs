@@ -1,4 +1,5 @@
 using BaseLib.Patches.UI;
+using MegaCrit.Sts2.Core.Commands;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -85,11 +86,14 @@ public static class HeirPresentation
     }
     public static string Sound(string role)=>"spirelegacy://"+ClassId+"/"+role;
     public static string SoundFor(string cls,string role)=>"spirelegacy://"+cls+"/"+role;
+    // Class mechanic cues (#229). prime: Counterguard primed, Arcane Charge gained, Quarry marked;
+    // release: Counterguard or Arcane Flow spent, Hunter Rhythm. Routed like the other Heir sounds.
+    public static void Cue(Player? player,string role){if(player?.Character is HeirCharacter&&PlayerBloodlines.Heir(player).classId is var cls and ("knight" or "mage" or "ranger"))SfxCmd.Play(SoundFor(cls,role));}
     public static bool PlaySound(string path,float volume)
     {
         if(!path.StartsWith("spirelegacy://",StringComparison.Ordinal))return false;
         var parts=path[14..].Split('/');
-        if(parts.Length!=2||parts[0] is not ("knight" or "mage" or "ranger")||parts[1] is not ("attack" or "cast" or "die" or "select" or "transition"))throw new InvalidDataException("Invalid Heir sound.");
+        if(parts.Length!=2||parts[0] is not ("knight" or "mage" or "ranger")||parts[1] is not ("attack" or "cast" or "die" or "select" or "transition" or "prime" or "release"))throw new InvalidDataException("Invalid Heir sound.");
         if(MegaCrit.Sts2.Core.TestSupport.TestMode.IsOn)return true;
         var key="audio:"+path;
         if(!Resources.TryGetValue(key,out var resource)) {

@@ -11,3 +11,18 @@ Solo Manor browsing pauses the game and restores its previous pause state on clo
 The [Manor audit](adversarial-manor.md) records native Windows controller-action checks on both branches, including a 1280×800/16:10 layout and two-peer networking. Synthetic actions and inspected screenshots do not certify physical Deck buttons, touch/keyboard switching or Linux/Proton transport; those remain device playtests under #110.
 
 Use the current StS2 guide above; obsolete installation records have been removed.
+
+## Moving a family between PC and Steam Deck
+
+The game syncs its own run saves through Steam Cloud, but `family.json` is a mod file that Steam Cloud does not sync. To move a family to another device:
+
+1. On the source device, close the game. Copy `SpireLegacy2/family.json`.
+   - Windows: `%LOCALAPPDATA%\SpireLegacy2\family.json`.
+   - Steam Deck (Linux build): `~/.local/share/SpireLegacy2/family.json`. Under Proton it is inside the game's compatdata prefix, at `steamapps/compatdata/2868840/pfx/drive_c/users/steamuser/AppData/Local/SpireLegacy2/family.json`.
+2. On the target device, close the game. Put the copy in that device's `SpireLegacy2` folder, named `family-import.json`.
+3. Start the game. The Manor shows the result:
+   - **Imported:** the copied family replaces the local one. The local family is first saved to `SpireLegacy2/backups/family-<UTC time>.json`, and the import file is renamed `family-import.json.imported-<UTC time>`.
+   - **Waiting:** this device has an unfinished run of a different heir. Finish or abandon it, then restart. Nothing changes until then, so a local run is never orphaned. Bringing the same run from the other device is fine: the game's run save travels through Steam Cloud.
+   - **Rejected:** the file is not a valid family save. It is renamed `family-import.json.rejected-<UTC time>` and the family is unchanged.
+
+The import always wins. Families are not merged, so if both devices have newer progress, choose the one to keep. The other stays recoverable under `backups/`: copy it back as `family-import.json` to restore it.

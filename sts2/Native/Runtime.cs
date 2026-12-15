@@ -60,8 +60,11 @@ public static class Runtime
         NativeStartup.ValidateApis();
         NativeStartup.Install(NativeStartup.Owner,NativeStartup.PatchClasses,System.Environment.GetEnvironmentVariable("HEIR_TEST_MODE")=="1"?System.Environment.GetEnvironmentVariable("HEIR_TEST_FAIL_PATCH"):null);
         try {
+            string? transfer;
+            try{transfer=FamilyTransfer.ApplyPending(FamilyPath);}catch(IOException error){transfer="Family import failed and your family is unchanged: "+error.Message;}
             Profile = FamilyProfile.Load(FamilyPath);
             if(Profile.RecoveryNotice is {} recovery){ManorUi.Notice=recovery;GD.Print(recovery);}
+            if(transfer!=null){ManorUi.Notice=transfer;GD.Print(transfer);}
             Inheritance.CurrentHeir = () => Heir;
             if (Profile.offers.Count == 0) { Profile.GenerateOffers(System.Environment.TickCount); Profile.Save(FamilyPath); }
             NativeTestBridge.Initialize();

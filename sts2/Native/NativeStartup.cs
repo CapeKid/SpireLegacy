@@ -13,6 +13,7 @@ public static class NativeStartup
         .Where(t=>t!=typeof(HeirRandomSelectionBackground)||HeirRandomSelectionBackground.RevealMethods().Length>0)
         .Where(t=>t!=typeof(HeirRegularRandomBackground)||HeirRegularRandomBackground.Selection!=null)
         .Where(t=>t!=typeof(HeirDreadBackground)||HeirDreadBackground.SetVisuals!=null)
+        .Where(t=>t!=typeof(HeirDreadColors)||HeirDreadColors.Getters.Length==3)
         .Where(t=>t!=typeof(BlitzTraits)||BlitzTraits.HasMerchantApi)
         .OrderBy(t=>t.FullName,StringComparer.Ordinal).ToArray();
     public static int Install(string owner,IEnumerable<Type> classes,string? failBefore=null)

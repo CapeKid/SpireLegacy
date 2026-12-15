@@ -40,6 +40,8 @@ public static class FamilyStore
         }
         FamilyData.Profile(p);return p;
     }
+    // Validates a family file without migrating, locking or rewriting it.
+    internal static FamilyProfile Inspect(string path)=>Read(Path.GetFullPath(path));
     public static FamilyProfile Load(string requested)
     {
         var path=Path.GetFullPath(requested);if(Directory.Exists(path))throw new IOException("Family file path is a directory: "+path);Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -78,5 +80,35 @@ public static class FamilyStore
             }
             Point("before-commit");File.Move(temp,path,true);p.Track(path,Convert.ToHexString(SHA256.HashData(bytes)));Point("after-commit");
         }finally{if(File.Exists(temp))File.Delete(temp);if(backupTemp!=null&&File.Exists(backupTemp))File.Delete(backupTemp);}
+    }
+}
+
+/// <summary>Moves family progress between devices (#236). The family lives outside the game's
+/// Steam Cloud saves, so a copied family.json is placed beside the local one as family-import.json
+/// and applied at the next launch. The local family is always kept under backups/ first.</summary>
+public static class FamilyTransfer
+{
+    public const string ImportName="family-import.json";
+    public static string? ApplyPending(string familyPath)
+    {
+        var path=Path.GetFullPath(familyPath);var dir=Path.GetDirectoryName(path)!;var import=Path.Combine(dir,ImportName);
+        if(!File.Exists(import))return null;
+        var stamp=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+        FamilyProfile incoming;
+        try{incoming=FamilyStore.Inspect(import);}
+        catch(Exception error) when(error is JsonException or InvalidDataException or IOException){
+            File.Move(import,import+".rejected-"+stamp);
+            return "Family import rejected: the file is not a valid family save. It was renamed to "+ImportName+".rejected-"+stamp+" and your family is unchanged.";
+        }
+        var local=FamilyStore.Load(path);
+        // An unfinished heir on this device would be orphaned. The same run arriving from the other
+        // device is fine: the game's own run save travels through Steam Cloud.
+        if(local.active is {} mine&&incoming.active?.id!=mine.id)
+            return "Family import waiting: finish or abandon the current run on this device, then restart the game. "+ImportName+" was kept.";
+        var backups=Path.Combine(dir,"backups");Directory.CreateDirectory(backups);
+        if(File.Exists(path))File.Copy(path,Path.Combine(backups,"family-"+stamp+".json"),true);
+        incoming.CopyStorage(local);FamilyStore.Save(incoming,path);
+        File.Move(import,import+".imported-"+stamp);
+        return "Family imported. The previous family was saved as backups/family-"+stamp+".json.";
     }
 }

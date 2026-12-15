@@ -128,3 +128,23 @@ internal static class HeirDreadBackground
             HeirSelectionBackground.Apply(____bgContainer);
     }
 }
+
+// Native characters tune the Dread screen's name color and grayscaled background (#228). These
+// members exist only on branches with Dread mode, so the getters are patched rather than overridden.
+[HarmonyPatch]
+internal static class HeirDreadColors
+{
+    private static readonly string[] Members = ["DreadNameColor", "DreadBgBrightness", "DreadBgContrast"];
+    internal static MethodBase[] Getters => Members.Select(m => AccessTools.PropertyGetter(typeof(CharacterModel), m)).OfType<MethodBase>().ToArray();
+    private static IEnumerable<MethodBase> TargetMethods() => Getters;
+    // The Heir's gold title color at the native names' C0 alpha. The Heir scene is lighter than
+    // the native paintings, so it is dimmed a little more than the 0.7 default.
+    private static void Postfix(CharacterModel __instance, MethodBase __originalMethod, ref object __result)
+    {
+        if (__instance is not HeirCharacter) return;
+        __result = __originalMethod.Name switch {
+            "get_DreadNameColor" => new Color("C4A464C0"),
+            "get_DreadBgBrightness" => 0.6f,
+            _ => 1.15f };
+    }
+}

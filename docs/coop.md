@@ -10,7 +10,7 @@ Cards, inherited effects, class resources, relic eligibility, dialogue and sprit
 
 Each player's crown bank and actual manor levels stay on their own device. A completed, defeated or abandoned climb settles only that player's matching local active family, once. Purchases and heir changes are locked during the climb; the manor can be browsed without pausing networking. Co-op does not pool crowns or copy another player's family progression.
 
-Use the native save/quit and multiplayer Continue lobby to resume with the same players. The run save carries every heir's frozen effects, including reconnect synchronization. Family progression is stored separately in `SpireLegacy2/family.json` (or your configured `HEIR_DATA_DIR`). If continuing on another device, bring your own family save and backup as well as the game's save. A run whose family ID does not match the local family retains its gameplay effects but cannot credit or overwrite that device's crown bank.
+Use the native save/quit and multiplayer Continue lobby to resume with the same players. The run save carries every heir's frozen effects, including reconnect synchronization. Family progression is stored separately in `SpireLegacy2/family.json` (or your configured `HEIR_DATA_DIR`). If continuing on another device, move your family save as described in docs/steam-deck.md; the game syncs its own run save. A run whose family ID does not match the local family retains its gameplay effects but cannot credit or overwrite that device's crown bank.
 
 An unfinished local family climb must be resumed or abandoned before starting another Heir co-op run. If a lobby cannot synchronize heir selections, unready and check everyone's mod/version, then ready again.
 

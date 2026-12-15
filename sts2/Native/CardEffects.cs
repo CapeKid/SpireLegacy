@@ -254,7 +254,7 @@ public static class CardEffects
      foreach(var noted in notes.Where(c=>c.IsUpgradable))CardCmd.Upgrade(noted);
     }
     break;
-   case "quarry_call":foreach(var quarry in enemies.Where(e=>e.IsAlive))await Apply(context,"quarry_mark",quarry,amount,creature,card);break;
+   case "quarry_call":HeirPresentation.Cue(player,"prime");foreach(var quarry in enemies.Where(e=>e.IsAlive))await Apply(context,"quarry_mark",quarry,amount,creature,card);break;
    case "loaned_arrows":
     if(play.Target is {IsAlive:true,Player:{} archer})
      for(var i=0;i<amount;i++)await CardPileCmd.AddGeneratedCardToCombat(card.CombatState!.CreateCard(NativeCards.Get("ranger_loaned_arrow"),archer),PileType.Hand,archer);

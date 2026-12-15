@@ -79,11 +79,15 @@ public abstract class LegacyCard : CustomCardModel
         : DesignCard.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
         + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
     // Like native variable multi-hit cards (My Shinies, Flechettes), show live values in combat.
+    // Target the native card text is rendered for (NCard passes it while aiming); null otherwise.
+    internal static readonly AsyncLocal<Creature?> DescriptionTarget = new();
     private bool InCombat => IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() != null;
     private string HitsLine => !InCombat ? "" : Row.Text("special") switch
     {
         "chain_volley" or "blood_double" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
-        "charge_vulnerable" => "\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
+        // Inherited Grudge depends on the target, so it shows only while one is being aimed at (#233).
+        "grudge_repeat" when DescriptionTarget.Value is {} aimed && AttackHits(aimed) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
+        "charge_vulnerable" =>"\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
         _ => ""
     };
     // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
@@ -127,11 +131,43 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Number("nextBlock") > 0) NextBlock.BaseValue = DesignCard.Amount("nextBlock");
         if (HasSpecialBlock) SpecialBlock.BaseValue = DesignCard.SpecialAmount;
     }
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => Row.Text("power") == "intangible"
-        ? base.ExtraHoverTips.Append(HoverTipFactory.FromPower<IntangiblePower>())
-        : base.ExtraHoverTips;
+    // Like native cards, explain each native power the card applies, and the class mechanic it names (#232).
+    private static readonly string[] TipPowers = ["weak", "vulnerable", "poison", "strength", "dexterity", "vigor", "thorns"];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            var design = DesignCard; var special = Row.Text("special");
+            var keys = TipPowers.Where(k => design.Amount(k) != 0).ToList();
+            if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
+            keys.AddRange(special switch {
+                "charge_vulnerable" => ["vulnerable"],
+                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" => ["poison"],
+                "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
+                "marked_bonus" => ["vulnerable", "poison"],
+                "discard_vigor" or "exhume_attack" => ["vigor"],
+                "guard_strength" => ["strength"],
+                _ => [] });
+            var tips = base.ExtraHoverTips.Concat(keys.Distinct().Select(k => HoverTipFactory.FromPower(LegacyPowers.Get(k)))).ToList();
+            var cls = ClassReactions.ClassOf(this) ?? Row.Text("classId");
+            var rules = design.Rules(null, null, null, cls is "knight" or "mage" or "ranger" ? cls : null);
+            foreach (var mechanic in Design.Rows("class_mechanics"))
+                if (rules.Contains(mechanic.Text("name")) || mechanic.Text("id") == "mage" && rules.Contains("Arcane Charge"))
+                    tips.Add(ClassMechanicTip(mechanic.Text("id")));
+            return tips;
+        }
+    }
+    internal static IHoverTip ClassMechanicTip(string cls)
+    {
+        var title = new LocString("powers", ModelDb.Power<P_class>().Id.Entry + ".title");
+        title.Add("ClassTitle", Design.Get("class_mechanics", cls).Localized("name"));
+        return new HoverTip(title, Design.Get("classes", cls).Localized("summary"));
+    }
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { ("exhaust", CardKeyword.Exhaust), ("retain", CardKeyword.Retain), ("ethereal", CardKeyword.Ethereal), ("innate", CardKeyword.Innate) }.Where(e => Row.Flag(e.Item1)).Select(e => e.Item2);
-    protected override HashSet<CardTag> CanonicalTags => Key.EndsWith("_strike") ? [CardTag.Strike] : Key.EndsWith("_guard") ? [CardTag.Defend] : [];
+    // Native Strike is a name family (Twin Strike, Pommel Strike); native Defend is only the
+    // starter Defend. Tower Guard, Household Guard etc. must not pass Defend checks (Fasten, Goopy) (#230).
+    internal static readonly HashSet<string> StarterDefends = ["knight_guard", "mage_guard", "ranger_guard"];
+    protected override HashSet<CardTag> CanonicalTags => Key.EndsWith("_strike") ? [CardTag.Strike] : StarterDefends.Contains(Key) ? [CardTag.Defend] : [];
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         var design = DesignCard;
@@ -284,4 +320,11 @@ public abstract class LegacyCard : CustomCardModel
         }
         return Task.CompletedTask;
     }
+}
+
+[HarmonyLib.HarmonyPatch(typeof(CardModel), nameof(CardModel.GetDescriptionForPile), [typeof(PileType), typeof(Creature)])]
+public static class LegacyCardDescriptionTarget
+{
+    public static void Prefix(CardModel __instance, Creature? target, out Creature? __state) { __state = LegacyCard.DescriptionTarget.Value; if (__instance is LegacyCard) LegacyCard.DescriptionTarget.Value = target; }
+    public static void Finalizer(Creature? __state) => LegacyCard.DescriptionTarget.Value = __state;
 }

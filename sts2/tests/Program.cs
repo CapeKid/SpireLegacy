@@ -577,6 +577,18 @@ foreach(var up in new[]{false,true}) {
     Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==3&&dose.Rules()==(up?"Apply 3 Poison three times.":"Apply 3 Poison twice."),"Double Dose upgrades from two doses to three");
     Check(reserve.Row.Text("special")=="double_poison"&&reserve.Row.Flag("retain")&&reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Rules()==(up?"Triple Poison on the target.":"Double Poison on the target."),"Venom Reserve remains the retained one-use multiplier and triples when upgraded");
 }
+// #236: a copied family is applied from family-import.json with a backup, and never orphans a local run.
+{
+    var dir=Path.Combine(directory,"transfer");Directory.CreateDirectory(dir);var home=Path.Combine(dir,"family.json");var import=Path.Combine(dir,FamilyTransfer.ImportName);
+    var local=FamilyProfile.Load(home);local.crowns=3;local.Save(home);
+    var other=new FamilyProfile();other.crowns=40;other.Save(Path.Combine(dir,"other.json"));File.Copy(Path.Combine(dir,"other.json"),import);
+    Check(FamilyTransfer.ApplyPending(home)!.StartsWith("Family imported")&&FamilyProfile.Load(home).crowns==40&&!File.Exists(import),"Family import replaces the local family");
+    Check(Directory.GetFiles(Path.Combine(dir,"backups")).Any(b=>FamilyProfile.Load(b).crowns==3),"Family import keeps the previous family as a backup");
+    Check(FamilyTransfer.ApplyPending(home)==null,"No pending import is a no-op");
+    File.WriteAllText(import,"{\"not\":\"a family\"}");Check(FamilyTransfer.ApplyPending(home)!.StartsWith("Family import rejected")&&FamilyProfile.Load(home).crowns==40&&!File.Exists(import),"Invalid imports are set aside");
+    var running=FamilyProfile.Load(home);running.selected=new(){classId="knight",traits=[]};running.Begin(5);running.Save(home);File.Copy(Path.Combine(dir,"other.json"),import);
+    Check(FamilyTransfer.ApplyPending(home)!.StartsWith("Family import waiting")&&File.Exists(import)&&FamilyProfile.Load(home).active!=null,"An import never orphans a local active run");
+}
 PersistenceChecks.Run(Check,directory);
 Console.WriteLine(JsonSerializer.Serialize(new { result = "passed", assertions = count, cards = Design.Rows("cards").Count, inheritedTraits = traitIds.Length, familyFixture = directory }));
 

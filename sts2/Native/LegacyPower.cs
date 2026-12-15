@@ -111,7 +111,9 @@ public abstract class LegacyPower:CustomPowerModel
  // Co-op state: Household Guard's pending bonus and triggers this turn, Lead the Hunt's paid Attacks, Quarry's last counted card.
  private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
- [SavedProperty] public int Charges {get=>charges;set{charges=value;if(IsMutable)InvokeDisplayAmountChanged();}}
+ [SavedProperty] public int Charges {get=>charges;set{var old=charges;charges=value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,value);}}}
+ // Priming Counterguard or gaining Arcane Charge plays the class cue (#229); spending is cued in AfterCardPlayed.
+ private void ChargeCue(int old,int value){if(Key=="class"&&value>old&&Owner?.Player is {} player&&PlayerBloodlines.Heir(player).classId is var cls&&(cls=="mage"||cls=="knight"&&old==0))HeirPresentation.Cue(player,"prime");}
  [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
  private int rhythm;
@@ -250,6 +252,7 @@ public abstract class LegacyPower:CustomPowerModel
     var keep=ClassReactions.Is(card,"birthright","mage");
     var vow=PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&FindAmount("unbroken_vow")>0;
     var spent=Charges;if(!keep&&!vow&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")Charges=0;
+    if(spent>0&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")HeirPresentation.Cue(Owner.Player,"release");
     if(card is LegacyCard{Key:"knight_muster"}&&PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&CardEffects.AllyAttacked(card,play.Target))Charges=1;
     // Claim before awaiting: replays and further Attacks cannot draw again this turn.
     if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&spent>0&&(!ArcaneDrawUsed||FindAmount("unbound_codex")>0)&&!keep){
@@ -293,6 +296,7 @@ public abstract class LegacyPower:CustomPowerModel
   for(var i=0;i<steps;i++){AttacksThisTurn++;if(rhythm&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
  }
  internal async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
+  HeirPresentation.Cue(Owner.Player,"release");
   await CardPileCmd.Draw(context,1+FindAmount("quiver"),Owner.Player!);
   var opponents=Owner.CombatState!.GetOpponentsOf(Owner).Where(e=>e.IsAlive).ToArray();
   var random=card is LegacyCard legacy&&legacy.DesignCard.Row.Text("special")=="random_attack";

@@ -54,14 +54,17 @@ color = Color('''+tint+''', 0.45)
     svg(cls+'-cookie',f'<circle cx="64" cy="64" r="51" fill="#c99558" stroke="#533628" stroke-width="6"/><circle cx="64" cy="64" r="40" fill="{color}"/><g fill="#654531" stroke="#654531">{symbol}</g><g fill="#593a29"><circle cx="34" cy="39" r="4"/><circle cx="96" cy="48" r="4"/><circle cx="30" cy="84" r="4"/><circle cx="91" cy="94" r="4"/></g>')
     svg(cls+'-cookie-outline','<circle cx="64" cy="64" r="56" fill="white"/>')
     svg(cls+'-outline','<path d="M28 19h72v62L64 113 28 81z" fill="white"/>')
-    for role in ['attack','cast','die','select','transition']:
-        rate=22050;duration={'attack':.25,'cast':.42,'die':.65,'select':.6,'transition':.5}[role]
+    # prime: Counterguard primed, Arcane Charge gained, Quarry marked. release: Counterguard or Arcane Flow spent, Hunter Rhythm.
+    for role in ['attack','cast','die','select','transition','prime','release']:
+        rate=22050;duration={'attack':.25,'cast':.42,'die':.65,'select':.6,'transition':.5,'prime':.24,'release':.34}[role]
         rng=random.Random(cls+role);data=bytearray();base={'knight':220,'mage':440,'ranger':330}[cls]
         for i in range(int(rate*duration)):
             t=i/rate;x=t/duration;env=math.sin(math.pi*x)**1.5
             if role=='attack':v=(rng.uniform(-1,1)*.45+math.sin(2*math.pi*(base*t+60*t*t))*.25)*env*(1-x)
             elif role=='die':v=(math.sin(2*math.pi*base*(t-.45*t*t))*.45+math.sin(2*math.pi*base*.5*t)*.16)*env*(1-x)
             elif role=='transition':v=(rng.uniform(-1,1)*.15+math.sin(2*math.pi*(base*t+220*t*t))*.32)*env
+            elif role=='prime':v=sum(math.sin(2*math.pi*base*f*(1+.5*x)*t)*a for f,a in [(2,.3),(3,.14),(4.2,.08)])*(1-x)**3
+            elif role=='release':v=(math.sin(2*math.pi*base*(1.5*t-.9*t*t))*.4+rng.uniform(-1,1)*.12*(1-x))*env*(1-x)
             else:v=sum(math.sin(2*math.pi*base*f*t)*a for f,a in [(1,.35),(1.5,.18),(2,.1)])*env
             data.extend(struct.pack('<h',int(max(-.8,min(.8,v))*20000)))
         p=out/f'{cls}-{role}.wav'

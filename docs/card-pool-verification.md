@@ -81,3 +81,17 @@ These checks verify implementation and integration. Full three-act balance playt
 ## Workshop delivery
 
 The official uploader updated private item 3816067184. Steam downloaded the same release JAR (SHA-256 D446392B864A2F0CCD5E818E8E66C3344037B1A96C1A31B2BE928F8FA8084C67). A subscribed-only Windows launch with an empty local mods folder and fresh isolated data prepared all 66 owned sprites, registered all 225 cards, reached combat and generated four distinct Ranger boss rares with Question Card.
+
+## Heir cards never reach other characters (#237)
+
+Decision (Seth, 2026-12-14): Heir cards are not offered to any other character, even where a card could work. Native characters draw only native pools; this is deliberate, not a gap.
+
+| Route | Handling |
+| --- | --- |
+| Splash, The Lovers, Orobas options, Blitz prismatic shop entry, custom-run modifier picks | `RandomCharacterCardPools` replaces the pool and character lookups with lists that skip `FamilyCardPool` and `HeirCharacter`. The last three are patched only on branches that have them. |
+| Kaleidoscope | `KaleidoscopeCardPools` skips `FamilyCardPool`. |
+| Prismatic Gem | Native owners keep native pools. An Heir owner gets the recipient-correct frozen class pool (`PrismaticPoolOwnership`, #125). |
+| Colorful Philosophers | Offers only the fixed native pool list (`CardPoolColorOrder`), so no patch is needed. |
+| Bottled Song, Ocarina | Pick only Wah, Cho and Ki melody cards. Heir cards have no melody tags, so no patch is needed. |
+
+Re-check this table when a game update adds a route that reads `UnlockState.CharacterCardPools` or `ModelDb.AllCharacterCardPools`.

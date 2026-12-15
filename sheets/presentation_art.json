@@ -153,6 +153,24 @@
     "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
   },
   {
+    "id": "knight-prime-audio",
+    "path": "heir/presentation/knight-prime.wav",
+    "kind": "audio",
+    "sha256": "8def2970288f88dccbbdffec162c0f5d810148660696bfcf743dc93e7fe3a109",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
+    "id": "knight-release-audio",
+    "path": "heir/presentation/knight-release.wav",
+    "kind": "audio",
+    "sha256": "b02280f4a3e07f79297a3642d1e27b79dc53911c0bf1d9fdb70a9411bbb1bc83",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
     "id": "mage-transition-material",
     "path": "heir/presentation/mage-transition.tres",
     "kind": "material",
@@ -306,6 +324,24 @@
     "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
   },
   {
+    "id": "mage-prime-audio",
+    "path": "heir/presentation/mage-prime.wav",
+    "kind": "audio",
+    "sha256": "1f75552b7ca50a221fa5884a5dfa3935982f287134f912f6f45fd307169c977d",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
+    "id": "mage-release-audio",
+    "path": "heir/presentation/mage-release.wav",
+    "kind": "audio",
+    "sha256": "401f448612e843fa088dbdfde1d299bd0b62058fe730ccf65a894740c8172433",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
     "id": "ranger-transition-material",
     "path": "heir/presentation/ranger-transition.tres",
     "kind": "material",
@@ -454,6 +490,24 @@
     "path": "heir/presentation/ranger-transition.wav",
     "kind": "audio",
     "sha256": "4e9583fb3fa8dc3ab6d93b3254856d510dd5031d064d598f709cea85c430f77f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
+    "id": "ranger-prime-audio",
+    "path": "heir/presentation/ranger-prime.wav",
+    "kind": "audio",
+    "sha256": "467772cd4c5f53313b5f5d83621405f80d83716dab3a49cd2896ece8523c6a80",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
+    "id": "ranger-release-audio",
+    "path": "heir/presentation/ranger-release.wav",
+    "kind": "audio",
+    "sha256": "4b002e0037d9b04fae26254739c823970ba5603001f2c5ca7720bcc9221f8911",
     "author": "CapeKid",
     "license": "MIT",
     "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
