@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Başka bir oyuncu her Yetenek oynadığında bir sonraki Saldırın vuruş başına !M! ek hasar verir. Tur başına en fazla 3 kez.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Enerji gerektiren bir Yetenek oynadığında sana bağlı Büyücü !M! Gizemli Yük kazanır.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "Bu tur, başka bir oyuncu bu yaratığa her saldırdığında yaratık !M! Zehir kazanır.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Her tur, bir oyuncunun Enerji harcadığı her üçüncü Saldırı o oyuncuya !M! kart çektirir ve hedefine 1 Savunmasız uygular."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Her tur, bir oyuncunun Enerji harcadığı her üçüncü Saldırı o oyuncuya !M! kart çektirir ve hedefine 1 Savunmasız uygular.",
+  "Family Charter": "Aile Fermanı",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "Her savaşın başında sınıf mekaniğin hazır olur. Şövalye: Karşı Savunma hazırlanır. Büyücü: 1 Büyü Yükü kazan. Korucu: Avcı Ritmi için 1 Saldırı daha az gerekir.",
+  "Sealed in wax and signed by every heir before you.": "Balmumuyla mühürlenmiş ve senden önceki her vâris tarafından imzalanmış."
 }

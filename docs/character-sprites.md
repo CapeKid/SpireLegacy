@@ -33,3 +33,9 @@ Generation prompt:
 Production edit prompt:
 
 > EDIT this Mage death atlas for production sprite slicing. Preserve the exact same original Mage identity, four consecutive collapse poses and reading order, 2 columns by 2 rows of equal square cells, cartoon outlines and transparent RGBA. SHRINK each entire frame including staff, cape and crown to 60% of its current size, centered horizontally in its own cell. Keep each frame's lowest ground-contact pixel at identical cell-relative y=80%. Leave at least 16% of each cell width fully empty on ALL sides of EVERY sprite; no pixels touching or crossing any cell boundary, including horizontal staffs in the bottom row. Ensure generous transparent empty gutters separate all 4 frames. Standing frame1, kneelingframe2, forward-fallingframe3, settled face-downframe4. Do not enlarge artwork to fill the canvas. No text, labels, gridlines, backgrounds, floor shadows or special effects. Exact square overallcanvas, clean transparency.
+
+## Heir frame strips
+
+Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, and death. Combat, rest sites, and shops share the same idle sequence. The attack impact remains on the third frame. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
+
+`sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses were generated from the mod's own 2.0.14 costumes using built-in ImageGen, then aligned and sequenced as transparent horizontal strips. The original atlases provide the victory pose and the fallback for any class without a strip.

@@ -166,6 +166,7 @@ public static class HeirVisuals
     public static object Diagnostic() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => new {
         owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),emblemIndex=Emblem(a.creature.Entity.Player!),emblemArt=a.emblemArt.Visible,emblemText=a.symbol.Visible?a.symbol.Text:"",reactions=a.reactions,motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame,
+        poseFrames = a.sprite.SpriteFrames.GetAnimationNames().ToDictionary(pose => pose.ToString(), pose => a.sprite.SpriteFrames.GetFrameCount(pose)),
         frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(), motion = a.sprite.LastMotion, motions = a.sprite.Motions.ToArray(), localPosition = a.sprite.Position.ToString(), selfModulate = a.sprite.SelfModulate.ToString(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,
         bannerVisible = a.banner.IsVisibleInTree(), bannerZ = a.standard.ZIndex, standardLast = a.standard.GetIndex() == a.standard.GetParent().GetChildCount() - 1,

@@ -79,8 +79,9 @@ public static class HeirPresentationOracle
     public static async Task<object> Rest(RunState run)
     {
         var player=run.Players.Single();var room=MegaCrit.Sts2.Core.Nodes.Rooms.NRestSiteRoom.Instance!;
-        var sprite=NativeTestBridge.Descendants(room).OfType<HeirSprite>().Single();var old=sprite.Position;
-        await Task.Delay(500);var breathing=old!=sprite.Position;
+        var sprite=NativeTestBridge.Descendants(room).OfType<HeirSprite>().Single();
+        var oldPosition=sprite.Position;var oldFrame=sprite.Frame;
+        await Task.Delay(500);var breathing=oldPosition!=sprite.Position||oldFrame!=sprite.Frame;
         await new HealRestSiteOption(player).OnSelect();
         if(!breathing||!sprite.Events.Contains("skill"))throw new InvalidDataException("Rest motion="+breathing+" events="+string.Join(",",sprite.Events));
         return new{cls=sprite.ClassId,breathing,events=sprite.Events.ToArray(),visible=sprite.IsVisibleInTree(),scale=sprite.GlobalScale.ToString()};

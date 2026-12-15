@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Sempre que outro jogador jogar uma Habilidade, seu próximo Ataque causa !M! de dano adicional por golpe. Até 3 vezes por turno.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Sempre que você jogar uma Habilidade que custe Energia, o Mago ligado a você recebe !M! Carga arcana.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "Neste turno, sempre que outro jogador atacar esta criatura, ela recebe !M! de Veneno.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Cada terceiro Ataque por turno em que um jogador gasta Energia faz esse jogador comprar !M! carta(s) e aplica 1 de Vulnerável ao alvo."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Cada terceiro Ataque por turno em que um jogador gasta Energia faz esse jogador comprar !M! carta(s) e aplica 1 de Vulnerável ao alvo.",
+  "Family Charter": "Carta da Família",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "No início de cada combate, prepare sua mecânica de classe. Cavaleiro: a Guarda de Contra-ataque fica pronta. Mago: ganhe 1 Carga Arcana. Patrulheiro: o Ritmo do Caçador precisa de 1 Ataque a menos.",
+  "Sealed in wax and signed by every heir before you.": "Selada com cera e assinada por todos os herdeiros que vieram antes de você."
 }

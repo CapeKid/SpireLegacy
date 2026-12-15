@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Ogni volta che un altro giocatore gioca un'Abilità, il tuo prossimo Attacco infligge !M! danni aggiuntivi per colpo. Fino a 3 volte per turno.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Ogni volta che giochi un'Abilità che costa Energia, il Mago legato a te ottiene !M! Carica arcana.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "In questo turno, ogni volta che un altro giocatore attacca questa creatura, riceve !M! Veleno.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Ogni terzo Attacco per turno per cui un giocatore spende Energia fa pescare a quel giocatore !M! carta/e e infligge 1 Vulnerabile al suo bersaglio."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Ogni terzo Attacco per turno per cui un giocatore spende Energia fa pescare a quel giocatore !M! carta/e e infligge 1 Vulnerabile al suo bersaglio.",
+  "Family Charter": "Carta di famiglia",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "All’inizio di ogni combattimento, la tua meccanica di classe è pronta. Cavaliere: Controguardia è pronta. Mago: ottieni 1 Carica arcana. Ranger: il Ritmo del cacciatore si attiva con 1 Attacco in meno.",
+  "Sealed in wax and signed by every heir before you.": "Sigillata con ceralacca e firmata da ogni erede prima di te."
 }

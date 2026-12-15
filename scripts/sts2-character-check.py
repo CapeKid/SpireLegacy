@@ -20,7 +20,7 @@ def start(cls,traits):
  send('start',**{'class':cls,'traits':traits,'quick':True});return ready()
 try:
  for cls in ['knight','mage','ranger']:
-  start(cls,[]);time.sleep(.4);v=send('visual');assert len(v)==1 and v[0]['classId']==cls and v[0]['pose']=='idle' and v[0]['frames']==4,v
+  start(cls,[]);time.sleep(.4);v=send('visual');assert len(v)==1 and v[0]['classId']==cls and v[0]['pose']=='idle' and v[0]['frames']==8,v
   before=send('state');p=send('manual',card=cls+'_strike');assert p['accepted'] and p['pile']=='Discard' and not p['tableNodePresent'],p
   v=send('visual');assert 'attack' in v[0]['events'],v
   send('play',card=cls+'_guard');v=send('visual');assert 'skill' in v[0]['events'],v

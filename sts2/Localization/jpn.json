@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "他のプレイヤーがスキルをプレイするたび、次のアタックはヒットごとに追加で!M!ダメージを与える。1ターンに3回まで。",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "エナジーを消費するスキルをプレイするたび、あなたと絆を結んだ魔術師が秘術チャージを!M!得る。",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "このターン、他のプレイヤーがこのクリーチャーを攻撃するたび、毒!M!を受ける。",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "各ターン、いずれかのプレイヤーがエナジーを消費した3回目ごとのアタックで、そのプレイヤーはカードを!M!枚引き、対象に弱体1を与える。"
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "各ターン、いずれかのプレイヤーがエナジーを消費した3回目ごとのアタックで、そのプレイヤーはカードを!M!枚引き、対象に弱体1を与える。",
+  "Family Charter": "一族の憲章",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "各戦闘の開始時、クラス固有の能力を準備する。騎士：カウンターガードを準備する。魔術師：秘術チャージを1得る。レンジャー：狩人のリズムの発動までに必要なアタックが1枚減る。",
+  "Sealed in wax and signed by every heir before you.": "蝋で封印され、先代までの継承者全員の署名がある。"
 }

@@ -135,15 +135,15 @@ frozenStory.chronicle.classes["knight"]=new(){maxFloor=6};FamilyChronicle.Reconc
 Check(!FamilyChronicle.RelicAvailable(frozenStory,"guardian_knot"),"New family unlock cannot alter active run eligibility");
 frozenStory.Settle(frozenStoryRun.id,1,0,false);frozenStory.Begin(2);
 Check(FamilyChronicle.RelicAvailable(frozenStory,"guardian_knot"),"Next run captures unlocked family relic");
-Check(dropRelics.Count==10&&dropRelics.Select(r=>r.Text("id")).Distinct().Count()==10,"Ten distinct exclusive relic drops, seven baseline plus three Chronicle unlocks");
-Check(dropRelics.All(r=>new[]{"Common","Uncommon","Rare"}.Contains(r.Text("rarity"))),"No starter in ordinary drop definitions");
+Check(dropRelics.Count==11&&dropRelics.Select(r=>r.Text("id")).Distinct().Count()==11,"Ten exclusive drops and one shop relic");
+Check(dropRelics.Single(r=>r.Text("rarity")=="Shop").Text("id")=="family_charter","Family Charter is the shop exclusive");
 foreach(var relic in dropRelics)
 {
     var maxExtra = relic.Text("id") == "legacy_hourglass" ? 3 : 1;
     Check(!relic.Text("description").Contains('{')&&relic.Number("extra")<=maxExtra,"Complete bounded relic text/resources "+relic.Text("id"));
     Check(Design.Get("relic_art",relic.Text("id")).Text("license")=="MIT","Original relic artwork "+relic.Text("id"));
 }
-Check(Design.Rows("relic_art").Select(r=>r.Text("sha256")).Distinct().Count()==10,"Distinct relic silhouettes");
+Check(Design.Rows("relic_art").Select(r=>r.Text("sha256")).Distinct().Count()==dropRelics.Count,"Distinct relic silhouettes");
 var icons = Design.Rows("icon_art").Where(r => r.Text("kind") is "class" or "trait").ToList();
 var emblemArt = Design.Rows("icon_art").Where(r => r.Text("kind") == "emblem").ToList();
 Check(emblemArt.Count == FamilyHeraldry.Count("emblem") && FamilyHeraldry.Rows("emblem").All(e => emblemArt.Any(a => a.Text("id") == e.Text("id") && a.Text("license") == "MIT")), "Every banner emblem has original art");

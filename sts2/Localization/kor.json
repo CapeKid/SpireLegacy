@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "다른 플레이어가 스킬을 사용할 때마다 다음 공격은 적중당 피해를 !M! 더 줍니다. 턴당 최대 3회.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "에너지를 소모하는 스킬을 사용할 때마다 당신과 결속된 마법사가 비전 충전을 !M! 얻습니다.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "이번 턴, 다른 플레이어가 이 대상을 공격할 때마다 중독을 !M! 얻습니다.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "매 턴, 플레이어가 에너지를 소모한 공격 3회마다 그 플레이어가 카드를 !M!장 뽑고 대상에게 취약을 1 부여합니다."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "매 턴, 플레이어가 에너지를 소모한 공격 3회마다 그 플레이어가 카드를 !M!장 뽑고 대상에게 취약을 1 부여합니다.",
+  "Family Charter": "가문의 헌장",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "전투 시작 시 직업 능력을 준비합니다. 기사: 반격 태세가 준비됩니다. 마법사: 비전 충전을 1 얻습니다. 순찰자: 사냥꾼의 리듬 발동에 필요한 공격이 1회 줄어듭니다.",
+  "Sealed in wax and signed by every heir before you.": "밀랍으로 봉인되었으며, 앞선 모든 후계자의 서명이 남아 있다."
 }

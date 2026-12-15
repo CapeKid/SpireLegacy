@@ -16,6 +16,7 @@ symbols={
  'guardian_knot':'<path d="M33 28L96 28L89 82L64 109L39 82Z" fill="#d8b266"/><path d="M45 39L84 39L80 77L64 93L48 77Z" fill="#638dac"/><path d="M22 51Q38 20 58 56Q80 94 107 60M22 72Q38 107 63 64Q84 28 105 49" fill="none" stroke="#e4d5a0" stroke-width="9"/><path d="M54 51L73 51L77 71L54 78L48 64Z" fill="#c78060"/>',
  'scholar_bookmark':'<path d="M26 25L99 25L99 104L26 104Z" fill="#b5a0d4"/><path d="M34 33L64 29L91 33L91 92L64 88L34 92Z" fill="#f0dfb4"/><path d="M64 30L64 89M44 45L55 44M72 44L81 45M44 59L55 58M72 58L81 59" fill="none"/><path d="M70 24Q112 14 89 61L69 81L62 61Z" fill="#87c9cc"/><path d="M63 82L91 23M69 66L85 62M76 49L94 43" fill="none" stroke="#53749c"/>',
  'trail_compass':'<path d="M54 16L75 16L75 30L54 30Z" fill="#dfb86a"/><circle cx="64" cy="68" r="41" fill="#d5b46e"/><circle cx="64" cy="68" r="32" fill="#8ab9a6"/><path d="M64 34L64 43M64 94L64 103M30 68L39 68M90 68L98 68" fill="none"/><path d="M83 42L74 77L47 91L55 58Z" fill="#ebe3bc"/><path d="M83 42L64 67L55 58Z" fill="#c37169"/><circle cx="64" cy="67" r="6" fill="#dfb86a"/>',
+ 'family_charter':'<path d="M24 41L86 15Q98 10 105 22L116 48Q121 60 108 68L47 96Z" fill="#d19a52"/><path d="M20 35L84 10Q99 7 104 21L114 46L48 74Z" fill="#f0d49f"/><path d="M29 32Q43 31 50 47L65 78Q72 92 57 101Q41 112 31 96L15 62Q7 43 29 32Z" fill="#dfb97d"/><path d="M28 45Q40 46 44 58L56 84Q59 92 51 95Q42 98 38 90L25 63Q20 51 28 45Z" fill="#a67349"/><path d="M50 24L61 20L88 71L76 77Z" fill="#805ba1"/><path d="M76 59L91 59L108 96L95 95L90 105Z" fill="#508669"/><path d="M78 67L89 64L90 107L79 99L68 107Z" fill="#805ba1"/><circle cx="82" cy="70" r="16" fill="#b86575"/><path d="M82 63L89 70L82 77L75 70Z" fill="#f3ce74" stroke-width="3"/>',
 }
 rows=[]
 for key,body in symbols.items():
@@ -25,4 +26,4 @@ for key,body in symbols.items():
     op=out/(key+'-outline.svg');op.write_text(outline,encoding='utf-8', newline='\n')
     rows.append(dict(id=key,path=path.relative_to(root/'src/main/resources').as_posix(),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),outline=op.relative_to(root/'src/main/resources').as_posix(),outlineSha256=hashlib.sha256(op.read_bytes()).hexdigest(),author='CapeKid',license='MIT',provenance='Original hand-authored vector geometry; scripts/author-heir-relics.py; no game-derived or external assets.'))
 (root/'sheets/relic_art.json').write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8', newline='\n')
-print('Authored ten original relic icons and ten selection outlines.')
+print(f'Authored {len(rows)} original relic icons and selection outlines.')

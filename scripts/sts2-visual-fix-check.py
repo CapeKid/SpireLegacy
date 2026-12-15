@@ -20,10 +20,11 @@ def start(cls,traits):
  send('start',**{'class':cls,'traits':traits,'quick':True});return ready()
 try:
  start('mage',[]);send('trait-hit',amount=999);time.sleep(1);v=send('visual')
- assert v[0]['pose']=='dead' and v[0]['frames']==4 and v[0]['frame']==3 and v[0]['visible'],v
- assert set(v[0]['deathFrames'])=={0,1,2,3},v
+ death_count=v[0]['frames']
+ assert v[0]['pose']=='dead' and death_count>=4 and v[0]['frame']==death_count-1 and v[0]['visible'],v
+ assert set(v[0]['deathFrames'])==set(range(death_count)),v
  assert v[0]['tint']=='(1, 1, 1, 1)',v
- time.sleep(.4);assert send('visual')[0]['frame']==3
+ time.sleep(.4);assert send('visual')[0]['frame']==death_count-1
  import shutil
  shot=send('screenshot');shutil.copy2(shot['path'],root/'private/sts2-evidence'/f'visual112-{tag}-mage-death.png');send('abandon')
  for cls in ['knight','mage','ranger']:
@@ -34,6 +35,6 @@ try:
    assert (170 if room=='RestSite' else 195)<v[0]['pixelHeight']<280,v
    shot=send('screenshot');shutil.copy2(shot['path'],root/'private/sts2-evidence'/f'visual112-{tag}-{cls}-{room}.png')
  send('abandon')
- print(tag+': Mage lethal enemy Attack plays all four death frames and holds final defeat; all classes enlarged in rest sites and shops')
+ print(tag+': Mage lethal enemy Attack plays all death frames and holds final defeat; all classes enlarged in rest sites and shops')
 finally:
  (root/'private/sts2-evidence'/f'visual112-{tag}.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')

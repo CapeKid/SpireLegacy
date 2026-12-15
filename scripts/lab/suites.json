@@ -6,6 +6,8 @@
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
   },
   "suites": {
+    "family-charter": [{"script": "sts2-family-charter-check.py"}],
+    "heir-frames": [{"script": "sts2-heir-frames-check.py"}],
     "coop-class-solo": [
       {"script": "sts2-coop-class-cards.py"}
     ],

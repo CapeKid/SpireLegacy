@@ -1,4 +1,4 @@
-# Heir-exclusive relics (1.0.21)
+# Heir-exclusive relics
 
 The Heir character pool starts with two common, three uncommon, and two rare relics. Every ordinary heir class can find all seven. Pacifist excludes Training Dummy, Family Seal, and Triune Crest because those effects require playable Attacks. Triune Crest follows the active class. Family Bloodline is the starter.
 
@@ -12,9 +12,9 @@ The Heir character pool starts with two common, three uncommon, and two rare rel
 | Legacy Hourglass | Rare | Once per combat, if you end a turn with at least 2 unspent Energy, gain 3 Energy and draw 2 cards at the start of your next turn. | Bank Energy when you have a weak hand or can afford to wait. |
 | Family Seal | Rare | Once per combat, after you play an Attack, a Skill, and a Power, your next Attack or Skill is played twice. | The three card types can be played on different turns. |
 
-The audited native character pools each contain one starter plus one common, two uncommon, three rare and one shop-only relic. The Heir also has seven non-starter choices, with more frequent, lower-impact common/uncommon bonuses; none is restricted to the shop-only slot. All seven can appear in normal merchant relic slots.
+The original seven relics can appear in normal merchant relic slots. Family Charter occupies the shop-only slot and is available to every Heir class.
 
-These are conditional or bounded rewards, not manor replacements. They do not grant crowns, permanent family stats, passive healing or recurring Energy every turn. Relic Block follows the native unpowered Block rules. Vigor affects every hit of the next Attack, as it does for native cards. Arcane Charge stays capped at two. Native draw prevention and hand limits apply.
+These are conditional or bounded rewards, not manor replacements. They do not grant crowns, permanent family stats, passive healing or recurring Energy every turn. Relic Block follows the native unpowered Block rules. Vigor affects every hit of the next Attack, as it does for native cards. Native draw prevention and hand limits apply.
 
 ## Eligibility and acquisition
 
@@ -30,10 +30,14 @@ Native run saves preserve all acquired relic identities. The game controls its c
 
 ## Artwork and development
 
-All seven 128px SVG icons and their separate white selection outlines are original CapeKid artwork, MIT. They use broad silhouettes, dark outlines and the existing family palette. `scripts/author-heir-relics.py` reproduces them; `sheets/relic_art.json` records file paths, SHA-256 and provenance. No extracted assets, external images or image fonts are used. Native inventory, outline, reward and large-icon views resolve these packaged textures through registered cache paths, including native call sites that inline texture getters.
+The 128px SVG icons and their separate white selection outlines are original CapeKid artwork, MIT. They use broad silhouettes, dark outlines and the existing family palette. `scripts/author-heir-relics.py` reproduces them; `sheets/relic_art.json` records file paths, SHA-256 and provenance. No extracted assets, external images or image fonts are used. Native inventory, outline, reward and large-icon views resolve these packaged textures through registered cache paths, including native call sites that inline texture getters.
 
 `sheets/heir_relics.json` records rules, rarity, build role and current native comparisons. Both branch APIs are built from owned assemblies. `scripts/sts2-relic-check.py regular` (or `beta`) runs the opt-in private-profile bridge checks for native reward/shop eligibility and acquisition, all three classes, limits and reset behavior, saved claims/type masks/status, run save/resume, artwork and native relic focus. It also repeats existing card/reward checks. No test bridge is active in normal launches.
 
 ## Family Chronicle additions
 
 Guardian Knot, Scholar Bookmark, and Trail Compass join the reward and shop pool for all heirs once their class lessons are recorded. Their original icons and outlines are included in the same authoring script and art manifest. The eligible run pool uses the saved family unlock snapshot. [Family Chronicle requirements, rewards and migration](family-chronicle.md)
+
+## Family Charter
+
+On the first turn of each combat, Family Charter primes Knight Counterguard, gives the Mage one Arcane Charge, or brings Ranger Hunter Rhythm one paid Attack closer. The bonus combines with Heraldry up to the next activation for Knight and Ranger. It applies only to the relic owner.

@@ -159,6 +159,23 @@
       "weak": {"types": ["int"], "min": 0, "max": 10000}
     }
   },
+  "character_anim": {
+    "types": ["dict"],
+    "required": ["id", "classId", "state", "path", "frames", "fps", "feet", "sha256", "author", "license", "provenance"],
+    "fields": {
+      "id": {"types": ["str"], "pattern": "[a-z]+-[a-z]+"},
+      "classId": {"types": ["str"], "enum": ["knight", "mage", "ranger"]},
+      "state": {"types": ["str"], "enum": ["idle", "attack", "cast", "hurt", "die"]},
+      "path": {"types": ["str"]},
+      "frames": {"types": ["int"], "min": 4, "max": 12},
+      "fps": {"types": ["int"], "min": 1, "max": 24},
+      "feet": {"types": ["list"], "items": {"types": ["int"], "min": 1, "max": 361}},
+      "sha256": {"types": ["str"], "pattern": "[0-9a-f]{64}"},
+      "author": {"types": ["str"]},
+      "license": {"types": ["str"], "enum": ["MIT"]},
+      "provenance": {"types": ["str"]}
+    }
+  },
   "character_art": {
     "types": ["dict"],
     "required": ["cell", "death", "feet", "height", "id", "insets", "path", "regions", "sha256"],
@@ -285,7 +302,7 @@
       "extra": {"types": ["int"], "min": 0, "max": 10000},
       "flavor": {"types": ["str"]},
       "id": {"types": ["str"], "pattern": "[A-Za-z][A-Za-z0-9_-]*"},
-      "rarity": {"types": ["str"], "enum": ["Common", "Rare", "Uncommon"]},
+      "rarity": {"types": ["str"], "enum": ["Common", "Rare", "Shop", "Uncommon"]},
       "route": {"types": ["str"]},
       "threshold": {"types": ["int"], "min": 0, "max": 10000},
       "title": {"types": ["str"]}

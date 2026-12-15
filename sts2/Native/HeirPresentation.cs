@@ -176,6 +176,7 @@ public partial class HeirRoomMotion:Node2D
 {
     private HeirSprite sprite=null!;private bool rest;private double clock;
     public static void Attach(Node2D parent,HeirSprite sprite,bool rest) {
+        if (sprite.HasAuthoredIdle) return;
         var motion=new HeirRoomMotion{Name="HeirRoomMotion",sprite=sprite,rest=rest};
         // External mod classes are not imported Godot scripts. Use a native signal callback.
         var tree=(SceneTree)Engine.GetMainLoop();var callback=Callable.From(motion.Update);
@@ -186,7 +187,7 @@ public partial class HeirRoomMotion:Node2D
     }
     private void Update()
     {
-        if(!GodotObject.IsInstanceValid(sprite)||!sprite.IsVisibleInTree()||((SceneTree)Engine.GetMainLoop()).Paused||sprite.Animation=="dead")return;
+        if(!GodotObject.IsInstanceValid(sprite)||!sprite.IsVisibleInTree()||((SceneTree)Engine.GetMainLoop()).Paused||sprite.Animation!="idle")return;
         clock+=GetProcessDeltaTime();
         // Feet remain anchored. Small translations add breath to resting and shopping poses.
         sprite.Position=new Vector2(0,(float)Math.Sin(clock*(rest?1.6:2.1))*(rest?2.2f:1.2f));

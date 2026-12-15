@@ -100,6 +100,23 @@ def validate(historical_assets=False):
                 for x,y,w,h in death['regions']:
                     bounds=alpha.crop((x,y,x+w,y+h)).getbbox()
                     if not bounds or not (0<bounds[0]<bounds[2]<w and 0<bounds[1]<bounds[3]<h):errors.append('Death frame clips at region edge: '+art['id'])
+    character_cells={art['id']:art['cell'] for art in sheets['character_art']}
+    expected_animations={f'{cls}-{state}' for cls in classes for state in ('idle','attack','cast','hurt','die')}
+    animations=sheets['character_anim']
+    if {row['id'] for row in animations}!=expected_animations:errors.append('Each Heir class requires the five animation strips')
+    for row in animations:
+        name=row['id'];cell=character_cells.get(row['classId'])
+        minimum,maximum=(8,12) if row['state']=='idle' else (4,8)
+        if not cell or name!=f"{row['classId']}-{row['state']}" or row['path']!=f'heir/characters/{name}.png' or not minimum<=row['frames']<=maximum or len(row['feet'])!=row['frames']:
+            errors.append('Wrong animation manifest '+name);continue
+        with Image.open(ROOT/'src/main/resources'/row['path']) as strip:
+            if strip.mode!='RGBA' or strip.size!=(cell*row['frames'],cell):
+                errors.append('Wrong RGBA animation strip dimensions '+name);continue
+            alpha=strip.getchannel('A').point(lambda value:255 if value>=16 else 0)
+            for i,foot in enumerate(row['feet']):
+                bounds=alpha.crop((cell*i,0,cell*(i+1),cell)).getbbox()
+                if not bounds or not (0<bounds[0]<bounds[2]<cell and 0<bounds[1]<bounds[3]<cell) or abs(bounds[3]-foot)>3:
+                    errors.append(f'Animation frame clips or floats {name}[{i}]')
     for cls in classes:
         rows=[r for r in members if r['classId']==cls]
         if len(rows)!=len(membership[cls]):errors.append(cls+': duplicate pool membership')
@@ -256,8 +273,8 @@ def validate(historical_assets=False):
         if [r['unlockedBy'] for r in rows[:4]]!=['none']*4 or any(r['unlockedBy'] not in chronicle_ids for r in rows[4:]):errors.append('Heraldry '+kind+'s need four free choices first, then Chronicle unlocks')
         if len({r['unlockedBy'] for r in rows[4:]})!=len(rows[4:]):errors.append('Each Chronicle entry unlocks at most one '+kind)
     if any(not re.fullmatch('[0-9A-F]{6}',r['value']) for r in heraldry if r['kind']=='color'):errors.append('Heraldry colors must be RRGGBB')
-    if len(relics)!=10 or set(relic_art)!={r['id'] for r in relics}:errors.append('Ten original exclusive relics/icons required')
-    if sorted(r['rarity'] for r in relics)!=sorted(['Common']*2+['Uncommon']*6+['Rare']*2):errors.append('Wrong exclusive relic rarity distribution')
+    if set(relic_art)!={r['id'] for r in relics}:errors.append('Missing original exclusive relic or icon')
+    if sorted(r['rarity'] for r in relics)!=sorted(['Common']*2+['Uncommon']*6+['Rare']*2+['Shop']):errors.append('Wrong exclusive relic rarity distribution')
     for row in relics:
         if '{' in row['description'] or not row['flavor'] or row['amount']<=0:errors.append('Incomplete relic rules '+row['id'])
     for art in relic_art.values():
@@ -267,7 +284,7 @@ def validate(historical_assets=False):
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=art[hashfield]:errors.append('Relic icon hash mismatch '+art['id']);continue
             svg=ET.fromstring(path.read_text())
             if svg.get('viewBox')!='0 0 128 128' or any(e.tag.split('}')[-1] in {'image','text','script','foreignObject'} for e in svg.iter()):errors.append('Relic icon is not self-contained '+art['id'])
-    if len({r['sha256'] for r in relic_art.values()})!=10:errors.append('Relic artwork must be distinct')
+    if len({r['sha256'] for r in relic_art.values()})!=len(relics):errors.append('Relic artwork must be distinct')
     potions=sheets.get('heir_potions',[]);potion_art={r['id']:r for r in sheets.get('potion_art',[])}
     if len(potions)!=3 or set(potion_art)!={r['id'] for r in potions}:errors.append('Three original exclusive potions/icons required')
     for row in potions:

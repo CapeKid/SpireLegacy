@@ -117,7 +117,7 @@ def validate_assets(root, tables):
     """Check every manifest, including nested atlases, before legacy visual checks."""
     errors = []
     claimed = {}
-    for table in ('card_art', 'ui_art', 'character_art', 'icon_art', 'relic_art', 'potion_art', 'presentation_art'):
+    for table in ('card_art', 'ui_art', 'character_art', 'character_anim', 'icon_art', 'relic_art', 'potion_art', 'presentation_art'):
         for row in tables[table]:
             parts = [(row, f'{table}.{row["id"]}')]
             if isinstance(row.get('death'), dict): parts.append((row['death'], f'{table}.{row["id"]}.death'))

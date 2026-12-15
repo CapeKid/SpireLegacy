@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Setiap kali pemain lain memainkan Keahlian, Serangan berikutnya memberikan !M! damage tambahan per serangan. Hingga 3 kali per giliran.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Setiap kali kamu memainkan Keahlian yang memerlukan Energi, Penyihir yang terikat denganmu mendapatkan !M! Muatan Arkana.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "Giliran ini, setiap kali pemain lain menyerang makhluk ini, ia mendapatkan !M! Racun.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Setiap Serangan ketiga per giliran yang dibayar pemain dengan Energi membuat pemain itu mengambil !M! kartu dan memberikan 1 Rentan pada targetnya."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Setiap Serangan ketiga per giliran yang dibayar pemain dengan Energi membuat pemain itu mengambil !M! kartu dan memberikan 1 Rentan pada targetnya.",
+  "Family Charter": "Piagam Keluarga",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "Pada awal setiap pertarungan, mekanik kelasmu disiapkan. Kesatria: Counterguard siap. Penyihir: dapatkan 1 Arcane Charge. Penjaga: Hunter Rhythm membutuhkan 1 Serangan lebih sedikit.",
+  "Sealed in wax and signed by every heir before you.": "Disegel dengan lilin dan ditandatangani oleh setiap pewaris sebelum dirimu."
 }

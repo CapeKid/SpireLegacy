@@ -178,10 +178,15 @@ public abstract class LegacyPower:CustomPowerModel
   plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;SkillsThisTurn=0;EchoTriggered=false;
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
-  if(Key=="class"&&FindAmount("heraldry") is var heraldry and >0)switch(PlayerBloodlines.Heir(Owner.Player).classId){
-   case "knight":Charges=1;break;
-   case "mage":Charges+=heraldry;break;
-   case "ranger":RhythmAttacks=Math.Min(RhythmThreshold-1,heraldry);break;
+  if(Key=="class"){
+   var priming=FindAmount("heraldry");
+   if(player.PlayerCombatState?.TurnNumber==1)
+    priming+=player.Relics.OfType<R_family_charter>().Where(charter=>charter.TryOpenCombat()).Sum(charter=>charter.Row.Number("amount"));
+   if(priming>0)switch(PlayerBloodlines.Heir(player).classId){
+    case "knight":Charges=1;break;
+    case "mage":Charges+=priming;break;
+    case "ranger":RhythmAttacks=Math.Min(RhythmThreshold-1,priming);break;
+   }
   }
   switch(Key){
    case "discard_return":await GhostLuggage.Recover(this,context,player);break;

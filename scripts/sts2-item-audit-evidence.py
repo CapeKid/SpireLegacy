@@ -34,8 +34,8 @@ def stage(name, game, baseline=False):
         elif command == 'relic-info':
             allowed = 10 if unlocked else 7
             if traits: allowed -= (5 if unlocked else 3) if cls == 'ranger' else (4 if unlocked else 2)
-            assert len(value['drops']) == len(value['shops']) == allowed
-            assert set(value['drops']) == set(value['shops'])
+            shop_only = {r['id'] for r in value['own'] if r['rarity'] == 'Shop'}
+            assert len(value['drops']) == allowed and set(value['shops']) == set(value['drops']) | shop_only
             assert len(value['native']) == 5 and all('SPIRELEGACY' not in r['id'] for n in value['native'] for r in n['relics'])
             value = {k: value[k] for k in ['drops', 'shops', 'rewards', 'inventories']}
             value['nativePoolsUncontaminated'] = True

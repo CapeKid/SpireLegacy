@@ -1,0 +1,305 @@
+[
+  {
+    "id": "knight-idle",
+    "classId": "knight",
+    "state": "idle",
+    "path": "heir/characters/knight-idle.png",
+    "frames": 8,
+    "fps": 8,
+    "feet": [
+      309,
+      309,
+      309,
+      309,
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "2928491ae2a74fad2e9584a4343c5f7bc1abfce428c12cfb846de8586ca06188",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "knight-attack",
+    "classId": "knight",
+    "state": "attack",
+    "path": "heir/characters/knight-attack.png",
+    "frames": 6,
+    "fps": 10,
+    "feet": [
+      309,
+      309,
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "032d510bdf8f239187b324ff7cbe92d53da352585adcb0aba3719e1c1920c842",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "knight-cast",
+    "classId": "knight",
+    "state": "cast",
+    "path": "heir/characters/knight-cast.png",
+    "frames": 6,
+    "fps": 12,
+    "feet": [
+      309,
+      309,
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "11daa50a4027130add29904bc4e358bea33894f53c244db6181db6e7bf601cf7",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "knight-hurt",
+    "classId": "knight",
+    "state": "hurt",
+    "path": "heir/characters/knight-hurt.png",
+    "frames": 5,
+    "fps": 14,
+    "feet": [
+      309,
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "245c9cbd03313b8491b73b347d1672a043edb97fa87fa158b8cc8396059475ed",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "knight-die",
+    "classId": "knight",
+    "state": "die",
+    "path": "heir/characters/knight-die.png",
+    "frames": 6,
+    "fps": 8,
+    "feet": [
+      309,
+      309,
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "bd50e6de17545230d534b2d083050360e91718cd7f7dc746b71ed0da4f931f18",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "mage-idle",
+    "classId": "mage",
+    "state": "idle",
+    "path": "heir/characters/mage-idle.png",
+    "frames": 8,
+    "fps": 8,
+    "feet": [
+      330,
+      330,
+      330,
+      330,
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "e3262ad8c38fdced2b12b0b8e0aa854a215c817a83e6acb6c7becc2730c5a575",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "mage-attack",
+    "classId": "mage",
+    "state": "attack",
+    "path": "heir/characters/mage-attack.png",
+    "frames": 6,
+    "fps": 10,
+    "feet": [
+      330,
+      330,
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "ab2ec8d389ff2f6ae68b18f0da097f3034f150619eb35add1e61a9b79e85632d",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "mage-cast",
+    "classId": "mage",
+    "state": "cast",
+    "path": "heir/characters/mage-cast.png",
+    "frames": 6,
+    "fps": 12,
+    "feet": [
+      330,
+      330,
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "5c71ece3b1e4de3089bb7f1de34a6bba6c59d8c9ccf7f0a903144d0fa909218e",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "mage-hurt",
+    "classId": "mage",
+    "state": "hurt",
+    "path": "heir/characters/mage-hurt.png",
+    "frames": 5,
+    "fps": 14,
+    "feet": [
+      330,
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "78650587fa889cdf8c6b2e1a8e7d42ab7ff4e03a017457eabc6267570494ad70",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "mage-die",
+    "classId": "mage",
+    "state": "die",
+    "path": "heir/characters/mage-die.png",
+    "frames": 6,
+    "fps": 8,
+    "feet": [
+      330,
+      330,
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "e7cd7fc14cb874a16bad6709e93aba95441562c7f46f1943a939d53754f38268",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "ranger-idle",
+    "classId": "ranger",
+    "state": "idle",
+    "path": "heir/characters/ranger-idle.png",
+    "frames": 8,
+    "fps": 8,
+    "feet": [
+      321,
+      321,
+      321,
+      321,
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "0e53e5ac93a59ca3e661449be7c877066ba8f6e8a9566af6a09ba252b8a8c7a1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "ranger-attack",
+    "classId": "ranger",
+    "state": "attack",
+    "path": "heir/characters/ranger-attack.png",
+    "frames": 6,
+    "fps": 10,
+    "feet": [
+      321,
+      321,
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "7245c74378a9dd4b994c5e503d2d63d15a3cc3f2616de2b26496f7d2bfb0bcc7",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "ranger-cast",
+    "classId": "ranger",
+    "state": "cast",
+    "path": "heir/characters/ranger-cast.png",
+    "frames": 6,
+    "fps": 12,
+    "feet": [
+      321,
+      321,
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "02f332d8c1fb5a1f202f45ffb133d1fd469a48b45cd5848dfea5c0d4af625761",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "ranger-hurt",
+    "classId": "ranger",
+    "state": "hurt",
+    "path": "heir/characters/ranger-hurt.png",
+    "frames": 5,
+    "fps": 14,
+    "feet": [
+      321,
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "abedbefb5a29ac40f2a56e69b863904aa5a3d7b7f0ecdf621884a1a79205894d",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  },
+  {
+    "id": "ranger-die",
+    "classId": "ranger",
+    "state": "die",
+    "path": "heir/characters/ranger-die.png",
+    "frames": 6,
+    "fps": 8,
+    "feet": [
+      321,
+      321,
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "6e7f38f3d891b26d926500daa95068bb0e2f44f68776e0e2fd41076332109fdb",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+  }
+]

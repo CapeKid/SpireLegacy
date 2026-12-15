@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Chaque fois qu'un autre joueur joue une Compétence, votre prochaine Attaque inflige !M! dégâts supplémentaires par coup. Jusqu'à 3 fois par tour.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Chaque fois que vous jouez une Compétence qui coûte de l'Énergie, le Mage lié à vous gagne !M! Charge arcanique.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "Ce tour-ci, chaque fois qu'un autre joueur attaque cette créature, elle reçoit !M! Poison.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Chaque troisième Attaque payée en Énergie par un joueur à chaque tour fait piocher !M! carte(s) à ce joueur et applique 1 Vulnérable à sa cible."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Chaque troisième Attaque payée en Énergie par un joueur à chaque tour fait piocher !M! carte(s) à ce joueur et applique 1 Vulnérable à sa cible.",
+  "Family Charter": "Charte familiale",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "Au début de chaque combat, préparez votre mécanique de classe. Chevalier : Contre-garde est prête. Mage : gagnez 1 Charge arcanique. Rôdeur : le Rythme du chasseur est à 1 Attaque de moins de son déclenchement.",
+  "Sealed in wax and signed by every heir before you.": "Scellée à la cire et signée par tous les héritiers qui vous ont précédé."
 }

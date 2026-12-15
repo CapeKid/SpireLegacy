@@ -26,7 +26,9 @@ public static class HeirRelicOracle
     public static object Inspect(RunState run)
     {
         var player=run.Players.Single();var original=player.RelicGrabBag.ToSerializable();
-        var expected=HeirDropRelics.All.Where(r=>r.IsAllowed(run)).Select(r=>r.Id).ToHashSet();
+        var eligible=HeirDropRelics.All.Where(r=>r.IsAllowed(run)).ToArray();
+        var expected=eligible.Select(r=>r.Id).ToHashSet();
+        var expectedDrops=eligible.Where(r=>r.Rarity!=RelicRarity.Shop).Select(r=>r.Id).ToHashSet();
         var bagIds=original.RelicIdLists.Values.SelectMany(v=>v).ToArray();
         if(!expected.IsSubsetOf(bagIds)||bagIds.Distinct().Count()!=bagIds.Length||bagIds.Contains(ModelDb.Relic<BloodlineRelic>().Id))throw new InvalidDataException("Wrong Heir relic grab bag.");
         var seenDrops=new HashSet<ModelId>();var seenShops=new HashSet<ModelId>();
@@ -45,7 +47,7 @@ public static class HeirRelicOracle
                 if(entry.Model is FamilyDropRelic)seenShops.Add(entry.Model.Id);
             }
         player.RelicGrabBag.LoadFromSerializable(original);
-        if(!expected.SetEquals(seenDrops)||!expected.SetEquals(seenShops))throw new InvalidDataException("Missing exclusive native reward/shop relic.");
+        if(!expectedDrops.SetEquals(seenDrops)||!expected.SetEquals(seenShops))throw new InvalidDataException("Wrong exclusive native reward/shop relics.");
         var images=Path.Combine(Runtime.DataDirectory,"relic-icons");Directory.CreateDirectory(images);
         foreach(var relic in HeirDropRelics.All)
         {
@@ -62,7 +64,14 @@ public static class HeirRelicOracle
     }
     public static async Task<object> Obtain(RunState run,string key,bool shop)
     {
-        var player=run.Players.Single();var canonical=HeirDropRelics.Get(key);
+        await ObtainFor(run, run.Players.Single(), key, shop);
+        return Counters(run);
+    }
+
+    private static async Task ObtainFor(RunState run, Player player, string key, bool shop)
+    {
+        var canonical=HeirDropRelics.Get(key);
+        if (canonical.Rarity == RelicRarity.Shop && !shop) throw new InvalidOperationException("Use the merchant for a shop relic.");
         var rolled=player.RelicGrabBag.PullFromFront(canonical.Rarity,r=>r.Id==canonical.Id,run)??throw new InvalidDataException("Exclusive relic absent from native bag.");
         if(shop)
         {
@@ -72,8 +81,20 @@ public static class HeirRelicOracle
             if(player.Gold!=before)throw new InvalidDataException("Wrong shop charge.");
         }
         else {var reward=CreateReward<RelicModel>(rolled.ToMutable(),player);if(!await reward.SelectUnsynchronized())throw new InvalidDataException("Native reward claim failed.");}
-        return Counters(run);
     }
+
+    internal static Task BuyCharter(RunState run, ulong owner) =>
+        ObtainFor(run, run.Players.Single(player => player.NetId == owner), "family_charter", shop: true);
+
+    internal static object CharterState(RunState run) => run.Players.OrderBy(player => player.NetId).Select(player => new
+    {
+        owner = player.NetId,
+        phase = player.PlayerCombatState?.Phase.ToString(),
+        turn = player.PlayerCombatState?.TurnNumber,
+        charter = player.Relics.OfType<R_family_charter>().Select(relic => relic.CombatClaimed).ToArray(),
+        charges = player.Creature.GetPower<P_class>()?.Charges,
+        rhythm = player.Creature.GetPower<P_class>()?.RhythmAttacks
+    }).ToArray();
     public static object Counters(RunState run)=>run.Players.Single().Relics.OfType<FamilyDropRelic>().Select(r=>new{key=r.Key,r.CombatClaimed,r.TriggerTurn,r.TypeMask,r.MaskTurn,counter=r.DisplayAmount,status=r.Status.ToString()}).ToArray();
     public static async Task<object> RoundTrip(RunState run)
     {

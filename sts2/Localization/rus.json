@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Каждый раз, когда другой игрок разыгрывает Навык, ваша следующая Атака наносит на !M! урона больше за удар. До 3 раз за ход.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Каждый раз, когда вы разыгрываете Навык, стоящий энергию, связанный с вами Маг получает !M! тайный заряд.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "В этом ходу каждый раз, когда другой игрок атакует это существо, оно получает !M! яда.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Каждая третья Атака за ход, на которую игрок тратит энергию, позволяет этому игроку взять !M! карт(ы) и накладывает 1 уязвимость на цель."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Каждая третья Атака за ход, на которую игрок тратит энергию, позволяет этому игроку взять !M! карт(ы) и накладывает 1 уязвимость на цель.",
+  "Family Charter": "Хартия рода",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "В начале каждого боя подготовьте механику своего класса. Рыцарь: Контрзащита готова. Маг: получите 1 чародейский заряд. Следопыт: для Ритма охотника нужна на 1 Атаку меньше.",
+  "Sealed in wax and signed by every heir before you.": "Запечатана воском и подписана всеми вашими предшественниками."
 }

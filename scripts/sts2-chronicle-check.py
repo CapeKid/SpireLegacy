@@ -29,9 +29,9 @@ def shot(name):
 def power(r,id):return next((p['amount'] for p in r['powers'] if p['id']=='POWER.'+id),0)
 try:
     if send('chronicle-state')['snapshot'] is not None:send('abandon')
-    r=send('chronicle-fixture',unlocked=False);assert not r['unlockedRelics'] and len(r['availableRelics'])==7,r
-    start('knight');r=send('chronicle-eligibility');assert len(r['eligible'])==7 and all(not c['contaminated'] for c in r['native']),r
-    info=send('relic-info');assert len(info['drops'])==len(info['shops'])==7 and len(info['own'])==len(json.loads((root/'sheets'/'heir_relics.json').read_text(encoding='utf-8')))+2,info
+    r=send('chronicle-fixture',unlocked=False);assert not r['unlockedRelics'] and len(r['availableRelics'])==8,r
+    start('knight');r=send('chronicle-eligibility');assert len(r['eligible'])==8 and all(not c['contaminated'] for c in r['native']),r
+    info=send('relic-info');assert len(info['drops'])==7 and len(info['shops'])==8 and len(info['own'])==len(json.loads((root/'sheets'/'heir_relics.json').read_text(encoding='utf-8')))+2,info
     send('manor');state=send('manor-state');assert state['focusText']=='Name your family',state
     send('input',action='ui_down');send('input',action='ui_down');state=send('manor-state');assert state['focusText'].startswith('Family Chronicle'),state
     send('input',action='ui_select');state=send('manor-state');assert state['focusableLabels']==0 and any(b['text'].startswith('Locked:') and b['disabled'] for b in state['buttons']),state
@@ -40,8 +40,8 @@ try:
     send('abandon');r=send('chronicle-state');assert r['chronicle']['classes']['knight']['returns']==1,r
     r=send('chronicle-fixture',unlocked=True);assert len(r['chronicle']['unlocked'])==9 and len(r['unlockedRelics'])==3,r
     for cls in ['knight','mage','ranger']:
-        start(cls);r=send('chronicle-eligibility');assert len(r['eligible'])==10,r
-        info=send('relic-info');assert len(info['drops'])==len(info['shops'])==10,info
+        start(cls);r=send('chronicle-eligibility');assert len(r['eligible'])==11,r
+        info=send('relic-info');assert len(info['drops'])==10 and len(info['shops'])==11,info
         for key in ('guardian_knot','scholar_bookmark','trail_compass'):
             enter('Monster')
             send('relic-obtain',relic=key,shop=key=='guardian_knot')

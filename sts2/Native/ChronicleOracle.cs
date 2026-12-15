@@ -37,7 +37,7 @@ public static class ChronicleOracle
             var key=row.Text("id");var relic=HeirDropRelics.Get(key);
             if(bag.Contains(relic.Id)!=FamilyChronicle.RelicAvailable(Runtime.Profile,key))throw new InvalidDataException("Wrong native Chronicle bag membership: "+key);
         }
-        return new{checkedRelics=10,eligible=HeirDropRelics.All.OfType<FamilyDropRelic>().Where(r=>r.IsAllowed(run)).Select(r=>r.Key).ToArray(),
+        return new{checkedRelics=Design.Rows("heir_relics").Count,eligible=HeirDropRelics.All.OfType<FamilyDropRelic>().Where(r=>r.IsAllowed(run)).Select(r=>r.Key).ToArray(),
             native=ModelDb.AllCharacters.Where(c=>c is not HeirCharacter).Select(c=>new{character=c.Id.ToString(),contaminated=c.RelicPool.AllRelics.Any(r=>r is FamilyDropRelic)}).ToArray()};
     }
 }

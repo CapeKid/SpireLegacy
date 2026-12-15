@@ -1173,5 +1173,8 @@
   "Whenever another player plays a Skill, your next Attack deals !M! additional damage per hit. Up to 3 times per turn.": "Immer wenn ein anderer Spieler eine Fertigkeit spielt, verursacht dein nächster Angriff !M! zusätzlichen Schaden pro Treffer. Bis zu 3-mal pro Zug.",
   "Whenever you play a Skill that costs Energy, the Mage tethered to you gains !M! Arcane Charge.": "Immer wenn du eine Fertigkeit spielst, die Energie kostet, erhält der an dich gebundene Magier !M! Arkane Ladung.",
   "This turn, whenever another player attacks this creature, it gains !M! Poison.": "Immer wenn ein anderer Spieler diese Kreatur in diesem Zug angreift, erhält sie !M! Gift.",
-  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Jeder dritte Angriff pro Zug, für den ein Spieler Energie ausgibt, lässt diesen Spieler !M! Karte(n) ziehen und wendet 1 Verwundbar auf sein Ziel an."
+  "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target.": "Jeder dritte Angriff pro Zug, für den ein Spieler Energie ausgibt, lässt diesen Spieler !M! Karte(n) ziehen und wendet 1 Verwundbar auf sein Ziel an.",
+  "Family Charter": "Familienurkunde",
+  "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.": "Zu Beginn jedes Kampfes ist deine Klassenmechanik vorbereitet. Ritter: Konterwacht ist bereit. Magier: Erhalte 1 Arkane Ladung. Waldläufer: Der Jagdrhythmus beginnt 1 Angriff näher an der Auslösung.",
+  "Sealed in wax and signed by every heir before you.": "Mit Wachs versiegelt und von jedem Erben vor dir unterzeichnet."
 }

@@ -35,8 +35,8 @@ def next_turn(turn):send('turn');time.sleep(.15);return ready(turn)
 try:
     for cls in ['knight','mage','ranger']:
         send('start',**{'class':cls,'traits':[],'quick':True});ready()
-        info=send('relic-info');assert len(info['drops'])==len(info['shops'])==7
-        assert len(info['own'])==11 and sum(r['rarity']=='Starter' for r in info['own'])==1
+        info=send('relic-info');assert len(info['drops'])==7 and len(info['shops'])==8
+        assert len(info['own'])==13 and sum(r['rarity']=='Starter' for r in info['own'])==2
         assert all(not any('SPIRELEGACY-R_' in r['id'] for r in c['relics']) for c in info['native'])
         if cls not in completed:
             a=fresh('heirloom_brooch',True);b=play('knight_forge_memory');assert b['block']-a['block']==5
@@ -57,7 +57,7 @@ try:
         send('start',**{'class':cls,'traits':[],'quick':True});ready()
         send('relic-clear');send('enter',room='Boss');ready()
         for row in json.loads((root/'sheets/heir_relics.json').read_text()):
-            if row['id'] not in {'guardian_knot','scholar_bookmark','trail_compass'}:send('relic-obtain',relic=row['id'])
+            if row['id'] not in {'guardian_knot','scholar_bookmark','trail_compass','family_charter'}:send('relic-obtain',relic=row['id'])
         send('save');send('resume');ready();assert len(send('relic-counters'))==7
         time.sleep(1);focus=send('relic-focus',relic='triune_crest');assert focus['focused'] and focus['right'],focus
         shot=send('screenshot');shutil.copy2(shot['path'],root/'private/sts2-evidence'/f'relic121-{tag}-{cls}.png')

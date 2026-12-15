@@ -118,5 +118,17 @@
     "flavor": "It points toward a chance, never a promise.",
     "route": "Follow a Vulnerable opening",
     "baseline": "Rewards setting up Vulnerable before attacking."
+  },
+  {
+    "id": "family_charter",
+    "title": "Family Charter",
+    "rarity": "Shop",
+    "amount": 1,
+    "threshold": 1,
+    "extra": 0,
+    "description": "At the start of each combat, your class mechanic starts ready. Knight: Counterguard is primed. Mage: gain 1 Arcane Charge. Ranger: Hunter Rhythm starts 1 Attack closer.",
+    "flavor": "Sealed in wax and signed by every heir before you.",
+    "route": "Class mechanic opener",
+    "baseline": "Primes the first turn's class mechanic and stacks with Heraldry."
   }
 ]

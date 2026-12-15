@@ -35,6 +35,7 @@ elif 'relics' in tag:
     for cls in ['knight','mage','ranger']:
         for up in [False,True]:
             for row in json.loads((root/'sheets/heir_relics.json').read_text()):
+                if row['rarity']=='Shop':continue  # Dedicated Family Charter scenario.
                 send('chronicle-fixture',unlocked=True)
                 send('start',**{'class':cls,'quick':True,'traits':[],'seed':'SPIRELEGACY-ITEMS-55','manorTier':0});ready()
                 key=row['id'];send('relic-obtain',relic=key,shop=up)

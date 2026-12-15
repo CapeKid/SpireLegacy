@@ -98,5 +98,15 @@
     "author": "CapeKid",
     "license": "MIT",
     "provenance": "Original hand-authored vector geometry; scripts/author-heir-relics.py; no game-derived or external assets."
+  },
+  {
+    "id": "family_charter",
+    "path": "heir/relics/family_charter.svg",
+    "sha256": "8b5c153013d8b0af35e0b1edeff0fd284e8c4a719af226087bb040ee44a0180c",
+    "outline": "heir/relics/family_charter-outline.svg",
+    "outlineSha256": "de002752b2e0476d10708d7ae95a0ed1fd93b689f4755aaaf92c0eeeb57d539b",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original hand-authored vector geometry; scripts/author-heir-relics.py; no game-derived or external assets."
   }
 ]

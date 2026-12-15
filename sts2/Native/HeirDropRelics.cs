@@ -54,6 +54,7 @@ public abstract class FamilyDropRelic : CustomRelicModel
             if(Key is "heirloom_brooch" or "wayfarer_ribbon" or "triune_crest" or "guardian_knot")yield return HoverTipFactory.Static(StaticHoverTip.Block);
             if(Key=="training_dummy")yield return HoverTipFactory.FromPower<VigorPower>();
             if(Key is "triune_crest" or "trail_compass")yield return HoverTipFactory.FromPower<VulnerablePower>();
+            if(Key=="family_charter")yield return LegacyCard.ClassMechanicTip(IsMutable && Owner != null ? PlayerBloodlines.Heir(Owner).classId : Runtime.Heir.classId);
         }
     }
     internal bool IsAllowedForFamily(IRunState runState)=>PlayerBloodlines.EligibilityOwner.Value is {} player
@@ -178,6 +179,10 @@ public sealed class R_legacy_hourglass : FamilyDropRelic { }
 public sealed class R_family_seal : FamilyDropRelic { }
 public sealed class R_guardian_knot : FamilyDropRelic { }
 public sealed class R_scholar_bookmark : FamilyDropRelic { }
+public sealed class R_family_charter : FamilyDropRelic
+{
+    internal bool TryOpenCombat() => !IsMelted && ClaimCombat();
+}
 public sealed class R_trail_compass : FamilyDropRelic { }
 
 // Load distributed SVGs directly, as with the original trait icons. Only our drop

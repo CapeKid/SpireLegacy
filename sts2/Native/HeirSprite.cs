@@ -15,6 +15,7 @@ public partial class HeirSprite : AnimatedSprite2D
     };
     private int cell;
     private int[] feet = [], insets = [], deathFeet = [];
+    private readonly Dictionary<string, Vector2[]> authoredOffsets = new(StringComparer.Ordinal);
     private int deathCell;
     private float deathScale = 1;
     private Vector2 normalScale;
@@ -25,9 +26,12 @@ public partial class HeirSprite : AnimatedSprite2D
     public string LastMotion { get; private set; } = "";
     public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
+    internal bool HasAuthoredIdle => authoredOffsets.ContainsKey("idle");
     private readonly ShaderMaterial material = new() { Shader = new Shader { Code = "shader_type canvas_item; uniform bool gray = false; uniform float damage_flash = 0.0; void fragment() { vec4 c = texture(TEXTURE, UV) * COLOR; if (c.a < 0.06) { discard; } if (gray) { float g = dot(c.rgb, vec3(0.299,0.587,0.114)); c.rgb = vec3(g); } c.rgb = mix(c.rgb, vec3(1.0,0.2,0.2), damage_flash * 0.7); COLOR = c; }" } };
 
-    public static HeirSprite Create(string classId, float size)
+    public static HeirSprite Create(string classId, float size) => Create(classId, size, true);
+
+    internal static HeirSprite Create(string classId, float size, bool useAuthoredFrames)
     {
         var art = Design.Get("character_art",classId);
         var sprite = new HeirSprite { ClassId = classId, Centered = false, TextureFilter = TextureFilterEnum.Linear };
@@ -49,10 +53,24 @@ public partial class HeirSprite : AnimatedSprite2D
             sprite.deathScale = (float)art.Number("height") / death.GetProperty("height").GetInt32();
         }
         var frames = new SpriteFrames(); frames.RemoveAnimation("default");
+        var sequences = Design.Rows("character_anim").Where(row => useAuthoredFrames && row.Text("classId") == classId)
+            .ToDictionary(row => row.Text("state"));
         foreach (var (pose,indices) in Poses)
         {
             frames.AddAnimation(pose);
             frames.SetAnimationLoop(pose,pose is "idle" or "victory");
+            var state = pose switch { "skill" => "cast", "dead" => "die", _ => pose };
+            if (sequences.TryGetValue(state, out var sequence))
+            {
+                var strip = Runtime.Texture(sequence.Text("path"));
+                frames.SetAnimationSpeed(pose, sequence.Number("fps"));
+                var offsets = sequence.Json.GetProperty("feet").EnumerateArray()
+                    .Select(foot => new Vector2(-sprite.cell / 2f, -foot.GetInt32())).ToArray();
+                sprite.authoredOffsets.Add(pose, offsets);
+                for (var index = 0; index < offsets.Length; index++)
+                    frames.AddFrame(pose, new AtlasTexture { Atlas = strip, Region = new Rect2(index * sprite.cell, 0, sprite.cell, sprite.cell) });
+                continue;
+            }
             frames.SetAnimationSpeed(pose,pose switch { "idle" => 4, "attack" => 10, "skill" => 2.5, "hurt" => 4, "dead" when deathAtlas != null => 5, _ => 1 });
             var customDeath = pose == "dead" && deathAtlas != null;
             foreach (var index in customDeath ? Enumerable.Range(0,deathRegions.Length) : indices)
@@ -121,9 +139,15 @@ public partial class HeirSprite : AnimatedSprite2D
     }
     private void AlignFeet()
     {
+        if (Animation == "dead" && !DeathFrames.Contains(Frame)) DeathFrames.Add(Frame);
+        if (authoredOffsets.TryGetValue(Animation.ToString(), out var offsets))
+        {
+            Scale = normalScale * motionScale * new Vector2(facingLeft ? -1 : 1, 1);
+            Offset = offsets[Math.Clamp(Frame, 0, offsets.Length - 1)];
+            return;
+        }
         if (Animation == "dead")
         {
-            if (!DeathFrames.Contains(Frame)) DeathFrames.Add(Frame);
             if (deathFeet.Length > 0)
             {
                 Scale = normalScale * deathScale * motionScale * new Vector2(facingLeft?-1:1,1);

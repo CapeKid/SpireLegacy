@@ -358,6 +358,8 @@ public static class NativeTestBridge
                 case "item-coop-prepare":result=await ItemAuditOracle.CoopPrepare(RunState(),request.GetProperty("upgrade").GetBoolean());break;
                 case "item-coop-attack":result=await ItemAuditOracle.CoopAttack(RunState(),request.GetProperty("upgrade").GetBoolean());break;
                 case "relic-info": result=HeirRelicOracle.Inspect(RunState());break;
+                case "charter-buy": await HeirRelicOracle.BuyCharter(RunState(),request.GetProperty("owner").GetUInt64());result=HeirRelicOracle.CharterState(RunState());break;
+                case "charter-state": result=HeirRelicOracle.CharterState(RunState());break;
                 case "relic-obtain": result=await HeirRelicOracle.Obtain(RunState(),request.GetProperty("relic").GetString()!,request.TryGetProperty("shop",out var shopRelic)&&shopRelic.GetBoolean());break;
                 case "relic-counters": result=HeirRelicOracle.Counters(RunState());break;
                 case "relic-roundtrip": result=await HeirRelicOracle.RoundTrip(RunState());break;
@@ -470,7 +472,11 @@ public static class NativeTestBridge
                 case "ending-visual":result=HeirEndingVisuals.Diagnostic();break;
                 case "trait-appearance": result = Descendants(Tree.Root).OfType<TraitAppearance>().Where(a=>a.IsVisibleInTree()).Select(a=>a.Diagnostic()).ToArray(); break;
                 case "room-visual":
-                    result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
+                    result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
+                case "heir-frame-fallback":
+                    using (var sprite = HeirSprite.Create(request.GetProperty("class").GetString()!, 1, false))
+                        result = new { idle = sprite.SpriteFrames.GetFrameCount("idle"), cast = sprite.SpriteFrames.GetFrameCount("skill"), hurt = sprite.SpriteFrames.GetFrameCount("hurt") };
+                    break;
                 case "injure":
                     var injured = RunState().Players.Single().Creature;
                     await CreatureCmd.Damage(new BlockingPlayerChoiceContext(),injured,request.GetProperty("amount").GetInt32(),MegaCrit.Sts2.Core.ValueProps.ValueProp.Unblockable | MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered,injured.CombatState!.GetOpponentsOf(injured).First());
