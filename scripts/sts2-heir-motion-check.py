@@ -32,19 +32,25 @@ for cls, traits in [('knight', []), ('knight', ['small', 'mushroomgrow']), ('kni
     send('trait-speed', value=8)
     send('start', **{'class': cls, 'traits': traits, 'quick': True, 'manorTier': 0, 'seed': 'HEIR-MOTION-212'})
     ready(); send('trait-speed', value=1); time.sleep(.5)
-    for pose, field in [('attack', 'forward'), ('hurt', 'back'), ('skill', 'glow')]:
+    for pose, field in [('attack', 'forward'), ('hurt', 'back'), ('skill', 'glow'), ('power', 'rise')]:
         m = send('motion-probe', pose=pose)
         assert m['endScale'] == m['restScale'] and m['endPosition'] == m['restPosition'], m
         assert m['endSelfModulate'].startswith('(1, 1, 1, 1'), m
         if pose == 'attack': assert m['forward'] >= 25 and m['back'] <= -4, m
         if pose == 'hurt': assert m['back'] <= -15 and m['forward'] <= 5, m  # Back ease settles with a small overshoot
-        if pose == 'skill': assert m['glow'] >= 1.3 and m['minY'] <= .94 and m['maxY'] >= 1.04, m
-        print(label, pose, {k: round(m[k], 3) for k in ('forward', 'back', 'minY', 'maxY', 'glow')}, flush=True)
+        if pose == 'skill': assert m['glow'] >= 1.3 and m['minY'] <= .94 and m['maxY'] >= 1.04 and m['rise'] <= 1, m
+        # Power-up (#240): rises with a stronger glow than an ordinary cast.
+        if pose == 'power': assert m['glow'] >= 1.55 and m['rise'] >= 12 and m['minY'] <= .92 and m['maxY'] >= 1.08, m
+        print(label, pose, {k: round(m[k], 3) for k in ('forward', 'back', 'rise', 'minY', 'maxY', 'glow')}, flush=True)
     send('trait-guard', amount=100)
     send('expansion-play', card=cls + '_strike', upgrade=False)
     send('trait-hit', amount=1)
     motions = send('visual')[0]['motions']
     assert 'attack' in motions and 'hurt' in motions, motions
+    # Playing a Heir Power uses the power-up, not the ordinary cast (#240).
+    send('expansion-play', card={'knight': 'valor', 'mage': 'reservoir', 'ranger': 'quiver'}[cls], upgrade=False)
+    motions = send('visual')[0]['motions']
+    assert motions[-1] == 'power', motions
     time.sleep(1)
     layouts[label] = send('heir-layout')[0]; shot(label)
     print(label, 'layout', json.dumps(layouts[label]), flush=True)

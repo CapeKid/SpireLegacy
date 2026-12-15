@@ -99,7 +99,7 @@ public class BloodlineRelic : CustomRelicModel
     }
     public override Task BeforeCardPlayed(CardPlay play)
     {
-        if (play.Card.Owner == Owner) HeirVisuals.Animate(Owner.Creature,play.Card.Type == CardType.Attack ? "attack" : "skill");
+        if (play.Card.Owner == Owner) HeirVisuals.Animate(Owner.Creature,play.Card.Type switch { CardType.Attack => "attack", CardType.Power => "power", _ => "skill" });
         return Task.CompletedTask;
     }
     public override Task BeforeAttack(AttackCommand command)

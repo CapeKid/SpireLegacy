@@ -81,6 +81,18 @@ public abstract class LegacyCard : CustomCardModel
     // Like native variable multi-hit cards (My Shinies, Flechettes), show live values in combat.
     // Target the native card text is rendered for (NCard passes it while aiming); null otherwise.
     internal static readonly AsyncLocal<Creature?> DescriptionTarget = new();
+    // Enemy this card's text was last rendered for while aiming; null once it renders untargeted again.
+    internal Creature? AimedTarget;
+    // Native gold border for a ready bonus hit, like Dismantle (#239). While aiming, Inherited Grudge
+    // follows the selected target so the border agrees with the live hit preview.
+    protected override bool ShouldGlowGoldInternal => InCombat && Row.Text("special") switch
+    {
+        "blood_double" => AttackHits(null) > DesignCard.Hits,
+        "grudge_repeat" => AimedTarget is { IsAlive: true } aimed && CombatState!.HittableEnemies.Contains(aimed)
+            ? AttackHits(aimed) > DesignCard.Hits
+            : CombatState!.HittableEnemies.Any(e => AttackHits(e) > DesignCard.Hits),
+        _ => false
+    };
     private bool InCombat => IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() != null;
     private string HitsLine => !InCombat ? "" : Row.Text("special") switch
     {
@@ -325,6 +337,6 @@ public abstract class LegacyCard : CustomCardModel
 [HarmonyLib.HarmonyPatch(typeof(CardModel), nameof(CardModel.GetDescriptionForPile), [typeof(PileType), typeof(Creature)])]
 public static class LegacyCardDescriptionTarget
 {
-    public static void Prefix(CardModel __instance, Creature? target, out Creature? __state) { __state = LegacyCard.DescriptionTarget.Value; if (__instance is LegacyCard) LegacyCard.DescriptionTarget.Value = target; }
+    public static void Prefix(CardModel __instance, Creature? target, out Creature? __state) { __state = LegacyCard.DescriptionTarget.Value; if (__instance is LegacyCard card) { LegacyCard.DescriptionTarget.Value = target; card.AimedTarget = target; } }
     public static void Finalizer(Creature? __state) => LegacyCard.DescriptionTarget.Value = __state;
 }

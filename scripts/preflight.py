@@ -103,7 +103,9 @@ def validate(historical_assets=False):
     character_cells={art['id']:art['cell'] for art in sheets['character_art']}
     expected_animations={f'{cls}-{state}' for cls in classes for state in ('idle','attack','cast','hurt','die')}
     animations=sheets['character_anim']
-    if {row['id'] for row in animations}!=expected_animations:errors.append('Each Heir class requires the five animation strips')
+    # The power-up strip (#240) is optional per class; without it the power pose reuses cast.
+    optional_animations={f'{cls}-power' for cls in classes}
+    if not expected_animations<={row['id'] for row in animations}<=expected_animations|optional_animations:errors.append('Each Heir class requires the five animation strips')
     for row in animations:
         name=row['id'];cell=character_cells.get(row['classId'])
         minimum,maximum=(8,12) if row['state']=='idle' else (4,8)

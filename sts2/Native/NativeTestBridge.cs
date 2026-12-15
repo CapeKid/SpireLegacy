@@ -473,6 +473,7 @@ public static class NativeTestBridge
                 case "trait-appearance": result = Descendants(Tree.Root).OfType<TraitAppearance>().Where(a=>a.IsVisibleInTree()).Select(a=>a.Diagnostic()).ToArray(); break;
                 case "room-visual":
                     result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
+                case "run-history-parity":result=RunHistoryParityOracle.Check();break;
                 case "heir-frame-fallback":
                     using (var sprite = HeirSprite.Create(request.GetProperty("class").GetString()!, 1, false))
                         result = new { idle = sprite.SpriteFrames.GetFrameCount("idle"), cast = sprite.SpriteFrames.GetFrameCount("skill"), hurt = sprite.SpriteFrames.GetFrameCount("hurt") };

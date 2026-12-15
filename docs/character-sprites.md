@@ -39,3 +39,5 @@ Production edit prompt:
 Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, and death. Combat, rest sites, and shops share the same idle sequence. The attack impact remains on the third frame. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
 
 `sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses were generated from the mod's own 2.0.14 costumes using built-in ImageGen, then aligned and sequenced as transparent horizontal strips. The original atlases provide the victory pose and the fallback for any class without a strip.
+
+Powers and native `PowerUp` triggers use a separate `power` pose (#240). A class may add an optional `<cls>-power` strip in the same format as its cast strip. Without one, the power pose reuses the cast frames with a stronger rising glow.

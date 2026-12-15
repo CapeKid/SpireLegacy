@@ -30,13 +30,17 @@ public static partial class PowerAuditOracle
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;
                 case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_double":counter.CardHpLossesThisTurn=primed?1:0;break;
+                case "grudge_repeat":if(primed)await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_scaling":counter.CardHpLossesThisCombat=3;break;
             }
+            // Native gold border for a ready bonus hit (#239), in hand and while aiming at each enemy.
+            card.AimedTarget=null;var glow=card.ShouldGlowGold;
+            var aimedGlow=enemies.Select(e=>{card.AimedTarget=e;return card.ShouldGlowGold;}).ToArray();card.AimedTarget=null;
             card.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,card.DynamicVars);
             var shown=card.DynamicVars.Damage.PreviewValue;var text=card.GetDescriptionForPile(PileType.Hand);
             var hits=card.AttackHits(enemy) is var h&&(h>0||special=="chain_volley")?h:1;
             var hp=enemy.CurrentHp;await Play(card,enemy);var dealt=hp-enemy.CurrentHp;
-            return new{key,up,special,shown=(int)shown,perHit=hits==0?0:dealt/hits,hits,dealt,text};
+            return new{key,up,special,shown=(int)shown,perHit=hits==0?0:dealt/hits,hits,dealt,text,glow,aimedGlow};
         }
     }
     // Withering Cloud must show the Vulnerable total it applies (#219); entered only via HEIR_TEST_MODE.

@@ -11,8 +11,10 @@ public partial class HeirSprite : AnimatedSprite2D
     private static readonly Dictionary<string,int[]> Poses = new()
     {
         ["idle"] = [0,1,2,3], ["attack"] = [4,5,6,7],
-        ["skill"] = [8], ["hurt"] = [9], ["dead"] = [10], ["victory"] = [11]
+        ["skill"] = [8], ["power"] = [8], ["hurt"] = [9], ["dead"] = [10], ["victory"] = [11]
     };
+    /// <summary>True when the class has its own authored power-up strip (#240); otherwise "power" reuses the cast frames.</summary>
+    public bool HasPowerStrip { get; private set; }
     private int cell;
     private int[] feet = [], insets = [], deathFeet = [];
     private readonly Dictionary<string, Vector2[]> authoredOffsets = new(StringComparer.Ordinal);
@@ -60,6 +62,7 @@ public partial class HeirSprite : AnimatedSprite2D
             frames.AddAnimation(pose);
             frames.SetAnimationLoop(pose,pose is "idle" or "victory");
             var state = pose switch { "skill" => "cast", "dead" => "die", _ => pose };
+            if (pose == "power") { sprite.HasPowerStrip = sequences.ContainsKey("power"); if (!sprite.HasPowerStrip) state = "cast"; }
             if (sequences.TryGetValue(state, out var sequence))
             {
                 var strip = Runtime.Texture(sequence.Text("path"));
@@ -71,7 +74,7 @@ public partial class HeirSprite : AnimatedSprite2D
                     frames.AddFrame(pose, new AtlasTexture { Atlas = strip, Region = new Rect2(index * sprite.cell, 0, sprite.cell, sprite.cell) });
                 continue;
             }
-            frames.SetAnimationSpeed(pose,pose switch { "idle" => 4, "attack" => 10, "skill" => 2.5, "hurt" => 4, "dead" when deathAtlas != null => 5, _ => 1 });
+            frames.SetAnimationSpeed(pose,pose switch { "idle" => 4, "attack" => 10, "skill" or "power" => 2.5, "hurt" => 4, "dead" when deathAtlas != null => 5, _ => 1 });
             var customDeath = pose == "dead" && deathAtlas != null;
             foreach (var index in customDeath ? Enumerable.Range(0,deathRegions.Length) : indices)
             {
@@ -95,6 +98,8 @@ public partial class HeirSprite : AnimatedSprite2D
     public void PlayPose(string pose)
     {
         if (!Poses.ContainsKey(pose) || (Animation == "dead" && pose != "idle") || (Animation == pose && IsPlaying())) return;
+        // A Power's own play starts the power-up; a Cast trigger during it must not mask it (#240).
+        if (pose == "skill" && Animation == "power" && IsPlaying()) return;
         Events.Add(pose);
         if (Events.Count > 24) Events.RemoveAt(0);
         Play(pose);
@@ -105,7 +110,7 @@ public partial class HeirSprite : AnimatedSprite2D
     private void Move(string pose)
     {
         motion?.Kill(); motion = null; SelfModulate = Colors.White; SetMotion(Vector2.Zero, Vector2.One);
-        LastMotion = pose is "attack" or "hurt" or "skill" ? pose : "";
+        LastMotion = pose is "attack" or "hurt" or "skill" or "power" ? pose : "";
         if (LastMotion == "") return;
         Motions.Add(pose); if (Motions.Count > 24) Motions.RemoveAt(0);
         var forward = facingLeft ? -1f : 1f;
@@ -128,7 +133,15 @@ public partial class HeirSprite : AnimatedSprite2D
                 Step(new(-22 * forward, 0), new(1.05f, .95f), .06f, Tween.TransitionType.Expo);
                 Step(Vector2.Zero, Vector2.One, .28f, Tween.TransitionType.Back);
                 break;
-            default: // cast/power-up: squash with a glow, stretch, settle
+            case "power": // power-up: crouch, rise with a strong glow, hold, settle
+                Step(new(0, 6), new(1.1f, .9f), .1f, Tween.TransitionType.Sine);
+                tween.Parallel().TweenProperty(this, "self_modulate", new Color(1.7f, 1.6f, 1.35f), .14f);
+                Step(new(0, -16), new(.94f, 1.1f), .14f, Tween.TransitionType.Expo);
+                tween.TweenInterval(.12f);
+                Step(Vector2.Zero, Vector2.One, .24f, Tween.TransitionType.Back);
+                tween.Parallel().TweenProperty(this, "self_modulate", Colors.White, .4f);
+                break;
+            default: // cast: squash with a glow, stretch, settle
                 Step(Vector2.Zero, new(1.08f, .92f), .08f, Tween.TransitionType.Sine);
                 tween.Parallel().TweenProperty(this, "self_modulate", new Color(1.45f, 1.4f, 1.25f), .1f);
                 Step(Vector2.Zero, new(.95f, 1.07f), .1f, Tween.TransitionType.Sine);

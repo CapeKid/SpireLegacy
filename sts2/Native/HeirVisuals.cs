@@ -1,6 +1,8 @@
 using L = SpireLegacy.HeirLocalization;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Reflection;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -124,17 +126,17 @@ public static class HeirVisuals
         sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         var rest = sprite.Scale; var restPosition = sprite.Position;
         Animate(creature, pose);
-        float forward = 0, back = 0, minY = 1, maxY = 1, glow = 1; var start = Time.GetTicksMsec();
+        float forward = 0, back = 0, rise = 0, minY = 1, maxY = 1, glow = 1; var start = Time.GetTicksMsec();
         while (Time.GetTicksMsec() - start < 900)
         {
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             var dx = (sprite.Position.X - restPosition.X) * Math.Sign(rest.X);
-            forward = Math.Max(forward, dx); back = Math.Min(back, dx);
+            forward = Math.Max(forward, dx); back = Math.Min(back, dx); rise = Math.Max(rise, restPosition.Y - sprite.Position.Y);
             var ratio = sprite.Scale.Y / rest.Y; minY = Math.Min(minY, ratio); maxY = Math.Max(maxY, ratio);
             glow = Math.Max(glow, sprite.SelfModulate.R);
         }
         sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-        return new { pose, forward, back, minY, maxY, glow, restScale = rest.ToString(), endScale = sprite.Scale.ToString(), restPosition = restPosition.ToString(), endPosition = sprite.Position.ToString(), endSelfModulate = sprite.SelfModulate.ToString(), tint = sprite.Modulate.ToString() };
+        return new { pose, forward, back, rise, minY, maxY, glow, restScale = rest.ToString(), endScale = sprite.Scale.ToString(), restPosition = restPosition.ToString(), endPosition = sprite.Position.ToString(), endSelfModulate = sprite.SelfModulate.ToString(), tint = sprite.Modulate.ToString() };
     }
     /// <summary>Size traits scale the drawn heir, so scale the native hitbox, VFX and intent anchors about the feet to match (#217).</summary>
     private static readonly System.Reflection.MethodInfo UpdateBounds = AccessTools.Method(typeof(NCreature), "UpdateBounds", [typeof(Node)]) ?? throw new MissingMethodException("NCreature.UpdateBounds(Node)");
@@ -227,7 +229,22 @@ public static class HeirRunHistoryIcon
     private static readonly AccessTools.FieldRef<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,TextureRect> Icon=
         AccessTools.FieldRefAccess<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,TextureRect>("_icon");
     public static void Postfix(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon __instance,MegaCrit.Sts2.Core.Runs.RunHistoryPlayer player) {
-        if(ClassOf(player) is {} cls)Icon(__instance).Texture=Runtime.ClassIcon(cls);
+        if(ClassOf(player) is not {} cls)return;
+        Icon(__instance).Texture=Runtime.ClassIcon(cls);
+        // The native tooltip names the shared Heir character; name the saved class instead (#241).
+        var generic=ModelDb.Character<HeirCharacter>().Title.GetFormattedText();var named=ClassName(cls);
+        var tips=Tips(__instance);
+        for(var i=0;i<tips.Count;i++)if(tips[i] is HoverTip tip)tips[i]=Rename(tip,generic,named);
+    }
+    private static readonly AccessTools.FieldRef<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,List<IHoverTip>> Tips=
+        AccessTools.FieldRefAccess<MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon,List<IHoverTip>>("_hoverTips");
+    internal static string ClassName(string cls)=>Design.Get("classes",cls).Localized("name");
+    internal static HoverTip Rename(HoverTip tip,string generic,string named)
+    {
+        object boxed=tip;
+        foreach(var name in new[]{nameof(HoverTip.Title),nameof(HoverTip.Description)})
+            if(AccessTools.Property(typeof(HoverTip),name) is {} prop&&prop.GetValue(boxed) is string text&&text.Contains(generic))prop.SetValue(boxed,text.Replace(generic,named));
+        return (HoverTip)boxed;
     }
     internal static string? ClassOf(MegaCrit.Sts2.Core.Runs.RunHistoryPlayer player) {
         if(ModelDb.GetByIdOrNull<CharacterModel>(player.Character) is not HeirCharacter)return null;
@@ -243,6 +260,55 @@ public static class HeirRunHistoryIcon
             .GroupBy(c=>c).OrderByDescending(g=>g.Count()).Select(g=>g.Key).FirstOrDefault();
     }
     private static bool Known(string cls)=>cls is "knight" or "mage" or "ranger";
+}
+
+// Run History deck list: color Heir card icons by the selected run's saved class (#241). The
+// screen builds a fresh Player for the deck, whose pool follows the family's current class.
+[HarmonyPatch]
+public static class HeirRunHistoryDeckColor
+{
+    private static readonly Type Screen=typeof(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistory);
+    private static readonly Type Entry=typeof(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NDeckHistoryEntry);
+    private static readonly FieldInfo? CardImage=AccessTools.Field(Entry,"_cardImage");
+    private static readonly FieldInfo? CardBack=AccessTools.Field(typeof(MegaCrit.Sts2.Core.Nodes.Cards.NTinyCard),"_cardBack");
+    private static readonly MethodInfo? Select=AccessTools.Method(Screen,"SelectPlayer");
+    private static readonly MethodInfo? Reload=AccessTools.Method(Entry,"Reload");
+    internal static string? SelectedClass;
+    public static bool Prepare()=>CardImage!=null&&CardBack!=null&&Select!=null&&Reload!=null;
+    public static IEnumerable<MethodBase> TargetMethods()=>new MethodBase[]{Select!,Reload!};
+    public static void Prefix(object __instance,MethodBase __originalMethod,object[] __args)
+    {
+        if(__originalMethod.Name=="SelectPlayer"&&__args.Length>0&&__args[0] is MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRunHistoryPlayerIcon icon)
+            SelectedClass=HeirRunHistoryIcon.ClassOf(icon.Player);
+    }
+    public static void Postfix(object __instance,MethodBase __originalMethod)
+    {
+        if(__originalMethod.Name!="Reload"||__instance is not MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NDeckHistoryEntry entry)return;
+        if(entry.Card is not {Owner.Character: HeirCharacter} card||card.Pool is not FamilyCardPool)return;
+        if(CardImage!.GetValue(entry) is Node image&&CardBack!.GetValue(image) is TextureRect back)back.Modulate=Tint(SelectedClass);
+    }
+    // Unknown class: the generic Heir gold.
+    internal static Color Tint(string? cls)=>cls is null?new("C4A464"):HeirPresentation.Accent(cls);
+}
+
+// Run History map combat nodes play per-character hit sounds; the native helpers return an empty
+// list for any character outside the base roster (#238). Use the saved run's class hit sounds.
+[HarmonyPatch]
+public static class HeirRunHistoryHitSfx
+{
+    private static readonly Type Entry=typeof(MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NMapPointHistoryEntry);
+    private static readonly FieldInfo? PlayerField=AccessTools.Field(Entry,"_player");
+    public static bool Prepare()=>PlayerField!=null&&TargetMethods().Count()==2;
+    public static IEnumerable<MethodBase> TargetMethods()=>new[]{"GetSmallHitSfx","GetBigHitSfx"}
+        .Select(name=>AccessTools.Method(Entry,name,new[]{typeof(CharacterModel)})).Where(m=>m!=null&&m.ReturnType==typeof(List<string>))!;
+    public static void Postfix(object __instance,CharacterModel character,MethodBase __originalMethod,ref List<string> __result)
+    {
+        if(character is not HeirCharacter||__result is {Count:>0})return;
+        var cls=PlayerField!.GetValue(__instance) is MegaCrit.Sts2.Core.Runs.RunHistoryPlayer player?HeirRunHistoryIcon.ClassOf(player):null;
+        __result=new List<string>{Sound(cls,__originalMethod.Name=="GetBigHitSfx")};
+    }
+    // Light Knight hits have no native hit sound, so Run History uses the heavy slash like Ironclad and Regent.
+    internal static string Sound(string? cls,bool big)=>HeirPresentation.HitFx(cls??"knight",big?15:1).sfx??"slash_attack.mp3";
 }
 
 [HarmonyPatch(typeof(MegaCrit.sts2.Core.Nodes.TopBar.NTopBarPortrait),"Initialize")]
@@ -389,7 +455,7 @@ public static class HeirAnimationTrigger
     public static void Postfix(NCreature __instance, string trigger)
     {
         if (__instance.Entity.Player?.Character is not HeirCharacter) return;
-        var pose = trigger switch { "Attack" => "attack", "Cast" or "PowerUp" => "skill", "Hit" => "hurt", "Dead" => "dead", "Revive" => "idle", _ => null };
+        var pose = trigger switch { "Attack" => "attack", "Cast" => "skill", "PowerUp" => "power", "Hit" => "hurt", "Dead" => "dead", "Revive" => "idle", _ => null };
         if (pose != null) HeirVisuals.Animate(__instance.Entity,pose);
     }
 }
