@@ -15,8 +15,9 @@ internal static class SelectionMotionOracle
     {
         SaveManager.Instance.SetFtuesEnabled(false);
         var stack = NGame.Instance!.MainMenu!.SubmenuStack;
+        var tree = (SceneTree)Engine.GetMainLoop();
         var modes = new Dictionary<string, bool>();
-        void CheckMode(string name, Type? type, Action<Control, NCharacterSelectButton> select)
+        async Task CheckMode(string name, Type? type, Action<Control, NCharacterSelectButton> select)
         {
             if (type is null) return;
             var submenu = stack.GetSubmenuType(type);
@@ -38,6 +39,14 @@ internal static class SelectionMotionOracle
                         && art.Texture == Runtime.Texture(HeirSelectionBackground.TexturePath) && art.IsVisibleInTree()
                         && background.GetChildren().OfType<CanvasItem>().Count(node => node.Visible) == 1,
                         name + " did not show exactly one animated Heir background.");
+                    if (name == "standard" && repetition == 0)
+                    {
+                        await tree.ToSignal(tree.CreateTimer(.75), SceneTreeTimer.SignalName.Timeout);
+                        await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                        using var screenshot = tree.Root.GetTexture().GetImage();
+                        Require(screenshot.SavePng(Path.Combine(Runtime.DataDirectory, "heir-selection.png")) == Error.Ok,
+                            "Could not capture the visible Heir selection screen.");
+                    }
                     select(screen, native);
                     Require(background.GetNodeOrNull<TextureRect>(HeirSelectionBackground.NodeName) is null
                         && background.GetChildren().OfType<Control>().Any(node => node.IsVisibleInTree() && node.SceneFilePath == native.Character.CharacterSelectBg),
@@ -48,12 +57,11 @@ internal static class SelectionMotionOracle
             finally { stack.Pop(); }
         }
 
-        CheckMode("standard", typeof(NCharacterSelectScreen), (screen, button) => ManorCharacterMenu.Select((NCharacterSelectScreen)screen, button));
-        CheckMode("blitz", HeirBlitzBackground.ScreenType, (screen, button) => HeirBlitzBackground.Selection!.Invoke(screen, [button]));
-        CheckMode("dread", HeirDreadBackground.ScreenType, (screen, button) =>
+        await CheckMode("standard", typeof(NCharacterSelectScreen), (screen, button) => ManorCharacterMenu.Select((NCharacterSelectScreen)screen, button));
+        await CheckMode("blitz", HeirBlitzBackground.ScreenType, (screen, button) => HeirBlitzBackground.Selection!.Invoke(screen, [button]));
+        await CheckMode("dread", HeirDreadBackground.ScreenType, (screen, button) =>
             AccessTools.Method(screen.GetType(), "SetSelectedCharacterVisuals", [typeof(CharacterModel)]).Invoke(screen, [button.Character]));
 
-        var tree = (SceneTree)Engine.GetMainLoop();
         var viewport = new SubViewport { Size = new(960, 600), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         tree.Root.AddChild(viewport);
         try

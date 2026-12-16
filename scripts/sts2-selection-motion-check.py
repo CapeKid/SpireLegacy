@@ -1,6 +1,5 @@
 """Check visible selection scenes and the authored animation's loop on the owned game."""
 import sys
-import shutil
 import time
 from pathlib import Path
 
@@ -18,15 +17,17 @@ def send(command, **args):
 result = send("selection-motion")
 assert result["modes"]["standard"] and result["fallback"], result
 assert all(result["modes"].values()) and result["moving"] > 300 and result["loop"] == 0, result
+assert (profile / "heir-selection.png").is_file(), result
 print(result, flush=True)
 for blitz in (False, True) if "blitz" in result["modes"] else (False,):
     reveal = send("random-embark", blitz=blitz, heir=True, unseeded=False, stuck=False)
     assert reveal["heir"] and reveal["revealed"], reveal
     print(reveal, flush=True)
+    for _ in range(60):
+        if send("state")["room"] is not None:
+            break
+        time.sleep(.25)
+    else:
+        raise TimeoutError("The Random run did not finish entering its first room")
+    time.sleep(.75)
     send("abandon")
-
-send("select")
-time.sleep(.75)
-screenshot = send("screenshot")
-assert screenshot["error"] == "Ok", screenshot
-shutil.copyfile(screenshot["path"], profile / "heir-selection.png")
