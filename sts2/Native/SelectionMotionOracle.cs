@@ -17,6 +17,7 @@ internal static class SelectionMotionOracle
         var stack = NGame.Instance!.MainMenu!.SubmenuStack;
         var tree = (SceneTree)Engine.GetMainLoop();
         var modes = new Dictionary<string, bool>();
+        var visibleMotion = new Dictionary<string, int>();
         async Task CheckMode(string name, Type? type, Action<Control, NCharacterSelectButton> select)
         {
             if (type is null) return;
@@ -39,11 +40,32 @@ internal static class SelectionMotionOracle
                         && art.Texture == Runtime.Texture(HeirSelectionBackground.TexturePath) && art.IsVisibleInTree()
                         && background.GetChildren().OfType<CanvasItem>().Count(node => node.Visible) == 1,
                         name + " did not show exactly one animated Heir background.");
+                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                    var selectedArt = background.GetNode<TextureRect>(HeirSelectionBackground.NodeName);
+                    var bounds = selectedArt.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, selectedArt.Size);
+                    var display = selectedArt.GetViewportRect();
+                    Require(bounds.Position.DistanceTo(display.Position) < 2 && bounds.Size.DistanceTo(display.Size) < 2,
+                        $"{name} background extends past the viewport: art={bounds}, viewport={display}.");
                     if (name == "standard" && repetition == 0)
                     {
                         await tree.ToSignal(tree.CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
-                        await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                        using var screenshot = tree.Root.GetTexture().GetImage();
+                        var liveMaterial = (ShaderMaterial)selectedArt.Material;
+                        async Task<Image> RenderPhase(float phase)
+                        {
+                            liveMaterial.SetShaderParameter("phase_override", phase);
+                            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                            await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                            return tree.Root.GetTexture().GetImage();
+                        }
+                        using var screenshot = await RenderPhase(0);
+                        using var movingScreen = await RenderPhase(1.17f);
+                        liveMaterial.SetShaderParameter("phase_override", -1f);
+                        visibleMotion.Add("clouds", ChangedRegion(screenshot, movingScreen, new(.31f, .07f, .24f, .12f)));
+                        visibleMotion.Add("banner", ChangedRegion(screenshot, movingScreen, new(.93f, .12f, .04f, .21f)));
+                        visibleMotion.Add("crystal", ChangedRegion(screenshot, movingScreen, new(.36f, .23f, .09f, .13f)));
+                        Require(visibleMotion.Values.All(pixels => pixels > 12),
+                            "Motion is cropped or too faint on the live selector: " +
+                            string.Join(", ", visibleMotion.Select(zone => $"{zone.Key}={zone.Value}")));
                         Require(screenshot.SavePng(Path.Combine(Runtime.DataDirectory, "heir-selection.png")) == Error.Ok,
                             "Could not capture the visible Heir selection screen.");
                     }
@@ -110,12 +132,30 @@ internal static class SelectionMotionOracle
             Require(animated.Draws == still.Draws, "The animation added draw calls to the selection background.");
             return new
             {
-                modes, moving, loop, fallback = HeirSelectionBackground.CreateMotion(false) is null,
+                modes, moving, loop, visibleMotion, fallback = HeirSelectionBackground.CreateMotion(false) is null,
                 still = new { still.Draws, still.Cpu, still.Gpu },
                 animated = new { animated.Draws, animated.Cpu, animated.Gpu }
             };
         }
         finally { viewport.QueueFree(); }
+    }
+
+    private static int ChangedRegion(Image first, Image second, Rect2 region)
+    {
+        var width = first.GetWidth();
+        var height = first.GetHeight();
+        var changed = 0;
+        for (var y = (int)(height * region.Position.Y); y < height * region.End.Y; y += 2)
+        {
+            for (var x = (int)(width * region.Position.X); x < width * region.End.X; x += 2)
+            {
+                var a = first.GetPixel(x, y);
+                var b = second.GetPixel(x, y);
+                if (Mathf.Abs(a.R - b.R) + Mathf.Abs(a.G - b.G) + Mathf.Abs(a.B - b.B) > .024f)
+                    changed++;
+            }
+        }
+        return changed;
     }
 
     private static void Require(bool condition, string context)

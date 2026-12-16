@@ -51,3 +51,5 @@ The rig provides continuous idle and victory motion. Attacks, Skills, Powers, hi
 ## Character selection
 
 `select-bg-current.png` is a single redraw of the Manor scene in the original illustration style. Each Heir uses their current combat design as a reference for costume and color. `select-motion.png` is the matching 1920 × 1200 mask. Red covers drifting clouds, green covers cloth, blue covers the Mage’s crystal glow, and alpha covers foreground foliage. The shader uses a repeating 30-second phase and samples the artwork in one draw. The native Dread treatment still applies after the background is drawn. If the mask is absent, the selector shows the updated still.
+
+The background covers the visible viewport while compensating for the larger native background container. This keeps the illustrated motion in frame at the normal selector zoom.

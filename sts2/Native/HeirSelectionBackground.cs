@@ -64,10 +64,38 @@ internal static class HeirSelectionBackground
                 MouseFilter = Control.MouseFilterEnum.Ignore,
                 Material = CreateMotion(currentArt)
             };
+            FrameToViewport(background, art);
             background.AddChild(art);
-            art.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         }
         art.Show();
+    }
+
+    private static void FrameToViewport(Control background, TextureRect art)
+    {
+        SceneTree? tree = null;
+        void Fit()
+        {
+            if (!art.IsVisibleInTree()) return;
+            var transform = background.GetGlobalTransformWithCanvas();
+            if (Mathf.IsZeroApprox(transform.Determinant())) return;
+            // The native animated-background control overscans the viewport. Fit the
+            // illustration to the visible area while keeping it under the native Dread filter.
+            var bounds = transform.AffineInverse() * background.GetViewportRect();
+            if (!art.Position.IsEqualApprox(bounds.Position)) art.Position = bounds.Position;
+            if (!art.Size.IsEqualApprox(bounds.Size)) art.Size = bounds.Size;
+        }
+
+        art.TreeEntered += () =>
+        {
+            tree = art.GetTree();
+            tree.ProcessFrame += Fit;
+            Fit();
+        };
+        art.TreeExiting += () =>
+        {
+            if (tree is not null) tree.ProcessFrame -= Fit;
+            tree = null;
+        };
     }
 }
 
