@@ -95,24 +95,84 @@ internal sealed partial class HeirRig : Node2D
         ]
     };
 
-    private static readonly Dictionary<string, ImageTexture> RestTextures = new();
+    // Victory uses the held drawing. Its shoulders and equipment sit in different
+    // places from idle, so the arm and cloth pivots are traced on that frame.
+    private static readonly Dictionary<string, (Bind[] Bones, WeightRegion[] Regions)> VictoryBindings = new()
+    {
+        ["knight"] = (
+        [
+            new(Part.Torso, null, new(188,268), new(180,219), 30),
+            new(Part.Head, Part.Torso, new(178,207), new(163,131), 49),
+            new(Part.Cape, Part.Torso, new(154,206), new(77,228), 24),
+            new(Part.FrontArm, Part.Torso, new(206,209), new(235,175), 20),
+            new(Part.BackArm, Part.Torso, new(153,226), new(134,263), 24),
+            new(Part.FrontBoot, null, new(145,298), new(228,303), 34)
+        ],
+        [
+            new(Part.Head, [new(113,191),new(113,144),new(136,105),new(204,113),new(222,156),new(220,199),new(196,215),new(137,209)]),
+            new(Part.Cape, [new(65,198),new(106,195),new(151,196),new(157,211),new(111,236),new(65,255)]),
+            new(Part.FrontArm, [new(211,174),new(220,143),new(251,91),new(288,93),new(289,125),new(258,175),new(237,198)]),
+            new(Part.BackArm, [new(98,241),new(126,222),new(165,238),new(166,274),new(132,315),new(96,294)]),
+            new(Part.FrontBoot, [new(117,285),new(247,285),new(254,322),new(108,322)])
+        ]),
+        ["mage"] = (
+        [
+            new(Part.Torso, null, new(179,270), new(185,232), 29),
+            new(Part.Head, Part.Torso, new(185,228), new(177,159), 45),
+            new(Part.Cape, Part.Torso, new(156,229), new(91,247), 21),
+            new(Part.FrontArm, Part.Torso, new(216,244), new(242,245), 15),
+            new(Part.BackArm, Part.Torso, new(156,236), new(124,179), 19),
+            new(Part.FrontBoot, null, new(132,314), new(225,323), 29)
+        ],
+        [
+            new(Part.Head, [new(136,163),new(146,130),new(174,113),new(213,132),new(240,164),new(240,201),new(225,230),new(179,232),new(143,209)]),
+            new(Part.Cape, [new(74,221),new(122,215),new(159,223),new(168,240),new(147,260),new(74,270)]),
+            new(Part.BackArm, [new(102,158),new(138,151),new(149,181),new(174,217),new(167,239),new(146,225),new(114,198)]),
+            new(Part.FrontArm, [new(228,220),new(229,154),new(265,138),new(286,148),new(284,185),new(264,221),new(253,284),new(237,327),new(225,323),new(228,273)]),
+            new(Part.FrontBoot, [new(119,301),new(221,301),new(228,343),new(108,343)])
+        ]),
+        ["ranger"] = (
+        [
+            new(Part.Torso, null, new(174,260), new(177,218), 28),
+            new(Part.Head, Part.Torso, new(178,206), new(170,142), 43),
+            new(Part.Cape, Part.Torso, new(151,225), new(86,262), 24),
+            new(Part.FrontArm, Part.Torso, new(205,220), new(239,163), 16),
+            new(Part.BackArm, Part.Torso, new(146,214), new(108,158), 17),
+            new(Part.FrontBoot, null, new(126,311), new(239,314), 29)
+        ],
+        [
+            new(Part.Head, [new(123,151),new(134,117),new(154,102),new(188,103),new(219,126),new(222,163),new(214,205),new(187,220),new(142,209)]),
+            new(Part.Cape, [new(69,241),new(126,225),new(152,214),new(171,232),new(142,272),new(103,291),new(64,280)]),
+            new(Part.BackArm, [new(88,150),new(107,136),new(126,142),new(135,169),new(158,201),new(153,220),new(128,219),new(98,185)]),
+            new(Part.FrontArm, [new(195,82),new(210,79),new(220,108),new(243,131),new(262,156),new(264,204),new(252,241),new(234,247),new(224,225),new(216,204),new(225,164),new(220,138),new(193,116)]),
+            new(Part.FrontBoot, [new(116,292),new(245,292),new(250,335),new(110,335)])
+        ])
+    };
+
+    private static readonly Dictionary<(string ClassId, int Frame), ImageTexture> RestTextures = new();
     private readonly Dictionary<Part, Joint> joints = new();
     private Polygon2D mesh = null!;
     internal int BoneCount => mesh.GetBoneCount();
     internal float GestureAngle => joints[Part.FrontArm].Bone.RotationDegrees;
 
-    internal static HeirRig? Create(string classId, Texture2D idleStrip, int foot, ShaderMaterial material)
-    {
-        if (!Bindings.TryGetValue(classId, out var binding) || idleStrip.GetHeight() != Cell || idleStrip.GetWidth() < Cell)
-            return null;
+    internal float ClothAngle => joints[Part.Cape].Bone.RotationDegrees;
 
-        if (!RestTextures.TryGetValue(classId, out var restTexture) || !GodotObject.IsInstanceValid(restTexture))
+    internal static HeirRig? Create(string classId, Texture2D strip, int foot, ShaderMaterial material, int frame = 0)
+    {
+        if (strip.GetHeight() != Cell || strip.GetWidth() < (frame + 1) * Cell)
+            return null;
+        var (binding, regions) = frame == 0
+            ? (Bindings[classId], WeightRegions[classId])
+            : VictoryBindings[classId];
+
+        var key = (classId, frame);
+        if (!RestTextures.TryGetValue(key, out var restTexture) || !GodotObject.IsInstanceValid(restTexture))
         {
-            using var pixels = idleStrip.GetImage();
+            using var pixels = strip.GetImage();
             if (pixels is null || pixels.IsEmpty()) return null;
-            using var cell = pixels.GetRegion(new Rect2I(0, 0, Cell, Cell));
+            using var cell = pixels.GetRegion(new Rect2I(frame * Cell, 0, Cell, Cell));
             restTexture = ImageTexture.CreateFromImage(cell);
-            RestTextures[classId] = restTexture;
+            RestTextures[key] = restTexture;
         }
 
         var rig = new HeirRig { Name = "HeirRig" };
@@ -154,7 +214,7 @@ internal sealed partial class HeirRig : Node2D
             Polygon = vertices.ToArray(), UV = vertices.ToArray(), Polygons = faces,
             InternalVertexCount = vertices.Count - 4, Skeleton = new NodePath("../Bones")
         };
-        var weights = BindWeights(binding, WeightRegions[classId], vertices);
+        var weights = BindWeights(binding, regions, vertices);
         for (var i = 0; i < binding.Length; i++)
             rig.mesh.AddBone(skeleton.GetPathTo(rig.joints[binding[i].Part].Bone), weights[i]);
         rig.AddChild(rig.mesh);
@@ -210,6 +270,17 @@ internal sealed partial class HeirRig : Node2D
         Bend(Part.BackThigh, 1.8f * shift);
         Bend(Part.FrontBoot, -1.8f * shift, new(.4f * shift, .7f * shift));
         Bend(Part.BackBoot, -1.8f * shift, new(-.4f * shift, -.7f * shift));
+    }
+
+    internal void AnimateVictory(float phase, float weight)
+    {
+        var breath = Mathf.Sin(phase * Mathf.Tau) * weight;
+        var cloth = Mathf.Sin(phase * Mathf.Tau - .5f) * weight;
+        Bend(Part.Torso, .9f * breath, new(0, -4.5f * breath));
+        Bend(Part.Head, -1.5f * breath);
+        Bend(Part.Cape, 15f * cloth);
+        Bend(Part.FrontArm, -4f * breath);
+        Bend(Part.BackArm, 3f * breath);
     }
 
     private void Bend(Part part, float degrees, Vector2 offset = default)

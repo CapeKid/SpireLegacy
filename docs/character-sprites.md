@@ -46,7 +46,7 @@ Powers and native `PowerUp` triggers use each class's six-frame `power` strip. T
 
 `HeirRig.cs` binds each class's original idle artwork to 13 named joints. The hand-authored pivots use the same 362-pixel cell as the strips, with the established foot line. The torso, head, cape, arms, grips, weapon and legs have separate weighted regions. The mesh blends the skin at the joints so the outlines stay connected during a pose.
 
-The rig provides continuous idle motion. Traced weight regions keep the head and equipment rigid through the motion. The wounded lean acts on the whole drawing and eases across the rig and strip transition. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. Returning actions end on the same neutral drawing that the rig uses, and the rig keeps its breathing phase during the action. Dedicated victory strips play their celebration once, then loop the final two poses for a small cape or scarf motion.
+The rig provides continuous idle motion. Traced weight regions keep the head and equipment rigid through the motion. The wounded lean acts on the whole drawing and eases across the rig and strip transition. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. Returning actions end on the same neutral drawing that the rig uses, and the rig keeps its breathing phase during the action. The victory strip plays its celebration once, then the final pose uses its own rig for continuous breathing, arm sway, and cloth motion.
 
 ## Character selection
 
