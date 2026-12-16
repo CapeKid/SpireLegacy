@@ -18,6 +18,12 @@ def send(command, **args):
 
 english = send('localization', language='eng')
 assert english['Language'] == 'eng', english
+# #246: the co-op ping and lethal-event lines exist for the Heir, beside a native character for reference.
+heir_lines = {"alive": "The family is waiting.", "dead": "The line endures...", "eventDeath": "This heir isn't finished yet."}
+heir_dialogue, native_dialogue = english['dialogue']
+assert {k: heir_dialogue[k] for k in heir_lines} == heir_lines, heir_dialogue
+assert all(native_dialogue[k] and '.' in native_dialogue[k] and 'endTurnPing' not in native_dialogue[k] for k in heir_lines), native_dialogue
+print(f"Dialogue: Heir {heir_dialogue} · native {native_dialogue}", flush=True)
 files = sorted(p.stem for p in (root/'sts2'/'Localization').glob('*.json'))
 assert len(files) == 16, files
 try:
@@ -36,6 +42,9 @@ try:
         for field in ('character', 'relic', 'potion', 'prompt'):
             assert r[field] != english[field], (lang, field, r[field])
         assert all(a != b for a, b in zip(r['ending'], english['ending'])), (lang, r['ending'])
+        for key in heir_lines:
+            line = r['dialogue'][0][key]
+            assert line != heir_lines[key] and line in values, (lang, key, line)
         print(f"{lang}: {len(titles)} cards, {len(translated)} titles translated · {r['character']} · {r['relic']} · {r['cards'][0]['title']}: {r['cards'][0]['rules'][:60]}", flush=True)
         send('select')
         time.sleep(2)  # let the screen fade in before the font capture
@@ -43,4 +52,4 @@ try:
         shutil.copy(shot['path'], profile/f'select-{lang}.png')
 finally:
     send('localization', language='eng')
-print('All 16 non-English languages load translated card, character, relic, potion, prompt and dialogue text.')
+print('All 16 non-English languages load translated card, character, relic, potion, prompt, ending and co-op dialogue text.')

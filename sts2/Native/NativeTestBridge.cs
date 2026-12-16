@@ -209,7 +209,15 @@ public static class NativeTestBridge
                         relic = ModelDb.Relic<BloodlineRelic>().Title.GetFormattedText(),
                         potion = HeirPotions.Get("briar_vial").Title.GetFormattedText(),
                         prompt = discountPrompt.GetFormattedText(),
-                        ending = endingText.Select(line => line.LineText!.GetFormattedText())
+                        ending = endingText.Select(line => line.LineText!.GetFormattedText()),
+                        // #246: the co-op ping and lethal-event lines, read the way FlavorSynchronizer and NEventOptionButton do.
+                        dialogue = new CharacterModel[] { ModelDb.Character<HeirCharacter>(), ModelDb.Character<MegaCrit.Sts2.Core.Models.Characters.Ironclad>() }.Select(c => new
+                        {
+                            id = c.Id.Entry,
+                            alive = new MegaCrit.Sts2.Core.Localization.LocString("characters", c.Id.Entry + ".banter.alive.endTurnPing").GetFormattedText(),
+                            dead = new MegaCrit.Sts2.Core.Localization.LocString("characters", c.Id.Entry + ".banter.dead.endTurnPing").GetFormattedText(),
+                            eventDeath = c.EventDeathPreventionLine.GetFormattedText(),
+                        }).ToArray()
                     };
                     break;
                 case "select":
@@ -474,6 +482,12 @@ public static class NativeTestBridge
                 case "room-visual":
                     result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
                 case "run-history-parity":result=RunHistoryParityOracle.Check();break;
+                case "unlock-requirements":result=NativeUnlockRequirementsOracle.Check();break;
+                case "teammate-card-count":result=HeirTeammateCardCount.Snapshot();break;
+                case "coop-end-turn-ping":result=CoopDialogueOracle.Ping();break;
+                case "coop-ping-bubbles":result=CoopDialogueOracle.Bubbles();break;
+                case "coop-set-hp":result=CoopDialogueOracle.SetHp(request.GetProperty("owner").GetUInt64(),request.GetProperty("hp").GetInt32());break;
+                case "coop-lethal-event":result=await CoopDialogueOracle.LethalEvent();break;
                 case "heir-frame-fallback":
                     using (var sprite = HeirSprite.Create(request.GetProperty("class").GetString()!, 1, false))
                         result = new { idle = sprite.SpriteFrames.GetFrameCount("idle"), cast = sprite.SpriteFrames.GetFrameCount("skill"), hurt = sprite.SpriteFrames.GetFrameCount("hurt") };

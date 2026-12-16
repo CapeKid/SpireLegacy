@@ -291,6 +291,31 @@ public static class HeirRunHistoryDeckColor
     internal static Color Tint(string? cls)=>cls is null?new("C4A464"):HeirPresentation.Accent(cls);
 }
 
+// Co-op teammate card count: the tiny card takes its pool's DeckEntryCardColor, which is the same
+// gold for every family pool. Tint it with that teammate's own class accent instead (#247).
+[HarmonyPatch]
+public static class HeirTeammateCardCount
+{
+    private static readonly Type State=typeof(MegaCrit.Sts2.Core.Nodes.Multiplayer.NMultiplayerPlayerState);
+    private static readonly FieldInfo? CardImage=AccessTools.Field(State,"_cardImage");
+    private static readonly FieldInfo? CardBack=AccessTools.Field(typeof(MegaCrit.Sts2.Core.Nodes.Cards.NTinyCard),"_cardBack");
+    public static bool Prepare()=>CardImage!=null&&CardBack!=null;
+    public static MethodBase TargetMethod()=>AccessTools.Method(State,"_Ready");
+    public static void Postfix(MegaCrit.Sts2.Core.Nodes.Multiplayer.NMultiplayerPlayerState __instance)
+    {
+        if(Back(__instance) is {} back&&__instance.Player is {Character: HeirCharacter} player)back.Modulate=HeirPresentation.Accent(HeirPresentation.ClassFor(player));
+    }
+    internal static TextureRect? Back(MegaCrit.Sts2.Core.Nodes.Multiplayer.NMultiplayerPlayerState state)=>
+        CardImage?.GetValue(state) is Node image&&CardBack?.GetValue(image) is TextureRect back?back:null;
+    // Test oracle: every teammate panel in the tree with its player's class and the tiny card's tint.
+    public static object Snapshot()=>((SceneTree)Engine.GetMainLoop()).Root.FindChildren("*","",true,false).OfType<MegaCrit.Sts2.Core.Nodes.Multiplayer.NMultiplayerPlayerState>()
+        .Select(state=>new{
+            owner=state.Player.NetId, character=state.Player.Character.Id.Entry,
+            classId=state.Player.Character is HeirCharacter?HeirPresentation.ClassFor(state.Player):null,
+            tint=Back(state)?.Modulate.ToHtml(false), expected=state.Player.Character is HeirCharacter?HeirPresentation.Accent(HeirPresentation.ClassFor(state.Player)).ToHtml(false):state.Player.Character.CardPool.DeckEntryCardColor.ToHtml(false),
+        }).ToArray();
+}
+
 // Run History map combat nodes play per-character hit sounds; the native helpers return an empty
 // list for any character outside the base roster (#238). Use the saved run's class hit sounds.
 [HarmonyPatch]
