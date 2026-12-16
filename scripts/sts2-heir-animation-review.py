@@ -59,8 +59,10 @@ for cls in ("ironclad", "knight", "ranger", "mage"):
     assert next(frame["wounded"] for frame in wounded if frame["pose"] == "attack") > .55, cls
     assert wounded[-1]["pose"] == "idle" and wounded[-1]["wounded"] > .9, cls
     hold = [frame for frame in review["Victory"] if frame["elapsed"] >= 1350]
-    assert len({frame["frame"] for frame in hold}) == 2 and all(
-        frame["pose"] == "victory" and not frame["rig"] for frame in hold), cls
+    assert len({frame["frame"] for frame in hold}) == 1 and all(
+        frame["pose"] == "victory" and frame["rig"] for frame in hold), cls
+    cloth = [frame["victoryClothAngle"] for frame in hold]
+    assert min(cloth) < -8 and max(cloth) > 8, (cls, min(cloth), max(cloth))
     defeated = review["Dead"]
     assert any(frame["ending"] for frame in defeated), cls
     assert all(frame["sprites"] == 1 and not frame["nativeVisible"] for frame in defeated), (cls, defeated)

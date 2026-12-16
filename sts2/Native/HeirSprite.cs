@@ -28,8 +28,10 @@ public partial class HeirSprite : AnimatedSprite2D
     private Vector2 motionScale = Vector2.One;
     private Tween? motion;
     private HeirRig? rig;
+    private HeirRig? victoryRig;
     private readonly ulong breathStart = Time.GetTicksMsec();
     private ulong idleStart;
+    private ulong victoryStart;
     private Vector2? attackTarget;
     private Node2D? projectile;
     private float attackSpeed = 1f;
@@ -37,7 +39,8 @@ public partial class HeirSprite : AnimatedSprite2D
     internal float WoundedWeight { get; private set; }
     internal int RigBoneCount => rig?.BoneCount ?? 0;
     internal float RigGestureAngle => rig?.GestureAngle ?? 0;
-    internal bool ShowsRig => rig?.Visible == true;
+    internal bool ShowsRig => rig?.Visible == true || victoryRig?.Visible == true;
+    internal float VictoryClothAngle => victoryRig?.Visible == true ? victoryRig.ClothAngle : 0;
     public string LastMotion { get; private set; } = "";
     public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
@@ -66,6 +69,9 @@ public partial class HeirSprite : AnimatedSprite2D
     private static readonly Lazy<Shader> SharedShader = new(() => new Shader { Code = AppearanceShader });
     private readonly ShaderMaterial material = new() { Shader = SharedShader.Value };
     private ShaderMaterial? rigMaterial;
+    private ShaderMaterial? victoryMaterial;
+    private bool gray;
+    private float damageFlash;
 
     public static HeirSprite Create(string classId, float size) => Create(classId, size, true);
 
@@ -121,7 +127,7 @@ public partial class HeirSprite : AnimatedSprite2D
                 sprite.authoredOffsets.Add(pose, offsets);
                 for (var index = 0; index < offsets.Length; index++)
                 {
-                    var hold = pose == "victory" && index >= offsets.Length - 2;
+                    var hold = pose == "victory" && sprite.rig is null && index >= offsets.Length - 2;
                     frames.AddFrame(pose, new AtlasTexture { Atlas = strip, Region = new Rect2(index * sprite.cell, 0, sprite.cell, sprite.cell) }, hold ? 4f : 1f);
                 }
                 continue;
@@ -154,6 +160,30 @@ public partial class HeirSprite : AnimatedSprite2D
             return;
         }
         if (!authoredOffsets.TryGetValue("victory", out var victory)) return;
+        if (rig is not null && SpriteFrames.GetFrameTexture("victory", Frame) is AtlasTexture atlas)
+        {
+            if (victoryRig is null)
+            {
+                var foot = -(int)victory[Frame].Y;
+                var skinMaterial = new ShaderMaterial { Shader = SharedShader.Value };
+                skinMaterial.SetShaderParameter("gray", gray);
+                skinMaterial.SetShaderParameter("damage_flash", damageFlash);
+                victoryRig = HeirRig.Create(ClassId, atlas.Atlas, foot, skinMaterial, Frame);
+                if (victoryRig is { } skin)
+                {
+                    victoryMaterial = skinMaterial;
+                    AddChild(skin);
+                }
+                else skinMaterial.Dispose();
+            }
+            if (victoryRig is not null)
+            {
+                victoryStart = Time.GetTicksMsec();
+                victoryRig.Visible = true;
+                material.SetShaderParameter("hidden_strip", true);
+                return;
+            }
+        }
         Play("victory");
         SetFrameAndProgress(victory.Length - 2, 0);
     }
@@ -169,8 +199,15 @@ public partial class HeirSprite : AnimatedSprite2D
             material.SetShaderParameter("wounded", weight);
             rigMaterial?.SetShaderParameter("wounded", weight);
         }
-        if (rig is null || !rig.IsVisibleInTree()) return;
         var now = Time.GetTicksMsec();
+        if (victoryRig?.IsVisibleInTree() == true)
+        {
+            var elapsed = now - victoryStart;
+            var blend = Mathf.SmoothStep(0f, 1f, Math.Min(1f, elapsed / 240f));
+            victoryRig.AnimateVictory(elapsed / 1260f, blend);
+            return;
+        }
+        if (rig is null || !rig.IsVisibleInTree()) return;
         var phase = (now - breathStart) / 1650f;
         var idleWeight = Mathf.SmoothStep(0f, 1f, Math.Min(1f, (now - idleStart) / 125f));
         rig.Animate(phase, idleWeight);
@@ -178,8 +215,10 @@ public partial class HeirSprite : AnimatedSprite2D
 
     public void SetGray(bool gray)
     {
+        this.gray = gray;
         material.SetShaderParameter("gray", gray);
         rigMaterial?.SetShaderParameter("gray", gray);
+        victoryMaterial?.SetShaderParameter("gray", gray);
     }
     public void SetFacingLeft(bool left)
     {
@@ -187,8 +226,10 @@ public partial class HeirSprite : AnimatedSprite2D
     }
     public void SetDamageFlash(float amount)
     {
+        damageFlash = amount;
         material.SetShaderParameter("damage_flash", amount);
         rigMaterial?.SetShaderParameter("damage_flash", amount);
+        victoryMaterial?.SetShaderParameter("damage_flash", amount);
     }
     public void PlayPose(string pose, Vector2? target = null)
     {
@@ -200,6 +241,7 @@ public partial class HeirSprite : AnimatedSprite2D
         if (Events.Count > 24) Events.RemoveAt(0);
         attackTarget = target;
         if (pose == "dead" && IsInstanceValid(projectile)) projectile!.QueueFree();
+        victoryRig?.Hide();
         if (rig is not null)
         {
             // Keep the windup, impact silhouette and collapse from the hand-sequenced

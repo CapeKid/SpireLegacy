@@ -68,7 +68,7 @@ internal static class HeirAnimationOracle
                 var nativeVisible = actor.Visuals.Body.IsVisibleInTree() || actor.Visuals.GetNodeOrNull<Node2D>("%PhobiaModeVisuals")?.IsVisibleInTree() == true;
                 var sprites = NativeTestBridge.Descendants(tree.Root).OfType<HeirSprite>().Count(sprite => sprite.IsVisibleInTree());
                 frames.Add(new { elapsed, path, ending, nativeVisible, sprites, rig = heir?.ShowsRig,
-                    wounded = heir?.WoundedWeight, enemyHp = enemy.CurrentHp,
+                    wounded = heir?.WoundedWeight, enemyHp = enemy.CurrentHp, victoryClothAngle = heir?.VictoryClothAngle,
                     pose = heir?.Animation.ToString(), frame = heir?.Frame,
                     projectile = actor.Visuals.GetChildren().OfType<Node2D>().Any(node => node.Name == "HeirAttackProjectile") });
                 if (frames.Count != 1) continue;
