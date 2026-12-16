@@ -50,6 +50,7 @@ for cls, traits in [('knight', []), ('knight', ['small', 'mushroomgrow']), ('kni
         m = send('motion-probe', pose=pose)
         assert m['endScale'] == m['restScale'] and m['endPosition'] == m['restPosition'], m
         assert m['endSelfModulate'].startswith('(1, 1, 1, 1'), m
+        assert m['jointTravel'] >= 6, m
         if pose == 'attack': assert m['forward'] >= 25 and m['back'] <= -4, m
         if pose == 'hurt': assert m['back'] <= -15 and m['forward'] <= 5, m  # Back ease settles with a small overshoot
         if pose == 'skill': assert m['glow'] >= 1.3 and m['minY'] <= .94 and m['maxY'] >= 1.04 and m['rise'] <= 1, m

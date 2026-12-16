@@ -34,5 +34,29 @@
     "transparent": false,
     "exportMode": "preserve",
     "gameStyleReferenceDeclared": true
+  },
+  {
+    "id": "select_bg_current",
+    "path": "heir/ui/select-bg-current.png",
+    "width": 1920,
+    "height": 1200,
+    "artDirection": "Original Manor scenery with the exact first idle frames of the current Mage, Ranger and Knight composited over the sunlit terrace.",
+    "generator": "Built-in ImageGen scenery plate from the original mod background, composited with the mod's existing idle art",
+    "sha256": "c9d45e4884957ecf8b6ff484617ef7b4996d37d84ebb5748c5b82ca9cdcd84df",
+    "transparent": false,
+    "exportMode": "fit",
+    "gameStyleReferenceDeclared": false
+  },
+  {
+    "id": "select_motion",
+    "path": "heir/ui/select-motion.png",
+    "width": 1920,
+    "height": 1200,
+    "artDirection": "Original four-channel mask registered to select-bg-current.png for clouds, flags and banners, the Mage crystal and foreground foliage.",
+    "generator": "Hand-authored polygon masks with feathered edges",
+    "sha256": "e3b36b8f48a65238e3cd129207e43275e78f8f8df926b60ae06e4d217b29944a",
+    "transparent": true,
+    "exportMode": "fit",
+    "gameStyleReferenceDeclared": false
   }
 ]

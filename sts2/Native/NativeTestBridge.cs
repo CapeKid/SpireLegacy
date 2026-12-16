@@ -244,6 +244,9 @@ public static class NativeTestBridge
                 case "select-state":
                     var picker=Descendants(Tree.Root).OfType<NCharacterSelectScreen>().Single(s=>s.IsVisibleInTree());
                     result=new{focus=Tree.Root.GuiGetFocusOwner()?.Name.ToString(),controls=Descendants(picker).OfType<Control>().Where(c=>c.IsVisibleInTree() && (c is NCharacterSelectButton || c.Name=="SpireLegacyManor" || c.Name=="BackButton" || c is NAscensionPanel || c.Name=="InfoPanel")).Select(c=>new{name=c.Name.ToString(),rect=c.GetGlobalRect().ToString(),portrait=c is NCharacterSelectButton hb && hb.Character is HeirCharacter ? ((TextureRect)AccessTools.Field(hb.GetType(),"_icon").GetValue(hb)!).Texture==Runtime.Texture("heir/ui/heir-portrait.png") : false}).ToArray()};break;
+                case "selection-motion":
+                    result = await SelectionMotionOracle.Check();
+                    break;
                 case "blitz-background":
                     var blitzType = HeirBlitzBackground.ScreenType ?? throw new InvalidOperationException("Blitz is unavailable on this game version.");
                     var blitzStack = NGame.Instance.MainMenu!.SubmenuStack;
@@ -480,7 +483,7 @@ public static class NativeTestBridge
                 case "ending-visual":result=HeirEndingVisuals.Diagnostic();break;
                 case "trait-appearance": result = Descendants(Tree.Root).OfType<TraitAppearance>().Where(a=>a.IsVisibleInTree()).Select(a=>a.Diagnostic()).ToArray(); break;
                 case "room-visual":
-                    result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
+                    result = Descendants(Tree.Root).OfType<HeirSprite>().Where(s=>s.Name=="SpireLegacyRoomHeir" && s.IsVisibleInTree()).Select(s=>new {classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),rigBones=s.RigBoneCount,events=s.Events.ToArray(),position=s.GlobalPosition.ToString(),scale=s.GlobalScale.ToString(),pixelHeight=Design.Get("character_art",s.ClassId).Number("height")*Math.Abs(s.GetGlobalTransformWithCanvas().Scale.Y * Tree.Root.GetFinalTransform().Scale.Y)}).ToArray();break;
                 case "run-history-parity":result=RunHistoryParityOracle.Check();break;
                 case "unlock-requirements":result=NativeUnlockRequirementsOracle.Check();break;
                 case "teammate-card-count":result=HeirTeammateCardCount.Snapshot();break;
@@ -491,6 +494,11 @@ public static class NativeTestBridge
                 case "heir-frame-fallback":
                     using (var sprite = HeirSprite.Create(request.GetProperty("class").GetString()!, 1, false))
                         result = new { idle = sprite.SpriteFrames.GetFrameCount("idle"), cast = sprite.SpriteFrames.GetFrameCount("skill"), hurt = sprite.SpriteFrames.GetFrameCount("hurt") };
+                    break;
+                case "heir-rig-fallback":
+                    var frameSprite = HeirSprite.Create(request.GetProperty("class").GetString()!, 1, true, useRig: false);
+                    result = new { bones = frameSprite.RigBoneCount, frames = frameSprite.SpriteFrames.GetFrameCount("idle"), hasPowerStrip = frameSprite.HasPowerStrip };
+                    frameSprite.Free();
                     break;
                 case "injure":
                     var injured = RunState().Players.Single().Creature;

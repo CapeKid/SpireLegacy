@@ -39,19 +39,22 @@ for cls in ('knight', 'mage', 'ranger'):
     for source, target in [('cast', 'skill'), ('die', 'dead')]:
         declared[target] = declared.pop(source)
     combat, = send('visual')
-    assert 'power' in declared and combat['hasPowerStrip'], (cls, declared, combat)
+    assert 'power' in declared and combat['hasPowerStrip'] and combat['rigBones'] == 13, (cls, declared, combat)
     assert all(combat['poseFrames'][pose] == count for pose, count in declared.items()), combat
     assert send('heir-frame-fallback', **{'class': cls}) == {'idle': 4, 'cast': 1, 'hurt': 1}
+    fallback = send('heir-rig-fallback', **{'class': cls})
+    assert fallback == {'bones': 0, 'frames': declared['idle'], 'hasPowerStrip': True}, fallback
     screenshot(f'{cls}-first-fight')
-    for pose in ('attack', 'skill', 'hurt'):
-        send('motion-probe', pose=pose)
+    for pose in ('attack', 'skill', 'hurt', 'victory'):
+        motion = send('motion-probe', pose=pose)
+        assert motion['jointTravel'] >= 6, motion
         assert pose in send('visual')[0]['events']
     for room in ('RestSite', 'Shop'):
         send('enter', room=room)
         observed = set()
         for _ in range(18):
             details, = send('room-visual')
-            assert details['classId'] == cls and details['frames'] == declared['idle'], details
+            assert details['classId'] == cls and details['frames'] == declared['idle'] and details['rigBones'] == 13, details
             observed.add(details['frame'])
         assert len(observed) >= 3, observed
         screenshot(f'{cls}-{room}')
@@ -68,5 +71,6 @@ for cls in ('knight', 'mage', 'ranger'):
     sprite, = final['sprites']
     assert sprite['classId'] == cls and sprite['pose'] == 'dead' and sprite['frames'] == declared['dead'], sprite
     assert sprite['frame'] == declared['dead'] - 1 and len(sprite['deathFrames']) == declared['dead'], sprite
+    assert sprite['rigTilt'] >= 70, sprite
     screenshot(f'{cls}-death')
     print(cls, 'combat, rest, shop, death, and fallback frame counts passed', flush=True)
