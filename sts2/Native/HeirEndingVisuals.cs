@@ -66,7 +66,7 @@ public static class HeirEndingVisuals
         var tree=(SceneTree)Engine.GetMainLoop();
         return NativeTestBridge.Descendants(tree.Root).OfType<NGameOverScreen>().Select(screen=>new{
             visible=screen.IsVisibleInTree(),
-            sprites=NativeTestBridge.Descendants(screen).OfType<HeirSprite>().Select(s=>new{classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),deathFrames=s.DeathFrames.ToArray(),rigTilt=s.RigTilt,visible=s.IsVisibleInTree(),scale=s.GlobalScale.ToString(),position=s.GlobalPosition.ToString(),
+            sprites=NativeTestBridge.Descendants(screen).OfType<HeirSprite>().Select(s=>new{classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),deathFrames=s.DeathFrames.ToArray(),showsRig=s.ShowsRig,visible=s.IsVisibleInTree(),scale=s.GlobalScale.ToString(),position=s.GlobalPosition.ToString(),
                 placeholderVisible=s.GetParent() is NCreatureVisuals visual?visual.GetCurrentBody().IsVisibleInTree():s.GetParent().GetChildren().OfType<Node2D>().Any(n=>n.GetClass()=="SpineSprite"&&n.IsVisibleInTree())}).ToArray()
         }).ToArray();
     }

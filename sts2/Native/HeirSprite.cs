@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SpireLegacy;
 
-/// <summary>Heir animation timing with a skinned body and an original frame-strip fallback.</summary>
+/// <summary>Skinned ambient motion and authored frame strips for gameplay actions.</summary>
 public partial class HeirSprite : AnimatedSprite2D
 {
     public string ClassId { get; private set; } = "knight";
@@ -28,7 +28,7 @@ public partial class HeirSprite : AnimatedSprite2D
     private HeirRig? rig;
     internal int RigBoneCount => rig?.BoneCount ?? 0;
     internal float RigGestureAngle => rig?.GestureAngle ?? 0;
-    internal float RigTilt => rig?.RotationDegrees ?? 0;
+    internal bool ShowsRig => rig?.Visible == true;
     public string LastMotion { get; private set; } = "";
     public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
@@ -85,7 +85,6 @@ public partial class HeirSprite : AnimatedSprite2D
             {
                 sprite.rigMaterial = skinMaterial;
                 sprite.AddChild(skin);
-                sprite.material.SetShaderParameter("hidden_strip", true);
                 // These mod-created nodes do not have an attached Godot script resource.
                 // Connect to the tree explicitly for interpolation between strip frames.
                 sprite.TreeEntered += () => sprite.GetTree().ProcessFrame += sprite.UpdateRig;
@@ -121,17 +120,15 @@ public partial class HeirSprite : AnimatedSprite2D
         sprite.SpriteFrames = frames;
         sprite.FrameChanged += sprite.AlignFeet;
         sprite.AnimationChanged += sprite.AlignFeet;
-        sprite.AnimationFinished += sprite.UpdateRig;
         sprite.AnimationFinished += () => { if (sprite.Animation.ToString() is not ("dead" or "victory")) sprite.PlayPose("idle"); };
         sprite.PlayPose("idle");
         return sprite;
     }
     private void UpdateRig()
     {
-        if (rig is null || !IsVisibleInTree()) return;
-        var progress = Animation == "dead" && !IsPlaying()
-            ? 1f : (Frame + FrameProgress) / SpriteFrames.GetFrameCount(Animation);
-        rig.Animate(ClassId, Animation.ToString(), progress, SelfModulate);
+        if (rig is null || !rig.IsVisibleInTree()) return;
+        var progress = (Frame + FrameProgress) / SpriteFrames.GetFrameCount(Animation);
+        rig.Animate(Animation == "victory", progress);
     }
 
     public void SetGray(bool gray)
@@ -155,9 +152,17 @@ public partial class HeirSprite : AnimatedSprite2D
         if (pose == "skill" && Animation == "power" && IsPlaying()) return;
         Events.Add(pose);
         if (Events.Count > 24) Events.RemoveAt(0);
+        if (rig is not null)
+        {
+            // Keep the windup, impact silhouette and collapse from the hand-sequenced
+            // strips. A bent idle drawing cannot reproduce their changes in silhouette.
+            rig.Visible = pose is "idle" or "victory";
+            material.SetShaderParameter("hidden_strip", rig.Visible);
+        }
         Play(pose);
         AlignFeet();
         Move(pose);
+        UpdateRig();
     }
     private void SetMotion(Vector2 offset, Vector2 scale) { Position = offset; motionScale = scale; AlignFeet(); }
     private void Move(string pose)
@@ -216,7 +221,7 @@ public partial class HeirSprite : AnimatedSprite2D
         {
             if (deathFeet.Length > 0)
             {
-                Scale = normalScale * (rig is null ? deathScale : 1f) * motionScale * new Vector2(facingLeft?-1:1,1);
+                Scale = normalScale * deathScale * motionScale * new Vector2(facingLeft?-1:1,1);
                 Offset = new Vector2(-deathCell / 2f,-deathFeet[Math.Clamp(Frame,0,deathFeet.Length-1)]);
                 return;
             }

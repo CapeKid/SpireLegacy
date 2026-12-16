@@ -119,13 +119,16 @@ public static class HeirVisuals
         foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature)) actor.sprite.PlayPose(pose);
     }
     /// <summary>Plays a pose and samples the #212 tween every frame: peak travel, squash, glow and the resting transform afterwards.</summary>
-    public static async Task<object> MotionProbe(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose)
+    public static async Task<object> MotionProbe(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose, bool capture = false)
     {
         var actor = actors.Single(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature);
         var sprite = actor.sprite; var tree = (SceneTree)Engine.GetMainLoop();
         sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         var rest = sprite.Scale; var restPosition = sprite.Position;
         Animate(creature, pose);
+        var renderedWithRig = sprite.ShowsRig;
+        var sampledFrames = new HashSet<int>();
+        string? screenshot = null;
         float forward = 0, back = 0, rise = 0, minY = 1, maxY = 1, glow = 1, jointTravel = 0; var start = Time.GetTicksMsec();
         while (Time.GetTicksMsec() - start < 900)
         {
@@ -134,10 +137,18 @@ public static class HeirVisuals
             forward = Math.Max(forward, dx); back = Math.Min(back, dx); rise = Math.Max(rise, restPosition.Y - sprite.Position.Y);
             var ratio = sprite.Scale.Y / rest.Y; minY = Math.Min(minY, ratio); maxY = Math.Max(maxY, ratio);
             glow = Math.Max(glow, sprite.SelfModulate.R);
+            if (sprite.Animation == pose) sampledFrames.Add(sprite.Frame);
+            if (capture && screenshot is null && pose == "attack" && sprite.Animation == pose && sprite.Frame == 2)
+            {
+                await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var image = tree.Root.GetTexture().GetImage();
+                screenshot = Path.Combine(Runtime.DataDirectory, $"{sprite.ClassId}-attack-impact.png");
+                if (image.SavePng(screenshot) != Error.Ok) throw new IOException("Could not capture the Heir attack.");
+            }
             jointTravel = Math.Max(jointTravel, Math.Abs(sprite.RigGestureAngle));
         }
         sprite.PlayPose("idle"); await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-        return new { pose, forward, back, rise, minY, maxY, glow, jointTravel, restScale = rest.ToString(), endScale = sprite.Scale.ToString(), restPosition = restPosition.ToString(), endPosition = sprite.Position.ToString(), endSelfModulate = sprite.SelfModulate.ToString(), tint = sprite.Modulate.ToString() };
+        return new { pose, renderedWithRig, sampledFrames = sampledFrames.Count, screenshot, forward, back, rise, minY, maxY, glow, jointTravel, restScale = rest.ToString(), endScale = sprite.Scale.ToString(), restPosition = restPosition.ToString(), endPosition = sprite.Position.ToString(), endSelfModulate = sprite.SelfModulate.ToString(), tint = sprite.Modulate.ToString() };
     }
     /// <summary>Size traits scale the drawn heir, so scale the native hitbox, VFX and intent anchors about the feet to match (#217).</summary>
     private static readonly System.Reflection.MethodInfo UpdateBounds = AccessTools.Method(typeof(NCreature), "UpdateBounds", [typeof(Node)]) ?? throw new MissingMethodException("NCreature.UpdateBounds(Node)");
@@ -169,7 +180,7 @@ public static class HeirVisuals
     public static object Diagnostic() => actors.Where(a => GodotObject.IsInstanceValid(a.sprite)).Select(a => new {
         owner=a.creature.Entity.Player!.NetId,bannerIndex=Banner(a.creature.Entity.Player!),emblemIndex=Emblem(a.creature.Entity.Player!),emblemArt=a.emblemArt.Visible,emblemText=a.symbol.Visible?a.symbol.Text:"",reactions=a.reactions,motto=PlayerBloodlines.Motto(a.creature.Entity.Player!),mottoLabel=a.banner.GetNodeOrNull("FamilyMotto")!=null,
         classId = a.sprite.ClassId, pose = a.sprite.Animation.ToString(), frame = a.sprite.Frame, hasPowerStrip = a.sprite.HasPowerStrip,
-        rigBones = a.sprite.RigBoneCount, rigGesture = a.sprite.RigGestureAngle,
+        rigBones = a.sprite.RigBoneCount, showsRig = a.sprite.ShowsRig,
         poseFrames = a.sprite.SpriteFrames.GetAnimationNames().ToDictionary(pose => pose.ToString(), pose => a.sprite.SpriteFrames.GetFrameCount(pose)),
         frames = a.sprite.SpriteFrames.GetFrameCount(a.sprite.Animation), deathFrames = a.sprite.DeathFrames.ToArray(), visible = a.sprite.IsVisibleInTree(), tint = a.sprite.Modulate.ToString(), events = a.sprite.Events.ToArray(), motion = a.sprite.LastMotion, motions = a.sprite.Motions.ToArray(), localPosition = a.sprite.Position.ToString(), selfModulate = a.sprite.SelfModulate.ToString(),
         position = a.sprite.GlobalPosition.ToString(), scale = a.sprite.Scale.ToString(), offset = a.sprite.Offset.ToString(), hp = a.creature.Entity.CurrentHp,

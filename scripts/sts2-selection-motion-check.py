@@ -1,5 +1,7 @@
 """Check visible selection scenes and the authored animation's loop on the owned game."""
 import sys
+import shutil
+import time
 from pathlib import Path
 
 from oracle_protocol import call
@@ -22,3 +24,9 @@ for blitz in (False, True) if "blitz" in result["modes"] else (False,):
     assert reveal["heir"] and reveal["revealed"], reveal
     print(reveal, flush=True)
     send("abandon")
+
+send("select")
+time.sleep(.75)
+screenshot = send("screenshot")
+assert screenshot["error"] == "Ok", screenshot
+shutil.copyfile(screenshot["path"], profile / "heir-selection.png")
