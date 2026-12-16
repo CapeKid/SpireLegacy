@@ -8,6 +8,7 @@
   "suites": {
     "family-charter": [{"script": "sts2-family-charter-check.py"}],
     "heir-frames": [{"script": "sts2-heir-frames-check.py"}],
+    "selection-motion": [{"script": "sts2-selection-motion-check.py"}],
     "run-history": [{"script": "sts2-run-history-check.py"}],
     "unlock-requirements": [{"script": "sts2-unlock-requirements-check.py"}],
     "coop-class-solo": [

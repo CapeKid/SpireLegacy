@@ -13,7 +13,38 @@ namespace SpireLegacy;
 internal static class HeirSelectionBackground
 {
     internal const string NodeName = "SpireLegacyBackground";
-    internal const string TexturePath = "heir/ui/select-bg.png";
+    internal const string TexturePath = "heir/ui/select-bg-current.png";
+    private const string LegacyTexturePath = "heir/ui/select-bg.png";
+    private const string MotionPath = "heir/ui/select-motion.png";
+    private static readonly Lazy<Shader> MotionShader = new(() => new Shader
+    {
+        Code = """
+            shader_type canvas_item;
+            uniform sampler2D motion_mask : filter_linear, repeat_disable;
+            uniform float phase_override = -1.0;
+
+            void fragment() {
+                vec4 zones = texture(motion_mask, UV);
+                float phase = phase_override < 0.0 ? TIME * TAU / 30.0 : phase_override;
+                vec2 clouds = vec2(0.010 * sin(phase), 0.002 * sin(phase * 2.0));
+                vec2 banners = vec2(0.004 * sin(phase * 5.0 - UV.y * 34.0), 0.001 * sin(phase * 5.0));
+                vec2 leaves = vec2(0.003 * sin(phase * 4.0 - UV.x * 18.0), 0.002 * cos(phase * 4.0));
+                vec2 offset = clouds * zones.r + banners * zones.g + leaves * zones.a;
+                vec4 art = texture(TEXTURE, clamp(UV + offset, vec2(0.0), vec2(1.0)));
+                art.rgb += vec3(0.18, 0.80, 1.0) * zones.b
+                    * (0.042 + 0.029 * sin(phase * 7.0) + 0.012 * cos(phase * 13.0));
+                COLOR = art;
+            }
+            """
+    });
+
+    internal static ShaderMaterial? CreateMotion(bool enabled)
+    {
+        if (!enabled || !File.Exists(Path.Combine(Runtime.ModDirectory, MotionPath))) return null;
+        var material = new ShaderMaterial { Shader = MotionShader.Value };
+        material.SetShaderParameter("motion_mask", Runtime.Texture(MotionPath));
+        return material;
+    }
 
     internal static void Apply(Control background)
     {
@@ -23,13 +54,15 @@ internal static class HeirSelectionBackground
         var art = background.GetNodeOrNull<TextureRect>(NodeName);
         if (art is null)
         {
+            var currentArt = File.Exists(Path.Combine(Runtime.ModDirectory, TexturePath));
             art = new TextureRect
             {
                 Name = NodeName,
-                Texture = Runtime.Texture(TexturePath),
+                Texture = Runtime.Texture(currentArt ? TexturePath : LegacyTexturePath),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                MouseFilter = Control.MouseFilterEnum.Ignore
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                Material = CreateMotion(currentArt)
             };
             background.AddChild(art);
             art.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

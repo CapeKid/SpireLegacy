@@ -29,7 +29,7 @@ while True:
     if time.monotonic()>deadline:raise TimeoutError('Native peer synchronization')
     time.sleep(.2)
 for profile in [host,guest]:
-    actors=send(profile,'visual');assert len(actors)==2
+    actors=send(profile,'visual');assert len(actors)==2 and all(a['rigBones']==13 for a in actors),actors
     assert all(a['bannerIndex']==a['owner']%4 and a['emblemIndex']==(a['owner']+1)%4 for a in actors)
     looks={a['classId']:a for a in send(profile,'trait-appearance') if not a['room']}
     assert looks['knight']['gray'] and not looks['knight']['rainbow']
@@ -42,7 +42,7 @@ for profile in [host,guest]:
 with ThreadPoolExecutor(max_workers=2) as pool:
     list(pool.map(lambda p:send(p,'enter',room='Shop'),[host,guest]))
 for profile in [host,guest]:
-    before=send(profile,'room-visual');assert len(before)==2
+    before=send(profile,'room-visual');assert len(before)==2 and all(a['rigBones']==13 for a in before),before
     assert {a['classId'] for a in before}=={'knight',guest_class}
     r=send(profile,'presentation-shop');assert r['bought'] and r['goldSpent']>0 and r['cardsAdded']==1
     print(tag,'shop response',r,flush=True)

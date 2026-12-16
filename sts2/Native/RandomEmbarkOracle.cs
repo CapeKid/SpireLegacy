@@ -94,7 +94,7 @@ internal static class RandomEmbarkOracle
 
             var background = (Control)AccessTools.Field(type, "_bgContainer").GetValue(screen)!;
             bool HasReveal() => expected is HeirCharacter
-                ? background.GetNodeOrNull<TextureRect>(HeirSelectionBackground.NodeName)?.IsVisibleInTree() == true
+                ? background.GetNodeOrNull<TextureRect>(HeirSelectionBackground.NodeName) is { Material: ShaderMaterial } art && art.IsVisibleInTree()
                     && background.GetChildren().OfType<CanvasItem>().Count(node => node.Visible) == 1
                 : background.GetChildren().OfType<Control>()
                     .Any(node => node.IsVisibleInTree() && node.SceneFilePath == expected.CharacterSelectBg);

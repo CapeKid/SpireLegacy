@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SpireLegacy;
 
-/// <summary>Original class artwork animated independently of the hidden placeholder Spine body.</summary>
+/// <summary>Heir animation timing with a skinned body and an original frame-strip fallback.</summary>
 public partial class HeirSprite : AnimatedSprite2D
 {
     public string ClassId { get; private set; } = "knight";
@@ -25,15 +25,34 @@ public partial class HeirSprite : AnimatedSprite2D
     // Tween motion (#212) layered over the frames: Position plus a scale multiplier, so trait size and facing stay intact.
     private Vector2 motionScale = Vector2.One;
     private Tween? motion;
+    private HeirRig? rig;
+    internal int RigBoneCount => rig?.BoneCount ?? 0;
+    internal float RigGestureAngle => rig?.GestureAngle ?? 0;
+    internal float RigTilt => rig?.RotationDegrees ?? 0;
     public string LastMotion { get; private set; } = "";
     public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
     internal bool HasAuthoredIdle => authoredOffsets.ContainsKey("idle");
-    private readonly ShaderMaterial material = new() { Shader = new Shader { Code = "shader_type canvas_item; uniform bool gray = false; uniform float damage_flash = 0.0; void fragment() { vec4 c = texture(TEXTURE, UV) * COLOR; if (c.a < 0.06) { discard; } if (gray) { float g = dot(c.rgb, vec3(0.299,0.587,0.114)); c.rgb = vec3(g); } c.rgb = mix(c.rgb, vec3(1.0,0.2,0.2), damage_flash * 0.7); COLOR = c; }" } };
+    private const string AppearanceShader = """
+        shader_type canvas_item;
+        uniform bool hidden_strip = false;
+        uniform bool gray = false;
+        uniform float damage_flash = 0.0;
+        void fragment() {
+            vec4 color = COLOR;
+            if (hidden_strip || color.a < 0.06) { discard; }
+            if (gray) { color.rgb = vec3(dot(color.rgb, vec3(0.299, 0.587, 0.114))); }
+            color.rgb = mix(color.rgb, vec3(1.0, 0.2, 0.2), damage_flash * 0.7);
+            COLOR = color;
+        }
+        """;
+    private static readonly Lazy<Shader> SharedShader = new(() => new Shader { Code = AppearanceShader });
+    private readonly ShaderMaterial material = new() { Shader = SharedShader.Value };
+    private ShaderMaterial? rigMaterial;
 
     public static HeirSprite Create(string classId, float size) => Create(classId, size, true);
 
-    internal static HeirSprite Create(string classId, float size, bool useAuthoredFrames)
+    internal static HeirSprite Create(string classId, float size, bool useAuthoredFrames, bool useRig = true)
     {
         var art = Design.Get("character_art",classId);
         var sprite = new HeirSprite { ClassId = classId, Centered = false, TextureFilter = TextureFilterEnum.Linear };
@@ -57,6 +76,23 @@ public partial class HeirSprite : AnimatedSprite2D
         var frames = new SpriteFrames(); frames.RemoveAnimation("default");
         var sequences = Design.Rows("character_anim").Where(row => useAuthoredFrames && row.Text("classId") == classId)
             .ToDictionary(row => row.Text("state"));
+        if (useRig && sequences.TryGetValue("idle", out var idle))
+        {
+            var skinMaterial = new ShaderMaterial { Shader = SharedShader.Value };
+            var foot = idle.Json.GetProperty("feet")[0].GetInt32();
+            sprite.rig = HeirRig.Create(classId, Runtime.Texture(idle.Text("path")), foot, skinMaterial);
+            if (sprite.rig is { } skin)
+            {
+                sprite.rigMaterial = skinMaterial;
+                sprite.AddChild(skin);
+                sprite.material.SetShaderParameter("hidden_strip", true);
+                // These mod-created nodes do not have an attached Godot script resource.
+                // Connect to the tree explicitly for interpolation between strip frames.
+                sprite.TreeEntered += () => sprite.GetTree().ProcessFrame += sprite.UpdateRig;
+                sprite.TreeExiting += () => sprite.GetTree().ProcessFrame -= sprite.UpdateRig;
+            }
+            else skinMaterial.Dispose();
+        }
         foreach (var (pose,indices) in Poses)
         {
             frames.AddAnimation(pose);
@@ -85,16 +121,33 @@ public partial class HeirSprite : AnimatedSprite2D
         sprite.SpriteFrames = frames;
         sprite.FrameChanged += sprite.AlignFeet;
         sprite.AnimationChanged += sprite.AlignFeet;
+        sprite.AnimationFinished += sprite.UpdateRig;
         sprite.AnimationFinished += () => { if (sprite.Animation.ToString() is not ("dead" or "victory")) sprite.PlayPose("idle"); };
         sprite.PlayPose("idle");
         return sprite;
     }
-    public void SetGray(bool gray) => material.SetShaderParameter("gray",gray);
+    private void UpdateRig()
+    {
+        if (rig is null || !IsVisibleInTree()) return;
+        var progress = Animation == "dead" && !IsPlaying()
+            ? 1f : (Frame + FrameProgress) / SpriteFrames.GetFrameCount(Animation);
+        rig.Animate(ClassId, Animation.ToString(), progress, SelfModulate);
+    }
+
+    public void SetGray(bool gray)
+    {
+        material.SetShaderParameter("gray", gray);
+        rigMaterial?.SetShaderParameter("gray", gray);
+    }
     public void SetFacingLeft(bool left)
     {
         facingLeft=left;Scale=new Vector2(Math.Abs(Scale.X)*(left?-1:1),Scale.Y);
     }
-    public void SetDamageFlash(float amount) => material.SetShaderParameter("damage_flash",amount);
+    public void SetDamageFlash(float amount)
+    {
+        material.SetShaderParameter("damage_flash", amount);
+        rigMaterial?.SetShaderParameter("damage_flash", amount);
+    }
     public void PlayPose(string pose)
     {
         if (!Poses.ContainsKey(pose) || (Animation == "dead" && pose != "idle") || (Animation == pose && IsPlaying())) return;
@@ -163,7 +216,7 @@ public partial class HeirSprite : AnimatedSprite2D
         {
             if (deathFeet.Length > 0)
             {
-                Scale = normalScale * deathScale * motionScale * new Vector2(facingLeft?-1:1,1);
+                Scale = normalScale * (rig is null ? deathScale : 1f) * motionScale * new Vector2(facingLeft?-1:1,1);
                 Offset = new Vector2(-deathCell / 2f,-deathFeet[Math.Clamp(Frame,0,deathFeet.Length-1)]);
                 return;
             }
