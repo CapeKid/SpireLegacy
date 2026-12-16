@@ -41,7 +41,7 @@ internal static class SelectionMotionOracle
                         name + " did not show exactly one animated Heir background.");
                     if (name == "standard" && repetition == 0)
                     {
-                        await tree.ToSignal(tree.CreateTimer(.75), SceneTreeTimer.SignalName.Timeout);
+                        await tree.ToSignal(tree.CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
                         await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                         using var screenshot = tree.Root.GetTexture().GetImage();
                         Require(screenshot.SavePng(Path.Combine(Runtime.DataDirectory, "heir-selection.png")) == Error.Ok,

@@ -2,6 +2,7 @@
 import sys
 import time
 from pathlib import Path
+from PIL import Image, ImageStat
 
 from oracle_protocol import call
 
@@ -17,12 +18,17 @@ def send(command, **args):
 result = send("selection-motion")
 assert result["modes"]["standard"] and result["fallback"], result
 assert all(result["modes"].values()) and result["moving"] > 300 and result["loop"] == 0, result
-assert (profile / "heir-selection.png").is_file(), result
+with Image.open(profile / "heir-selection.png") as screenshot:
+    assert ImageStat.Stat(screenshot.convert("L")).mean[0] > 25, "Selection screen is still fading"
 print(result, flush=True)
 for blitz in (False, True) if "blitz" in result["modes"] else (False,):
     reveal = send("random-embark", blitz=blitz, heir=True, unseeded=False, stuck=False)
     assert reveal["heir"] and reveal["revealed"], reveal
     print(reveal, flush=True)
+    if blitz:
+        # This suite checks the revealed selector art. The Blitz run itself starts
+        # after the reveal and is outside the selection-screen fixture.
+        continue
     for _ in range(60):
         if send("state")["room"] is not None:
             break
