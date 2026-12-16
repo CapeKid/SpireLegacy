@@ -155,39 +155,16 @@ internal sealed partial class HeirRig : Node2D
         return weights;
     }
 
-    internal void Animate(string classId, string pose, float progress, Color tint)
+    internal void Animate(bool celebrating, float progress)
     {
-        var angle = pose switch
-        {
-            "attack" => AttackAt(progress),
-            "skill" => Pulse(progress, .38f, .60f) * -1f,
-            "power" => Pulse(progress, .35f, .66f) * -1.5f,
-            "hurt" => Pulse(progress, .23f, .43f) * -.55f,
-            _ => 0f
-        };
-        var cycle = Mathf.Sin(progress * Mathf.Tau);
-        var breath = pose is "idle" or "victory" ? cycle : 0f;
-        var victory = pose == "victory" ? .65f + cycle * .13f : 0f;
-        var collapse = pose == "dead" ? Ease(progress) : 0f;
-        var weaponSwing = classId switch { "mage" => 22f, "ranger" => 13f, _ => 31f };
-        var cast = pose is "skill" or "power";
-        var frontArm = (cast ? 23f : weaponSwing) * angle - 19f * victory;
-        RotationDegrees = 76f * collapse;
-        Position = new(0, -18f * collapse);
-        mesh.SelfModulate = tint;
-        Bend(Part.Torso, 8f * angle - 3f * victory, new(0, breath * 2.5f - victory * 2f));
-        Bend(Part.Head, -5f * angle + 2f * breath - 5f * collapse);
-        Bend(Part.Cape, 16f * angle + 6f * breath - 9f * collapse);
-        Bend(Part.FrontArm, frontArm);
-        Bend(Part.FrontHand, (classId == "ranger" ? -12f : 17f) * angle);
-        Bend(Part.Weapon, (classId == "mage" ? -12f : 12f) * angle - 11f * victory);
-        Bend(Part.BackArm, (classId == "ranger" ? -23f : -9f) * angle - 10f * victory);
-        Bend(Part.BackHand, 8f * angle - 6f * collapse);
-        Bend(Part.Focus, classId == "knight" ? 7f * angle : 0);
-        Bend(Part.FrontThigh, 8f * angle + 22f * collapse);
-        Bend(Part.FrontBoot, -7f * angle - 18f * collapse);
-        Bend(Part.BackThigh, -7f * angle - 21f * collapse);
-        Bend(Part.BackBoot, 6f * angle + 15f * collapse);
+        var breath = Mathf.Sin(progress * Mathf.Tau);
+        var victory = celebrating ? .65f + breath * .13f : 0f;
+        Bend(Part.Torso, -3f * victory, new(0, breath * 2.5f - victory * 2f));
+        Bend(Part.Head, 2f * breath);
+        Bend(Part.Cape, 6f * breath);
+        Bend(Part.FrontArm, -19f * victory);
+        Bend(Part.Weapon, -11f * victory);
+        Bend(Part.BackArm, -10f * victory);
     }
 
     private void Bend(Part part, float degrees, Vector2 offset = default)
@@ -197,19 +174,4 @@ internal sealed partial class HeirRig : Node2D
         joint.Bone.Position = joint.Rest + offset;
     }
 
-    private static float Ease(float value)
-    {
-        value = Mathf.Clamp(value, 0f, 1f);
-        return value * value * (3f - 2f * value);
-    }
-
-    private static float Pulse(float time, float peak, float hold) =>
-        time <= peak ? Ease(time / peak) : 1f - Ease((time - hold) / (1f - hold));
-
-    // Six attack cells at 10 fps. The rig reaches its contact pose on cell three.
-    private static float AttackAt(float time) => time < .15f
-        ? -.38f * Ease(time / .15f)
-        : time < 1f / 3f
-            ? Mathf.Lerp(-.38f, 1f, Ease((time - .15f) / (1f / 3f - .15f)))
-            : 1f - Ease((time - .40f) / .60f);
 }

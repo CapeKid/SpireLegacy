@@ -39,15 +39,20 @@ for cls in ('knight', 'mage', 'ranger'):
     for source, target in [('cast', 'skill'), ('die', 'dead')]:
         declared[target] = declared.pop(source)
     combat, = send('visual')
-    assert 'power' in declared and combat['hasPowerStrip'] and combat['rigBones'] == 13, (cls, declared, combat)
+    assert 'power' in declared and combat['hasPowerStrip'] and combat['rigBones'] == 13 and combat['showsRig'], (cls, declared, combat)
     assert all(combat['poseFrames'][pose] == count for pose, count in declared.items()), combat
     assert send('heir-frame-fallback', **{'class': cls}) == {'idle': 4, 'cast': 1, 'hurt': 1}
     fallback = send('heir-rig-fallback', **{'class': cls})
     assert fallback == {'bones': 0, 'frames': declared['idle'], 'hasPowerStrip': True}, fallback
     screenshot(f'{cls}-first-fight')
     for pose in ('attack', 'skill', 'hurt', 'victory'):
-        motion = send('motion-probe', pose=pose)
-        assert motion['jointTravel'] >= 6, motion
+        motion = send('motion-probe', pose=pose, capture=pose == 'attack')
+        if pose == 'victory':
+            assert motion['renderedWithRig'] and motion['jointTravel'] >= 6, motion
+        else:
+            assert not motion['renderedWithRig'] and motion['sampledFrames'] >= 3, motion
+            if pose == 'attack':
+                assert motion['screenshot'] and Path(motion['screenshot']).is_file(), motion
         assert pose in send('visual')[0]['events']
     for room in ('RestSite', 'Shop'):
         send('enter', room=room)
@@ -71,6 +76,6 @@ for cls in ('knight', 'mage', 'ranger'):
     sprite, = final['sprites']
     assert sprite['classId'] == cls and sprite['pose'] == 'dead' and sprite['frames'] == declared['dead'], sprite
     assert sprite['frame'] == declared['dead'] - 1 and len(sprite['deathFrames']) == declared['dead'], sprite
-    assert sprite['rigTilt'] >= 70, sprite
+    assert not sprite['showsRig'], sprite
     screenshot(f'{cls}-death')
     print(cls, 'combat, rest, shop, death, and fallback frame counts passed', flush=True)

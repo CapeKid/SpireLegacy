@@ -36,7 +36,7 @@ Production edit prompt:
 
 ## Heir frame strips
 
-Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, and death. Combat, rest sites, and shops share the same idle sequence. The attack impact remains on the third frame. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
+Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, and death. The attack impact remains on the third frame. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
 
 `sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses were generated from the mod's own 2.0.14 costumes using built-in ImageGen, then aligned and sequenced as transparent horizontal strips. The original atlases provide the victory pose and the fallback for any class without a strip.
 
@@ -46,8 +46,8 @@ Powers and native `PowerUp` triggers use each class's six-frame `power` strip (#
 
 `HeirRig.cs` binds each class's original idle artwork to 13 named joints. The hand-authored pivots use the same 362-pixel cell as the strips, with the established foot line. The torso, head, cape, arms, grips, weapon and legs have separate weighted regions. The mesh blends the skin at the joints so the outlines stay connected during a pose.
 
-The existing pose clock drives idle, attack, cast, power, hurt, death and victory. The attack reaches its contact angle at 0.2 seconds. Each actor has its own skeleton and inherits its own class, size, tint and facing. The original strips are still used if the rig is unavailable.
+The rig provides continuous idle and victory motion. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. The attack reaches its contact frame at 0.2 seconds. Each actor inherits its own class, size, tint and facing. The original atlas and strips also provide the idle and victory fallback.
 
 ## Character selection
 
-`select-bg-current.png` uses the exact idle sprites seen in combat, placed on an ImageGen edit of the Manor scenery. `select-motion.png` is the matching 1920 × 1200 mask. Red covers drifting clouds, green covers cloth, blue covers the Mage’s crystal glow, and alpha covers foreground foliage. The shader uses a repeating 30-second phase and samples the artwork in one draw. The native Dread treatment still applies after the background is drawn. If the mask is absent, the selector shows the updated still.
+`select-bg-current.png` is a single redraw of the Manor scene in the original illustration style. Each Heir uses their current combat design as a reference for costume and color. `select-motion.png` is the matching 1920 × 1200 mask. Red covers drifting clouds, green covers cloth, blue covers the Mage’s crystal glow, and alpha covers foreground foliage. The shader uses a repeating 30-second phase and samples the artwork in one draw. The native Dread treatment still applies after the background is drawn. If the mask is absent, the selector shows the updated still.
