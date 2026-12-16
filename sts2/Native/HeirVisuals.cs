@@ -149,7 +149,7 @@ public static class HeirVisuals
             var ratio = sprite.Scale.Y / rest.Y; minY = Math.Min(minY, ratio); maxY = Math.Max(maxY, ratio);
             glow = Math.Max(glow, sprite.SelfModulate.R);
             if (sprite.Animation == pose) sampledFrames.Add(sprite.Frame);
-            if (capture && screenshot is null && pose == "attack" && sprite.Animation == pose && sprite.Frame == 2)
+            if (capture && screenshot is null && pose == "attack" && sprite.Animation == pose && sprite.Frame == sprite.AttackContactFrame)
             {
                 await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 using var image = tree.Root.GetTexture().GetImage();

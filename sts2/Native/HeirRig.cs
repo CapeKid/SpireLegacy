@@ -196,18 +196,18 @@ internal sealed partial class HeirRig : Node2D
         return weights;
     }
 
-    internal void Animate(float phase, float weight, float wounded)
+    internal void Animate(float phase, float weight)
     {
         var breath = Mathf.Sin(phase * Mathf.Tau) * weight;
         var shift = Mathf.Sin(phase * Mathf.Tau * .5f) * weight;
         var cloth = Mathf.Sin(phase * Mathf.Tau - .8f) * weight;
-        Bend(Part.Torso, 1.8f * shift + 9f * wounded, new(2f * shift - 3f * wounded, -4.5f * breath + 9f * wounded));
-        Bend(Part.Head, 2.2f * breath - shift + 5f * wounded);
+        Bend(Part.Torso, 1.8f * shift, new(2f * shift, -4.5f * breath));
+        Bend(Part.Head, 2.2f * breath - shift);
         Bend(Part.Cape, 8f * cloth);
-        Bend(Part.FrontArm, -3f * breath + 7f * wounded);
-        Bend(Part.BackArm, 2.5f * breath - 5f * wounded);
-        Bend(Part.FrontThigh, 1.8f * shift - 2f * wounded);
-        Bend(Part.BackThigh, 1.8f * shift + 2f * wounded);
+        Bend(Part.FrontArm, -3f * breath);
+        Bend(Part.BackArm, 2.5f * breath);
+        Bend(Part.FrontThigh, 1.8f * shift);
+        Bend(Part.BackThigh, 1.8f * shift);
         Bend(Part.FrontBoot, -1.8f * shift, new(.4f * shift, .7f * shift));
         Bend(Part.BackBoot, -1.8f * shift, new(-.4f * shift, -.7f * shift));
     }

@@ -42,11 +42,19 @@ public partial class HeirSprite : AnimatedSprite2D
     public List<string> Motions { get; } = new();
     public List<int> DeathFrames { get; } = new();
     internal bool HasAuthoredIdle => authoredOffsets.ContainsKey("idle");
+    internal int AttackContactFrame => ClassId == "knight" && authoredOffsets.ContainsKey("attack") ? 3 : 2;
     private const string AppearanceShader = """
         shader_type canvas_item;
         uniform bool hidden_strip = false;
         uniform bool gray = false;
         uniform float damage_flash = 0.0;
+        uniform float wounded = 0.0;
+        uniform float foot_line = 0.0;
+        void vertex() {
+            float rise = max(0.0, foot_line - VERTEX.y);
+            // The whole drawing leans together. The soles and weapon contours stay intact.
+            VERTEX += vec2(rise * 0.08, rise * 0.025) * wounded;
+        }
         void fragment() {
             vec4 color = COLOR;
             if (hidden_strip || color.a < 0.06) { discard; }
@@ -93,11 +101,8 @@ public partial class HeirSprite : AnimatedSprite2D
             if (sprite.rig is { } skin)
             {
                 sprite.rigMaterial = skinMaterial;
+                skinMaterial.SetShaderParameter("foot_line", (float)foot);
                 sprite.AddChild(skin);
-                // These mod-created nodes do not have an attached Godot script resource.
-                // Connect to the tree explicitly for interpolation between strip frames.
-                sprite.TreeEntered += () => sprite.GetTree().ProcessFrame += sprite.UpdateRig;
-                sprite.TreeExiting += () => sprite.GetTree().ProcessFrame -= sprite.UpdateRig;
             }
             else skinMaterial.Dispose();
         }
@@ -115,7 +120,10 @@ public partial class HeirSprite : AnimatedSprite2D
                     .Select(foot => new Vector2(-sprite.cell / 2f, -foot.GetInt32())).ToArray();
                 sprite.authoredOffsets.Add(pose, offsets);
                 for (var index = 0; index < offsets.Length; index++)
-                    frames.AddFrame(pose, new AtlasTexture { Atlas = strip, Region = new Rect2(index * sprite.cell, 0, sprite.cell, sprite.cell) });
+                {
+                    var hold = pose == "victory" && index >= offsets.Length - 2;
+                    frames.AddFrame(pose, new AtlasTexture { Atlas = strip, Region = new Rect2(index * sprite.cell, 0, sprite.cell, sprite.cell) }, hold ? 4f : 1f);
+                }
                 continue;
             }
             frames.SetAnimationSpeed(pose,pose switch { "idle" => 4, "attack" => 10, "skill" or "power" => 2.5, "hurt" => 4, "dead" when deathAtlas != null => 5, _ => 1 });
@@ -130,18 +138,42 @@ public partial class HeirSprite : AnimatedSprite2D
         sprite.FrameChanged += sprite.AlignFeet;
         sprite.FrameChanged += sprite.ReleaseProjectile;
         sprite.AnimationChanged += sprite.AlignFeet;
-        sprite.AnimationFinished += () => { if (sprite.Animation.ToString() is not ("dead" or "victory")) sprite.PlayPose("idle"); };
+        sprite.AnimationFinished += sprite.FinishPose;
+        // Mod-created nodes connect explicitly because they have no attached Godot script.
+        sprite.TreeEntered += () => sprite.GetTree().ProcessFrame += sprite.UpdatePresentation;
+        sprite.TreeExiting += () => sprite.GetTree().ProcessFrame -= sprite.UpdatePresentation;
         sprite.PlayPose("idle");
         return sprite;
     }
-    private void UpdateRig()
+    private void FinishPose()
     {
+        if (Animation == "dead") return;
+        if (Animation != "victory")
+        {
+            PlayPose("idle");
+            return;
+        }
+        if (!authoredOffsets.TryGetValue("victory", out var victory)) return;
+        Play("victory");
+        SetFrameAndProgress(victory.Length - 2, 0);
+    }
+
+    private void UpdatePresentation()
+    {
+        if (!IsVisibleInTree()) return;
+        var target = Wounded && Animation == "idle" ? 1f : 0f;
+        var weight = Mathf.MoveToward(WoundedWeight, target, (float)GetProcessDeltaTime() * 7f);
+        if (weight != WoundedWeight)
+        {
+            WoundedWeight = weight;
+            material.SetShaderParameter("wounded", weight);
+            rigMaterial?.SetShaderParameter("wounded", weight);
+        }
         if (rig is null || !rig.IsVisibleInTree()) return;
         var now = Time.GetTicksMsec();
         var phase = (now - breathStart) / 1650f;
-        var weight = Mathf.SmoothStep(0f, 1f, Math.Min(1f, (now - idleStart) / 125f));
-        WoundedWeight = Mathf.MoveToward(WoundedWeight, Wounded ? 1f : 0f, (float)GetProcessDeltaTime() * 4f);
-        rig.Animate(phase, weight, WoundedWeight);
+        var idleWeight = Mathf.SmoothStep(0f, 1f, Math.Min(1f, (now - idleStart) / 125f));
+        rig.Animate(phase, idleWeight);
     }
 
     public void SetGray(bool gray)
@@ -180,7 +212,7 @@ public partial class HeirSprite : AnimatedSprite2D
         Play(pose, attackSpeed);
         AlignFeet();
         Move(pose);
-        UpdateRig();
+        UpdatePresentation();
     }
 
     private void ReleaseProjectile()
@@ -195,27 +227,34 @@ public partial class HeirSprite : AnimatedSprite2D
         var travel = target - origin;
         if (travel.LengthSquared() < 100) return;
 
-        var shot = new Node2D { Name = "HeirAttackProjectile" };
+        var shot = new Node2D { Name = "HeirAttackProjectile", ZIndex = 50 };
         // A sibling keeps its flight independent of the actor's recoil and the strip's facing.
         GetParent().AddChild(shot);
         shot.GlobalPosition = origin;
         shot.GlobalRotation = travel.Angle();
         projectile = shot;
+        void Shape(string color, Vector2[] outline)
+            => shot.AddChild(new Polygon2D { Color = new(color), Polygon = outline, Antialiased = true });
         if (ranger)
         {
-            shot.AddChild(new Polygon2D { Color = new("8B573E"), Polygon = [new(-26,-1),new(0,-1),new(0,1),new(-26,1)] });
-            shot.AddChild(new Polygon2D { Color = new("DEDBCC"), Polygon = [new(6,0),new(-5,-4),new(-3,0),new(-5,4)] });
-            shot.AddChild(new Polygon2D { Color = new("CFB472"), Polygon = [new(-27,-4),new(-19,-1),new(-19,1),new(-27,4)] });
+            Shape("FFD99388", [new(-112,0),new(-36,-5),new(-14,0),new(-36,5)]);
+            Shape("302020", [new(-74,-10),new(-55,-4),new(-10,-4),new(-12,-12),new(13,0),new(-12,12),new(-10,4),new(-55,4),new(-74,10),new(-69,0)]);
+            Shape("E4A660", [new(-68,-2),new(0,-2),new(0,2),new(-68,2)]);
+            Shape("E4DDC9", [new(-71,-7),new(-57,-2),new(-57,2),new(-71,7),new(-66,0)]);
+            Shape("9FA1B0", [new(-8,-8),new(8,0),new(-8,8),new(-5,0)]);
+            Shape("FFF0D5", [new(-8,-8),new(8,0),new(-5,0)]);
         }
         else
         {
-            shot.AddChild(new Polygon2D { Color = new("43C6F2"), Polygon = [new(9,0),new(1,-6),new(-22,-2),new(-35,0),new(-22,2),new(1,6)] });
-            shot.AddChild(new Polygon2D { Color = new("D8FFFF"), Polygon = [new(6,0),new(0,-3),new(-17,0),new(0,3)] });
+            Shape("52D9FF98", [new(-107,0),new(-48,-11),new(-12,-7),new(1,0),new(-12,7),new(-48,11)]);
+            Shape("26305A", [new(-62,0),new(-22,-7),new(-8,-16),new(8,-13),new(19,0),new(8,13),new(-8,16),new(-22,7)]);
+            Shape("52E0FF", [new(-55,0),new(-20,-5),new(-7,-12),new(6,-10),new(15,0),new(6,10),new(-7,12),new(-20,5)]);
+            Shape("E9FFFF", [new(-32,0),new(-6,-8),new(6,-6),new(11,0),new(3,6),new(-7,8)]);
         }
 
         var flight = shot.CreateTween().SetSpeedScale(attackSpeed);
         flight.TweenProperty(shot, "global_position", origin + travel, HeirCharacter.ProjectileFlightTime);
-        flight.Parallel().TweenProperty(shot, "modulate:a", .2f, .04f).SetDelay(.08f);
+        flight.Parallel().TweenProperty(shot, "modulate:a", .55f, .04f).SetDelay(HeirCharacter.ProjectileFlightTime - .04f);
         flight.TweenCallback(Callable.From(shot.QueueFree));
     }
     private void SetMotion(Vector2 offset, Vector2 scale) { Position = offset; motionScale = scale; AlignFeet(); }
@@ -245,10 +284,12 @@ public partial class HeirSprite : AnimatedSprite2D
         }
         switch (pose)
         {
-            case "attack": // wind up, lunge into the third-frame impact (~0.2 s), recover
+            case "attack": // Knight reaches full extension on frame 3. Ranged classes release on frame 2.
                 Step(new(-8 * forward, 0), new(.97f, 1.03f), .08f, Tween.TransitionType.Sine);
-                Step(new(34 * forward, 0), new(1.04f, .97f), .1f, Tween.TransitionType.Expo);
-                tween.TweenInterval(.06f);
+                var knight = ClassId == "knight";
+                Step(new((knight ? 38 : 27) * forward, 0), new(1.04f, .97f),
+                    knight ? HeirCharacter.KnightImpactTime - .08f : .12f, Tween.TransitionType.Cubic);
+                tween.TweenInterval(.04f);
                 Step(Vector2.Zero, Vector2.One, .22f, Tween.TransitionType.Quad);
                 break;
             case "hurt": // knocked back away from the enemy, then settle

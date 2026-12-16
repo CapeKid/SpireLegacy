@@ -38,10 +38,11 @@ public sealed class HeirCharacter : PlaceholderCharacterModel
     public override Color RemoteTargetingLineOutline=>new(ClassId switch {"mage"=>"4A2A78","ranger"=>"1F5A2C",_=>"6E5218"});
     // Only colors that exist on every supported branch; Fool/Necrobinder are v0.115-only.
     public override MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor SpeechBubbleColor=>ClassId switch {"mage"=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Purple,"ranger"=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Green,_=>MegaCrit.Sts2.Core.Nodes.Vfx.VfxColor.Gold};
-    // Knight hits on its third frame. Mage and Ranger release on that frame, then the shot travels.
+    // Knight hits at full extension. Mage and Ranger release from frame 2, then the shot travels.
+    internal const float KnightImpactTime = .3f;
     internal const float AttackReleaseTime = .2f;
-    internal const float ProjectileFlightTime = .12f;
-    public override float AttackAnimDelay=>ClassId=="knight"?AttackReleaseTime:AttackReleaseTime+ProjectileFlightTime;
+    internal const float ProjectileFlightTime = .18f;
+    public override float AttackAnimDelay=>ClassId=="knight"?KnightImpactTime:AttackReleaseTime+ProjectileFlightTime;
     public override float CastAnimDelay=>.25f;
     public override List<string> GetArchitectAttackVfx()=>Enumerable.Range(0,5).Select(i=>"spirelegacy/architect/"+ClassId+"/"+i).ToList();
     public override int StartingHp => Inheritance.MaxHp(Design.Get("classes", ClassId).Number("hp") + Bonus("hp"));

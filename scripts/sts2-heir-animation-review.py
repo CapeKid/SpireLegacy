@@ -34,7 +34,7 @@ for cls in ("ironclad", "knight", "ranger", "mage"):
     ready()
     poses = ["Idle", "Wounded", "Attack", "Cast", "PowerUp", "Hit"]
     if cls != "ironclad":
-        poses += ["Victory"]
+        poses += ["WoundedAttack", "Victory"]
     # Victory is held until another action/room. Capture death last.
     results[cls] = {pose: send("animation-review", pose=pose) for pose in poses + ["Dead"]}
     (profile / "animation-review.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
@@ -51,8 +51,16 @@ for cls in ("ironclad", "knight", "ranger", "mage"):
     attack = review["Attack"]
     impact = next(frame["elapsed"] for frame in attack if frame["enemyHp"] < attack[0]["enemyHp"])
     if cls != "knight":
-        assert next(frame["elapsed"] for frame in attack if frame["projectile"]) <= impact, (cls, attack)
-    assert review["Victory"][-1]["pose"] == "victory" and not review["Victory"][-1]["rig"], cls
+        samples = [frame["elapsed"] for frame in attack if frame["projectile"]]
+        assert samples[0] <= impact and samples[-1] - samples[0] >= 100, (cls, samples, impact)
+    else:
+        assert next(frame["frame"] for frame in attack if frame["elapsed"] == impact) == 3, cls
+    wounded = review["WoundedAttack"]
+    assert next(frame["wounded"] for frame in wounded if frame["pose"] == "attack") > .55, cls
+    assert wounded[-1]["pose"] == "idle" and wounded[-1]["wounded"] > .9, cls
+    hold = [frame for frame in review["Victory"] if frame["elapsed"] >= 1350]
+    assert len({frame["frame"] for frame in hold}) == 2 and all(
+        frame["pose"] == "victory" and not frame["rig"] for frame in hold), cls
     defeated = review["Dead"]
     assert any(frame["ending"] for frame in defeated), cls
     assert all(frame["sprites"] == 1 and not frame["nativeVisible"] for frame in defeated), (cls, defeated)

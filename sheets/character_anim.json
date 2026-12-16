@@ -95,10 +95,10 @@
       309,
       309
     ],
-    "sha256": "cd2be295d858b631d203d5fd2356539215d9605a9208285a141764e7ad42ec4d",
+    "sha256": "6ff7f4646df006e66d88e5ee1a7e8604e50c5e3c3e06d0cd9db8c1ac71a1dbe8",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   },
   {
     "id": "knight-die",
@@ -115,10 +115,10 @@
       309,
       309
     ],
-    "sha256": "97be36434c0c7f8bca3cd3d1a5330ca0cf1b3efc5b227d8b6aefbb4c7b6078d9",
+    "sha256": "b9fe610895401b20f1ebc44874a50d51e116386882c7efc81414f35584f3e68e",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   },
   {
     "id": "mage-idle",
@@ -226,20 +226,19 @@
     "classId": "mage",
     "state": "die",
     "path": "heir/characters/mage-die.png",
-    "frames": 6,
+    "frames": 5,
     "fps": 10,
     "feet": [
       330,
       330,
       330,
       330,
-      330,
       330
     ],
-    "sha256": "b7e91ec7c6d27976395eaf34ef8a9d2db8c1070ed2d973f4e3eb292467356747",
+    "sha256": "3e7f2b71054999317b9347c4f205a2a783ce5a66e3fbf3026418a6d942c8b58d",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   },
   {
     "id": "ranger-idle",
@@ -367,53 +366,56 @@
     "classId": "knight",
     "state": "victory",
     "path": "heir/characters/knight-victory.png",
-    "frames": 4,
+    "frames": 5,
     "fps": 9,
     "feet": [
       309,
       309,
       309,
+      309,
       309
     ],
-    "sha256": "dfba3aa05c8d5ec5d06bce3bfbbe8c218f01c10ed93ec5b2cfc242c69023e6f1",
+    "sha256": "58aaae650eaab750031471b2b849201013c7de5eb1be2b36f01214787aa43af1",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   },
   {
     "id": "mage-victory",
     "classId": "mage",
     "state": "victory",
     "path": "heir/characters/mage-victory.png",
-    "frames": 4,
+    "frames": 5,
     "fps": 9,
     "feet": [
       330,
       330,
       330,
+      330,
       330
     ],
-    "sha256": "886798a99d6f69382501db3c1afe248a0d2b8ea94f16674a74d0daaba40f612b",
+    "sha256": "4742045ed8d6503b581b85c8eccd2866dc47f106d781fc8fc46739a71a055b03",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   },
   {
     "id": "ranger-victory",
     "classId": "ranger",
     "state": "victory",
     "path": "heir/characters/ranger-victory.png",
-    "frames": 4,
+    "frames": 5,
     "fps": 9,
     "feet": [
       321,
       321,
       321,
+      321,
       321
     ],
-    "sha256": "a224868a622f5ae307c71fcdb1ef54f9add1a73bf4b37ab679519526315fb2aa",
+    "sha256": "3bd724e8f8ad9e271815bb4d55afec0519f0422d80ae2acefde9a4e94567a4b3",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+    "provenance": "Original mod sprite artwork and dedicated built-in ImageGen poses from the original mod art, hand-sequenced with common scale and ground anchors for issue #253."
   }
 ]
