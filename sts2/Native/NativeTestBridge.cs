@@ -456,6 +456,10 @@ public static class NativeTestBridge
                 case "hand-open-chest": await HeirHandOracle.OpenChest(); result = new { opened = true }; break;
                 case "heir-layout": result = HeirVisuals.Layout(); break;
                 case "motion-probe": result = await HeirVisuals.MotionProbe(RunState().Players.Single().Creature, request.GetProperty("pose").GetString()!, request.TryGetProperty("capture", out var captureMotion) && captureMotion.GetBoolean()); break;
+                case "animation-review":
+                    using (UseTestSelector())
+                        result = await HeirAnimationOracle.Capture(RunState().Players.Single(), request.GetProperty("pose").GetString()!);
+                    break;
                 case "motto-card":
                     // Commits the motto through the manor's validated path, then reads the run's Family Motto card
                     // and the Compendium (canonical) copy, plus the banner diagnostic.

@@ -1,5 +1,7 @@
 using Godot;
 using System.Text.Json;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
 
 namespace SpireLegacy;
 
@@ -26,6 +28,13 @@ public partial class HeirSprite : AnimatedSprite2D
     private Vector2 motionScale = Vector2.One;
     private Tween? motion;
     private HeirRig? rig;
+    private readonly ulong breathStart = Time.GetTicksMsec();
+    private ulong idleStart;
+    private Vector2? attackTarget;
+    private Node2D? projectile;
+    private float attackSpeed = 1f;
+    internal bool Wounded { get; set; }
+    internal float WoundedWeight { get; private set; }
     internal int RigBoneCount => rig?.BoneCount ?? 0;
     internal float RigGestureAngle => rig?.GestureAngle ?? 0;
     internal bool ShowsRig => rig?.Visible == true;
@@ -95,8 +104,8 @@ public partial class HeirSprite : AnimatedSprite2D
         foreach (var (pose,indices) in Poses)
         {
             frames.AddAnimation(pose);
-            frames.SetAnimationLoop(pose,pose is "idle" or "victory");
             var state = pose switch { "skill" => "cast", "dead" => "die", _ => pose };
+            frames.SetAnimationLoop(pose,pose == "idle");
             if (pose == "power") { sprite.HasPowerStrip = sequences.ContainsKey("power"); if (!sprite.HasPowerStrip) state = "cast"; }
             if (sequences.TryGetValue(state, out var sequence))
             {
@@ -119,6 +128,7 @@ public partial class HeirSprite : AnimatedSprite2D
         }
         sprite.SpriteFrames = frames;
         sprite.FrameChanged += sprite.AlignFeet;
+        sprite.FrameChanged += sprite.ReleaseProjectile;
         sprite.AnimationChanged += sprite.AlignFeet;
         sprite.AnimationFinished += () => { if (sprite.Animation.ToString() is not ("dead" or "victory")) sprite.PlayPose("idle"); };
         sprite.PlayPose("idle");
@@ -127,8 +137,11 @@ public partial class HeirSprite : AnimatedSprite2D
     private void UpdateRig()
     {
         if (rig is null || !rig.IsVisibleInTree()) return;
-        var progress = (Frame + FrameProgress) / SpriteFrames.GetFrameCount(Animation);
-        rig.Animate(Animation == "victory", progress);
+        var now = Time.GetTicksMsec();
+        var phase = (now - breathStart) / 1650f;
+        var weight = Mathf.SmoothStep(0f, 1f, Math.Min(1f, (now - idleStart) / 125f));
+        WoundedWeight = Mathf.MoveToward(WoundedWeight, Wounded ? 1f : 0f, (float)GetProcessDeltaTime() * 4f);
+        rig.Animate(phase, weight, WoundedWeight);
     }
 
     public void SetGray(bool gray)
@@ -145,34 +158,85 @@ public partial class HeirSprite : AnimatedSprite2D
         material.SetShaderParameter("damage_flash", amount);
         rigMaterial?.SetShaderParameter("damage_flash", amount);
     }
-    public void PlayPose(string pose)
+    public void PlayPose(string pose, Vector2? target = null)
     {
-        if (!Poses.ContainsKey(pose) || (Animation == "dead" && pose != "idle") || (Animation == pose && IsPlaying())) return;
+        if (!Poses.ContainsKey(pose) || (Animation == "dead" && pose != "idle") ||
+            (Animation == pose && (IsPlaying() || pose == "victory"))) return;
         // A Power's own play starts the power-up; a Cast trigger during it must not mask it (#240).
         if (pose == "skill" && Animation == "power" && IsPlaying()) return;
         Events.Add(pose);
         if (Events.Count > 24) Events.RemoveAt(0);
+        attackTarget = target;
+        if (pose == "dead" && IsInstanceValid(projectile)) projectile!.QueueFree();
         if (rig is not null)
         {
             // Keep the windup, impact silhouette and collapse from the hand-sequenced
             // strips. A bent idle drawing cannot reproduce their changes in silhouette.
-            rig.Visible = pose is "idle" or "victory";
+            rig.Visible = pose == "idle";
+            if (rig.Visible) idleStart = Time.GetTicksMsec();
             material.SetShaderParameter("hidden_strip", rig.Visible);
         }
-        Play(pose);
+        attackSpeed = pose == "attack" && SaveManager.Instance.PrefsSave.FastMode == FastModeType.Fast ? 2f : 1f;
+        Play(pose, attackSpeed);
         AlignFeet();
         Move(pose);
         UpdateRig();
     }
+
+    private void ReleaseProjectile()
+    {
+        if (Animation != "attack" || Frame != 2 || !authoredOffsets.ContainsKey("attack") ||
+            ClassId == "knight" || !IsInsideTree()) return;
+
+        var ranger = ClassId == "ranger";
+        var forward = facingLeft ? -1f : 1f;
+        var origin = ToGlobal(ranger ? new(98, -111) : new(148, -132));
+        var target = attackTarget ?? (origin + new Vector2(forward * 180, 0));
+        var travel = target - origin;
+        if (travel.LengthSquared() < 100) return;
+
+        var shot = new Node2D { Name = "HeirAttackProjectile" };
+        // A sibling keeps its flight independent of the actor's recoil and the strip's facing.
+        GetParent().AddChild(shot);
+        shot.GlobalPosition = origin;
+        shot.GlobalRotation = travel.Angle();
+        projectile = shot;
+        if (ranger)
+        {
+            shot.AddChild(new Polygon2D { Color = new("8B573E"), Polygon = [new(-26,-1),new(0,-1),new(0,1),new(-26,1)] });
+            shot.AddChild(new Polygon2D { Color = new("DEDBCC"), Polygon = [new(6,0),new(-5,-4),new(-3,0),new(-5,4)] });
+            shot.AddChild(new Polygon2D { Color = new("CFB472"), Polygon = [new(-27,-4),new(-19,-1),new(-19,1),new(-27,4)] });
+        }
+        else
+        {
+            shot.AddChild(new Polygon2D { Color = new("43C6F2"), Polygon = [new(9,0),new(1,-6),new(-22,-2),new(-35,0),new(-22,2),new(1,6)] });
+            shot.AddChild(new Polygon2D { Color = new("D8FFFF"), Polygon = [new(6,0),new(0,-3),new(-17,0),new(0,3)] });
+        }
+
+        var flight = shot.CreateTween().SetSpeedScale(attackSpeed);
+        flight.TweenProperty(shot, "global_position", origin + travel, HeirCharacter.ProjectileFlightTime);
+        flight.Parallel().TweenProperty(shot, "modulate:a", .2f, .04f).SetDelay(.08f);
+        flight.TweenCallback(Callable.From(shot.QueueFree));
+    }
     private void SetMotion(Vector2 offset, Vector2 scale) { Position = offset; motionScale = scale; AlignFeet(); }
     private void Move(string pose)
     {
-        motion?.Kill(); motion = null; SelfModulate = Colors.White; SetMotion(Vector2.Zero, Vector2.One);
+        motion?.Kill(); motion = null; SelfModulate = Colors.White;
+        if (pose == "dead")
+        {
+            LastMotion = "";
+            var fromPosition = Position;
+            var fromScale = motionScale;
+            motion = CreateTween();
+            motion.TweenMethod(Callable.From<float>(t => SetMotion(fromPosition.Lerp(Vector2.Zero, t), fromScale.Lerp(Vector2.One, t))), 0f, 1f, .1f);
+            return;
+        }
+        SetMotion(Vector2.Zero, Vector2.One);
         LastMotion = pose is "attack" or "hurt" or "skill" or "power" ? pose : "";
         if (LastMotion == "") return;
         Motions.Add(pose); if (Motions.Count > 24) Motions.RemoveAt(0);
         var forward = facingLeft ? -1f : 1f;
-        var tween = motion = CreateTween();
+        var tween = motion = CreateTween().SetSpeedScale(attackSpeed);
         (Vector2 offset, Vector2 scale) at = (Vector2.Zero, Vector2.One);
         MethodTweener Step(Vector2 offset, Vector2 scale, float seconds, Tween.TransitionType transition)
         {
@@ -194,7 +258,7 @@ public partial class HeirSprite : AnimatedSprite2D
             case "power": // power-up: crouch, rise with a strong glow, hold, settle
                 Step(new(0, 6), new(1.1f, .9f), .1f, Tween.TransitionType.Sine);
                 tween.Parallel().TweenProperty(this, "self_modulate", new Color(1.7f, 1.6f, 1.35f), .14f);
-                Step(new(0, -16), new(.94f, 1.1f), .14f, Tween.TransitionType.Expo);
+                Step(Vector2.Zero, new(.97f, 1.025f), .14f, Tween.TransitionType.Expo);
                 tween.TweenInterval(.12f);
                 Step(Vector2.Zero, Vector2.One, .24f, Tween.TransitionType.Back);
                 tween.Parallel().TweenProperty(this, "self_modulate", Colors.White, .4f);

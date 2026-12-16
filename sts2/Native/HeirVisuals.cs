@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 
 namespace SpireLegacy;
 
@@ -17,6 +18,7 @@ public static class HeirVisuals
         public readonly NCreature creature = creature; public readonly HeirSprite sprite = sprite; public readonly Node2D standard = standard;
         public readonly Polygon2D banner = banner; public readonly Sprite2D emblemArt = emblemArt; public readonly Label symbol = symbol;
         public readonly TraitAppearance appearance = appearance; public int reactions, shownEmblem = -1; public Tween? wave;
+        public bool HealthHidden { get; } = HiddenHeirHealth.Applies(creature.Entity.Player);
     }
     private static readonly List<Actor> actors = new();
     private const float EmblemSize = 44f;
@@ -74,7 +76,7 @@ public static class HeirVisuals
         if (creature.Entity.Player?.Character is not HeirCharacter) return;
         var player=creature.Entity.Player!;
         var visuals = creature.Visuals;
-        visuals.GetCurrentBody().Visible = false;
+        HideNativeBody(visuals);
         if (visuals.GetNodeOrNull<Node>("SpireLegacyHeir") != null) return;
         var factor = PlayerBloodlines.Traits(player).Traits.Aggregate(1f,(value,row)=>value * row.Json.GetProperty("scale").GetSingle());
         var sprite = HeirSprite.Create(PlayerBloodlines.Heir(player).classId, factor);
@@ -95,6 +97,12 @@ public static class HeirVisuals
         visuals.MoveChild(standard,-1); // Tree order keeps the standard above the heir and trait effects.
         ShowEmblem(actor,Emblem(player)); actors.Add(actor);
     }
+
+    internal static void HideNativeBody(NCreatureVisuals visuals)
+    {
+        visuals.Body.Hide();
+        visuals.GetNodeOrNull<Node2D>("%PhobiaModeVisuals")?.Hide();
+    }
     private static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
     private static int Emblem(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.emblem:Runtime.Profile.emblem;
     /// <summary>Banner cards wave and brighten their owner's standard.</summary>
@@ -114,9 +122,12 @@ public static class HeirVisuals
             wave.Parallel().TweenProperty(standard,"modulate",Colors.White,.3f);
         }
     }
-    public static void Animate(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose)
+    public static void Animate(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose,
+        MegaCrit.Sts2.Core.Entities.Creatures.Creature? target = null)
     {
-        foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature)) actor.sprite.PlayPose(pose);
+        var targetVisuals = target is null ? null : NCombatRoom.Instance?.GetCreatureNode(target)?.Visuals;
+        foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature))
+            actor.sprite.PlayPose(pose, targetVisuals?.VfxSpawnPosition?.GlobalPosition);
     }
     /// <summary>Plays a pose and samples the #212 tween every frame: peak travel, squash, glow and the resting transform afterwards.</summary>
     public static async Task<object> MotionProbe(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose, bool capture = false)
@@ -195,10 +206,11 @@ public static class HeirVisuals
         foreach (var actor in actors)
         {
             var player=actor.creature.Entity.Player!;
-            actor.creature.Visuals.GetCurrentBody().Visible = false;
+            HideNativeBody(actor.creature.Visuals);
             // Surrounded (the crab fight) flips Body, not the visual container.
             // Mirror our sibling sprite without mirroring badges or readable text.
             actor.sprite.SetFacingLeft(actor.creature.Body.Scale.X<0);
+            actor.sprite.Wounded = !actor.HealthHidden && actor.creature.Entity.CurrentHp <= actor.creature.Entity.MaxHp / 4m;
             if (actor.creature.Entity.IsDead) actor.sprite.PlayPose("dead");
             // Automatic death prevention can heal without sending a Revive trigger.
             // Reconcile only the stale death pose so other living animations finish.

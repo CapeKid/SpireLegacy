@@ -48,7 +48,7 @@ for cls in ('knight', 'mage', 'ranger'):
     for pose in ('attack', 'skill', 'hurt', 'victory'):
         motion = send('motion-probe', pose=pose, capture=pose == 'attack')
         if pose == 'victory':
-            assert motion['renderedWithRig'] and motion['jointTravel'] >= 6, motion
+            assert not motion['renderedWithRig'] and motion['sampledFrames'] >= 3, motion
         else:
             assert not motion['renderedWithRig'] and motion['sampledFrames'] >= 3, motion
             if pose == 'attack':
@@ -76,6 +76,6 @@ for cls in ('knight', 'mage', 'ranger'):
     sprite, = final['sprites']
     assert sprite['classId'] == cls and sprite['pose'] == 'dead' and sprite['frames'] == declared['dead'], sprite
     assert sprite['frame'] == declared['dead'] - 1 and len(sprite['deathFrames']) == declared['dead'], sprite
-    assert not sprite['showsRig'], sprite
+    assert not sprite['showsRig'] and not sprite['placeholderVisible'], sprite
     screenshot(f'{cls}-death')
     print(cls, 'combat, rest, shop, death, and fallback frame counts passed', flush=True)

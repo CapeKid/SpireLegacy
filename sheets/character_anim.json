@@ -36,10 +36,10 @@
       309,
       309
     ],
-    "sha256": "032d510bdf8f239187b324ff7cbe92d53da352585adcb0aba3719e1c1920c842",
+    "sha256": "fba111dc8349e55aab825f396436c53d3380525109d1a4e1119eea1ed1cb32bb",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "knight-cast",
@@ -56,10 +56,10 @@
       309,
       309
     ],
-    "sha256": "11daa50a4027130add29904bc4e358bea33894f53c244db6181db6e7bf601cf7",
+    "sha256": "a488f9ce2f6a0bb21968fab006712a081e01057c9e8ab793a15172ca6ca91dc6",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "knight-power",
@@ -76,10 +76,10 @@
       309,
       309
     ],
-    "sha256": "16c7dfabb967ae779cb0ed567f375aa26a75f6a5f1525eb1cef622f0503dd4c3",
+    "sha256": "358a307eb0e76e174f1c9136640313e7a37eacd8be27572de3523cc06321ef1f",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen power-up poses based on the mod's Heir idle and cast sprites; sequenced and aligned to the existing foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "knight-hurt",
@@ -95,10 +95,10 @@
       309,
       309
     ],
-    "sha256": "245c9cbd03313b8491b73b347d1672a043edb97fa87fa158b8cc8396059475ed",
+    "sha256": "cd2be295d858b631d203d5fd2356539215d9605a9208285a141764e7ad42ec4d",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "knight-die",
@@ -106,7 +106,7 @@
     "state": "die",
     "path": "heir/characters/knight-die.png",
     "frames": 6,
-    "fps": 8,
+    "fps": 10,
     "feet": [
       309,
       309,
@@ -115,10 +115,10 @@
       309,
       309
     ],
-    "sha256": "bd50e6de17545230d534b2d083050360e91718cd7f7dc746b71ed0da4f931f18",
+    "sha256": "97be36434c0c7f8bca3cd3d1a5330ca0cf1b3efc5b227d8b6aefbb4c7b6078d9",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "mage-idle",
@@ -157,10 +157,10 @@
       330,
       330
     ],
-    "sha256": "ab2ec8d389ff2f6ae68b18f0da097f3034f150619eb35add1e61a9b79e85632d",
+    "sha256": "937f2aae6864eb7d73bd084c6f4abfb5450e2e3f47ce1babb4487f35d98e5815",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "mage-cast",
@@ -177,10 +177,10 @@
       330,
       330
     ],
-    "sha256": "5c71ece3b1e4de3089bb7f1de34a6bba6c59d8c9ccf7f0a903144d0fa909218e",
+    "sha256": "434190bef9b79aab3db9042a376f98d2b8b8ebbb1165e00aa9b033df06fc1359",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "mage-power",
@@ -197,10 +197,10 @@
       330,
       330
     ],
-    "sha256": "2f157d4ca5ef3cdc738fe9b06212f0f0c8755f42ee271b553918449d29d49fab",
+    "sha256": "031419f6876368d4023cad6c06be953dad9b87cb8a29f215bc5425abb1880594",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen power-up poses based on the mod's Heir idle and cast sprites; sequenced and aligned to the existing foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "mage-hurt",
@@ -216,10 +216,10 @@
       330,
       330
     ],
-    "sha256": "78650587fa889cdf8c6b2e1a8e7d42ab7ff4e03a017457eabc6267570494ad70",
+    "sha256": "10608def45e15ee88c21d6f56e92ae75a845dc7aadeff4ec0e48bd8b39805cef",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "mage-die",
@@ -227,7 +227,7 @@
     "state": "die",
     "path": "heir/characters/mage-die.png",
     "frames": 6,
-    "fps": 8,
+    "fps": 10,
     "feet": [
       330,
       330,
@@ -236,10 +236,10 @@
       330,
       330
     ],
-    "sha256": "e7cd7fc14cb874a16bad6709e93aba95441562c7f46f1943a939d53754f38268",
+    "sha256": "b7e91ec7c6d27976395eaf34ef8a9d2db8c1070ed2d973f4e3eb292467356747",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "ranger-idle",
@@ -278,10 +278,10 @@
       321,
       321
     ],
-    "sha256": "7245c74378a9dd4b994c5e503d2d63d15a3cc3f2616de2b26496f7d2bfb0bcc7",
+    "sha256": "3ba2f3e5e6622cac5463f92a7a4a48ab95ab5122204138170dbf99b1757fa309",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "ranger-cast",
@@ -298,10 +298,10 @@
       321,
       321
     ],
-    "sha256": "02f332d8c1fb5a1f202f45ffb133d1fd469a48b45cd5848dfea5c0d4af625761",
+    "sha256": "587c4c3b1ddc43dc5ec556d60528611c3212287bb17aa94d8eb48e7ba0491cce",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "ranger-power",
@@ -318,10 +318,10 @@
       321,
       321
     ],
-    "sha256": "d929cf60e1c903ac6137a6e56b636209ee97ab67c268fad323ec5fd1a1e5a8f6",
+    "sha256": "70dcefdbcb98b412aa7ff23796acdaad8c54d32271d18476351ddbbb5ec08e5d",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen power-up poses based on the mod's Heir idle and cast sprites; sequenced and aligned to the existing foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "ranger-hurt",
@@ -337,10 +337,10 @@
       321,
       321
     ],
-    "sha256": "abedbefb5a29ac40f2a56e69b863904aa5a3d7b7f0ecdf621884a1a79205894d",
+    "sha256": "1c72bcccd94ac52d8fc43140b0255ef305fca9edc833453858cd4a72067592b6",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   },
   {
     "id": "ranger-die",
@@ -348,7 +348,7 @@
     "state": "die",
     "path": "heir/characters/ranger-die.png",
     "frames": 6,
-    "fps": 8,
+    "fps": 10,
     "feet": [
       321,
       321,
@@ -357,9 +357,63 @@
       321,
       321
     ],
-    "sha256": "6e7f38f3d891b26d926500daa95068bb0e2f44f68776e0e2fd41076332109fdb",
+    "sha256": "511a819f8560c505a88ce906e1073bf19cea9062c7a65420517075607b545c97",
     "author": "CapeKid",
     "license": "MIT",
-    "provenance": "Original built-in ImageGen poses using the mod-only 2.0.14 character atlas as reference; hand-sequenced, normalized to the legacy cell and foot anchor."
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+  },
+  {
+    "id": "knight-victory",
+    "classId": "knight",
+    "state": "victory",
+    "path": "heir/characters/knight-victory.png",
+    "frames": 4,
+    "fps": 9,
+    "feet": [
+      309,
+      309,
+      309,
+      309
+    ],
+    "sha256": "dfba3aa05c8d5ec5d06bce3bfbbe8c218f01c10ed93ec5b2cfc242c69023e6f1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+  },
+  {
+    "id": "mage-victory",
+    "classId": "mage",
+    "state": "victory",
+    "path": "heir/characters/mage-victory.png",
+    "frames": 4,
+    "fps": 9,
+    "feet": [
+      330,
+      330,
+      330,
+      330
+    ],
+    "sha256": "886798a99d6f69382501db3c1afe248a0d2b8ea94f16674a74d0daaba40f612b",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
+  },
+  {
+    "id": "ranger-victory",
+    "classId": "ranger",
+    "state": "victory",
+    "path": "heir/characters/ranger-victory.png",
+    "frames": 4,
+    "fps": 9,
+    "feet": [
+      321,
+      321,
+      321,
+      321
+    ],
+    "sha256": "a224868a622f5ae307c71fcdb1ef54f9add1a73bf4b37ab679519526315fb2aa",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original Spire Legacy sprites, hand-sequenced from existing mod artwork and new built-in ImageGen poses made for issue #251."
   }
 ]
