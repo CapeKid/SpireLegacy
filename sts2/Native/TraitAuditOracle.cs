@@ -15,7 +15,7 @@ namespace SpireLegacy;
 public static class TraitAuditOracle
 {
     private static void Require(bool value,string message){if(!value)throw new InvalidDataException(message);}
-    private static LegacyCard? redrawCard;
+    private static LegacyCard? redrawCard, retainedCard;
     public static async Task<object> Transforms(RunState run)
     {
         var player=run.Players.Single();var cls=PlayerBloodlines.Heir(player).classId;var results=new List<object>();
@@ -93,6 +93,15 @@ public static class TraitAuditOracle
         await CardPileCmd.Draw(context,1,player);
         var second=card.EnergyCost.GetWithModifiers(CostModifiers.All);
         return new{first,second,firstPile,secondPile=card.Pile?.Type.ToString(),repeatedDrawStable=first==second};
+    }
+    // Puts Stored Ember (Retain) in hand without drawing it, or reads that card again after a turn passes.
+    public static async Task<object> Retained(RunState run,bool reuse=false)
+    {
+        var player=run.Players.Single();
+        var card=reuse?retainedCard??throw new InvalidOperationException("No prior retained fixture."):(LegacyCard)player.Creature.CombatState!.CreateCard(NativeCards.Get("mage_stored_ember"),player);
+        Require(card.Owner==player&&player.Creature.CombatState!.ContainsCard(card),"Retained fixture belongs to another combat.");
+        if(!reuse){retainedCard=card;await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);}
+        return new{cost=card.EnergyCost.GetWithModifiers(CostModifiers.All),pile=card.Pile?.Type.ToString()};
     }
     public static object Transfer(RunState run)
     {

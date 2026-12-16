@@ -181,6 +181,9 @@ public static partial class PowerAuditOracle
                     CampaignPlanning.Upgrade(preview);
                     Require(preview.DynamicVars.Block.WasJustUpgraded==(row.Number("upgradeBlock")!=0),"Block upgrade highlight differs: "+preview.Key);
                     Require(preview.DynamicVars.Damage.WasJustUpgraded==(row.Number("upgradeDamage")!=0),"Damage upgrade highlight differs: "+preview.Key);
+                    // Upgradable special amounts (Counter Lunge's Block bonus) are highlighted like Damage.
+                    if(preview.HasSpecialAmount)Require(preview.SpecialAmount.WasJustUpgraded&&preview.SpecialAmount.IntValue==new CardDesign(preview.Key,true).SpecialAmount
+                        &&preview.SpecialAmount.ToHighlightedString(false)!=preview.SpecialAmount.IntValue.ToString(),"Special amount upgrade is not highlighted: "+preview.Key);
                     if(preview.Key=="knight_castle_heart") {
                         Require(preview.DynamicVars.Block.BaseValue==blockBefore&&preview.DynamicVars.Block.ToHighlightedString(false)==blockBefore.ToString(),"Castle Heart still highlights unchanged Block.");
                         Require(preview.EnergyCost.GetWithModifiers(CostModifiers.All)==1,"Castle Heart cost-only preview differs.");

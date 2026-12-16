@@ -54,6 +54,10 @@ public abstract class LegacyCard : CustomCardModel
     public bool HasSpecialBlock => Row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "guard_block" or "screen_allies";
     public BlockVar NextBlock => (BlockVar)DynamicVars["BlockNextTurn"];
     public BlockVar SpecialBlock => (BlockVar)DynamicVars["SpecialBlock"];
+    // Other upgradable special amounts (such as Counter Lunge's Block bonus) use a plain variable so
+    // the upgrade preview and upgraded cards show the number in green, like Damage and Block.
+    public bool HasSpecialAmount => !HasSpecialBlock && Row.Text("special") is not ("none" or "" or "scry") && Row.Number("upgradeSpecial") != 0;
+    public DynamicVar SpecialAmount => DynamicVars["SpecialAmount"];
     public override Texture2D CustomPortrait => Runtime.Texture(Design.Get("card_art", Row.Text("art")).Text("path"));
     public override string PortraitPath => MissingPortraitPath;
     public override string BetaPortraitPath => MissingPortraitPath;
@@ -72,7 +76,7 @@ public abstract class LegacyCard : CustomCardModel
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
     // Hit count for a play, shared by the card text and the attack itself (#219).
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
     internal int AttackHits(Creature? target) => Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
@@ -113,6 +117,7 @@ public abstract class LegacyCard : CustomCardModel
             if (Row.Number("nextBlock") > 0) yield return new BlockVar("BlockNextTurn", design.Amount("nextBlock"), ValueProp.Move);
             // Screening Volley's ally Block is card Block, so the Heir's Dexterity applies (like Lift).
             if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") == "screen_allies" ? ValueProp.Move : ValueProp.Unpowered);
+            if (HasSpecialAmount) yield return new DynamicVar("SpecialAmount", design.SpecialAmount);
         }
     }
     protected override void DeepCloneFields()
@@ -240,6 +245,7 @@ public abstract class LegacyCard : CustomCardModel
         if (!DesignCard.Mercy && Row.Number("upgradeBlock") != 0) DynamicVars.Block.UpgradeValueBy(Row.Number("upgradeBlock"));
         if (Row.Number("nextBlock") > 0 && DesignCard.UpgradeIncrement("nextBlock") != 0) NextBlock.UpgradeValueBy(DesignCard.UpgradeIncrement("nextBlock"));
         if (HasSpecialBlock && Row.Number("upgradeSpecial") != 0) SpecialBlock.UpgradeValueBy(Row.Number("upgradeSpecial"));
+        if (HasSpecialAmount) SpecialAmount.UpgradeValueBy(Row.Number("upgradeSpecial"));
         if (Row.Flag("upgradeCost")) EnergyCost.UpgradeBy(-1);
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);
         if (!Row.Flag("innate") && DesignCard.Innate) AddKeyword(CardKeyword.Innate);

@@ -91,6 +91,7 @@ public class BloodlineRelic : CustomRelicModel
     {
         if (player != Owner) return;
         firstSkill = firstAttack = firstHurt = true; firstAttackTargets.Clear();
+        foreach (var card in PileType.Hand.GetPile(player).Cards.ToArray()) TaxCostly(card);
         if (player.PlayerCombatState!.TurnNumber == 1 && Inheritance.Amount("opening_draw_energy") > 0) await PlayerCmd.LoseEnergy(Inheritance.Amount("opening_draw_energy"),player);
         if (Inheritance.Has("overcharge")) await Apply(context,"vulnerable",player.Creature,1);
         if (Inheritance.Has("exhausted") && player.PlayerCombatState!.TurnNumber % 2 == 0) await PlayerCmd.LoseEnergy(Inheritance.Amount("exhausted"),player);
@@ -148,14 +149,17 @@ public class BloodlineRelic : CustomRelicModel
     public override async Task AfterCardDrawn(PlayerChoiceContext context, CardModel card, bool fromHandDraw)
     {
         if (card.Owner != Owner || card.Type != CardType.Attack) return;
-        if (Inheritance.Has("costly") && !card.EnergyCost.CostsX) {
-            var turn=Owner.PlayerCombatState!.TurnNumber;
-            if(!costlyDrawTurns.TryGetValue(card,out var taxedTurn)||taxedTurn!=turn) {
-                costlyDrawTurns[card]=turn;
-                card.EnergyCost.AddThisTurn(1);
-            }
-        }
+        TaxCostly(card);
         if (shocked) { shocked = false; await CardCmd.Discard(context,card); }
+    }
+    // Overcompensation taxes each fixed-cost Attack once per turn: when drawn, or at turn start if Retain kept it in hand.
+    private void TaxCostly(CardModel card)
+    {
+        if (!Inheritance.Has("costly") || card.Type != CardType.Attack || card.EnergyCost.CostsX) return;
+        var turn=Owner.PlayerCombatState!.TurnNumber;
+        if(costlyDrawTurns.TryGetValue(card,out var taxedTurn)&&taxedTurn==turn) return;
+        costlyDrawTurns[card]=turn;
+        card.EnergyCost.AddThisTurn(1);
     }
     public decimal InheritedDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? card) => dealer == Owner.Creature && props.IsPoweredAttack() ? Inheritance.Amount("piercing") + (firstAttack && card?.Type == CardType.Attack ? Inheritance.Amount("first_attack_damage") : 0) : 0;
     public decimal InheritedDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? card)

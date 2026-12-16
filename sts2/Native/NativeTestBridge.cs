@@ -277,6 +277,7 @@ public static class NativeTestBridge
                     result=StateSummary();break;
                 case "trait-audit":result=await TraitAuditOracle.Probe(RunState());break;
                 case "trait-transfer":result=TraitAuditOracle.Transfer(RunState());break;
+                case "trait-retained":result=await TraitAuditOracle.Retained(RunState(),request.TryGetProperty("reuse",out var reuseRetained)&&reuseRetained.GetBoolean());break;
                 case "trait-redraw":result=await TraitAuditOracle.Redraw(RunState(),request.TryGetProperty("reuse",out var reuseDraw)&&reuseDraw.GetBoolean());break;
                 case "trait-triggers":result=await TraitAuditOracle.Triggers(RunState());break;
                 case "trait-restrictions":result=await TraitAuditOracle.Restrictions(RunState());break;
