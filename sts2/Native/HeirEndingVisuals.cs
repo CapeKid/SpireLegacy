@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.GameOverScreen;
+using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace SpireLegacy;
@@ -29,16 +30,17 @@ public static class HeirEndingVisuals
         var run=(RunState)AccessTools.Field(typeof(NGameOverScreen),"_runState").GetValue(__instance)!;
         var container=(Control)AccessTools.Field(typeof(NGameOverScreen),"_creatureContainer").GetValue(__instance)!;
         var visuals=container.GetChildren().OfType<NCreatureVisuals>().ToArray();
-        var merchants=container.GetChildren().OfType<MegaCrit.Sts2.Core.Nodes.Screens.Shops.NMerchantCharacter>().ToArray();
+        var merchants=container.GetChildren().OfType<NMerchantCharacter>().ToArray();
+        var combatRoom=NCombatRoom.Instance;
         for(var index=0;index<run.Players.Count;index++)
         {
             var player=run.Players[index];if(player.Character is not HeirCharacter)continue;
             var dead=player.Creature.IsDead;
-            if(NCombatRoom.Instance?.GetCreatureNode(player.Creature) is {} combat)
+            if(combatRoom?.GetCreatureNode(player.Creature) is {} combat && combat.Visuals.GetParent()==container)
             {
-                combat.Visuals.GetCurrentBody().Visible=false;
+                HeirVisuals.HideNativeBody(combat.Visuals);
                 var existing=combat.Visuals.GetNodeOrNull<HeirSprite>("SpireLegacyHeir");
-                if(existing!=null&&dead)existing.PlayPose("dead");
+                existing?.PlayPose(dead?"dead":"victory");
                 continue;
             }
             if(index<merchants.Length)
@@ -49,7 +51,7 @@ public static class HeirEndingVisuals
                 continue;
             }
             if(index>=visuals.Length)continue;
-            var visual=visuals[index];visual.GetCurrentBody().Visible=false;
+            var visual=visuals[index];HeirVisuals.HideNativeBody(visual);
             if(visual.GetNodeOrNull<HeirSprite>("SpireLegacyEndingHeir")!=null)continue;
             var heir=EndedHeir(player);
             var factor=Inheritance.Rows(heir).Aggregate(1f,(value,row)=>value*row.Json.GetProperty("scale").GetSingle());
@@ -67,7 +69,7 @@ public static class HeirEndingVisuals
         return NativeTestBridge.Descendants(tree.Root).OfType<NGameOverScreen>().Select(screen=>new{
             visible=screen.IsVisibleInTree(),
             sprites=NativeTestBridge.Descendants(screen).OfType<HeirSprite>().Select(s=>new{classId=s.ClassId,pose=s.Animation.ToString(),frame=s.Frame,frames=s.SpriteFrames.GetFrameCount(s.Animation),deathFrames=s.DeathFrames.ToArray(),showsRig=s.ShowsRig,visible=s.IsVisibleInTree(),scale=s.GlobalScale.ToString(),position=s.GlobalPosition.ToString(),
-                placeholderVisible=s.GetParent() is NCreatureVisuals visual?visual.GetCurrentBody().IsVisibleInTree():s.GetParent().GetChildren().OfType<Node2D>().Any(n=>n.GetClass()=="SpineSprite"&&n.IsVisibleInTree())}).ToArray()
+                placeholderVisible=s.GetParent() is NCreatureVisuals visual?visual.Body.IsVisibleInTree()||visual.GetNodeOrNull<Node2D>("%PhobiaModeVisuals")?.IsVisibleInTree()==true:s.GetParent().GetChildren().OfType<Node2D>().Any(n=>n.GetClass()=="SpineSprite"&&n.IsVisibleInTree())}).ToArray()
         }).ToArray();
     }
 }

@@ -13,8 +13,9 @@ internal sealed partial class HeirRig : Node2D
 
     private readonly record struct Bind(Part Part, Part? Parent, Vector2 Joint, Vector2 Tip, float Radius);
     private readonly record struct Joint(Bone2D Bone, Vector2 Rest);
+    private readonly record struct WeightRegion(Part Part, Vector2[] Outline);
     private const int Cell = 362;
-    private const int Grid = 20;
+    private const int Grid = 32;
 
     // Joint positions in the first idle cell, in the same order as the bone hierarchy.
     private static readonly Dictionary<string, Bind[]> Bindings = new()
@@ -66,6 +67,31 @@ internal sealed partial class HeirRig : Node2D
             new(Part.BackBoot, Part.BackThigh, new(147,290), new(128,318), 15),
             new(Part.FrontThigh, null, new(195,270), new(206,296), 14),
             new(Part.FrontBoot, Part.FrontThigh, new(206,296), new(221,318), 16)
+        ]
+    };
+
+    // Traced on the idle drawings. The gear and head keep one transform across their
+    // silhouettes, with a narrow blend at the grips, neckline and cape attachment.
+    private static readonly Dictionary<string, WeightRegion[]> WeightRegions = new()
+    {
+        ["knight"] =
+        [
+            new(Part.Head, [new(135,196),new(127,151),new(166,103),new(218,104),new(242,152),new(234,196),new(213,219),new(163,214)]),
+            new(Part.Cape, [new(67,193),new(101,191),new(143,199),new(147,214),new(110,227),new(72,247)]),
+            new(Part.Weapon, [new(206,234),new(290,226),new(293,250),new(246,265),new(221,278)]),
+            new(Part.Focus, [new(100,225),new(136,209),new(167,238),new(158,278),new(132,301),new(101,279)])
+        ],
+        ["mage"] =
+        [
+            new(Part.Head, [new(96,207),new(113,153),new(167,112),new(212,120),new(244,171),new(240,207),new(212,229),new(166,227)]),
+            new(Part.Cape, [new(65,216),new(112,211),new(150,219),new(184,235),new(170,251),new(129,241),new(100,278),new(65,273)]),
+            new(Part.Weapon, [new(242,210),new(242,153),new(280,136),new(301,149),new(300,179),new(267,219),new(251,260),new(240,315),new(220,312),new(222,290)])
+        ],
+        ["ranger"] =
+        [
+            new(Part.Head, [new(123,159),new(147,121),new(156,97),new(200,103),new(248,146),new(245,199),new(222,227),new(174,224),new(130,207)]),
+            new(Part.Cape, [new(72,237),new(132,211),new(155,218),new(159,238),new(136,269),new(110,288),new(71,280)]),
+            new(Part.Weapon, [new(248,181),new(277,167),new(291,191),new(291,236),new(275,263),new(247,301),new(219,306),new(218,290),new(246,266),new(256,220)])
         ]
     };
 
@@ -128,14 +154,14 @@ internal sealed partial class HeirRig : Node2D
             Polygon = vertices.ToArray(), UV = vertices.ToArray(), Polygons = faces,
             InternalVertexCount = vertices.Count - 4, Skeleton = new NodePath("../Bones")
         };
-        var weights = BindWeights(binding, vertices);
+        var weights = BindWeights(binding, WeightRegions[classId], vertices);
         for (var i = 0; i < binding.Length; i++)
             rig.mesh.AddBone(skeleton.GetPathTo(rig.joints[binding[i].Part].Bone), weights[i]);
         rig.AddChild(rig.mesh);
         return rig;
     }
 
-    private static float[][] BindWeights(Bind[] bindings, List<Vector2> vertices)
+    private static float[][] BindWeights(Bind[] bindings, WeightRegion[] regions, List<Vector2> vertices)
     {
         var weights = bindings.Select(_ => new float[vertices.Count]).ToArray();
         for (var i = 0; i < vertices.Count; i++)
@@ -151,20 +177,39 @@ internal sealed partial class HeirRig : Node2D
             var sum = closest.Sum(part => part.value);
             foreach (var part in closest)
                 weights[part.index][i] = part.value / sum;
+
+            foreach (var region in regions)
+            {
+                if (!Geometry2D.IsPointInPolygon(vertex, region.Outline)) continue;
+                var edge = float.MaxValue;
+                for (var corner = 0; corner < region.Outline.Length; corner++)
+                {
+                    var a = region.Outline[corner];
+                    var b = region.Outline[(corner + 1) % region.Outline.Length];
+                    edge = Math.Min(edge, vertex.DistanceTo(Geometry2D.GetClosestPointToSegment(vertex, a, b)));
+                }
+                var coverage = Mathf.SmoothStep(0f, 1f, Math.Min(edge / 11f, 1f));
+                for (var part = 0; part < bindings.Length; part++)
+                    weights[part][i] = Mathf.Lerp(weights[part][i], bindings[part].Part == region.Part ? 1f : 0f, coverage);
+            }
         }
         return weights;
     }
 
-    internal void Animate(bool celebrating, float progress)
+    internal void Animate(float phase, float weight, float wounded)
     {
-        var breath = Mathf.Sin(progress * Mathf.Tau);
-        var victory = celebrating ? .65f + breath * .13f : 0f;
-        Bend(Part.Torso, -3f * victory, new(0, breath * 2.5f - victory * 2f));
-        Bend(Part.Head, 2f * breath);
-        Bend(Part.Cape, 6f * breath);
-        Bend(Part.FrontArm, -19f * victory);
-        Bend(Part.Weapon, -11f * victory);
-        Bend(Part.BackArm, -10f * victory);
+        var breath = Mathf.Sin(phase * Mathf.Tau) * weight;
+        var shift = Mathf.Sin(phase * Mathf.Tau * .5f) * weight;
+        var cloth = Mathf.Sin(phase * Mathf.Tau - .8f) * weight;
+        Bend(Part.Torso, 1.8f * shift + 9f * wounded, new(2f * shift - 3f * wounded, -4.5f * breath + 9f * wounded));
+        Bend(Part.Head, 2.2f * breath - shift + 5f * wounded);
+        Bend(Part.Cape, 8f * cloth);
+        Bend(Part.FrontArm, -3f * breath + 7f * wounded);
+        Bend(Part.BackArm, 2.5f * breath - 5f * wounded);
+        Bend(Part.FrontThigh, 1.8f * shift - 2f * wounded);
+        Bend(Part.BackThigh, 1.8f * shift + 2f * wounded);
+        Bend(Part.FrontBoot, -1.8f * shift, new(.4f * shift, .7f * shift));
+        Bend(Part.BackBoot, -1.8f * shift, new(-.4f * shift, -.7f * shift));
     }
 
     private void Bend(Part part, float degrees, Vector2 offset = default)

@@ -54,8 +54,8 @@ for cls, traits in [('knight', []), ('knight', ['small', 'mushroomgrow']), ('kni
         if pose == 'attack': assert m['forward'] >= 25 and m['back'] <= -4, m
         if pose == 'hurt': assert m['back'] <= -15 and m['forward'] <= 5, m  # Back ease settles with a small overshoot
         if pose == 'skill': assert m['glow'] >= 1.3 and m['minY'] <= .94 and m['maxY'] >= 1.04 and m['rise'] <= 1, m
-        # Power-up (#240): rises with a stronger glow than an ordinary cast.
-        if pose == 'power': assert m['glow'] >= 1.55 and m['rise'] >= 12 and m['minY'] <= .92 and m['maxY'] >= 1.08, m
+        # Power-up rises out of a crouch while keeping its feet on the floor.
+        if pose == 'power': assert m['glow'] >= 1.55 and m['rise'] <= 1 and m['minY'] <= .92, m
         print(label, pose, {k: round(m[k], 3) for k in ('forward', 'back', 'rise', 'minY', 'maxY', 'glow')}, flush=True)
     send('trait-guard', amount=100)
     send('expansion-play', card=cls + '_strike', upgrade=False)

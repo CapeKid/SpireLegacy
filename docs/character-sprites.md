@@ -36,17 +36,17 @@ Production edit prompt:
 
 ## Heir frame strips
 
-Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, and death. The attack impact remains on the third frame. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
+Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, death, and victory. Knight makes sword contact on the third attack frame. Mage and Ranger release a bolt or arrow on that frame and land the hit after the projectile's short flight. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
 
-`sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses were generated from the mod's own 2.0.14 costumes using built-in ImageGen, then aligned and sequenced as transparent horizontal strips. The original atlases provide the victory pose and the fallback for any class without a strip.
+`sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses and the redraws for #251 use the mod's own costumes as ImageGen references. The edited poses are aligned and sequenced as transparent horizontal strips. The original atlases still supply the legacy fallback poses.
 
-Powers and native `PowerUp` triggers use each class's six-frame `power` strip (#240). The Knight raises their sword, the Mage lifts their staff into a cyan halo, and the Ranger raises their bow through a green wind arc. All three strips finish on the class's idle pose.
+Powers and native `PowerUp` triggers use each class's six-frame `power` strip. The Knight raises their sword, the Mage lifts their staff, and the Ranger raises their bow through a green wind arc. All three rise out of a crouch and finish on the class's idle pose.
 
 ## Combat rigs
 
 `HeirRig.cs` binds each class's original idle artwork to 13 named joints. The hand-authored pivots use the same 362-pixel cell as the strips, with the established foot line. The torso, head, cape, arms, grips, weapon and legs have separate weighted regions. The mesh blends the skin at the joints so the outlines stay connected during a pose.
 
-The rig provides continuous idle and victory motion. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. The attack reaches its contact frame at 0.2 seconds. Each actor inherits its own class, size, tint and facing. The original atlas and strips also provide the idle and victory fallback.
+The rig provides continuous idle motion, with a lower stance for wounded Heirs whose HP is visible. Traced weight regions keep the head and equipment rigid through the motion. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. Returning actions end on the same neutral drawing that the rig uses, and the rig keeps its breathing phase during the action. The victory strip plays once and holds its final pose.
 
 ## Character selection
 
