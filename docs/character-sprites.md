@@ -36,7 +36,7 @@ Production edit prompt:
 
 ## Heir frame strips
 
-Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, death, and victory. Knight makes sword contact on the third attack frame. Mage and Ranger release a bolt or arrow on that frame and land the hit after the projectile's short flight. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
+Knight, Mage, and Ranger each have grounded strips for idle, attack, cast, hurt, death, and victory. Knight makes sword contact at full extension on the fourth attack frame. Mage and Ranger release a bolt or arrow on the third frame and land the hit after its short flight. The fixed foot anchor lets the existing facing, trait scale, tint, motion and hitbox logic apply to each sprite.
 
 `sheets/character_anim.json` records the frame timing, foot anchors, source, and SHA-256 hashes. The original poses and the redraws for #251 use the mod's own costumes as ImageGen references. The edited poses are aligned and sequenced as transparent horizontal strips. The original atlases still supply the legacy fallback poses.
 
@@ -46,7 +46,7 @@ Powers and native `PowerUp` triggers use each class's six-frame `power` strip. T
 
 `HeirRig.cs` binds each class's original idle artwork to 13 named joints. The hand-authored pivots use the same 362-pixel cell as the strips, with the established foot line. The torso, head, cape, arms, grips, weapon and legs have separate weighted regions. The mesh blends the skin at the joints so the outlines stay connected during a pose.
 
-The rig provides continuous idle motion, with a lower stance for wounded Heirs whose HP is visible. Traced weight regions keep the head and equipment rigid through the motion. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. Returning actions end on the same neutral drawing that the rig uses, and the rig keeps its breathing phase during the action. The victory strip plays once and holds its final pose.
+The rig provides continuous idle motion. Traced weight regions keep the head and equipment rigid through the motion. The wounded lean acts on the whole drawing and eases across the rig and strip transition. Attacks, Skills, Powers, hit reactions, and deaths show their authored strips. Returning actions end on the same neutral drawing that the rig uses, and the rig keeps its breathing phase during the action. Dedicated victory strips play their celebration once, then loop the final two poses for a small cape or scarf motion.
 
 ## Character selection
 

@@ -31,17 +31,24 @@ internal static class HeirAnimationOracle
         var combat = creature.CombatState!;
         var enemy = combat.GetOpponentsOf(creature).First();
         var startingHp = creature.CurrentHp;
+        var woundedAttack = pose == "WoundedAttack";
         CardModel? strike = null;
-        if (pose == "Attack")
+        if (pose == "Attack" || woundedAttack)
         {
             var model = heir is null ? ModelDb.Card<StrikeIronclad>() : NativeCards.Get(heir.ClassId + "_strike");
             strike = combat.CreateCard(model, player);
             await CardPileCmd.Add(strike, PileType.Hand);
-            start = Time.GetTicksMsec();
         }
         try
         {
-            while (elapsed < (ended ? 2700UL : 1550UL))
+            if (woundedAttack)
+            {
+                creature.SetCurrentHpInternal(Math.Max(1, creature.MaxHp / 5));
+                await tree.ToSignal(tree.CreateTimer(.3), SceneTreeTimer.SignalName.Timeout);
+            }
+            start = Time.GetTicksMsec();
+            var duration = pose switch { "Dead" => 2700UL, "Victory" => 2300UL, _ => 1550UL };
+            while (elapsed < duration)
             {
                 await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 elapsed = Time.GetTicksMsec() - start;
@@ -81,17 +88,17 @@ internal static class HeirAnimationOracle
                 else if (pose != "Idle") actor.SetAnimationTrigger(pose);
             }
             await action;
-            if (pose == "Wounded")
-            {
-                creature.SetCurrentHpInternal(startingHp);
-                actor.SetAnimationTrigger("Idle");
-            }
             // Encoding every screenshot during capture can skip a short hit or release frame.
             foreach (var (crop, path) in screenshots)
                 if (crop.SavePng(path) != Error.Ok) throw new IOException("Could not capture the animation.");
         }
         finally
         {
+            if (pose == "Wounded" || woundedAttack)
+            {
+                creature.SetCurrentHpInternal(startingHp);
+                actor.SetAnimationTrigger("Idle");
+            }
             foreach (var (crop, _) in screenshots) crop.Dispose();
         }
         return frames;
