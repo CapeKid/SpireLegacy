@@ -26,7 +26,7 @@ def wait_for_play():
 def amount(enemy, power):
     return sum(p['amount'] for p in enemy['powers'] if p['id'].lower().endswith(power))
 
-cards = {'mage_chilling_words': (1, (1, 2), (0, 0), (2, 4), (0, 0), False)}
+cards = {'mage_chilling_words': (1, (1, 2), (0, 0), (4, 6), (0, 0), False)}
 send('trait-speed', value=8)
 send('start', **{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'SPIRELEGACY-CARDS-52'})
 state = wait_for_play()

@@ -33,6 +33,8 @@ if sum(enemy['hp'] > 0 for enemy in state['enemies']) < 2:
     send('autoplay-start-fixture')
     state = wait_for_play()
 assert sum(enemy['hp'] > 0 for enemy in state['enemies']) >= 2, state
+# The two-enemy fixture can end a protected turn (1 Discipline); an unchecked Challenge spends it.
+send('card-resolution', card='challenge', upgrade=False, mode='normal')
 
 for upgraded in (False, True):
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
@@ -56,7 +58,8 @@ for upgraded in (False, True):
     assert len(melee['damage']) >= 2 and all(damage == (18 if upgraded else 15) for damage in melee['damage']), melee
     send('play', card='knight_guard', upgrade=False)
     primed = send('card-resolution', card='knight_grand_melee', upgrade=upgraded, mode='normal')
-    assert len(primed['damage']) >= 2 and all(damage == (30 if upgraded else 25) for damage in primed['damage']), primed
+    # Since 2.0.18 Discipline grows only when a turn ends protected, so playing Guard alone adds no damage.
+    assert primed['damage'] == melee['damage'], primed
     assert all(result['conserved'] and result['saveRoundTrip'] for result in (challenge, oil, melee, primed))
     print(f'Challenge, Serpent Oil and Grand Melee verified, upgraded={upgraded}', flush=True)
 
