@@ -36,8 +36,24 @@ public static class NativeTestBridge
         yield return node;
         foreach (var child in node.GetChildren()) foreach (var descendant in Descendants(child)) yield return descendant;
     }
+    // Oracle waits advance one frame at a time, so the game's VSync/frame cap (re-applied from
+    // settings at startup) bounds every check. Test mode runs frames uncapped; animations stay
+    // time-based. HEIR_TEST_FRAME_CAP=1 keeps the player's settings for comparison runs.
+    private static readonly bool uncapped=System.Environment.GetEnvironmentVariable("HEIR_TEST_FRAME_CAP")!="1";
+    // HEIR_TEST_SPEEDUP (1-8) sets the minimum game speed in test mode: checks start at it and
+    // trait-speed N runs at the larger of the two. Faster than 8 can stall combat. trait-speed 1 stays real time for checks that sample motion.
+    private static readonly double speedup=double.TryParse(System.Environment.GetEnvironmentVariable("HEIR_TEST_SPEEDUP"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var s)&&s>=1&&s<=8?s:1;
+    private static double? startScale=speedup>1?speedup:null;
+    private static void UncapFrames()
+    {
+        if(startScale is {} scale){Engine.TimeScale=scale;startScale=null;}
+        if(!uncapped)return;
+        if(Engine.MaxFps!=0)Engine.MaxFps=0;
+        if(DisplayServer.WindowGetVsyncMode()!=DisplayServer.VSyncMode.Disabled)DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+    }
     private static async void Poll()
     {
+        UncapFrames();
         var path = Path.Combine(Runtime.DataDirectory,"request.json");
         if (busy || !File.Exists(path) || NGame.Instance == null || (NGame.Instance.MainMenu == null && NRun.Instance == null)) return;
         busy = true;
@@ -286,7 +302,7 @@ public static class NativeTestBridge
                 case "trait-transforms":result=await TraitAuditOracle.Transforms(RunState());break;
                 case "trait-speed":
                     var auditSpeed=request.GetProperty("value").GetDouble();if(auditSpeed<1||auditSpeed>8)throw new ArgumentOutOfRangeException("value");
-                    Engine.TimeScale=auditSpeed;result=new{speed=auditSpeed};break;
+                    Engine.TimeScale=auditSpeed==1?1:Math.Max(auditSpeed,speedup);result=new{speed=auditSpeed};break;
                 case "manor": ManorUi.Open(); result = new { open = true }; break;
                 case "manor-audit":result=ManorAuditOracle.Inspect();break;
                 case "manor-capture-run-save":result=ManorAuditOracle.CaptureRecoverySave();break;

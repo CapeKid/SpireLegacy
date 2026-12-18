@@ -9,14 +9,14 @@ stream=out.with_suffix('.jsonl');assert not stream.exists()
 def send(command,**args):
     r=call(profile,dict(command=command,**args),timeout=90,expected_hash=expected);records.append(r)
     with stream.open('a',encoding='utf-8') as f:f.write(json.dumps(r)+'\n')
-    if command in ['card-resolution','abandon'] or not r['response']['ok']:out.write_text(json.dumps(records,indent=2))
+    if command=='abandon' or not r['response']['ok']:out.write_text(json.dumps(records,indent=2))
     assert r['response']['ok'],r
     return r['response']['result']
 def ready():
     deadline=time.monotonic()+45
     while time.monotonic()<deadline:
         if send('state')['phase']=='Play':return
-        time.sleep(.15)
+        time.sleep(.02)
     raise TimeoutError('Native play phase')
 current={'cls':None}
 reactions={r['id']:r for r in json.loads((root/'sheets/class_reactions.json').read_text())}
@@ -141,7 +141,7 @@ if 'guarded' in tag:
 if 'smoke' in tag:cards=[r for r in cards if r['special']!='none' or r['id'].endswith('_strike')][:45]
 shared={r['cardId'] for r in json.loads((root/'sheets/card_pools.json').read_text()) if r['scope']=='shared'}
 total=0
-for cls in ['knight','mage','ranger']:
+for cls in [c for c in ['knight','mage','ranger'] if not tag.endswith(('-knight','-mage','-ranger')) or tag.endswith('-'+c)]:
     start(cls)
     for index,row in enumerate([r for r in cards if r['classId']==cls or r['id'] in shared]):
         for up in [False,True]:play(row,up);total+=1

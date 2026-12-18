@@ -1,7 +1,7 @@
 # Installs the current Release DLL, manifest and mod art in one private lab, then runs
 # in-game check suites from scripts/lab/suites.json. Each check gets a fresh game and profile.
 # -Suite takes suite or group names (release, regression, balance-snapshots); a failed check is
-# reported and the rest still run, unless -StopOnFailure.
+# reported and the rest still run. Checks run in parallel (-Parallel, default 4) at 8x game speed (-Speedup).
 # Example: scripts/lab/run-lab-checks.ps1 -LabName sts2-111-bal80c -ExpectedVersion v0.111.0 -Tag rel82k1 -Suite release
 #Requires -Version 7
 param(
@@ -9,10 +9,15 @@ param(
  [Parameter(Mandatory)][string]$ExpectedVersion,
  [Parameter(Mandatory)][string]$Tag,
  [string[]]$Suite=@('release'),
- [switch]$StopOnFailure,
  # Card behaviour does not differ between game branches (check-branch-compat.py covers API breaks),
  # so secondary branches can run the 45-card smoke sweep instead of the full card sweep.
- [switch]$SmokeSweep)
+ [switch]$SmokeSweep,
+ # Concurrent game instances per lab. Each game needs about 400 MB of RAM; 1 runs checks one at a time.
+ [int]$Parallel=4,
+ # No rendering at all (Godot --headless). Screenshot checks (class-size, localization, ancients) fail headless.
+ [switch]$Headless,
+ # Minimum game speed in test mode (HEIR_TEST_SPEEDUP, 1-8). 1 restores real time for checks that never set a speed.
+ [ValidateRange(1,8)][double]$Speedup=8)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
@@ -36,55 +41,89 @@ Copy-Item -LiteralPath (Join-Path $root 'sts2/SpireLegacy.json') -Destination $m
 $art=Join-Path $root 'src/main/resources/heir'
 Get-ChildItem -LiteralPath $art -Recurse -File | Where-Object { $_.DirectoryName -ne $art -or $_.Name -notin 'assets.json','host_assets.json' } | ForEach-Object {
  $target=Join-Path (Join-Path $mod 'heir') $_.FullName.Substring($art.Length+1)
+ $old=Get-Item -LiteralPath $target -ErrorAction SilentlyContinue
+ if($old -and $old.Length -eq $_.Length -and $old.LastWriteTimeUtc -eq $_.LastWriteTimeUtc){return}
  New-Item -Path (Split-Path $target) -ItemType Directory -Force | Out-Null
  Copy-Item -LiteralPath $_.FullName -Destination $target -Force }
 $hash=(Get-FileHash -LiteralPath (Join-Path $mod 'SpireLegacy.dll')).Hash.ToLowerInvariant()
 New-Item -Path (Join-Path $private 'sts2-evidence') -ItemType Directory -Force | Out-Null
 "Lab $LabName ($version), DLL $hash, suites: $($names -join ', ')"
 
-$failures=@()
-foreach($name in $names){
- $suiteTag="$Tag-$name";$suiteFailed=$false
+# Checks are independent (own profile, own game, own env), so they run as concurrent game
+# instances. -Parallel 1 gives the old sequential order. Env goes to each child process directly
+# (never $env:), because parallel runspaces share one process environment.
+$jobs=@(foreach($name in $names){
+ $suiteTag="$Tag-$name"
  foreach($check in $config.suites.$name){
-  if($suiteFailed){break}
   $label=$check.script -replace '\.py$',''
   if($check.name){$label+="-$($check.name)"}
   $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$suiteTag}else{"sts2-$suiteTag-$label-profile"})
   if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
-  New-Item -Path $profile -ItemType Directory | Out-Null
-  $log=if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'}
-  $err=Join-Path $profile 'errors.log'
   $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
-  if($SmokeSweep -and $name -eq 'card-sweep'){$arguments=@($arguments | ForEach-Object { $_ -replace '-all$','-smoke' })}
-  $env:HEIR_TEST_MODE='1';$env:HEIR_TEST_ROOT=$private;$env:HEIR_DATA_DIR=$profile;$env:HEIR_EXPECTED_DLL_SHA256=$hash
-  $child=$null
+  if($SmokeSweep -and $name -eq 'card-sweep'){$arguments=@($arguments | ForEach-Object { $_ -replace '-all(-|$)','-smoke$1' })}
+  [pscustomobject]@{Suite=$name;Label=$label;Profile=$profile
+   Log=$(if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'})
+   Script=(Join-Path $root "scripts/$($check.script)");Arguments=$arguments}}})
+$dupes=$jobs | Group-Object Profile | Where-Object Count -GT 1
+if($dupes){throw "Checks share a profile: $($dupes.Name -join ', ')"}
+
+# Each game gets its own Godot user folder (APPDATA points into its profile), seeded with the lab's
+# settings, so concurrent games never share shader cache, logs or crash reports.
+$userDirName=[regex]::Match((Get-Content -LiteralPath (Join-Path $lab 'override.cfg') -Raw),'custom_user_dir_name="([^"]+)"').Groups[1].Value
+if(-not $userDirName){throw "No custom user dir in $lab/override.cfg"}
+$userSeed=Join-Path $env:APPDATA $userDirName
+$gameArgs='--force-steam=off --rendering-method gl_compatibility --rendering-driver opengl3 --position -2000,-2000'
+if($Headless){$gameArgs='--force-steam=off --headless'}
+
+$results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Parallel {
+ $job=$_;$exe=$using:exe;$lab=$using:lab;$py=$using:py
+ $ErrorActionPreference='Stop'
+ $appData=Join-Path $job.Profile 'appdata'
+ $environment=@{HEIR_TEST_MODE='1';HEIR_TEST_ROOT=$using:private;HEIR_DATA_DIR=$job.Profile;HEIR_EXPECTED_DLL_SHA256=$using:hash;APPDATA=$appData;HEIR_TEST_SPEEDUP=[string]$using:Speedup}
+ $id="$($job.Suite)/$($job.Label)";$started=Get-Date;$child=$null
+ try{
+  New-Item -Path $job.Profile -ItemType Directory | Out-Null
+  $userDir=New-Item -Path (Join-Path $appData $using:userDirName) -ItemType Directory -Force
+  foreach($seed in 'default','mod_configs','steam','localization_override','shader_cache','sentry.dat'){
+   $source=Join-Path $using:userSeed $seed
+   if(Test-Path -LiteralPath $source){Copy-Item -LiteralPath $source -Destination $userDir -Recurse -Force}}
+  $err=Join-Path $job.Profile 'errors.log';$checkLog=Join-Path $job.Profile 'check.log'
+  # At most two games load at once across all labs (concurrent loads can stall); a failed start is retried once.
+  $gate=[System.Threading.Semaphore]::new(2,2,'SpireLegacyLabStart')
+  foreach($attempt in 1..2){
+   [void]$gate.WaitOne()
+   try{
+    $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList $using:gameArgs -WindowStyle Hidden -PassThru -RedirectStandardOutput $job.Log -RedirectStandardError $err -Environment $environment
+    $deadline=[DateTime]::UtcNow.AddSeconds(90)
+    do{Start-Sleep -Milliseconds 250;$output=(Get-Content -LiteralPath $job.Log -Raw -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)}
+    until($output -match 'Time to main menu' -or $child.HasExited -or [DateTime]::UtcNow -ge $deadline)
+   }finally{[void]$gate.Release()}
+   if($output -match 'Spire Legacy StS2 port initialized' -and $output -match 'Time to main menu'){break}
+   $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
+   if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}
+   if($attempt -eq 2){throw "Lab did not start for $id"}
+   "retrying start for $id" | Out-Host}
   try{
-  $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList '--force-steam=off --rendering-method gl_compatibility --rendering-driver opengl3 --position -2000,-2000' -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
-  try{
-   $deadline=[DateTime]::UtcNow.AddSeconds(90)
-   do{Start-Sleep -Milliseconds 500;$output=(Get-Content -LiteralPath $log -Raw -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)}
-   until($output -match 'Time to main menu' -or $child.HasExited -or [DateTime]::UtcNow -ge $deadline)
-   if($output -notmatch 'Spire Legacy StS2 port initialized' -or $output -notmatch 'Time to main menu'){throw "Lab did not start for $name/$label"}
-   "== $name/$label"
-   $checkLog=Join-Path $profile 'check.log'
-   $ErrorActionPreference='Continue'
-   & $py (Join-Path $root "scripts/$($check.script)") @arguments *>&1 | ForEach-Object { "$_" } | Tee-Object -LiteralPath $checkLog
-   $code=$LASTEXITCODE;$ErrorActionPreference='Stop'
+   $pyEnv=$environment.Clone();if($env:HEIR_ORACLE_TIMING){$pyEnv.HEIR_ORACLE_TIMING=$env:HEIR_ORACLE_TIMING}
+   $pyErr=Join-Path $job.Profile 'check.err.log'
+   $run=Start-Process -FilePath $py -ArgumentList (@($job.Script)+$job.Arguments | ForEach-Object { '"'+$_+'"' }) -WindowStyle Hidden -PassThru -RedirectStandardOutput $checkLog -RedirectStandardError $pyErr -Environment $pyEnv
+   $run.WaitForExit();$code=$run.ExitCode
    if($code){
     $why=Select-String -LiteralPath $err -Pattern 'Exception:' -ErrorAction SilentlyContinue | Select-Object -First 1
-    $tail=(Get-Content -LiteralPath $checkLog -Tail 8 -ErrorAction SilentlyContinue) -join "`n"
-    throw "$name/$label failed ($code)$(if($why){': '+$why.Line.Trim()}) — profile $profile`n$tail"}
+    $tail=((Get-Content -LiteralPath $checkLog -Tail 4 -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $pyErr -Tail 6 -ErrorAction SilentlyContinue)) -join "`n"
+    throw "$id failed ($code)$(if($why){': '+$why.Line.Trim()}) — profile $($job.Profile)`n$tail"}
   }finally{
-   if($child){
-    $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
-    if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}}
-  }
-  }catch{
-   if($StopOnFailure -or $_.Exception.Message -eq 'Unexpected game process path'){throw}
-   "FAILED $($_.Exception.Message)";$failures+="$name/$label";$suiteFailed=$true
-  }
+   $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
+   if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}}
+  Remove-Item -LiteralPath $appData -Recurse -Force -ErrorAction SilentlyContinue  # failed checks keep theirs for diagnosis
+  "== $id passed ($([int]((Get-Date)-$started).TotalSeconds)s)" | Out-Host
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$false;Message=''}
+ }catch{
+  "FAILED $($_.Exception.Message)" | Out-Host
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$true;Message=$_.Exception.Message}
  }
- if(-not $suiteFailed){"SUITE PASSED $name $LabName"}
 }
-if($failures){throw "$($failures.Count) failed in ${LabName}: $($failures -join ', ')"}
+$failures=@($results | Where-Object Failed)
+foreach($name in $names){if(-not ($failures | Where-Object Suite -EQ $name)){"SUITE PASSED $name $LabName"}}
+if($failures){throw "$($failures.Count) failed in ${LabName}: $(($failures.Id) -join ', ')"}
 "ALL SUITES PASSED $LabName"

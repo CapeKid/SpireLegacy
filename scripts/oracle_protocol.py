@@ -28,9 +28,11 @@ def call(profile,request,timeout=60,expected_hash=None):
         deadline=time.monotonic()+timeout
         while time.monotonic()<deadline:
             try:reply=json.loads(response.read_text(encoding='utf-8'))
-            except (FileNotFoundError,json.JSONDecodeError,PermissionError):time.sleep(.05);continue
-            if reply.get('requestId')!=request['requestId']:time.sleep(.05);continue
+            except (FileNotFoundError,json.JSONDecodeError,PermissionError):time.sleep(.005);continue
+            if reply.get('requestId')!=request['requestId']:time.sleep(.005);continue
             if expected_hash and reply.get('metadata',{}).get('dllSha256')!=expected_hash:raise RuntimeError('Oracle loaded a stale or unexpected DLL.')
+            if os.environ.get('HEIR_ORACLE_TIMING'):
+                with open(os.environ['HEIR_ORACLE_TIMING'],'a',encoding='utf-8') as log:log.write(f"{request['command']}\t{time.monotonic()-deadline+timeout:.3f}\n")
             return dict(request=request,response=reply)
         raise TimeoutError('Oracle response timed out; inspect logs/receipts. Never automatically retry this mutation.')
     finally:

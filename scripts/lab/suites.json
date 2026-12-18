@@ -28,7 +28,9 @@
       {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-guarded"], "name": "guarded"}
     ],
     "card-sweep": [
-      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-all"], "name": "all"}
+      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-all-knight"], "name": "all-knight"},
+      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-all-mage"], "name": "all-mage"},
+      {"script": "sts2-card-resolution-check.py", "args": ["{profile}", "{tag}-all-ranger"], "name": "all-ranger"}
     ],
     "ancients": [
       {"script": "sts2-ancient-check.py", "args": ["{tag}"], "profile": "sts2-ancient-{tag}-profile", "log": "ancient-{tag}.out.log"},
