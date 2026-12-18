@@ -1,5 +1,23 @@
 # Power icon audit
 
+## Original art for issue #257
+
+The original icons are available under `heir/presentation/` for the follow-up that assigns them in game. Each filename starts with `power-`. The packed icon is 64×64 and the `-big` variant is 256×256. Both sizes use the same design and have transparent padding.
+
+| Power or keyword | Art filename stem after `power-` |
+| --- | --- |
+| Knight Discipline, Mage Arcane Charges, Ranger Hunter Rhythm counters | `class-knight`, `class-mage`, `class-ranger` |
+| Discipline keyword | `discipline` |
+| Bastion, Unbroken Vow, Endless Hunt | `counterguard_plus`, `unbroken_vow`, `endless_hunt` |
+| Charge Persist, Reservoir | `charge_persist`, `reservoir` |
+| Toxic Theory, Book of Embers, Arcane Tether | `arcane-charge-gain` |
+| Heraldry, Quarry | `heraldry`, `quarry_mark` |
+| Unbound Codex, Generations, Lead the Hunt, Foresight | `unbound_codex`, `generations`, `lead_the_hunt`, `foresight` |
+
+The two PNG sizes were prepared from original built-in ImageGen artwork. `sheets/presentation_art.json` records their paths and hashes.
+
+## Native icon assignments
+
 Eternal Bookmark (`retained_draw`) inherited the Strength sword from the shared custom-power fallback. The same fallback affected unrelated draw, Block, Energy, Retain, recovery and triggered-damage powers. Castle Heart was the only custom exception.
 
 Both the status-bar and tooltip icons now use one explicit source:

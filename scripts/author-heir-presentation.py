@@ -70,5 +70,7 @@ color = Color('''+tint+''', 0.45)
         p=out/f'{cls}-{role}.wav'
         with wave.open(str(p),'wb') as w:w.setparams((1,2,rate,0,'NONE','not compressed'));w.writeframes(data)
         record(p,'audio')
-(root/'sheets/presentation_art.json').write_text(json.dumps(rows,indent=2)+'\n', encoding='utf-8', newline='\n')
+manifest = root/'sheets/presentation_art.json'
+original_icons = [row for row in tables['presentation_art'] if row['kind'] == 'power-icon']
+manifest.write_text(json.dumps(rows + original_icons,indent=2)+'\n', encoding='utf-8', newline='\n')
 print('Authored',len(rows),'original presentation assets')

@@ -314,7 +314,9 @@ def validate(historical_assets=False):
         with Image.open(path) as image:
             if image.mode != 'RGBA' or image.size != (424, 1200) or image.getchannel('A').getextrema() != (0, 255):
                 errors.append('Co-op hand texture must be transparent 424×1200 RGBA: ' + art['id'])
-    for art in sheets.get('presentation_art',[]):
+    presentation_art = sheets.get('presentation_art', [])
+    power_icons = {art['id'] for art in presentation_art if art['kind'] == 'power-icon'}
+    for art in presentation_art:
         path=ROOT/'src/main/resources'/art['path']
         if art['license']!='MIT' or art['author']!='CapeKid' or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=art['sha256']:
             errors.append('Unverified original presentation asset '+art['id']);continue
@@ -326,6 +328,23 @@ def validate(historical_assets=False):
             import wave
             with wave.open(str(path),'rb') as wav:
                 if wav.getparams()[:3]!=(1,2,22050) or not 4000<=wav.getnframes()<=16000:errors.append('Wrong presentation PCM format '+art['id'])
+        elif art['kind'] == 'power-icon':
+            name = art['id']
+            stem = name.removesuffix('-big')
+            big = name != stem
+            companion = stem if big else stem + '-big'
+            if not stem.startswith('power-') or art['path'] != f'heir/presentation/{name}.png' or companion not in power_icons:
+                errors.append('Power icon needs matching packed and big PNG paths: ' + name)
+                continue
+            side = 256 if big else 64
+            with Image.open(path) as image:
+                if image.format != 'PNG' or image.mode != 'RGBA' or image.size != (side, side):
+                    errors.append(f'Power icon must be a {side}×{side} RGBA PNG: {name}')
+                    continue
+                alpha = image.getchannel('A')
+                bounds = alpha.getbbox()
+                if alpha.getextrema() != (0, 255) or not bounds or min(bounds[0], bounds[1], side - bounds[2], side - bounds[3]) < 2:
+                    errors.append('Power icon must have a transparent gutter: ' + name)
     # Historical StS1 asset inspection is optional and never needed for the StS2 build.
     index=ROOT/'private'/'rl_asset_index.json'
     if historical_assets and not index.exists(): errors.append('Historical source-asset inspection missing')
