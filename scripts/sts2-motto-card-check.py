@@ -27,7 +27,7 @@ print(json.dumps(r), flush=True)
 assert r['accepted'] and r['stored'] == 'Ever Onward, Kin & Kith!', r
 for text in (r['run'], r['canonical']):
     assert text.rstrip().endswith(quote(r['stored'])), text
-assert 'Block' in r['run'], r['run']                     # Knight line still present
+assert 'Discipline' in r['run'], r['run']                # Knight line still present
 assert r['visual'] and all(not a['mottoLabel'] for a in r['visual']), r['visual']
 
 for bad in ['{Damage}', '[gold]x[/gold]']:   # braces, markup

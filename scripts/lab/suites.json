@@ -73,7 +73,7 @@
     ],
     "second-quiver": [{"script": "sts2-second-quiver-check.py"}],
     "ghost-luggage": [{"script": "sts2-ghost-luggage-check.py"}],
-    "hollow-bones": [{"script": "sts2-hollow-bones-check.py"}],
+    "hollow-bones": [{"script": "sts2-hollow-bones-check.py", "speedup": 1}],
     "phoenix-castle": [{"script": "sts2-phoenix-castle-check.py"}],
     "power-icons": [{"script": "sts2-power-icons-check.py"}],
     "double-dose": [{"script": "sts2-double-dose-check.py"}],

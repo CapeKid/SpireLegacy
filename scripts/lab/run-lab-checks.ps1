@@ -61,7 +61,8 @@ $jobs=@(foreach($name in $names){
   if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
   $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
   if($SmokeSweep -and $name -eq 'card-sweep'){$arguments=@($arguments | ForEach-Object { $_ -replace '-all(-|$)','-smoke$1' })}
-  [pscustomobject]@{Suite=$name;Label=$label;Profile=$profile
+  # A check that times effects with wall-clock sleeps sets "speedup" (e.g. 1) in suites.json.
+  [pscustomobject]@{Suite=$name;Label=$label;Profile=$profile;Speedup=$(if($check.speedup){[double]$check.speedup}else{$Speedup})
    Log=$(if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'})
    Script=(Join-Path $root "scripts/$($check.script)");Arguments=$arguments}}})
 $dupes=$jobs | Group-Object Profile | Where-Object Count -GT 1
@@ -79,7 +80,7 @@ $results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Paral
  $job=$_;$exe=$using:exe;$lab=$using:lab;$py=$using:py
  $ErrorActionPreference='Stop'
  $appData=Join-Path $job.Profile 'appdata'
- $environment=@{HEIR_TEST_MODE='1';HEIR_TEST_ROOT=$using:private;HEIR_DATA_DIR=$job.Profile;HEIR_EXPECTED_DLL_SHA256=$using:hash;APPDATA=$appData;HEIR_TEST_SPEEDUP=[string]$using:Speedup}
+ $environment=@{HEIR_TEST_MODE='1';HEIR_TEST_ROOT=$using:private;HEIR_DATA_DIR=$job.Profile;HEIR_EXPECTED_DLL_SHA256=$using:hash;APPDATA=$appData;HEIR_TEST_SPEEDUP=[string]$job.Speedup}
  $id="$($job.Suite)/$($job.Label)";$started=Get-Date;$child=$null
  try{
   New-Item -Path $job.Profile -ItemType Directory | Out-Null
