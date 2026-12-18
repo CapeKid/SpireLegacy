@@ -50,8 +50,8 @@ public class BloodlineRelic : CustomRelicModel
             StartingRelicsGranted = true;
             for (var i = 0; i < Inheritance.Amount("relics"); i++)
             {
-                var relic = Owner.RunState.SharedRelicGrabBag.PullFromFront(RelicRarity.Common,Owner.RunState);
-                if (relic == null) throw new InvalidDataException("No common relic is available for Antique.");
+                // Some branches (v0.114) don't refill an exhausted bag; use the native depleted-bag relic like rewards do.
+                var relic = Owner.RunState.SharedRelicGrabBag.PullFromFront(RelicRarity.Common,Owner.RunState) ?? MegaCrit.Sts2.Core.Factories.RelicFactory.FallbackRelic;
                 await RelicCmd.Obtain(relic.ToMutable(),Owner);
             }
         }

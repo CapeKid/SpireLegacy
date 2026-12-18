@@ -11,7 +11,9 @@ def relic_effect(cls, r):
     if key == 'heirloom_brooch': assert blocks == [5, 0] and draws == [0, 0], r
     elif key == 'training_dummy': assert blocks == [0, 0] and [p['vigor'] for p in plays] == [1, 0], r
     elif key == 'threadbound_ledger': assert draws == [1, 0], r
-    elif key == 'wayfarer_ribbon': assert blocks == ([10, 7] if up else [7, 4]), r
+    elif key == 'wayfarer_ribbon':
+        # The fixture plays Empty Quiver (5 Block since 2.0.18, no upgrade Block) for every class.
+        assert blocks == [8, 5], r
     elif key == 'guardian_knot': assert blocks == [3, 0], r
     elif key == 'scholar_bookmark': assert blocks == [4, 4] and draws == [1, 0], r
     elif key == 'family_seal':

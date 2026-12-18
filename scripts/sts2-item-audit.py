@@ -24,8 +24,8 @@ assert all(not c['shared'] and not c['canonicalShared'] for c in clones),clones
 if 'antique' in tag:
     send('start',**{'class':'knight','quick':True,'traits':['antique'],'seed':'SPIRELEGACY-ITEMS-55','manorTier':0});ready()
     r=send('item-antique-empty')
-    # The shared native bag refreshes from its original pool when depleted.
-    assert r['diagnostic'] is None and r['granted']==1 and r['rarities']==['Common'],r
+    # v0.111 refreshes the depleted shared bag from its original pool; v0.114 doesn't, so Antique grants the native fallback relic.
+    assert r['diagnostic'] is None and r['granted']==1 and (r['rarities']==['Common'] or r['added']==[r['fallback']]),r
     send('abandon');print(tag,'depleted starter grant checked',flush=True)
 elif 'relic-edges' in tag:
     for cls in ['knight','mage','ranger']:

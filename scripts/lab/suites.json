@@ -73,6 +73,15 @@
     ],
     "second-quiver": [{"script": "sts2-second-quiver-check.py"}],
     "ghost-luggage": [{"script": "sts2-ghost-luggage-check.py"}],
+    "item-audit": [
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-relics"], "name": "relics"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-relic-edges"], "name": "relic-edges"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-sources"], "name": "sources"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-potions"], "name": "potions"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-edges"], "name": "potion-edges"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-controller"], "name": "controller"},
+      {"script": "sts2-item-audit.py", "args": ["{profile}", "{tag}-antique"], "name": "antique"}
+    ],
     "hollow-bones": [{"script": "sts2-hollow-bones-check.py", "speedup": 1}],
     "phoenix-castle": [{"script": "sts2-phoenix-castle-check.py"}],
     "power-icons": [{"script": "sts2-power-icons-check.py"}],
