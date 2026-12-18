@@ -11,7 +11,7 @@ namespace SpireLegacy;
 public static partial class PowerAuditOracle
 {
     // Scaling Attacks must preview the damage their next hit will deal; entered only via HEIR_TEST_MODE.
-    public static async Task<object> DamagePreview(RunState run,string key,bool up,IDisposable selector,bool primed=true)
+    public static async Task<object> DamagePreview(RunState run,string key,bool up,IDisposable selector,bool primed=true,int discipline=0)
     {
         using(selector) {
             var player=run.Players.Single();var enemies=await Setup(player);var enemy=enemies[0];
@@ -34,14 +34,17 @@ public static partial class PowerAuditOracle
                 case "grudge_repeat":if(primed)await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_scaling":counter.CardHpLossesThisCombat=3;break;
             }
+            if(discipline>0)await counter.GainDiscipline(discipline);
             // Native gold border for a ready bonus hit (#239), in hand and while aiming at each enemy.
             card.AimedTarget=null;var glow=card.ShouldGlowGold;
             var aimedGlow=enemies.Select(e=>{card.AimedTarget=e;return card.ShouldGlowGold;}).ToArray();card.AimedTarget=null;
+            // In hand (no target) the card already shows target-independent bonuses such as Discipline.
+            card.UpdateDynamicVarPreview(CardPreviewMode.Normal,null,card.DynamicVars);var hand=card.DynamicVars.Damage.PreviewValue;
             card.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,card.DynamicVars);
             var shown=card.DynamicVars.Damage.PreviewValue;var text=card.GetDescriptionForPile(PileType.Hand);
             var hits=card.AttackHits(enemy) is var h&&(h>0||special=="chain_volley")?h:1;
             var hp=enemy.CurrentHp;await Play(card,enemy);var dealt=hp-enemy.CurrentHp;
-            return new{key,up,special,shown=(int)shown,perHit=hits==0?0:dealt/hits,hits,dealt,text,glow,aimedGlow};
+            return new{key,up,special,shown=(int)shown,hand=(int)hand,perHit=hits==0?0:dealt/hits,hits,dealt,text,glow,aimedGlow};
         }
     }
     // Withering Cloud must show the Vulnerable total it applies (#219); entered only via HEIR_TEST_MODE.

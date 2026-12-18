@@ -371,9 +371,9 @@ public abstract class LegacyPower:CustomPowerModel
  }
  public decimal InheritedDamageAdditive(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? card)
  {
-  // Like native additive attack bonuses, apply to every powered hit. Charges
-  // remain available for the whole card and are consumed in AfterCardPlayed.
-  if(dealer!=Owner||card?.Type!=CardType.Attack||!props.IsPoweredAttack()||target is null)return 0;
+  // Like native additive attack bonuses (Strength), apply to every powered hit and to the in-hand
+  // preview, which has no target. Charges remain available for the whole card and are consumed in AfterCardPlayed.
+  if(dealer!=Owner||card?.Type!=CardType.Attack||!props.IsPoweredAttack())return 0;
   if(Key=="squire_edge")return Amount;
   if(Key=="household_guard")return guardBonus;
   if(Key!="class")return 0;
