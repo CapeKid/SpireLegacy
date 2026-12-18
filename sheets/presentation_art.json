@@ -511,5 +511,293 @@
     "author": "CapeKid",
     "license": "MIT",
     "provenance": "Original geometry / deterministic sine-and-noise synthesis; scripts/author-heir-presentation.py"
+  },
+  {
+    "id": "power-class-knight",
+    "path": "heir/presentation/power-class-knight.png",
+    "kind": "power-icon",
+    "sha256": "0aecc197f7471c97c4ba2a4a8eddb564651ec7e3ad61162fcb50648a685a4fc4",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Discipline counter from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-class-knight-big",
+    "path": "heir/presentation/power-class-knight-big.png",
+    "kind": "power-icon",
+    "sha256": "c302f7f63ead9d54b7d9081bdde2186d499ab7617a06f295c473c2c8fbc47272",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Discipline counter from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-class-mage",
+    "path": "heir/presentation/power-class-mage.png",
+    "kind": "power-icon",
+    "sha256": "e52cca2d9c9560007564f9f2abdc0acd6a0d95b1b89799d173daf17a258609aa",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Arcane Charges from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-class-mage-big",
+    "path": "heir/presentation/power-class-mage-big.png",
+    "kind": "power-icon",
+    "sha256": "ecd9855887a29b0e2a06f6f62e36e2bf5fe9fcf186bbe223c513aad233dd91f8",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Arcane Charges from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-class-ranger",
+    "path": "heir/presentation/power-class-ranger.png",
+    "kind": "power-icon",
+    "sha256": "cf9c3393eee687e7dc6e15ee2f72a31f20b2304e7d244ac5ba3ee91b3a54afa7",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Hunter Rhythm from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-class-ranger-big",
+    "path": "heir/presentation/power-class-ranger-big.png",
+    "kind": "power-icon",
+    "sha256": "b33902ffbe1cc97fd28274fa96084ec7cf27b69d7a89921e555354b6a0f16316",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Hunter Rhythm from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-discipline",
+    "path": "heir/presentation/power-discipline.png",
+    "kind": "power-icon",
+    "sha256": "90d4573c03697de32d6417754596f15fdd5126c4682d6f54b6b5f4461a3d83a6",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Discipline keyword from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-discipline-big",
+    "path": "heir/presentation/power-discipline-big.png",
+    "kind": "power-icon",
+    "sha256": "ec27e02a895de00537e001f03a9b4b8fd764df1ed0eaf607cd1b703c3b0879fb",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Discipline keyword from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-counterguard_plus",
+    "path": "heir/presentation/power-counterguard_plus.png",
+    "kind": "power-icon",
+    "sha256": "bf44b9668de38e7e6f55389514a2b5f1d5c2d4e1a114bd057c3cffd4ac0ff364",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Bastion from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-counterguard_plus-big",
+    "path": "heir/presentation/power-counterguard_plus-big.png",
+    "kind": "power-icon",
+    "sha256": "1374a3099668cca7f39b3aa186f91bc5316f3d8bee6ee519c37c2c6e4d2828d3",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Bastion from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-unbroken_vow",
+    "path": "heir/presentation/power-unbroken_vow.png",
+    "kind": "power-icon",
+    "sha256": "c12173e994ca668c5444061a18554ff1fe546854e1b1637289c06aaaf0a4db38",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Unbroken Vow from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-unbroken_vow-big",
+    "path": "heir/presentation/power-unbroken_vow-big.png",
+    "kind": "power-icon",
+    "sha256": "afa5dca961d32620c26bd8058b94ecd8b27e08eb1d25dcf86d1eb544f825f1df",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Unbroken Vow from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-endless_hunt",
+    "path": "heir/presentation/power-endless_hunt.png",
+    "kind": "power-icon",
+    "sha256": "d013bb347ab7ec895f2e466e06e6350d8ca987380e9a8d5c1b3e4c2f27f26aeb",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Endless Hunt from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-endless_hunt-big",
+    "path": "heir/presentation/power-endless_hunt-big.png",
+    "kind": "power-icon",
+    "sha256": "1e9af33896e9b22b547ac536d8a578052cfa2dd3cd55b0c8176cedecc4dec5f8",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Endless Hunt from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-charge_persist",
+    "path": "heir/presentation/power-charge_persist.png",
+    "kind": "power-icon",
+    "sha256": "a4e94aa263df626c7bf613fa7716d2db231fced3eb6fae1621524f978190a8b6",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Charge Persist from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-charge_persist-big",
+    "path": "heir/presentation/power-charge_persist-big.png",
+    "kind": "power-icon",
+    "sha256": "2b19a7b5e8761ae2697fef1d137071efd5f1663545a4d475d367eb276a2ccfde",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Charge Persist from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-reservoir",
+    "path": "heir/presentation/power-reservoir.png",
+    "kind": "power-icon",
+    "sha256": "1057871205df38726bb211427247bc80a40bfbc4d3c8136d8bfba1351e32d78f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Reservoir from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-reservoir-big",
+    "path": "heir/presentation/power-reservoir-big.png",
+    "kind": "power-icon",
+    "sha256": "91372638e8c5738325ec12e14f9f631e81188bb894389fdcff840c3fc593f1f4",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Reservoir from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-arcane-charge-gain",
+    "path": "heir/presentation/power-arcane-charge-gain.png",
+    "kind": "power-icon",
+    "sha256": "35e1b3677c79803641e6b1c4b7bad0c138927f86b2bdfd234c45142f38668d3c",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Arcane Charge gain from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-arcane-charge-gain-big",
+    "path": "heir/presentation/power-arcane-charge-gain-big.png",
+    "kind": "power-icon",
+    "sha256": "c8b2769870febfe90dae4d15abb5764ee93f4c31046b8f17bd21838794169e42",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Arcane Charge gain from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-heraldry",
+    "path": "heir/presentation/power-heraldry.png",
+    "kind": "power-icon",
+    "sha256": "896b559bb9b2460b55c919edcf1b9578ae29d200016a59b490e6350c76365af7",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Heraldry from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-heraldry-big",
+    "path": "heir/presentation/power-heraldry-big.png",
+    "kind": "power-icon",
+    "sha256": "139651871f11b46d82c7529b93c14d2bab63a1d4af31b172dd18c490d122b9a5",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Heraldry from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-quarry_mark",
+    "path": "heir/presentation/power-quarry_mark.png",
+    "kind": "power-icon",
+    "sha256": "735f28f4d7739f68bfb6580e2da36d21b3775db581b04c733865e4f40e6861c5",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Quarry from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-quarry_mark-big",
+    "path": "heir/presentation/power-quarry_mark-big.png",
+    "kind": "power-icon",
+    "sha256": "cb7435b163ed343ecc81f84c98f84fa9873ac0f8906679750bc034e27805bbb0",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Quarry from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-unbound_codex",
+    "path": "heir/presentation/power-unbound_codex.png",
+    "kind": "power-icon",
+    "sha256": "7a6887013b2bad5311ab46d450935299ca39063cd796421000c7394140980e07",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Unbound Codex from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-unbound_codex-big",
+    "path": "heir/presentation/power-unbound_codex-big.png",
+    "kind": "power-icon",
+    "sha256": "2c95d83404d7d6d9c79827d7c5a1228229db7befb3b86e44810aa0ae592faa1f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Unbound Codex from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-generations",
+    "path": "heir/presentation/power-generations.png",
+    "kind": "power-icon",
+    "sha256": "a572fc50c0980c9f71a1ba411baf72fa911b8c019548a2ea76ee2357d862fad4",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Generations from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-generations-big",
+    "path": "heir/presentation/power-generations-big.png",
+    "kind": "power-icon",
+    "sha256": "089fc4ade7252f903f03c77c13f2c8ba1537c86ddb1cb355f61f60616fc1a74a",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Generations from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-lead_the_hunt",
+    "path": "heir/presentation/power-lead_the_hunt.png",
+    "kind": "power-icon",
+    "sha256": "65c5c209f49e85d852472d15f3d2601b71227839653b5bd379af188eb10f5074",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Lead the Hunt from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-lead_the_hunt-big",
+    "path": "heir/presentation/power-lead_the_hunt-big.png",
+    "kind": "power-icon",
+    "sha256": "4d402e194847f6392f50906a11ddaca919743dde54786c33ee8d490f9e0ea482",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Lead the Hunt from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-foresight",
+    "path": "heir/presentation/power-foresight.png",
+    "kind": "power-icon",
+    "sha256": "ca0a8031e8f7ec5e1ef7f139475677165bc844f67b12c824fb578356109d7a70",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Foresight from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-foresight-big",
+    "path": "heir/presentation/power-foresight-big.png",
+    "kind": "power-icon",
+    "sha256": "62daa2d2e7900503d4816ceaab38216438b00481451be6b82d23c1bd12485512",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Foresight from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
   }
 ]

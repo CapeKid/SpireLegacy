@@ -415,7 +415,7 @@
     "fields": {
       "author": {"types": ["str"], "enum": ["CapeKid"]},
       "id": {"types": ["str"], "pattern": "[A-Za-z][A-Za-z0-9_-]*"},
-      "kind": {"types": ["str"], "enum": ["vector", "audio", "material", "scene"]},
+      "kind": {"types": ["str"], "enum": ["vector", "audio", "material", "scene", "power-icon"]},
       "license": {"types": ["str"], "enum": ["MIT"]},
       "path": {"types": ["str"]},
       "provenance": {"types": ["str"]},
