@@ -69,9 +69,12 @@ public static class HeirPresentation
         ("ranger",false)=>("vfx/vfx_attack_slash","dagger_throw.mp3"), ("ranger",true)=>("vfx/vfx_attack_slash","heavy_attack.mp3"),
         (_,false)=>("vfx/vfx_attack_slash",null), _=>("vfx/vfx_giant_horizontal_slash","slash_attack.mp3") };
     public static Color Accent(string? cls=null)=>new((cls??ClassId) switch {"mage"=>"BB94E9","ranger"=>"83C690",_=>"DFB968"});
-    public static string TexturePath(string name)
+    public static string TexturePath(string name)=>ResourcePath("heir/presentation/"+name+".svg");
+    // Original power icons (#257): 64px packed and 256px big PNGs.
+    public static string PowerIconPath(string name,bool big)=>ResourcePath("heir/presentation/power-"+name+(big?"-big":"")+".png");
+    private static string ResourcePath(string relative)
     {
-        var relative="heir/presentation/"+name+".svg";var path="res://SpireLegacy/"+relative;
+        var path="res://SpireLegacy/"+relative;
         var tex=Runtime.Texture(relative);if(tex.ResourcePath!=path)tex.TakeOverPath(path);return path;
     }
     public static string HandPath(string classId, string gesture) => $"res://SpireLegacy/heir/hands/{classId}-{gesture}.png";

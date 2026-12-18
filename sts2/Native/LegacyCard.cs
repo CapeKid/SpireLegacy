@@ -190,7 +190,7 @@ public abstract class LegacyCard : CustomCardModel
     {
         var title = new LocString("powers", ModelDb.Power<P_class>().Id.Entry + ".title");
         title.Add("ClassTitle", Design.Get("class_mechanics", cls).Localized("name"));
-        return new HoverTip(title, Design.Get("classes", cls).Localized("summary"));
+        return new HoverTip(title, Design.Get("classes", cls).Localized("summary"), Runtime.Texture("heir/presentation/power-" + (cls == "knight" ? "discipline" : "class-" + cls) + ".png"));
     }
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { ("exhaust", CardKeyword.Exhaust), ("retain", CardKeyword.Retain), ("ethereal", CardKeyword.Ethereal), ("innate", CardKeyword.Innate) }.Where(e => Row.Flag(e.Item1)).Select(e => e.Item2);
     // Native Strike is a name family (Twin Strike, Pommel Strike); native Defend is only the

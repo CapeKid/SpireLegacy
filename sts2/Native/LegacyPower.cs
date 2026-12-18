@@ -39,34 +39,35 @@ public abstract class LegacyPower:CustomPowerModel
   "discard_next_block"=>ModelDb.Power<BlockNextTurnPower>(),
   "berserk" or "valor_energy" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain"=>ModelDb.Power<EnergyNextTurnPower>(),
   "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver" or "flow_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
-  "well_laid" or "foresight" or "establishment"=>ModelDb.Power<WellLaidPlansPower>(),
+  "well_laid" or "establishment"=>ModelDb.Power<WellLaidPlansPower>(),
   "equilibrium"=>ModelDb.Power<RetainHandPower>(),
   "prophecy_return" or "discard_return" or "pocket_stash"=>ModelDb.Power<ReboundPower>(),
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
   "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
   "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "bloodfire" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
-  "reservoir" or "class" or "debuff_charge" or "exhaust_charge" or "heraldry"=>ModelDb.Power<FocusPower>(),
   "hearth_memory"=>ModelDb.Power<PlatingPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
-  "generations"=>ModelDb.Power<DrawCardsNextTurnPower>(),
-  "unbroken_vow" or "endless_hunt"=>ModelDb.Power<VigorPower>(),
   "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
-  "unbound_codex"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
   "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
   "rune_storm"=>ModelDb.Power<PanachePower>(),
-  "counterguard_plus"=>ModelDb.Power<VigorPower>(),
-  "charge_persist"=>ModelDb.Power<RetainHandPower>(),
   "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
   "squire_edge" or "household_guard"=>ModelDb.Power<VigorPower>(),
   "sworn_protector"=>ModelDb.Power<PlatingPower>(),
-  "arcane_tether"=>ModelDb.Power<FocusPower>(),
-  "quarry_mark"=>ModelDb.Power<PoisonPower>(),
-  "lead_the_hunt" or "discipline_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
+  "discipline_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
- public override string CustomPackedIconPath=>IconSource.PackedIconPath;
- public override string CustomBigIconPath=>IconSource.ResolvedBigIconPath;
+ // Original icons (#257) for powers whose closest native icon meant something else.
+ // The class counter shows the owner's class: Discipline, Arcane Charges or Hunter Rhythm.
+ internal string? OriginalIcon=>Key switch {
+  "class"=>"class-"+(IsMutable&&Owner?.Player is {} player?PlayerBloodlines.Heir(player).classId:Runtime.Heir.classId),
+  "debuff_charge" or "exhaust_charge" or "arcane_tether"=>"arcane-charge-gain",
+  "counterguard_plus" or "unbroken_vow" or "endless_hunt" or "charge_persist" or "reservoir" or "heraldry" or "quarry_mark"
+   or "unbound_codex" or "generations" or "lead_the_hunt" or "foresight"=>Key,
+  _=>null
+ };
+ public override string CustomPackedIconPath=>OriginalIcon is {} icon?HeirPresentation.PowerIconPath(icon,false):IconSource.PackedIconPath;
+ public override string CustomBigIconPath=>OriginalIcon is {} icon?HeirPresentation.PowerIconPath(icon,true):IconSource.ResolvedBigIconPath;
  public override List<(string,string)> Localization=>[("title",HeirLocalization.Text(Key switch {
   "class"=>"{ClassTitle}",
   "well_laid"=>"Measured Breath",

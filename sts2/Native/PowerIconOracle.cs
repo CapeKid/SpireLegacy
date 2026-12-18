@@ -25,6 +25,8 @@ public static class PowerIconOracle
                (power.PackedIconPath!=ModelDb.Power<DrawCardsNextTurnPower>().PackedIconPath||
                 power.ResolvedBigIconPath!=ModelDb.Power<DrawCardsNextTurnPower>().ResolvedBigIconPath))
                 throw new InvalidDataException("Eternal Bookmark must use the native draw icons.");
+            if(power.OriginalIcon is {} icon&&(!power.PackedIconPath.EndsWith("/power-"+icon+".png")||!power.ResolvedBigIconPath.EndsWith("/power-"+icon+"-big.png")||packed.GetWidth()!=64||big.GetWidth()!=256))
+                throw new InvalidDataException("Original power icon not used: "+power.Key);
             var image=big.GetImage();
             var path=Path.Combine(Runtime.DataDirectory,"power-icon-"+power.Key+".png");
             if(image.SavePng(path)!=Godot.Error.Ok)throw new IOException("Cannot save power icon evidence.");

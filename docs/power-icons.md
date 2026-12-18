@@ -2,7 +2,7 @@
 
 ## Original art for issue #257
 
-The original icons are available under `heir/presentation/` for the follow-up that assigns them in game. Each filename starts with `power-`. The packed icon is 64×64 and the `-big` variant is 256×256. Both sizes use the same design and have transparent padding.
+The original icons live under `heir/presentation/` and are assigned in `LegacyPower.OriginalIcon`; they replace the native icon for these powers. The class counter shows the owner's class icon, and the class mechanic tooltip shows the Discipline icon for the Knight and the class icon for the Mage and Ranger. `PowerIconOracle` checks each assignment. Each filename starts with `power-`. The packed icon is 64×64 and the `-big` variant is 256×256. Both sizes use the same design and have transparent padding.
 
 | Power or keyword | Art filename stem after `power-` |
 | --- | --- |
