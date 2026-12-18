@@ -73,7 +73,7 @@ public static class CardEffects
   if(d.Amount("energy")>0)await PlayerCmd.GainEnergy(d.Amount("energy"),player);
   await Apply(context,"strength",creature,d.Amount("strength"),creature,card);await Apply(context,"dexterity",creature,d.Amount("dexterity"),creature,card);
   foreach(var enemy in enemies.Where(e=>e.IsAlive)){
-   foreach(var key in new[]{"poison","weak","vulnerable"})await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:key=="vulnerable"?chargeVulnerable:0),creature,card);
+   foreach(var key in new[]{"poison","weak","vulnerable"})if(!(key=="vulnerable"&&card.VulnerableFirst))await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:key=="vulnerable"?chargeVulnerable:0),creature,card);
    if(repeatPoison&&enemy.IsAlive)await Apply(context,"poison",enemy,d.Amount("poison"),creature,card);
    if(d.Mercy)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
   }
@@ -107,7 +107,7 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":return;
+   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "royal_execute":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -169,6 +169,31 @@ public static class CardEffects
    }
    case "exhume_next_turn":await Apply(context,"prophecy_return",creature,amount,creature,card);break;
    case "exhume_attack":if(await RecoverFromExhaust(player,context,attacksOnly:true))await Apply(context,"vigor",creature,amount,creature,card);break;
+   // Knight Discipline cards; the class power applies the cap.
+   case "discipline_gain":if(creature.GetPower<P_class>() is {} gain)await gain.GainDiscipline(amount);break;
+   case "discipline_if_none":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:0} none)await none.GainDiscipline(amount);break;
+   case "grit_guard":if(creature.GetPower<P_class>() is {IsKnight:true} grit)grit.GritGuard=grit.GritGuard>0?Math.Min(grit.GritGuard,amount):amount;break;
+   // Challenge's damage already read the Discipline it spends.
+   case "discipline_cashout":case "discipline_bulwark":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:>0} cashout){cashout.Charges=0;HeirPresentation.Cue(player,"release");}break;
+   case "discipline_cut_draw":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:>0})await CardPileCmd.Draw(context,amount,player);break;
+   // Hunter Rhythm and Arcane Flow payoffs.
+   case "rhythm_step":creature.GetPower<P_class>()?.StepRhythm(amount);break;
+   case "rhythm_energy":if(card.RhythmReadyNow)await PlayerCmd.GainEnergy(amount,player);break;
+   case "flow_reset":if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} reset)reset.ArcaneDrawUsed=false;break;
+   case "flow_cycle":
+    if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {ArcaneDrawUsed:true}){
+     await CardPileCmd.Draw(context,amount,player);
+     var cycled=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHandForDiscard(context,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,1),null,card))).ToArray();
+     await CardCmd.Discard(context,cycled);
+    }
+    break;
+   case "discipline_drill":
+    foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,
+     amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);
+    if(creature.GetPower<P_class>() is {} drill)await drill.GainDiscipline(1);break;
+   // Hunter Rhythm payoffs read the Rhythm before AfterCardPlayed advances it.
+   case "rhythm_poison":if(card.RhythmReadyNow)foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,amount,creature,card);break;
+   case "rhythm_prime":if(creature.GetPower<P_class>() is {} prime&&PlayerBloodlines.Heir(player).classId=="ranger")prime.NextRhythmPrime+=amount;break;
    case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.
     amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);break;
    case "exhaust_recover":
@@ -202,9 +227,10 @@ public static class CardEffects
     var reloaded=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards",card.Id.Entry+".attackReturnPrompt"),0,amount),
      candidate=>candidate.Type==CardType.Attack&&(candidate is not LegacyCard legacyAttack||legacyAttack.DesignCard.RecoverableFromDiscard)));
     foreach(var attack in reloaded)await CardPileCmd.Add(attack,PileType.Hand);break;
-   case "retrieve":case "exhume":
-    var pile=row.Text("special")=="retrieve"?PileType.Discard:PileType.Exhaust;
-    var selected=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,pile.GetPile(player),player,new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards",card.Id.Entry+".returnPrompt"),amount),
+   case "retrieve":case "exhume":case "rhythm_retrieve":
+    var pile=row.Text("special")=="exhume"?PileType.Exhaust:PileType.Discard;
+    var returns=amount+(row.Text("special")=="rhythm_retrieve"&&card.RhythmReadyNow?1:0);
+    var selected=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,pile.GetPile(player),player,new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards",card.Id.Entry+".returnPrompt"),returns),
      candidate=>candidate is not LegacyCard legacy||(pile==PileType.Exhaust?legacy.DesignCard.RecoverableFromExhaust:legacy.DesignCard.RecoverableFromDiscard)));
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
@@ -232,7 +258,7 @@ public static class CardEffects
    // Co-op cards (#220). Ally targets are chosen like native Lift and Tutor.
    case "ally_guard":if(play.Target is {IsAlive:true} guarded)await Apply(context,"squire_edge",guarded,amount,creature,card);break;
    case "cover_allies":foreach(var ally in card.OtherPlayers)await PowerCmd.Apply<CoveredPower>(context,ally,1,creature,card);break;
-   // Muster primes Counterguard in P_class.AfterCardPlayed, after its own Attack spends the old one.
+   // Muster gains Discipline in P_class.AfterCardPlayed, after its own hits.
    case "muster":break;
    case "sworn_protector":if(play.Target is {IsAlive:true} sworn)await Apply(context,"sworn_protector",sworn,amount,creature,card);break;
    case "arcane_tether":if(play.Target is {IsAlive:true} tethered)await Apply(context,"arcane_tether",tethered,amount,creature,card);break;

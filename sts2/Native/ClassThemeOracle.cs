@@ -23,15 +23,12 @@ public static partial class PowerAuditOracle
             async Task<CardModel> Strike()=>await Add(player,ModelDb.Card<StrikeIronclad>());
             switch(key){
                 case "bastion":{
-                    await Play(await Add(player,ModelDb.Card<DefendIronclad>()));var before=await Hit(await Strike(),enemy);
+                    // Discipline caps at 3, or 5 with Bastion; each point adds 1 to every hit and Attacks keep it.
+                    await counter.GainDiscipline(9);var cap=counter.Charges;var before=await Hit(await Strike(),enemy);
                     await Play(card);Require(owner.GetPowerAmount<DexterityPower>()==2&&d.Cost==(up?0:1),"Bastion must grant 2 Dexterity.");
-                    await Play(await Add(player,ModelDb.Card<DefendIronclad>()));var after=await Hit(await Strike(),enemy);
-                    Require(after==before+1&&before==8,$"Counterguard must deal +3 after Bastion (before {before}, after {after}).");
-                    await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
-                    await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
-                    var primed=await Hit(await Strike(),enemy);var spent=await Hit(await Strike(),enemy);
-                    Require(primed==9&&spent==6,"Bastion's bonus must apply only while Counterguard is primed.");
-                    return new{key,up,mode,before,after,spent};
+                    await counter.GainDiscipline(9);var raised=counter.Charges;var after=await Hit(await Strike(),enemy);
+                    Require(cap==3&&before==9&&raised==5&&after==11&&counter.Charges==5,$"Bastion must raise the Discipline cap to 5 (cap {cap}->{raised}, damage {before}->{after}).");
+                    return new{key,up,mode,cap,raised,before,after};
                 }
                 case "knight_executioner_axe":{
                     // 2.0.13: hits twice after any card cost HP this turn. Its own cost is paid after it hits.
@@ -101,7 +98,7 @@ public static partial class PowerAuditOracle
                     Require(afterOne==3&&afterTwo==3&&counter.Charges==0&&drawn==3,$"Spell Surge must keep Charges across turns, then Arcane Flow spends them: {afterOne}, {afterTwo}, left {counter.Charges}, drew {drawn}.");
                     return new{key,up,mode,afterOne,afterTwo,drawn};
                 }
-                default:throw new InvalidDataException("No class-theme case for "+key);
+                default:return await DisciplineTheme(player,enemies,card,key,up,mode);
             }
         }
     }

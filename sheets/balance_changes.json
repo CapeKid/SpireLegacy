@@ -606,7 +606,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 7,
+      "block": 6,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -626,8 +626,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_if_none",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -636,7 +636,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: Discipline rework."
   },
   {
     "id": "riposte",
@@ -768,8 +768,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_cashout",
+      "specialAmount": 5,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -778,7 +778,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack. 1.0.84: 11 base damage (was 8)."
+    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack. 1.0.84: 11 base damage (was 8). 2.0.18: Discipline rework."
   },
   {
     "id": "valor",
@@ -824,7 +824,7 @@
       "draw": 0,
       "discard": 0,
       "energy": 0,
-      "strength": 1,
+      "strength": 0,
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
@@ -837,8 +837,8 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "none",
-      "magic": 0,
+      "power": "valor_energy",
+      "magic": 1,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -849,7 +849,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "bastion",
@@ -1834,8 +1834,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "rhythm_hits",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -1844,7 +1844,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.10: multi-hit is easy to boost per hit (Strength, Vigor, manor), so cut base to 3x3 and make the upgrade +1 damage (4x3) instead of an extra hit."
+    "reason": "2.0.10: multi-hit is easy to boost per hit (Strength, Vigor, manor), so cut base to 3x3 and make the upgrade +1 damage (4x3) instead of an extra hit. 2.0.18: Hunter Rhythm payoff rework."
   },
   {
     "id": "mark",
@@ -2170,7 +2170,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 9,
+      "block": 8,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -2190,8 +2190,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_block",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -2200,7 +2200,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "rally",
@@ -2687,7 +2687,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "skill_damage",
+      "special": "discipline_damage",
       "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -2697,7 +2697,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Commons pass: 5 base damage so the card is playable without Skills; still +2 per Skill played this turn (+3 upgraded)."
+    "reason": "Commons pass: 5 base damage so the card is playable without Skills; still +2 per Skill played this turn (+3 upgraded). 2.0.18: Discipline rework."
   },
   {
     "id": "knight_spear_thrust",
@@ -3042,9 +3042,9 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "guard_strength",
+      "special": "guard_discipline",
       "specialAmount": 1,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 3,
       "upgradeMagic": 0,
@@ -3052,7 +3052,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Tower Guard rewards existing Block instead of duplicating Crystal Seed Retain or Reinforce delayed Block; Dexterity applies to the base only. 2.0.3: redesigned from a conditional Block card, which overlapped Fortify and Clean Armor, into a Block-archetype setup card: if you already have Block, gain 1 Strength; Exhausts so it does not repeat like Inflame. Royal Rally stays the unconditional rare version."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Tower Guard rewards existing Block instead of duplicating Crystal Seed Retain or Reinforce delayed Block; Dexterity applies to the base only. 2.0.3: redesigned from a conditional Block card, which overlapped Fortify and Clean Armor, into a Block-archetype setup card: if you already have Block, gain 1 Strength; Exhausts so it does not repeat like Inflame. Royal Rally stays the unconditional rare version. 2.0.18: Discipline rework."
   },
   {
     "id": "knight_tactical_pause",
@@ -3113,8 +3113,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_gain",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -3123,7 +3123,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "knight_war_cry",
@@ -5578,7 +5578,7 @@
     "after": {
       "cost": 0,
       "damage": 0,
-      "block": 9,
+      "block": 6,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -5598,8 +5598,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_bulwark",
+      "specialAmount": 3,
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -5608,7 +5608,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "knight_arms_vault",
@@ -6164,7 +6164,7 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "brutality",
+      "power": "discipline_draw",
       "magic": 1,
       "special": "none",
       "specialAmount": 0,
@@ -6176,7 +6176,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: Discipline rework."
   },
   {
     "id": "knight_royal_execution",
@@ -6237,7 +6237,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "execute",
+      "special": "royal_execute",
       "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -6247,7 +6247,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded)."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded). 2.0.18: Discipline rework."
   },
   {
     "id": "knight_meteor_hammer",
@@ -6521,8 +6521,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_gain",
+      "specialAmount": 1,
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 6,
@@ -6531,7 +6531,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious. 2.0.18: Discipline rework."
   },
   {
     "id": "knight_guardian_angel",
@@ -7710,7 +7710,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 3,
+      "block": 1,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -7730,17 +7730,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "charge_block",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 3,
+      "upgradeBlock": 2,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Finesse-level Block (3/6) without Finesse's draw; Arcane Flow restores the draw for Mage. 1 Energy next turn kept."
+    "reason": "Finesse-level Block (3/6) without Finesse's draw; Arcane Flow restores the draw for Mage. 1 Energy next turn kept. 2.0.18: class mechanic deepening."
   },
   {
     "id": "mage_cold_read",
@@ -8777,8 +8777,8 @@
       "damage": 5,
       "block": 0,
       "hits": 1,
-      "draw": 2,
-      "discard": 1,
+      "draw": 0,
+      "discard": 0,
       "energy": 0,
       "strength": 0,
       "dexterity": 0,
@@ -8795,17 +8795,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "flow_cycle",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
-      "upgradeSpecial": 0,
+      "upgradeMagic": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "mage_mana_burn",
@@ -9416,7 +9416,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 3,
+      "draw": 2,
       "discard": 1,
       "energy": 0,
       "strength": 0,
@@ -9434,7 +9434,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
+      "special": "flow_reset",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -9444,7 +9444,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "mage_overcharge",
@@ -11711,8 +11711,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "rhythm_poison",
+      "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -11721,7 +11721,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Poison rider does not scale with the manor; 2 (3 upgraded) matches native Poisoned Stab rate."
+    "reason": "Poison rider does not scale with the manor; 2 (3 upgraded) matches native Poisoned Stab rate. 2.0.18: Hunter Rhythm payoff rework."
   },
   {
     "id": "ranger_pinning_shot",
@@ -12279,8 +12279,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "rhythm_step",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
@@ -12289,7 +12289,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "ranger_loose_quiver",
@@ -13110,7 +13110,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 11,
+      "damage": 10,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -13131,8 +13131,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "vulnerable_bonus",
+      "specialAmount": 4,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -13141,7 +13141,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "ranger_predator_shot",
@@ -13415,7 +13415,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
+      "special": "rhythm_vulnerable_first",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -13425,7 +13425,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "ranger_shadow_arrow",
@@ -13628,7 +13628,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retrieve",
+      "special": "rhythm_retrieve",
       "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -13638,7 +13638,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: Hunter Rhythm payoff rework."
   },
   {
     "id": "ranger_ricochet",
@@ -14547,12 +14547,12 @@
       "thorns": 0,
       "plated": 0,
       "nextEnergy": 0,
-      "nextDraw": 2,
+      "nextDraw": 0,
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "rhythm_prime",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
@@ -14561,7 +14561,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Uncommon pass: 5 Vigor (6 upgraded) plus delayed draw; Vigor does not scale with manor Strength. Cost stays 1 (0 cost was too strong)."
+    "reason": "Uncommon pass: 5 Vigor (6 upgraded) plus delayed draw; Vigor does not scale with manor Strength. Cost stays 1 (0 cost was too strong). 2.0.18: Hunter Rhythm payoff rework."
   },
   {
     "id": "ranger_clean_trail",
@@ -16185,7 +16185,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "exhaust_one",
+      "special": "discipline_drill",
       "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -16195,7 +16195,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.11: free deck thinning; now 1 cost with 4 Block (6 upgraded), just under Reforge."
+    "reason": "2.0.11: free deck thinning; now 1 cost with 4 Block (6 upgraded), just under Reforge. 2.0.18: Discipline rework."
   },
   {
     "id": "knight_hot_rivets",
@@ -16469,8 +16469,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "grit_guard",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -16479,7 +16479,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.11: free Block nearly matched 1-cost Fortify; now 4 (6 upgraded)."
+    "reason": "2.0.11: free Block nearly matched 1-cost Fortify; now 4 (6 upgraded). 2.0.18: Discipline rework."
   },
   {
     "id": "knight_redoubled_blow",
@@ -16611,8 +16611,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_cut_draw",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -16621,7 +16621,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "knight_splintered_pike",
@@ -20501,7 +20501,7 @@
       "cost": 2,
       "damage": 3,
       "block": 0,
-      "hits": 5,
+      "hits": 4,
       "draw": 0,
       "discard": 0,
       "energy": 0,
@@ -20520,8 +20520,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "flow_hits",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -20530,7 +20530,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. 2.0.18: class mechanic deepening."
   },
   {
     "id": "mage_bookmark_ward",
@@ -23292,8 +23292,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "rhythm_energy",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -23302,7 +23302,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
   },
   {
     "id": "ranger_trail_sign",

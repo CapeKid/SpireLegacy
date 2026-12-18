@@ -45,8 +45,8 @@ for cls, keys in cases.items():
             live = r['special'] in ('chain_volley', 'blood_double')
             if live != (line in r['text']) or (live and r['hits'] != 2):
                 wrong.append((key, up, 'hits line', r['hits'], r['text']))
-            # Gold border only for a ready bonus hit (#239). Grudge's aimed border follows the target: only the marked first enemy.
-            conditional = r['special'] in ('blood_double', 'grudge_repeat')
+            # Gold border only for a ready bonus hit (#239), including a ready Hunter Rhythm bonus. Grudge's aimed border follows the target: only the marked first enemy.
+            conditional = r['special'] in ('blood_double', 'grudge_repeat', 'rhythm_bonus', 'rhythm_hits')
             aimed = [i == 0 for i in range(len(r['aimedGlow']))] if r['special'] == 'grudge_repeat' else [conditional] * len(r['aimedGlow'])
             if r['glow'] != conditional or r['aimedGlow'] != aimed: wrong.append((key, up, 'glow', r['glow'], r['aimedGlow']))
             # Executioner Axe before any card HP loss: one hit, and its own HP loss does not prime this play (#219).

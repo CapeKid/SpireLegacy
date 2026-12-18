@@ -86,8 +86,8 @@ public static class HeirPresentation
     }
     public static string Sound(string role)=>"spirelegacy://"+ClassId+"/"+role;
     public static string SoundFor(string cls,string role)=>"spirelegacy://"+cls+"/"+role;
-    // Class mechanic cues (#229). prime: Counterguard primed, Arcane Charge gained, Quarry marked;
-    // release: Counterguard or Arcane Flow spent, Hunter Rhythm. Routed like the other Heir sounds.
+    // Class mechanic cues (#229). prime: Discipline or Arcane Charge gained, Quarry marked;
+    // release: Challenge spends Discipline, Arcane Flow spent, Hunter Rhythm. Routed like the other Heir sounds.
     public static void Cue(Player? player,string role){if(player?.Character is HeirCharacter&&PlayerBloodlines.Heir(player).classId is var cls and ("knight" or "mage" or "ranger"))SfxCmd.Play(SoundFor(cls,role));}
     public static bool PlaySound(string path,float volume)
     {

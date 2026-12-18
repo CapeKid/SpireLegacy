@@ -20,8 +20,12 @@ internal static class ClassReactions
         switch (card.Key, cls)
         {
             // Riders skip Dexterity: the Manor already scales the card's printed Block.
-            case ("family_motto" or "heirloom_blade" or "knight_clean_armor" or "birthright", "knight"):
+            case ("heirloom_blade" or "birthright", "knight"):
                 await CreatureCmd.GainBlock(player.Creature, n, ValueProp.Unpowered, null); break;
+            case ("knight_clean_armor", "knight"):
+                if (counter != null) await counter.GainDiscipline(n); break;
+            case ("family_motto", "knight"):
+                if (counter is { Charges: 0 }) await counter.GainDiscipline(n); break;
             case ("banner_volley", "knight"):
                 await CardEffects.Apply(context, "vigor", player.Creature, n, player.Creature, card); break;
             case ("family_motto" or "knight_clean_armor", "mage"):

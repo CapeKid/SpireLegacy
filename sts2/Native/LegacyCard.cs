@@ -81,7 +81,15 @@ public abstract class LegacyCard : CustomCardModel
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
     internal int AttackHits(Creature? target) => Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
         : DesignCard.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
-        + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0);
+        + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0)
+        + (Row.Text("special") == "rhythm_hits" && RhythmReadyNow ? DesignCard.SpecialAmount : 0)
+        + (Row.Text("special") == "flow_hits" && FlowReadyNow ? Owner.Creature.GetPower<P_class>()!.Charges * DesignCard.SpecialAmount : 0);
+    // Conduit Lance: would this Attack trigger Arcane Flow?
+    internal bool FlowReadyNow => Owner.Creature.GetPower<P_class>() is {} flow && flow.FlowReadyFor(this);
+    // Volley, Barbed Arrow and Hooked Arrow: would this play trigger Hunter Rhythm?
+    internal bool RhythmReadyNow => PlayerBloodlines.Heir(Owner).classId == "ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this);
+    // Knight Discipline, read live for card text and damage.
+    internal int Discipline => Owner.Creature.GetPower<P_class>() is { IsKnight: true } counter ? counter.Charges : 0;
     // Like native variable multi-hit cards (My Shinies, Flechettes), show live values in combat.
     // Target the native card text is rendered for (NCard passes it while aiming); null otherwise.
     internal static readonly AsyncLocal<Creature?> DescriptionTarget = new();
@@ -92,6 +100,10 @@ public abstract class LegacyCard : CustomCardModel
     protected override bool ShouldGlowGoldInternal => InCombat && Row.Text("special") switch
     {
         "blood_double" => AttackHits(null) > DesignCard.Hits,
+        "rhythm_bonus" or "rhythm_hits" or "rhythm_poison" or "rhythm_retrieve" or "rhythm_energy" or "rhythm_vulnerable_first" => RhythmReadyNow,
+        "flow_hits" => FlowReadyNow,
+        "flow_cycle" => PlayerBloodlines.Heir(Owner).classId == "mage" && Owner.Creature.GetPower<P_class>() is { ArcaneDrawUsed: true },
+        "discipline_cut_draw" => Discipline > 0,
         "grudge_repeat" => AimedTarget is { IsAlive: true } aimed && CombatState!.HittableEnemies.Contains(aimed)
             ? AttackHits(aimed) > DesignCard.Hits
             : CombatState!.HittableEnemies.Any(e => AttackHits(e) > DesignCard.Hits),
@@ -100,7 +112,7 @@ public abstract class LegacyCard : CustomCardModel
     private bool InCombat => IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() != null;
     private string HitsLine => !InCombat ? "" : Row.Text("special") switch
     {
-        "chain_volley" or "blood_double" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
+        "chain_volley" or "blood_double" or "flow_hits" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         // Inherited Grudge depends on the target, so it shows only while one is being aimed at (#233).
         "grudge_repeat" when DescriptionTarget.Value is {} aimed && AttackHits(aimed) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         "charge_vulnerable" =>"\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
@@ -158,7 +170,7 @@ public abstract class LegacyCard : CustomCardModel
             var keys = TipPowers.Where(k => design.Amount(k) != 0).ToList();
             if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
             keys.AddRange(special switch {
-                "charge_vulnerable" => ["vulnerable"],
+                "charge_vulnerable" or "vulnerable_bonus" => ["vulnerable"],
                 "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" => ["poison"],
                 "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
                 "marked_bonus" => ["vulnerable", "poison"],
@@ -190,6 +202,9 @@ public abstract class LegacyCard : CustomCardModel
         var design = DesignCard;
         if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
         var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
+        // Deadeye: on Hunter Rhythm its Vulnerable lands before the hit, and Execute skips it.
+        VulnerableFirst = Row.Text("special") == "rhythm_vulnerable_first" && RhythmReadyNow && play.Target is { IsAlive: true };
+        if (VulnerableFirst) await CardEffects.Apply(context, "vulnerable", play.Target!, design.Amount("vulnerable"), Owner.Creature, this);
         // Every Attack resolves its hits, even at 0 base damage, so Strength and
         // Manor bonuses still apply (Double Shot starts at 0).
         if (!design.Mercy && (DynamicVars.Damage.BaseValue > 0 || Type == CardType.Attack))
@@ -227,7 +242,8 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Text("special") == "guard_block" && hadBlock) await CreatureCmd.GainBlock(Owner.Creature, SpecialBlock, play);
         // Checked before this card's own Block, like guard_block.
         if (Row.Text("special") == "guard_strength" && hadBlock) await CardEffects.Apply(context, "strength", Owner.Creature, DesignCard.SpecialAmount, Owner.Creature, this);
-        await CardEffects.Execute(this, context, play, repeatPoison);
+        if (Row.Text("special") == "guard_discipline" && hadBlock && Owner.Creature.GetPower<P_class>() is {} guard) await guard.GainDiscipline(DesignCard.SpecialAmount);
+        try { await CardEffects.Execute(this, context, play, repeatPoison); } finally { VulnerableFirst = false; }
         await ClassReactions.OnPlay(this, context, play);
         if (Row.Text("special").EndsWith("_reset")) SpendRetainedGrowth();
     }
@@ -254,9 +270,25 @@ public abstract class LegacyCard : CustomCardModel
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
         modifiedCost = originalCost;
+        if (card == this && Row.Text("special") == "royal_execute" && Owner?.Creature.GetPower<P_class>() is { IsKnight: true, Charges: > 0 } knight)
+        {
+            modifiedCost = Math.Max(0, modifiedCost - knight.Charges);
+            return true;
+        }
         if (card != this || Row.Text("special") != "power_discount" || Owner?.Creature.GetPower<P_class>() is not { PowersPlayed: > 0 } counter) return false;
         modifiedCost = Math.Max(0, modifiedCost - counter.PowersPlayed);
         return true;
+    }
+    internal bool VulnerableFirst;
+    // Shield Wall, Last Stand and Mana Shield: live Block bonus on the card's own Block, like native previews.
+    public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
+    {
+        if (cardSource != this || Owner?.Creature is not {} owner || target != owner) return 0;
+        var n = DesignCard.SpecialAmount;
+        return Row.Text("special") switch {
+            "discipline_block" or "discipline_bulwark" => Discipline * n,
+            "charge_block" when PlayerBloodlines.Heir(Owner).classId == "mage" => (owner.GetPower<P_class>()?.Charges ?? 0) * n,
+            _ => 0 };
     }
     public decimal InheritedDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? source)
     {
@@ -274,10 +306,12 @@ public abstract class LegacyCard : CustomCardModel
                 Owner.Creature.GetPower<P_class>() is { Charges: >= 2 } => n,
             "skill_damage" => Math.Min(3,Owner.Creature.GetPower<P_class>()?.SkillsThisTurn ?? 0)*n,
             "guard_bonus" when Owner.Creature.Block > 0 => n,
-            "execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
+            "execute" or "royal_execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
+            "discipline_damage" or "discipline_cashout" => Discipline * n,
             "rhythm_bonus" when PlayerBloodlines.Heir(Owner).classId=="ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this) => n,
             "full_hp_bonus" when target is not null && target.CurrentHp == target.MaxHp => n,
             "blood_scaling" => Math.Min(6, Owner.Creature.GetPower<P_class>()?.CardHpLossesThisCombat ?? 0) * n,
+            "vulnerable_bonus" when target is not null && target.GetPowerAmount<VulnerablePower>() > 0 => n,
             "hex_bonus" when target is not null && (target.GetPowerAmount<WeakPower>() > 0 || target.GetPowerAmount<VulnerablePower>() > 0) => n,
             "marked_bonus" when target is not null && (target.GetPowerAmount<VulnerablePower>() > 0 || target.GetPowerAmount<PoisonPower>() > 0) => n,
             _ => 0 } + ClassReactions.DamageBonus(this);

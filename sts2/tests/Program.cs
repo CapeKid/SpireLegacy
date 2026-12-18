@@ -278,8 +278,21 @@ Check(new CardDesign("ranger_empty_quiver", true).Block == 5 && new CardDesign("
     && new CardDesign("ranger_empty_quiver").Rules().EndsWith("draw that many cards."), "Empty Quiver upgrades to draw one extra card");
 foreach (var (perSkillId, perSkill) in new[] { ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
-        && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Skill effect, not its base damage");
+        && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Discipline effect, not its base damage");
 Check(new CardDesign("knight_unbroken_wall", true).Block == 34 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
+// 2.0.18 Discipline rework and Hunter Rhythm payoffs.
+foreach (var (disciplineId, phrase) in new[] {
+    ("fortify", "If you have no Discipline, gain 1 Discipline."), ("knight_shield_drill", "Gain 1 Discipline."),
+    ("knight_tower_guard", "If you already have Block, gain 1 Discipline."), ("knight_unbroken_wall", "Gain 1 Discipline."),
+    ("knight_grit_teeth", "enemy damage removes only 1 Discipline."), ("knight_pommel_knock", "for each Discipline."),
+    ("knight_royal_execution", "Costs 1 less for each Discipline."), ("challenge", "Lose all Discipline."),
+    ("volley", "If this triggers Hunter Rhythm, it hits 2 more times."), ("ranger_barbed_arrow", "If this triggers Hunter Rhythm, apply 3 more Poison."),
+    ("ranger_hooked_arrow", "or 1 more if this triggers Hunter Rhythm."), ("ranger_patient_hunter", "Next turn, Hunter Rhythm starts with 1 Attack counted.") })
+    Check(new CardDesign(disciplineId).Rules().Contains(phrase), disciplineId + " reads: " + phrase);
+Check(!new CardDesign("knight_tower_guard").Exhaust && new CardDesign("knight_tower_guard").Amount("strength") == 0, "Tower Guard no longer Exhausts or grants Strength");
+Check(new CardDesign("ranger_patient_hunter").Amount("nextDraw") == 0 && new CardDesign("ranger_patient_hunter").Amount("vigor") == 5, "Patient Hunter keeps Vigor and primes Hunter Rhythm instead of drawing");
+Check(new CardDesign("ranger_perch_discipline").Row.Text("name") == "Patient Perch", "Perch Discipline is renamed Patient Perch");
+Check(Design.Get("class_mechanics", "knight").Text("name") == "Discipline" && !Design.Get("classes", "knight").Text("summary").Contains("Counterguard"), "Knight mechanic is Discipline");
 Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
 // 2.0.13 Hex Rune: Weak per Skill played this turn; the upgrade adds damage.
 Check(new CardDesign("mage_venom_rune").Row.Text("name") == "Hex Rune" && new CardDesign("mage_venom_rune").Row.Text("special") == "skill_weak" && new CardDesign("mage_venom_rune").Amount("poison") == 0
@@ -290,7 +303,7 @@ foreach (var (sameMagicId, raise) in new[] { ("ranger_forest_oracle", 0), ("rang
     Check(new CardDesign(sameMagicId, true).Magic == new CardDesign(sameMagicId).Magic + raise, sameMagicId + " upgrade raises its payoff by " + raise);
 Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.
-foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "retrieve" or "exhume_next_turn" or "exhume_attack"))
+foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "retrieve" or "rhythm_retrieve" or "exhume_next_turn" or "exhume_attack"))
 foreach (var upgraded in new[] { false, true })
     Check(new CardDesign(row.Text("id"), upgraded).SpecialAmount > 0, row.Text("id") + " recovery selects at least one card");
 foreach (var upgraded in new[] { false, true })
@@ -307,8 +320,18 @@ foreach (var upgraded in new[] { false, true })
     var vault = new CardDesign("knight_arms_vault", upgraded);
     Check(prophecy.Cost==vault.Cost&&prophecy.Amount("draw")==0&&prophecy.Row.Text("special")=="exhume_next_turn"&&prophecy.SpecialAmount==(upgraded?2:1),"Prophecy delays recovery with a temporary discount instead of duplicating Arms Vault draw");
     var manaShield = new CardDesign("mage_mana_shield", upgraded);
-    Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 6 : 3) && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
-        "Mana Shield matches Finesse Block without draw and keeps 1 delayed Energy");
+    Check(manaShield.Cost == 1 && manaShield.Block == (upgraded ? 3 : 1) && manaShield.Row.Text("special") == "charge_block" && manaShield.SpecialAmount == 2 && manaShield.Amount("nextEnergy") == 1 && manaShield.Amount("draw") == 0,
+        "Mana Shield trades base Block for 2 per Arcane Charge and keeps 1 delayed Energy");
+    // 2.0.18 class mechanic deepening.
+    var deepened = new (string, string, int)[] {
+        ("shieldwall","discipline_block",1),("knight_last_stand","discipline_bulwark",3),("knight_measured_cut","discipline_cut_draw",1),("knight_tactical_pause","discipline_gain",1),
+        ("ranger_trail_sense","rhythm_step",1),("ranger_deadeye","rhythm_vulnerable_first",0),("ranger_running_shot","rhythm_energy",1),("ranger_crippling_bolt","vulnerable_bonus",4),
+        ("mage_conduit_lance","flow_hits",1),("mage_mystic_echo","flow_cycle",upgraded?3:2),("mage_arcane_refill","flow_reset",0) };
+    foreach (var (deepId, deepSpecial, deepAmount) in deepened) { var deep = new CardDesign(deepId, upgraded); Check(deep.Row.Text("special") == deepSpecial && deep.SpecialAmount == deepAmount, $"{deepId} uses {deepSpecial} {deepAmount} (got {deep.Row.Text("special")} {deep.SpecialAmount})"); }
+    var valor = new CardDesign("valor", upgraded);
+    Check(valor.Power == "valor_energy" && valor.Magic == 1 && valor.Amount("strength") == 0 && valor.Cost == (upgraded ? 0 : 1), "Valor grants Energy at 3+ Discipline instead of Strength");
+    Check(new CardDesign("shieldwall", upgraded).Block == (upgraded ? 10 : 8) && new CardDesign("knight_last_stand", upgraded).Block == (upgraded ? 8 : 6), "Discipline Block cards lower base Block");
+    Check(new CardDesign("mage_conduit_lance", upgraded).Hits == 4 && new CardDesign("ranger_crippling_bolt", upgraded).Damage >= 10 && new CardDesign("mage_arcane_refill", upgraded).Amount("draw") == (upgraded ? 3 : 2), "Lance, Crippling Bolt and Arcane Refill base values");
     var doubleShot = new CardDesign("double", upgraded);
     Check(doubleShot.Cost == 0 && doubleShot.Damage == (upgraded ? 2 : 1) && doubleShot.Hits == 2,
         "Double Shot is a free 2-hit enabler at 1 (2 upgraded) base damage");
@@ -328,7 +351,7 @@ Check(upgradedMeditation.Amount("draw") - upgradedMeditation.Amount("discard") >
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "exhume_next_turn" or "exhume_attack"))
     Check(!new CardDesign(row.Text("id")).RecoverableFromExhaust, row.Text("id") + " cannot participate in discounted recovery cycles");
 Check(new CardDesign("mage_guard").RecoverableFromExhaust && new CardDesign("mage_memory_prism").RecoverableFromExhaust, "Recovery restriction preserves ordinary cards and discard recovery");
-foreach(var row in Design.Rows("cards").Where(r=>r.Text("special") is "exhume" or "retrieve" or "exhume_next_turn" or "exhume_attack"))
+foreach(var row in Design.Rows("cards").Where(r=>r.Text("special") is "exhume" or "retrieve" or "rhythm_retrieve" or "exhume_next_turn" or "exhume_attack"))
     Check(!new CardDesign(row.Text("id")).RecoverableFromDiscard,row.Text("id")+" cannot cycle through discounted discard recovery");
 Check(new CardDesign("ranger_rapid_fire").RecoverableFromDiscard,"Discard recovery still returns ordinary Attacks");
 foreach (var upgraded in new[] {false,true})
@@ -523,7 +546,7 @@ foreach(var upgraded in new[]{false,true}){
     var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);
     Check(bloodMana.Cost==0&&bloodMana.Amount("hpLoss")==3&&bloodMana.Amount("energy")==(upgraded?2:1)&&bloodMana.Row.Text("special")=="charge_gain"&&bloodMana.SpecialAmount==1&&bloodMana.Row.Flag("exhaust"),"Blood to Mana converts HP into Energy and an Arcane Charge");
     var bastion=new CardDesign("bastion",upgraded);
-    Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion strengthens Counterguard");
+    Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion raises the Discipline cap");
     var surge=new CardDesign("surge",upgraded);
     Check(surge.Cost==(upgraded?2:3)&&!surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
     var axe=new CardDesign("knight_executioner_axe",upgraded);

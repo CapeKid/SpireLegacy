@@ -301,7 +301,7 @@
   },
   {
     "id": "muster",
-    "summary": "If another player attacked this enemy this turn, prime Counterguard."
+    "summary": "If another player attacked this enemy this turn, gain 1 Discipline."
   },
   {
     "id": "sworn_protector",
@@ -346,5 +346,97 @@
   {
     "id": "crossfire",
     "summary": "If another player attacked this enemy this turn, trigger your Hunter Rhythm."
+  },
+  {
+    "id": "discipline_if_none",
+    "summary": "If you have no Discipline, gain {n} Discipline."
+  },
+  {
+    "id": "discipline_drill",
+    "summary": "Exhaust {n} card(s) from your hand. Gain 1 Discipline."
+  },
+  {
+    "id": "guard_discipline",
+    "summary": "If you already have Block, gain {n} Discipline."
+  },
+  {
+    "id": "discipline_gain",
+    "summary": "Gain {n} Discipline."
+  },
+  {
+    "id": "grit_guard",
+    "summary": "Until your next turn, enemy damage removes only {n} Discipline."
+  },
+  {
+    "id": "discipline_damage",
+    "summary": "Deal {n} additional damage for each Discipline."
+  },
+  {
+    "id": "royal_execute",
+    "summary": "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline."
+  },
+  {
+    "id": "discipline_cashout",
+    "summary": "Lose all Discipline. Deal {n} additional damage for each Discipline lost."
+  },
+  {
+    "id": "rhythm_hits",
+    "summary": "If this triggers Hunter Rhythm, it hits {n} more times."
+  },
+  {
+    "id": "rhythm_poison",
+    "summary": "If this triggers Hunter Rhythm, apply {n} more Poison."
+  },
+  {
+    "id": "rhythm_retrieve",
+    "summary": "Return {n} card(s) from your discard pile to your hand, or 1 more if this triggers Hunter Rhythm. Cannot return other Spire Legacy recovery cards."
+  },
+  {
+    "id": "rhythm_prime",
+    "summary": "Next turn, Hunter Rhythm starts with {n} Attack counted."
+  },
+  {
+    "id": "discipline_block",
+    "summary": "Gain {n} additional Block for each Discipline."
+  },
+  {
+    "id": "discipline_bulwark",
+    "summary": "Lose all Discipline. Gain {n} additional Block for each Discipline lost."
+  },
+  {
+    "id": "discipline_cut_draw",
+    "summary": "If you have Discipline, draw {n} card(s)."
+  },
+  {
+    "id": "rhythm_step",
+    "summary": "Hunter Rhythm counts {n} more Attack this turn. This card cannot trigger it."
+  },
+  {
+    "id": "rhythm_vulnerable_first",
+    "summary": "If this triggers Hunter Rhythm, apply its Vulnerable before it hits."
+  },
+  {
+    "id": "rhythm_energy",
+    "summary": "If this triggers Hunter Rhythm, gain {n} Energy."
+  },
+  {
+    "id": "vulnerable_bonus",
+    "summary": "Deal {n} additional damage to a Vulnerable enemy."
+  },
+  {
+    "id": "charge_block",
+    "summary": "Gain {n} additional Block for each Arcane Charge."
+  },
+  {
+    "id": "flow_hits",
+    "summary": "If this triggers Arcane Flow, it hits {n} more time(s) for each Arcane Charge spent."
+  },
+  {
+    "id": "flow_cycle",
+    "summary": "If Arcane Flow already triggered this turn, draw {n} cards, then discard 1."
+  },
+  {
+    "id": "flow_reset",
+    "summary": "Arcane Flow can trigger once more this turn."
   }
 ]

@@ -36,7 +36,7 @@ for upgraded in (False, True):
     wait_for_play()
     result=send('power-engines',mode='perch',upgrade=upgraded)
     assert (result['cost'],result['skillEnergy'],result['attackEnergy'],result['followingEnergy'])==(1 if upgraded else 2,3,4,3),result
-    print(f'Perch Discipline, upgraded={upgraded}: retained Skills grant no Energy, two retained Attacks grant one Energy once.',flush=True)
+    print(f'Patient Perch, upgraded={upgraded}: retained Skills grant no Energy, two retained Attacks grant one Energy once.',flush=True)
 send('start', **{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'SPIRELEGACY-CARDS-52'})
 wait_for_play()
 result=send('power-engines',mode='misc',upgrade=False)

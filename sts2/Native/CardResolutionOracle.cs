@@ -38,7 +38,7 @@ public static class CardResolutionOracle
             }
             creature.SetCurrentHpInternal(mode=="self-death"?1:creature.MaxHp-20);
             creature.LoseBlockInternal(creature.Block);
-            // "guarded": the hero already has Block when the card is played (guard_block, guard_strength).
+            // "guarded": the hero already has Block when the card is played (guard_block, guard_strength, guard_discipline).
             if(mode=="guarded")await CreatureCmd.GainBlock(creature,1,ValueProp.Unpowered,null);
             // "hexed": the target is already Weak (hex_bonus).
             if(mode=="hexed")await PowerCmd.Apply<WeakPower>(context,enemies[0],1,creature,null);

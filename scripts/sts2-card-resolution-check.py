@@ -128,7 +128,9 @@ if 'edges' in tag:
     send('abandon');print(tag+': native effect-family edge cases and vanilla controls pass',flush=True);sys.exit(0)
 if 'guarded' in tag:
     # Already-have-Block specials, checked against Block from before the card's own Block (2.0.3).
-    for row in [r for r in cards if r['special'] in ('guard_block','guard_strength')]:
+    # guard_discipline (Tower Guard) checks its Block and pile here; its Discipline is covered by the discipline suite.
+    guarded=[r for r in cards if r['special'] in ('guard_block','guard_strength','guard_discipline')];assert guarded
+    for row in guarded:
         for up in [False,True]:
             start(row['classId']);r=play(row,up,'guarded');extra=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
             assert r['blockDelta']==row['block']+(row['upgradeBlock'] if up else 0)+(extra if row['special']=='guard_block' else 0),r

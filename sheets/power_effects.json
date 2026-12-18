@@ -229,7 +229,7 @@
   },
   {
     "id": "unbroken_vow",
-    "summary": "Counterguard is never spent. At the end of your turn, if you played no Skills this turn, lose !M! HP."
+    "summary": "Enemy damage removes only 1 Discipline. At the end of your turn, if you played no Skills this turn, lose !M! HP."
   },
   {
     "id": "ember_oath",
@@ -257,7 +257,7 @@
   },
   {
     "id": "counterguard_plus",
-    "summary": "Counterguard deals !M! more damage."
+    "summary": "Your Discipline can reach 5 instead of 3."
   },
   {
     "id": "block_retaliate",
@@ -298,5 +298,13 @@
   {
     "id": "lead_the_hunt",
     "summary": "Every third Attack any player spends Energy on each turn draws that player !M! card(s) and applies 1 Vulnerable to its target."
+  },
+  {
+    "id": "discipline_draw",
+    "summary": "At the start of your turn, if you have Discipline, draw !M! card(s)."
+  },
+  {
+    "id": "valor_energy",
+    "summary": "At the start of your turn, if you have 3 or more Discipline, gain !M! Energy."
   }
 ]

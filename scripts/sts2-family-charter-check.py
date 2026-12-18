@@ -87,5 +87,7 @@ else:
             assert send(profile, 'presentation-paid', card='knight_strike', upgrade=False)['accepted']
         send(profile, 'turn')
         second, = ready(profile, turn=2)
-        assert second['charter'] == [True] and primed(second, cls) == 0, second
+        # Knight keeps Charter's Discipline through Attacks: 2 after a natural gain, 0 if an enemy hit reset it.
+        # A repeated opener would show 1 or 3.
+        assert second['charter'] == [True] and primed(second, cls) in ((0, 2) if cls == 'knight' else (0,)), second
         print(cls, 'shop purchase, opening effect, resume, and no repeat on turn two passed', flush=True)

@@ -67,9 +67,13 @@ public static class AncientCardOracle
                     details["noSkillHpLoss"]=hp-creature.CurrentHp;
                     Require(hp-creature.CurrentHp==amount,"Unbroken Vow did not cost HP after a turn without Skills.");
                     await PlayerCmd.GainEnergy(5,player);
-                    await Play(await Add("knight_guard"));Require(Charges()==1,"Knight Skill did not ready Counterguard.");
-                    await Play(await Add("knight_strike"));Require(Charges()==1,"Unbroken Vow spent Counterguard.");
-                    await Play(await Add("knight_strike"));Require(Charges()==1,"Unbroken Vow spent Counterguard on a second Attack.");
+                    // Enemy damage removes only 1 Discipline, and Attacks keep it.
+                    await creature.GetPower<P_class>()!.GainDiscipline(3);Require(Charges()==3,"Discipline did not fill.");
+                    await CreatureCmd.Damage(context,creature,1,ValueProp.Unblockable|ValueProp.Unpowered,Enemy());
+                    details["disciplineAfterHit"]=Charges();
+                    Require(Charges()==2,"Unbroken Vow let enemy damage remove more than 1 Discipline.");
+                    await Play(await Add("knight_guard"));
+                    await Play(await Add("knight_strike"));Require(Charges()==2,"An Attack spent Discipline.");
                     hp=creature.CurrentHp;await NextTurn();
                     details["skillTurnHpLoss"]=hp-creature.CurrentHp;
                     Require(hp==creature.CurrentHp,"Unbroken Vow cost HP on a turn with a Skill.");

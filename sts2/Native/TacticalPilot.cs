@@ -257,7 +257,7 @@ public static class TacticalPilot
     }
     public static bool WouldExhaustLastOffense(CardModel card)
     {
-        if(card is not LegacyCard lc||lc.DesignCard.Row.Text("special")!="exhaust_one"||!PlayerBloodlines.Traits(card.Owner).Has("pacifist"))return false;
+        if(card is not LegacyCard lc||lc.DesignCard.Row.Text("special") is not ("exhaust_one" or "discipline_drill")||!PlayerBloodlines.Traits(card.Owner).Has("pacifist"))return false;
         var others=PileType.Hand.GetPile(card.Owner).Cards.Where(c=>c!=card).ToArray();
         var offense=new[]{PileType.Hand,PileType.Draw,PileType.Discard}.SelectMany(p=>p.GetPile(card.Owner).Cards).Where(PilotCardInfo.Offense).ToArray();
         // Do not play a mandatory exhaust when its required fuel includes our last

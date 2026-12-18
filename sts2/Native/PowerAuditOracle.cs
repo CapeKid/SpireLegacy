@@ -85,7 +85,7 @@ public static partial class PowerAuditOracle
             var charges=new List<int>();
             for(var i=0;i<4;i++) {
                 await Play(await Add(player,ModelDb.Card<DefendIronclad>(),up));charges.Add(counter.Charges);
-                var expected=cls=="knight"?1:cls=="mage"?i+1+(mode=="reservoir"?1:0):0;
+                var expected=cls=="mage"?i+1+(mode=="reservoir"?1:0):0;
                 Require(counter.Charges==expected,"Class Skill cap/echo mismatch: "+cls);
             }
             // Regular does not cache power fields: run saves contain no live powers.
@@ -114,14 +114,16 @@ public static partial class PowerAuditOracle
             }
             if(mode=="replay")await Apply(player,"double_tap",1);
             if(mode is "lethal" or "lethal-chain")enemies[0].SetCurrentHpInternal(1);
+            // Knight Skills no longer prime anything; seed 2 Discipline, which adds to every hit and is kept.
+            if(cls=="knight"&&mode!="zero")await counter.GainDiscipline(2);
             var primed=counter.Charges;var baseDamage=card.DynamicVars.Damage.BaseValue;
             observed=card;hits.Clear();await Play(card,enemies[0]);
-            var bonus=cls=="knight"&&primed>0?2:cls=="mage"?primed*(mode=="reservoir"?2:0):0;
+            var bonus=cls=="knight"?primed:cls=="mage"?primed*(mode=="reservoir"?2:0):0;
             var seen=new HashSet<Creature>();
-            for(var i=0;i<hits.Count;i++){var hit=hits[i];var fresh=seen.Add(hit.target);var extra=firstHitBaseline?(fresh?bonus:0):mode=="replay"&&i>=2?0:bonus;var expected=mode is "lethal" or "lethal-chain"?1:baseDamage+extra;Require(hit.damage==expected,$"Class attack damage {cls}/{mode}: {hit.damage}, expected {expected}");}
+            for(var i=0;i<hits.Count;i++){var hit=hits[i];var fresh=seen.Add(hit.target);var extra=cls=="knight"?bonus:firstHitBaseline?(fresh?bonus:0):mode=="replay"&&i>=2?0:bonus;var expected=mode is "lethal" or "lethal-chain"?1:baseDamage+extra;Require(hit.damage==expected,$"Class attack damage {cls}/{mode}: {hit.damage}, expected {expected}");}
             Require(hits.Count>0,"No observed powered hits.");
             var plays=mode=="replay"?2:1;
-            if(mode!="lethal")Require(counter.AttacksThisTurn==plays&&counter.Charges==0,"Class Attack count/consumption mismatch.");
+            if(mode!="lethal")Require(counter.AttacksThisTurn==plays&&counter.Charges==(cls=="knight"?primed:0),"Class Attack count/consumption mismatch.");
             if(mode=="lethal-chain")Require(hits.Count==1&&enemies.Skip(1).All(e=>e.IsAlive),"Dead target continued receiving chain hits.");
             return new{cls,mode,up,charges,primed,bonus,hits=hits.Select(h=>h.damage).ToArray(),distinctTargets=seen.Count,attacks=counter.AttacksThisTurn,counter.Charges,cloneIndependent=true,savedProperties=true,pile=card.Pile?.Type.ToString()};
         }finally{observed=null;NativeStartup.Remove(patch);}
@@ -319,12 +321,13 @@ public static partial class PowerAuditOracle
         try{
             harmony.Patch(typeof(Hook).GetMethods(BindingFlags.Public|BindingFlags.Static).Single(m=>m.Name=="AfterDamageGiven"),prefix:new HarmonyMethod(typeof(PowerAuditOracle),nameof(Observe)));
             var defends=player.PlayerCombatState!.Hand.Cards.OfType<DefendIronclad>().ToArray();foreach(var card in defends)await Play(card);
-            var counter=player.Creature.GetPower<P_class>()!;var primed=counter.Charges;Require(primed==(PlayerBloodlines.Heir(player).classId=="knight"?1:defends.Length),"Co-op class priming.");
+            var counter=player.Creature.GetPower<P_class>()!;var knight=PlayerBloodlines.Heir(player).classId=="knight";if(knight)await counter.GainDiscipline(1);
+            var primed=counter.Charges;Require(primed==(knight?1:defends.Length),"Co-op class priming.");
             var target=player.Creature.CombatState!.GetOpponentsOf(player.Creature).First(e=>e.IsAlive);var measured=new List<int[]>();
             foreach(var card in player.PlayerCombatState.Hand.Cards.OfType<TwinStrike>().ToArray()){
-                observed=card;hits.Clear();await Play(card,target);measured.Add(hits.Select(h=>h.damage).ToArray());Require(counter.Charges==0,"Co-op charge consumption.");
+                observed=card;hits.Clear();await Play(card,target);measured.Add(hits.Select(h=>h.damage).ToArray());Require(counter.Charges==(knight?1:0),"Co-op charge consumption.");
             }
-            var damage=up?7:5;Require(measured.Count==2&&measured[0].SequenceEqual(new[]{damage+(PlayerBloodlines.Heir(player).classId=="knight"?2:0),damage+(PlayerBloodlines.Heir(player).classId=="knight"?2:0)})&&measured[1].SequenceEqual(new[]{damage,damage}),"Co-op multi-hit class effect.");
+            var damage=up?7:5;var kept=knight?1:0;Require(measured.Count==2&&measured[0].SequenceEqual(new[]{damage+kept,damage+kept})&&measured[1].SequenceEqual(new[]{damage+kept,damage+kept}),"Co-op multi-hit class effect.");
             Require(others.All(o=>o.p.Creature.GetPower<P_class>()!.Charges==o.charges&&o.p.PlayerCombatState!.Hand.Cards.Count==o.hand&&o.p.PlayerCombatState.Energy==o.energy),"Multi-hit class effect leaked owners.");
             return new{owner=player.NetId,cls=PlayerBloodlines.Heir(player).classId,up,primed,hits=measured,counter.Charges,ownerOnly=true,checksumNext=checkpoint+4};
         }finally{observed=null;NativeStartup.Remove(patch);}
@@ -510,22 +513,22 @@ public static partial class PowerAuditOracle
             if(mode=="perch") {
                 var energyBefore=player.PlayerCombatState!.Energy;
                 await Play(await Add(player,NativeCards.Get("ranger_perch_discipline"),up));
-                Require(energyBefore-player.PlayerCombatState.Energy==(up?1:2),"Perch Discipline paid the wrong cost.");
+                Require(energyBefore-player.PlayerCombatState.Energy==(up?1:2),"Patient Perch paid the wrong cost.");
 
                 var skill=await Add(player,NativeCards.Get("mage_crystal_seed"));
                 await BalanceOracle.End(player,true);
-                Require(skill.Pile?.Type==PileType.Hand&&player.PlayerCombatState.Energy==3,"A retained Skill triggered Perch Discipline.");
+                Require(skill.Pile?.Type==PileType.Hand&&player.PlayerCombatState.Energy==3,"A retained Skill triggered Patient Perch.");
 
                 var first=await Add(player,NativeCards.Get("ranger_long_vigil"));
                 var second=await Add(player,NativeCards.Get("ranger_eagle_focus"));
                 await BalanceOracle.End(player,true);
                 Require(first.Pile?.Type==PileType.Hand&&second.Pile?.Type==PileType.Hand,"The Attack fixtures were not retained.");
-                Require(player.PlayerCombatState.Energy==4&&creature.GetPower<EnergyNextTurnPower>()==null,"Perch Discipline did not pay exactly 1 Energy next turn.");
-                Require(first.EnergyCost.GetWithModifiers(CostModifiers.Local)==2&&second.EnergyCost.GetWithModifiers(CostModifiers.Local)==2,"Perch Discipline still discounted Attacks.");
+                Require(player.PlayerCombatState.Energy==4&&creature.GetPower<EnergyNextTurnPower>()==null,"Patient Perch did not pay exactly 1 Energy next turn.");
+                Require(first.EnergyCost.GetWithModifiers(CostModifiers.Local)==2&&second.EnergyCost.GetWithModifiers(CostModifiers.Local)==2,"Patient Perch still discounted Attacks.");
 
                 await CardPileCmd.RemoveFromCombat([first,second],skipVisuals:true);
                 await BalanceOracle.End(player,true);
-                Require(player.PlayerCombatState.Energy==3,"Perch Discipline repeated its payout without a retained Attack.");
+                Require(player.PlayerCombatState.Energy==3,"Patient Perch repeated its payout without a retained Attack.");
                 return new{mode,up,cost=up?1:2,skillEnergy=3,attackEnergy=4,followingEnergy=3};
             }
             if(mode=="misc") {
@@ -625,7 +628,7 @@ public static partial class PowerAuditOracle
         foreach(var card in cards)await Play(card);
         Require(player.PlayerCombatState.Energy==energy-3&&player.Creature.Block-block==3*(up?8:5)+3,"Co-op third Skill stacking differs.");
         var counter=player.Creature.GetPower<P_class>()!;var cls=PlayerBloodlines.Heir(player).classId;
-        Require(counter.Charges==(cls=="knight"?1:cls=="mage"?3:0),"Co-op class Skill count differs.");
+        Require(counter.Charges==(cls=="mage"?3:0),"Co-op class Skill count differs.");
         var attackPlays=0;if(cls=="ranger") {
             var before=counter.AttacksThisTurn;var target=player.Creature.CombatState!.GetOpponentsOf(player.Creature).First(e=>e.IsAlive);
             var attacks=player.PlayerCombatState.Hand.Cards.OfType<TwinStrike>().Where(c=>c.IsUpgraded==up).TakeLast(3).ToArray();Require(attacks.Length==3,"Missing prepared co-op Attack fuel.");

@@ -54,7 +54,7 @@ color = Color('''+tint+''', 0.45)
     svg(cls+'-cookie',f'<circle cx="64" cy="64" r="51" fill="#c99558" stroke="#533628" stroke-width="6"/><circle cx="64" cy="64" r="40" fill="{color}"/><g fill="#654531" stroke="#654531">{symbol}</g><g fill="#593a29"><circle cx="34" cy="39" r="4"/><circle cx="96" cy="48" r="4"/><circle cx="30" cy="84" r="4"/><circle cx="91" cy="94" r="4"/></g>')
     svg(cls+'-cookie-outline','<circle cx="64" cy="64" r="56" fill="white"/>')
     svg(cls+'-outline','<path d="M28 19h72v62L64 113 28 81z" fill="white"/>')
-    # prime: Counterguard primed, Arcane Charge gained, Quarry marked. release: Counterguard or Arcane Flow spent, Hunter Rhythm.
+    # prime: Discipline or Arcane Charge gained, Quarry marked. release: Challenge spends Discipline, Arcane Flow spent, Hunter Rhythm.
     for role in ['attack','cast','die','select','transition','prime','release']:
         rate=22050;duration={'attack':.25,'cast':.42,'die':.65,'select':.6,'transition':.5,'prime':.24,'release':.34}[role]
         rng=random.Random(cls+role);data=bytearray();base={'knight':220,'mage':440,'ranger':330}[cls]

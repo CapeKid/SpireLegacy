@@ -76,16 +76,17 @@ internal static class RelicReworkOracle
                 await PlayerCmd.GainEnergy(20, player);
                 if (cls == "knight")
                 {
+                    var counter = owner.GetPower<P_class>()!;
                     await Play("knight_strike");
-                    Require(!relic.CombatClaimed, "Unprimed Attack triggered Crest.");
-                    await Play("knight_guard");
+                    await counter.GainDiscipline(2);
+                    Require(!relic.CombatClaimed, "Partial Discipline triggered Crest.");
                     var block = owner.Block;
-                    await Play("knight_strike");
-                    Require(owner.Block == block + 8, "Counterguard did not grant 8 Block.");
-                    await Play("knight_guard");
+                    await counter.GainDiscipline(1);
+                    Require(owner.Block == block + 8 && counter.Charges == 3, "Full Discipline did not grant 8 Block.");
+                    counter.Charges = 0;
                     block = owner.Block;
-                    await Play("knight_strike");
-                    Require(owner.Block == block, "Counterguard paid twice.");
+                    await counter.GainDiscipline(3);
+                    Require(owner.Block == block, "Crest paid twice.");
                 }
                 else if (cls == "mage")
                 {

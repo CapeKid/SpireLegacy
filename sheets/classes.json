@@ -8,7 +8,7 @@
     "dexterity": 0,
     "heal": 0,
     "signature": "shield",
-    "summary": "Playing a Skill primes your next Attack for +2 damage on every hit. Attacking consumes the counter."
+    "summary": "At the start of your turn, gain 1 Discipline (up to 3) if no enemy made you lose HP since your last turn. Each Discipline adds 1 damage to every hit of your Attacks. Losing HP to an enemy, including Thorns, removes all Discipline."
   },
   {
     "id": "mage",

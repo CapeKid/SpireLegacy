@@ -25,8 +25,9 @@ public static partial class PowerAuditOracle
                 case "exhaust_damage":for(var i=0;i<3;i++)await Add(player,ModelDb.Card<DefendIronclad>(),false,PileType.Exhaust);break;
                 case "skill_damage":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<DefendIronclad>()));break;
                 case "block_damage" or "guard_bonus":await CreatureCmd.GainBlock(owner,7,ValueProp.Unpowered,null);break;
-                case "execute":enemy.SetCurrentHpInternal(4000);break;
-                case "rhythm_bonus":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
+                case "execute" or "royal_execute":enemy.SetCurrentHpInternal(4000);break;
+                case "discipline_damage" or "discipline_cashout":await counter.GainDiscipline(2);break;
+                case "rhythm_bonus" or "rhythm_hits":for(var i=0;i<(primed?2:0);i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;
                 case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_double":counter.CardHpLossesThisTurn=primed?1:0;break;

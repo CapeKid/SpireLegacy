@@ -37,7 +37,7 @@ public abstract class LegacyPower:CustomPowerModel
   "metallicize" or "plated"=>ModelDb.Power<PlatingPower>(),
   "skill_block" or "discard_block" or "scry_block" or "status_furnace"=>ModelDb.Power<PlatingPower>(),
   "discard_next_block"=>ModelDb.Power<BlockNextTurnPower>(),
-  "berserk" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain"=>ModelDb.Power<EnergyNextTurnPower>(),
+  "berserk" or "valor_energy" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain"=>ModelDb.Power<EnergyNextTurnPower>(),
   "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver" or "flow_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   "well_laid" or "foresight" or "establishment"=>ModelDb.Power<WellLaidPlansPower>(),
   "equilibrium"=>ModelDb.Power<RetainHandPower>(),
@@ -62,7 +62,7 @@ public abstract class LegacyPower:CustomPowerModel
   "sworn_protector"=>ModelDb.Power<PlatingPower>(),
   "arcane_tether"=>ModelDb.Power<FocusPower>(),
   "quarry_mark"=>ModelDb.Power<PoisonPower>(),
-  "lead_the_hunt"=>ModelDb.Power<DrawCardsNextTurnPower>(),
+  "lead_the_hunt" or "discipline_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
  public override string CustomPackedIconPath=>IconSource.PackedIconPath;
@@ -72,7 +72,10 @@ public abstract class LegacyPower:CustomPowerModel
   "well_laid"=>"Measured Breath",
   "discard_return"=>"Ghost Luggage",
   "pocket_stash"=>"Pocket Arsenal",
-  "retained_attack_energy"=>"Perch Discipline",
+  "retained_attack_energy"=>"Patient Perch",
+  "discipline_draw"=>"Veteran Training",
+  "valor_energy"=>"Valor",
+  "counterguard_plus"=>"Bastion",
   "debuff_charge"=>"Toxic Theory",
   "exhaust_charge"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
@@ -84,7 +87,7 @@ public abstract class LegacyPower:CustomPowerModel
  })),("description",DescriptionText),("selectionScreenPrompt",HeirLocalization.Text("Choose up to {Amount} card(s) to Retain this turn."))];
  public override LocString Title {get {var title=base.Title;if(Key=="class")title.Add("ClassTitle",Design.Get("class_mechanics",PlayerBloodlines.Heir(Owner.Player).classId).Localized("name"));return title;}}
  private string DescriptionText=>Key switch {
-  "class"=>HeirLocalization.Text("{ClassRules} {CounterLabel}: {Counter}."),
+  "class"=>HeirLocalization.Text("{ClassRules} {CounterLabel}: {Counter}.")+"{State}",
   "plated"=>HeirLocalization.Text("At turn end, gain {Amount} Block. Lose a stack when attacked for HP damage."),
   "reservoir"=>HeirLocalization.Text("Each Arcane Charge adds {Amount} extra damage to every hit of your next Attack."),
   "quiver"=>HeirLocalization.Text("Hunter Rhythm draws {Amount} additional cards."),
@@ -112,13 +115,27 @@ public abstract class LegacyPower:CustomPowerModel
  private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
  [SavedProperty] public int Charges {get=>charges;set{var old=charges;charges=value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,value);}}}
- // Priming Counterguard or gaining Arcane Charge plays the class cue (#229); spending is cued in AfterCardPlayed.
- private void ChargeCue(int old,int value){if(Key=="class"&&value>old&&Owner?.Player is {} player&&PlayerBloodlines.Heir(player).classId is var cls&&(cls=="mage"||cls=="knight"&&old==0))HeirPresentation.Cue(player,"prime");}
+ // Gaining Discipline or Arcane Charge plays the class cue (#229); spending is cued where it happens.
+ private void ChargeCue(int old,int value){if(Key=="class"&&value>old&&Owner?.Player is {} player&&PlayerBloodlines.Heir(player).classId is "mage" or "knight")HeirPresentation.Cue(player,"prime");}
+ // Knight Discipline: HurtSinceTurn blocks the next natural gain; GritGuard limits the next enemy loss.
+ [SavedProperty] public bool HurtSinceTurn {get;set;}
+ [SavedProperty] public int GritGuard {get;set;}
+ // Patient Hunter: Attacks counted toward Hunter Rhythm at the start of the next turn.
+ [SavedProperty] public int NextRhythmPrime {get;set;}
+ internal bool IsKnight=>Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="knight";
+ internal int DisciplineCap=>FindAmount("counterguard_plus")>0?5:3;
+ internal async Task GainDiscipline(int amount){
+  if(!IsKnight||amount<=0)return;
+  var cap=DisciplineCap;var old=Charges;if(old>=cap)return;
+  Charges=Math.Min(cap,old+amount);
+  if(Charges>=cap)foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnDisciplineFull();
+ }
  [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
  private int rhythm;
  [SavedProperty] public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
- [SavedProperty] public bool ArcaneDrawUsed {get;set;}
+ private bool flowUsed;
+ [SavedProperty] public bool ArcaneDrawUsed {get=>flowUsed;set{flowUsed=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Set when an owned card is played; read by damage bonuses before AfterCardPlayed advances Hunter Rhythm.
  private bool paidPlay;
  private CardModel? playing;
@@ -126,6 +143,23 @@ public abstract class LegacyPower:CustomPowerModel
  // Card previews run outside a play: predict whether playing this card now would spend Energy and complete the Rhythm.
  internal bool RhythmReadyFor(CardModel card)=>playing==card?RhythmReady:
   Key=="class"&&card.EnergyCost.GetWithModifiers(CostModifiers.All)>0&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
+ // Would this Attack trigger Arcane Flow now? Read by Conduit Lance before AfterCardPlayed spends the charges.
+ internal bool FlowReadyFor(CardModel card)=>Key=="class"&&Charges>0&&PlayerBloodlines.Heir(Owner.Player).classId=="mage"
+  &&(!ArcaneDrawUsed||FindAmount("unbound_codex")>0)&&!ClassReactions.Is(card,"birthright","mage");
+ // Trail Sense: count Attacks toward Hunter Rhythm, but never complete it from a Skill.
+ internal void StepRhythm(int steps){
+  if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
+  for(var i=0;i<steps;i++)if((RhythmAttacks+1)%RhythmThreshold!=0)RhythmAttacks++;
+ }
+ // Tooltip line under the class counter: what the mechanic will do next.
+ private string ClassState(string classId)=>classId switch {
+  "knight" when HurtSinceTurn=>HeirLocalization.Text("Streak broken: no Discipline next turn."),
+  "knight" when Charges<DisciplineCap=>HeirLocalization.Text("Next turn: +1 Discipline."),
+  "knight"=>HeirLocalization.Text("Discipline is full."),
+  "mage" when ArcaneDrawUsed&&FindAmount("unbound_codex")==0=>HeirLocalization.Text("Arcane Flow used this turn."),
+  "ranger" when (RhythmAttacks+1)%RhythmThreshold==0=>HeirLocalization.Text("Your next paid Attack triggers Hunter Rhythm."),
+  _=>""
+ };
  public override Task BeforeCardPlayed(CardPlay play){if(Key=="class"&&play.Card.Owner.Creature==Owner){paidPlay=play.Resources.EnergySpent>0;playing=play.Card;}return Task.CompletedTask;}
  [SavedProperty] public int SkillsThisTurn {get;set;}
  // Powers played this combat, for Lineage Strike. The class power is new each combat.
@@ -156,6 +190,7 @@ public abstract class LegacyPower:CustomPowerModel
    text.Add("Amount",Amount);
    text.Add("ClassRules",Design.Get("classes",classId).Localized("summary"));
    text.Add("CounterLabel",HeirLocalization.Text(classId=="ranger"?"Attacks left":"Current"));
+   if(Key=="class")text.Add("State",ClassState(classId) is {Length:>0} state?" "+state:"");
    text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key=="rune_storm"?plays:DisplayAmount);
    if(Key=="skill_echo")
     text.Add("ThesisProgress",EchoTriggered?HeirLocalization.Text("Triggered this turn."):HeirLocalization.Format($"Skills left: {DisplayAmount}."));
@@ -179,13 +214,23 @@ public abstract class LegacyPower:CustomPowerModel
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"){
-   var priming=FindAmount("heraldry");
-   if(player.PlayerCombatState?.TurnNumber==1)
-    priming+=player.Relics.OfType<R_family_charter>().Where(charter=>charter.TryOpenCombat()).Sum(charter=>charter.Row.Number("amount"));
-   if(priming>0)switch(PlayerBloodlines.Heir(player).classId){
-    case "knight":Charges=1;break;
-    case "mage":Charges+=priming;break;
-    case "ranger":RhythmAttacks=Math.Min(RhythmThreshold-1,priming);break;
+   var heraldry=FindAmount("heraldry");var charter=0;var firstTurn=player.PlayerCombatState?.TurnNumber==1;
+   if(firstTurn)
+    charter=player.Relics.OfType<R_family_charter>().Where(relic=>relic.TryOpenCombat()).Sum(relic=>relic.Row.Number("amount"));
+   switch(PlayerBloodlines.Heir(player).classId){
+    case "knight":
+     // Discipline: one point for each turn no enemy made the Knight lose HP.
+     var steady=!firstTurn&&!HurtSinceTurn;HurtSinceTurn=false;GritGuard=0;
+     await GainDiscipline((steady?1:0)+charter);
+     if(heraldry>0&&Charges==0)await GainDiscipline(heraldry);
+     if(Charges>0&&FindAmount("discipline_draw") is var veteran&&veteran>0)await CardPileCmd.Draw(context,veteran,player);
+     // Valor: steady Knights hold 3 Discipline most turns once the streak is built.
+     if(Charges>=3&&FindAmount("valor_energy") is var valor&&valor>0)await PlayerCmd.GainEnergy(valor,player);
+     break;
+    case "mage":if(heraldry+charter>0)Charges+=heraldry+charter;break;
+    case "ranger":
+     var primed=heraldry+charter+NextRhythmPrime;NextRhythmPrime=0;
+     if(primed>0)RhythmAttacks=Math.Min(RhythmThreshold-1,primed);break;
    }
   }
   switch(Key){
@@ -250,15 +295,15 @@ public abstract class LegacyPower:CustomPowerModel
   }
   if(Key=="class"){
    if(card.Type==CardType.Power)PowersPlayed++;
-   if(card.Type==CardType.Skill){SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);if(PlayerBloodlines.Heir(Owner.Player).classId=="knight")Charges=1;// Mage charges have no cap, but only Skills paid with Energy grant one.
+   if(card.Type==CardType.Skill){SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);// Mage charges have no cap, but only Skills paid with Energy grant one.
     if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&play.Resources.EnergySpent>0)Charges++;}
    if(card.Type==CardType.Attack){AttacksThisTurn++;
     // Birthright lets a Mage keep the charges, and so spends no Arcane Flow draw.
     var keep=ClassReactions.Is(card,"birthright","mage");
-    var vow=PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&FindAmount("unbroken_vow")>0;
-    var spent=Charges;if(!keep&&!vow&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")Charges=0;
-    if(spent>0&&PlayerBloodlines.Heir(Owner.Player).classId is "knight" or "mage")HeirPresentation.Cue(Owner.Player,"release");
-    if(card is LegacyCard{Key:"knight_muster"}&&PlayerBloodlines.Heir(Owner.Player).classId=="knight"&&CardEffects.AllyAttacked(card,play.Target))Charges=1;
+    // Knight Discipline is kept through Attacks; only enemy damage or Challenge removes it.
+    var spent=Charges;if(!keep&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")Charges=0;
+    if(spent>0&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")HeirPresentation.Cue(Owner.Player,"release");
+    if(card is LegacyCard{Key:"knight_muster"}&&IsKnight&&CardEffects.AllyAttacked(card,play.Target))await GainDiscipline(1);
     // Claim before awaiting: replays and further Attacks cannot draw again this turn.
     if(PlayerBloodlines.Heir(Owner.Player).classId=="mage"&&spent>0&&(!ArcaneDrawUsed||FindAmount("unbound_codex")>0)&&!keep){
      ArcaneDrawUsed=true;await CardPileCmd.Draw(context,spent+FindAmount("flow_draw"),Owner.Player!);
@@ -331,7 +376,7 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="squire_edge")return Amount;
   if(Key=="household_guard")return guardBonus;
   if(Key!="class")return 0;
-  return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges>0?2+FindAmount("counterguard_plus"):0,"mage"=>Charges*FindAmount("reservoir"),_=>0};
+  return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges,"mage"=>Charges*FindAmount("reservoir"),_=>0};
  }
  private void GainArcaneCharges(int amount){if(Owner.GetPower<P_class>() is {} counter&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")counter.Charges+=amount;}
  private int FindAmount(string key)=>Owner.Powers.OfType<LegacyPower>().Where(p=>p.Key==key).Sum(p=>p.Amount);
@@ -428,6 +473,12 @@ public abstract class LegacyPower:CustomPowerModel
   if(target==Owner&&card?.Owner?.Creature==Owner&&result.UnblockedDamage>0){
    if(Key=="class"){CardHpLossesThisTurn++;CardHpLossesThisCombat++;}
    if(Key=="bloodfire")await DamageAll(context,Amount);
+  }
+  // Discipline: HP lost to an enemy, Thorns included, removes it (only GritGuard points with Grit Teeth or Unbroken Vow).
+  if(IsKnight&&target==Owner&&dealer!=null&&dealer.Side!=Owner.Side&&result.UnblockedDamage>0){
+   HurtSinceTurn=true;
+   var limit=FindAmount("unbroken_vow")>0?1:GritGuard;
+   if(Charges>0)Charges=limit>0?Math.Max(0,Charges-limit):0;
   }
   // Quarry: once per card, a powered attack from a player other than the Ranger who marked it adds Poison.
   if(Key=="quarry_mark"&&target==Owner&&Owner.IsAlive&&card!=null&&card!=quarryCard&&props.IsPoweredAttack()&&dealer is {IsPlayer:true}&&Applier is {} ranger&&dealer!=ranger&&dealer.Side==ranger.Side){

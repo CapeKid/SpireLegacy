@@ -82,7 +82,7 @@ public abstract class FamilyDropRelic : CustomRelicModel
         if(CombatClaimed)return false;
         CombatClaimed=true;Display(true);Flash();return true;
     }
-    private Task Block(int amount)=>CreatureCmd.GainBlock(Owner.Creature,amount,ValueProp.Unpowered,null);
+    private protected Task Block(int amount)=>CreatureCmd.GainBlock(Owner.Creature,amount,ValueProp.Unpowered,null);
     public override Task BeforeCombatStart()
     {
         CombatClaimed=false;HourglassPending=false;TriggerTurn=MaskTurn=-1;TypeMask=0;Display(false);return Task.CompletedTask;
@@ -143,15 +143,12 @@ public abstract class FamilyDropRelic : CustomRelicModel
             props.IsPoweredAttack() && result.WasFullyBlocked && result.BlockedDamage > 0 && ClaimCombat())
             return CardEffects.Apply(context,"nextEnergy",Owner.Creature,Row.Number("amount"),Owner.Creature,null);
 
-        if (Key is not ("trail_compass" or "triune_crest") || dealer != Owner.Creature ||
+        if (Key != "trail_compass" || dealer != Owner.Creature ||
             target.Side == dealer.Side || !props.IsPoweredAttack() ||
             cardSource?.Type != CardType.Attack || !Owner.Creature.IsAlive || result.BlockedDamage + result.UnblockedDamage <= 0)
             return Task.CompletedTask;
         if (Key == "trail_compass" && target.GetPowerAmount<VulnerablePower>() > 0 && ClaimCombat())
             return CardPileCmd.Draw(context,Row.Number("amount"),Owner);
-        if (Key == "triune_crest" && PlayerBloodlines.Heir(Owner).classId == "knight" &&
-            Owner.Creature.GetPower<P_class>() is { Charges: > 0 } && ClaimCombat())
-            return Block(Row.Number("amount"));
         return Task.CompletedTask;
     }
     public override async Task AfterCardExhausted(PlayerChoiceContext context,CardModel card,bool causedByEthereal)
@@ -174,6 +171,8 @@ public sealed class R_triune_crest : FamilyDropRelic
     internal Task OnArcaneFlow(int charges) =>
         charges >= 2 && ClaimCombat() ? PlayerCmd.GainEnergy(Row.Number("extra"),Owner) : Task.CompletedTask;
     internal int ExtraRhythmVulnerable() => ClaimCombat() ? Row.Number("threshold") : 0;
+    // Knight: the first time Discipline reaches its cap this combat.
+    internal Task OnDisciplineFull() => ClaimCombat() ? Block(Row.Number("amount")) : Task.CompletedTask;
 }
 public sealed class R_legacy_hourglass : FamilyDropRelic { }
 public sealed class R_family_seal : FamilyDropRelic { }

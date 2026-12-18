@@ -47,7 +47,7 @@ CARD_OVERRIDES = {
     'mage_ash_reading': dict(cost=0, hpLoss=0, draw=1, upgradeMagic=1, exhaust=True, upgradeCost=False),
     'mage_geode_ward': dict(block=13, upgradeBlock=3, special='retain_block_reset'),  # 2.0.13: growth resets on play
     'knight_battle_meditation': dict(draw=3, upgradeDiscard=0),
-    'mage_mana_shield': dict(block=3, upgradeBlock=3),
+    'mage_mana_shield': dict(block=1, upgradeBlock=2, special='charge_block', specialAmount=2, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
     'mage_woven_incantation': dict(magic=7, upgradeMagic=2),
     'mage_perfect_ward': dict(cost=1, block=5, upgradeBlock=0, power='intangible', magic=1, upgradeMagic=0, upgradeRetain=True),
@@ -143,8 +143,8 @@ CARD_OVERRIDES = {
     'knight_iron_resolve': dict(cost=1, block=0, vigor=0, draw=3, upgradeMagic=1, special='wounds', specialAmount=1),  # 2.0.13: Status setup
     'knight_bloodfire_mantle': dict(power='bloodfire', magic=4, upgradeMagic=2),  # 2.0.13: self-HP payoff
     'ranger_sort_quiver': dict(draw=2, discard=1, special='discard_attack_energy', specialAmount=1, upgradeSpecial=0, upgradeMagic=0, upgradeDraw=1, upgradeDiscard=1),  # 2.0.7: refund once per turn; upgrade draws 3, discards 2
-    'knight_pommel_knock': dict(damage=5, weak=0, special='skill_damage', specialAmount=2, upgradeDamage=0, upgradeMagic=0, upgradeSpecial=1),
-    'knight_tower_guard': dict(block=5, retain=False, exhaust=True, special='guard_strength', specialAmount=1, upgradeBlock=3, upgradeSpecial=0),  # 2.0.3: Block-archetype setup; Fortify is raw Block, Clean Armor cleanses
+    'knight_pommel_knock': dict(damage=5, weak=0, special='discipline_damage', specialAmount=2, upgradeDamage=0, upgradeMagic=0, upgradeSpecial=1),
+    'knight_tower_guard': dict(block=5, retain=False, exhaust=False, special='guard_discipline', specialAmount=1, upgradeBlock=3, upgradeSpecial=0),  # 2.0.18: Discipline setup when you already have Block
     'knight_flanking_march': dict(damage=2, nextBlock=2, upgradeDamage=1, upgradeMagic=1),
     'knight_shoulder_check': dict(damage=2, block=1, upgradeDamage=1, upgradeBlock=1),
     'ranger_running_volley': dict(damage=3, hits=2, block=2, upgradeDamage=1, upgradeBlock=1),
@@ -152,6 +152,18 @@ CARD_OVERRIDES = {
     'knight_double_guard': dict(upgradeCost=False, upgradeNoExhaust=True),
     'ranger_venom_reserve': dict(upgradeCost=False, specialAmount=1, upgradeSpecial=1),
     'ranger_empty_quiver': dict(upgradeBlock=0, upgradeSpecial=1),
+    'shieldwall': dict(block=8, upgradeBlock=2, special='discipline_block', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'valor': dict(strength=0, power='valor_energy', magic=1, upgradeMagic=0),  # 2.0.18: class mechanic deepening
+    'knight_last_stand': dict(block=6, upgradeBlock=2, special='discipline_bulwark', specialAmount=3, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'knight_measured_cut': dict(special='discipline_cut_draw', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'knight_tactical_pause': dict(retain=True, special='discipline_gain', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'ranger_trail_sense': dict(special='rhythm_step', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'ranger_deadeye': dict(special='rhythm_vulnerable_first', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'ranger_running_shot': dict(special='rhythm_energy', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'ranger_crippling_bolt': dict(damage=10, special='vulnerable_bonus', specialAmount=4, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'mage_conduit_lance': dict(hits=4, special='flow_hits', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'mage_mystic_echo': dict(draw=0, discard=0, upgradeMagic=0, special='flow_cycle', specialAmount=2, upgradeSpecial=1),  # 2.0.18: class mechanic deepening
+    'mage_arcane_refill': dict(draw=2, special='flow_reset', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
 }
 
 def balance_card(row):

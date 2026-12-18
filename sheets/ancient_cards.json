@@ -4,8 +4,8 @@
     "classId": "knight",
     "cardId": "knight_unbroken_vow",
     "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
-    "role": "permanent Counterguard",
-    "reason": "Counterguard is never spent, but a turn without a Skill costs HP; rule change in the style of Corruption and Wraith Form."
+    "role": "steady Discipline",
+    "reason": "Enemy damage removes only 1 Discipline, but a turn without a Skill costs HP; rule change in the style of Corruption and Wraith Form."
   },
   {
     "id": "knight_ember_oath",
