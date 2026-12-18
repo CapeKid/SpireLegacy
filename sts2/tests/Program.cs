@@ -231,7 +231,7 @@ foreach (var upgraded in new[] { false, true })
     Check(timing.Cost == (upgraded ? 2 : 3) && timing.Magic == 1 && timing.Amount("hpLoss") == 3, "Timing upgrade lowers setup cost without doubling recurring energy");
     Check(timing.Rules().Contains("gain 1 Energy") && timing.Rules().Contains("Lose 3 HP"), "Timing text matches its recurring energy and HP price");
     var tripwire = new CardDesign("ranger_tripwire", upgraded);
-    Check(tripwire.Block == (upgraded ? 7 : 4) && tripwire.Amount("weak") == 1, "Tripwire upgrades defense without extending Weak");
+    Check(tripwire.Block == (upgraded ? 8 : 5) && tripwire.Amount("weak") == 1, "Tripwire upgrades defense without extending Weak");
 }
 foreach (var cardId in Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct())
 {
@@ -274,7 +274,7 @@ Check(new CardDesign("knight_royal_execution", true).Damage == 26 && new CardDes
 Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("mage_rune_storm", true).Power == "rune_storm" && new CardDesign("mage_rune_storm", true).Magic == 6
     && new CardDesign("mage_rune_storm", true).Rules() == "Every 4 cards played in a turn, deal 6 damage to ALL enemies.", "Rune Storm upgrades its trigger to every 4 cards");
 Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");
-Check(new CardDesign("ranger_empty_quiver", true).Block == 4 && new CardDesign("ranger_empty_quiver", true).Rules().EndsWith("draw that many cards plus 1.")
+Check(new CardDesign("ranger_empty_quiver", true).Block == 5 && new CardDesign("ranger_empty_quiver", true).Rules().EndsWith("draw that many cards plus 1.")
     && new CardDesign("ranger_empty_quiver").Rules().EndsWith("draw that many cards."), "Empty Quiver upgrades to draw one extra card");
 foreach (var (perSkillId, perSkill) in new[] { ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill

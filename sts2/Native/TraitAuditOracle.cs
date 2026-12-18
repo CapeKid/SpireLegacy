@@ -79,10 +79,10 @@ public static class TraitAuditOracle
         }
         return new{checks};
     }
-    public static async Task<object> Redraw(RunState run,bool reuse=false)
+    public static async Task<object> Redraw(RunState run,bool reuse=false,string? key=null)
     {
         var player=run.Players.Single();var context=new BlockingPlayerChoiceContext();
-        var card=reuse?redrawCard??throw new InvalidOperationException("No prior redraw fixture."):(LegacyCard)player.Creature.CombatState!.CreateCard(NativeCards.Get(PlayerBloodlines.Heir(player).classId+"_strike"),player);
+        var card=reuse?redrawCard??throw new InvalidOperationException("No prior redraw fixture."):(LegacyCard)player.Creature.CombatState!.CreateCard(NativeCards.Get(key??PlayerBloodlines.Heir(player).classId+"_strike"),player);
         Require(card.Owner==player&&player.Creature.CombatState!.ContainsCard(card),"Redraw fixture belongs to another combat.");redrawCard=card;
         await CardPileCmd.Add(card,PileType.Draw,CardPilePosition.Top,skipVisuals:true);
         await CardPileCmd.Draw(context,1,player);
@@ -103,6 +103,16 @@ public static class TraitAuditOracle
         if(!reuse){retainedCard=card;await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);}
         return new{cost=card.EnergyCost.GetWithModifiers(CostModifiers.All),pile=card.Pile?.Type.ToString()};
     }
+    // Puts a card on top of the draw pile so the next natural hand draw takes it.
+    public static async Task<object> Stack(RunState run,string key)
+    {
+        var player=run.Players.Single();
+        var card=player.Creature.CombatState!.CreateCard(NativeCards.Get(key),player);
+        await CardPileCmd.Add(card,PileType.Draw,CardPilePosition.Top,skipVisuals:true);
+        return new{key,pile=card.Pile?.Type.ToString()};
+    }
+    public static object Hand(RunState run)=>run.Players.Single().PlayerCombatState!.Hand.Cards.Select(c=>new{key=(c as LegacyCard)?.Key??c.Id.Entry,type=c.Type.ToString(),
+        printed=(c as LegacyCard)?.DesignCard.Cost,costsX=c.EnergyCost.CostsX,cost=c.EnergyCost.GetWithModifiers(CostModifiers.All)}).ToArray();
     public static object Transfer(RunState run)
     {
         var local=run.Players.First(p=>p.Character is HeirCharacter);

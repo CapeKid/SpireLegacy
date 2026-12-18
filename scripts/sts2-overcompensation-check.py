@@ -36,4 +36,24 @@ for traits, drawn, retained in [(['manacostanddamageup'], 2, 2), ([], 1, 1)]:
     assert kept == {'cost': retained, 'pile': 'Hand'}, (traits, kept)
     print(traits or 'control', 'drawn', drawn, 'retained', retained, 'pass', flush=True)
     send('abandon')
+    # Executioner Axe (2 Energy + 2 HP) through a single draw and through the natural turn-start hand draw.
+    send('start', **{'class': 'knight', 'traits': traits, 'quick': True, 'manorTier': 0, 'seed': 'OVERCOMPENSATION-AXE'})
+    ready()
+    tax = drawn - 1
+    def check_hand(label):
+        hand = send('trait-hand')
+        for c in hand:
+            if c['type'] == 'Attack' and not c['costsX'] and c['printed'] is not None:
+                assert c['cost'] == c['printed'] + tax, (traits, label, c, hand)
+        print(traits or 'control', label, [(c['key'], c['cost']) for c in hand], 'pass', flush=True)
+        return hand
+    check_hand('opening hand')
+    redraw = send('trait-redraw', key='knight_executioner_axe')
+    assert redraw['first'] == 2 + tax and redraw['repeatedDrawStable'], (traits, redraw)
+    send('trait-stack', key='knight_executioner_axe')
+    send('turn')
+    ready(2)
+    hand = check_hand('turn 2 hand with Executioner Axe')
+    assert any(c['key'] == 'knight_executioner_axe' for c in hand), hand
+    send('abandon')
 print('Overcompensation check passed', flush=True)
