@@ -209,7 +209,7 @@
   },
   {
     "id": "flow_draw",
-    "summary": "Arcane Flow draws !M! additional card(s)."
+    "summary": "Overload draws !M! additional card(s)."
   },
   {
     "id": "heraldry",
@@ -237,7 +237,7 @@
   },
   {
     "id": "unbound_codex",
-    "summary": "Arcane Flow can draw on every Attack, not just once per turn. At the end of your turn, discard any cards you would Retain."
+    "summary": "Overload triggers at 2 Arcane Charges instead of 3."
   },
   {
     "id": "echoing_tome",
@@ -265,7 +265,7 @@
   },
   {
     "id": "charge_persist",
-    "summary": "Arcane Charges are no longer removed at the end of your turn."
+    "summary": "Your first paid Attack each turn does not lose an Arcane Charge."
   },
   {
     "id": "pocket_stash",

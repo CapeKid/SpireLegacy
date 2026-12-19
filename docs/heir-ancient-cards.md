@@ -2,13 +2,13 @@
 
 Each class has two Ancient cards, outside its ordinary Common, Uncommon and Rare reward pool. Dusty Tome uses the game's native selection, upgraded-card preview and deck acquisition. No Ancient card replaces an ordinary reward slot. Dusty Tome intentionally previews and grants its selected card upgraded, just as it does for native characters; the starting deck does not cause this upgrade. See [the native parity investigation](ancient-tome-parity.md).
 
-Every Heir Ancient is a Power that changes a class rule and carries a drawback, like the native Ancients Corruption and Wraith Form. Upgrading lowers the cost by 1.
+Every Heir Ancient is a Power that changes a class rule, like the native Ancients Corruption and Wraith Form. All but Unbound Codex also carry a drawback. Upgrading lowers the cost by 1.
 
 | Class | Card | Cost | Rule | Drawback |
 |---|---|---|---|---|
 | Knight | Unbroken Vow | 2 (1) | Counterguard is never spent. | At the end of your turn, if you played no Skills this turn, lose 3 HP. |
 | Knight | Ember Oath | 2 (1) | Whenever you Exhaust a card during your turn, gain 1 Energy, up to twice per turn. | At the end of your turn, Exhaust the top card of your draw pile. This gives no Energy. |
-| Mage | Unbound Codex | 2 (1) | Arcane Flow can draw on every Attack, not just once per turn. | At the end of your turn, discard any cards you would Retain. |
+| Mage | Unbound Codex | 2 (1) | Overload triggers at 2 Arcane Charges instead of 3. | None. |
 | Mage | Echoing Tome | 3 (2) | The first Skill you play each turn is played twice. | That Skill costs 1 more, so it always spends Energy and grants an Arcane Charge. |
 | Ranger | Endless Hunt | 2 (1) | Hunter Rhythm triggers every second Attack instead of every third. | At the end of your turn, discard any cards you would Retain. |
 | Ranger | Quiver of Ages | 2 (1) | At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost 1 less that turn. | Draw 1 fewer card each turn. |

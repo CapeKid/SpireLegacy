@@ -97,9 +97,10 @@ internal static class RelicReworkOracle
                     await PlayerCmd.GainEnergy(20, player);
                     await Play("mage_guard");
                     await Play("mage_guard");
+                    await Play("mage_guard");
                     var energy = state.Energy;
                     await Play("mage_strike");
-                    Require(state.Energy == energy, "Fully charged Arcane Flow did not refund 1 Energy.");
+                    Require(state.Energy == energy, "Overload did not refund 1 Energy.");
                 }
                 else
                 {

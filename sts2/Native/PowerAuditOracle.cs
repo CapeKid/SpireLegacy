@@ -85,7 +85,7 @@ public static partial class PowerAuditOracle
             var charges=new List<int>();
             for(var i=0;i<4;i++) {
                 await Play(await Add(player,ModelDb.Card<DefendIronclad>(),up));charges.Add(counter.Charges);
-                var expected=cls=="mage"?i+1+(mode=="reservoir"?1:0):0;
+                var expected=cls=="mage"?Math.Min(P_class.MageChargeCap,i+1+(mode=="reservoir"?1:0)):0;
                 Require(counter.Charges==expected,"Class Skill cap/echo mismatch: "+cls);
             }
             // Regular does not cache power fields: run saves contain no live powers.
@@ -117,15 +117,17 @@ public static partial class PowerAuditOracle
             // Knight Skills no longer prime anything; seed 2 Discipline, which adds to every hit and is kept.
             if(cls=="knight"&&mode!="zero")await counter.GainDiscipline(2);
             var primed=counter.Charges;var baseDamage=card.DynamicVars.Damage.BaseValue;
+            // Mage (2.0.22): a paid Attack at full charges Overloads every hit (x1.5, x2 with Reservoir); the replay is neutral.
+            var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;var overload=cls=="mage"&&paid&&primed>=counter.OverloadAt;
             observed=card;hits.Clear();await Play(card,enemies[0]);
-            var bonus=cls=="knight"?primed:cls=="mage"?primed*(mode=="reservoir"?2:0):0;
+            var bonus=cls=="knight"?primed:overload?(int)(baseDamage*(mode=="reservoir"?2m:1.5m))-(int)baseDamage:0;
             var seen=new HashSet<Creature>();
-            for(var i=0;i<hits.Count;i++){var hit=hits[i];var fresh=seen.Add(hit.target);var extra=cls=="knight"?bonus:firstHitBaseline?(fresh?bonus:0):mode=="replay"&&i>=2?0:bonus;var expected=mode is "lethal" or "lethal-chain"?1:baseDamage+extra;Require(hit.damage==expected,$"Class attack damage {cls}/{mode}: {hit.damage}, expected {expected}");}
+            for(var i=0;i<hits.Count;i++){var hit=hits[i];var fresh=seen.Add(hit.target);var extra=cls=="knight"?bonus:cls=="mage"?(mode=="replay"&&i>=2?0:bonus):firstHitBaseline?(fresh?bonus:0):mode=="replay"&&i>=2?0:bonus;var expected=mode is "lethal" or "lethal-chain"?1:baseDamage+extra;Require(hit.damage==expected,$"Class attack damage {cls}/{mode}: {hit.damage}, expected {expected}");}
             Require(hits.Count>0,"No observed powered hits.");
             var plays=mode=="replay"?2:1;
-            if(mode!="lethal")Require(counter.AttacksThisTurn==plays&&counter.Charges==(cls=="knight"?primed:0),"Class Attack count/consumption mismatch.");
+            if(mode!="lethal")Require(counter.AttacksThisTurn==plays&&counter.Charges==(cls=="knight"?primed:cls=="mage"?(overload?0:paid?Math.Max(0,primed-1):primed):0),"Class Attack count/consumption mismatch.");
             if(mode=="lethal-chain")Require(hits.Count==1&&enemies.Skip(1).All(e=>e.IsAlive),"Dead target continued receiving chain hits.");
-            return new{cls,mode,up,charges,primed,bonus,hits=hits.Select(h=>h.damage).ToArray(),distinctTargets=seen.Count,attacks=counter.AttacksThisTurn,counter.Charges,cloneIndependent=true,savedProperties=true,pile=card.Pile?.Type.ToString()};
+            return new{cls,mode,up,charges,primed,overload,bonus,hits=hits.Select(h=>h.damage).ToArray(),distinctTargets=seen.Count,attacks=counter.AttacksThisTurn,counter.Charges,cloneIndependent=true,savedProperties=true,pile=card.Pile?.Type.ToString()};
         }finally{observed=null;NativeStartup.Remove(patch);}
     }
     public static async Task<object> MageFlow(RunState run,int chargeCount,bool up,string mode)
@@ -133,49 +135,58 @@ public static partial class PowerAuditOracle
         var player=run.Players.Single();Require(PlayerBloodlines.Heir(player).classId=="mage","Mage fixture required.");
         var enemies=await Setup(player);var counter=player.Creature.GetPower<P_class>()!;
         var hand=PileType.Hand.GetPile(player);var draws=new List<int>();var damage=new List<int>();
-        if(mode=="reservoir")await Apply(player,"reservoir",2);
+        var reservoir=mode=="reservoir";if(reservoir)await Apply(player,"reservoir",2);
         // Free Skills (mode "free": cost set to 0) must not build charges.
         async Task Skill(bool free=false){var card=await Add(player,ModelDb.Card<DefendIronclad>(),up);if(free)card.EnergyCost.SetThisCombat(0);await Play(card);}
-        async Task Attack(int expectedDraw){
-            var card=await Add(player,ModelDb.Card<TwinStrike>(),up);var before=hand.Cards.Count;
-            var hp=enemies[0].CurrentHp;var spent=counter.Charges;
-            var repeats=player.Creature.Powers.OfType<LegacyPower>().Any(p=>p.Key=="double_tap")?2:1;
+        // Overload (2.0.22): at 3 charges a paid Attack spends them all for x1.5 damage (x2 with Reservoir) and draws 2.
+        // Below 3 a paid Attack loses 1 charge; a 0-cost Attack and a replay are neutral.
+        async Task Attack(bool overload,int expectedDraw,bool free=false){
+            var card=await Add(player,ModelDb.Card<TwinStrike>(),up);if(free)card.EnergyCost.SetThisCombat(0);
+            var before=hand.Cards.Count;var hp=enemies[0].CurrentHp;var held=counter.Charges;
+            var replay=player.Creature.Powers.OfType<LegacyPower>().Any(p=>p.Key=="double_tap");
+            Require(counter.OverloadReadyFor(card)==overload,$"Overload prediction with {held} charges, free {free}.");
             await Play(card,enemies[0]);var drawn=hand.Cards.Count-before+1;draws.Add(drawn);
-            var lost=hp-enemies[0].CurrentHp;damage.Add(lost);
-            Require(lost==2*(up?7:5)*repeats+(mode=="reservoir"?4*spent:0),$"Mage native HP damage differs: lost {lost}, spent {spent}, enemy block {enemies[0].Block}, turn {player.PlayerCombatState!.TurnNumber}.");
-            Require(drawn==expectedDraw,"Arcane Flow drew "+drawn+", expected "+expectedDraw);
-            Require(counter.Charges==0,"Arcane Flow did not consume charges.");
+            var lost=hp-enemies[0].CurrentHp;damage.Add(lost);var hit=up?7:5;
+            var expectedLost=2*(overload?(int)(hit*(reservoir?2m:1.5m)):hit)+(replay?2*hit:0);
+            Require(lost==expectedLost,$"Mage native HP damage differs: lost {lost}, expected {expectedLost}, held {held}, enemy block {enemies[0].Block}, turn {player.PlayerCombatState!.TurnNumber}.");
+            Require(drawn==expectedDraw,"Overload drew "+drawn+", expected "+expectedDraw);
+            var after=overload?0:free?held:Math.Max(0,held-1);
+            Require(counter.Charges==after,$"Attack left {counter.Charges} charges, expected {after}.");
         }
         for(var i=0;i<chargeCount;i++)await Skill(mode=="free");
-        var charged=mode=="free"?0:chargeCount;
-        Require(counter.Charges==charged,$"Arcane Flow held {counter.Charges} charges, expected {charged} (uncapped; free Skills add none).");
+        var charged=mode=="free"?0:Math.Min(P_class.MageChargeCap,chargeCount);
+        Require(counter.Charges==charged,$"Arcane Flow held {counter.Charges} charges, expected {charged} (cap 3; free Skills add none).");
         if(mode=="replay")await Apply(player,"double_tap",1);
         if(mode=="blocked")await Apply(player,"no_draw",1);
         if(mode=="full")while(hand.Cards.Count<9)await Add(player,ModelDb.Card<DefendIronclad>(),up);
-        var expected=mode is "blocked" or "full"?0:charged;
+        var overload=charged>=P_class.MageChargeCap;
         // Full hand is inspected separately: an Attack in Play may leave a slot.
-        if(mode=="full")expected=1;
-        await Attack(expected);
-        Require(counter.ArcaneDrawUsed==(charged>0),"Uncharged Attack used the draw allowance.");
+        var expected=!overload||mode=="blocked"?0:mode=="full"?1:P_class.OverloadDraw;
+        await Attack(overload,expected);
+        Require(counter.ArcaneDrawUsed==overload,"Overload flag differs.");
         BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
         var saved=SavedProperties.From(counter)??new SavedProperties();
         var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();saved.Fill(loaded);
-        Require(loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed,"Arcane Flow allowance serialization.");
+        Require(loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed&&loaded.Charges==counter.Charges&&loaded.MagePaidAttacks==counter.MagePaidAttacks&&loaded.ChargesHeld==counter.ChargesHeld,"Arcane Flow serialization.");
         var clone=(P_class)counter.MutableClone();clone.ArcaneDrawUsed=!counter.ArcaneDrawUsed;
-        Require(clone.ArcaneDrawUsed!=counter.ArcaneDrawUsed,"Arcane Flow clone shares allowance.");
+        Require(clone.ArcaneDrawUsed!=counter.ArcaneDrawUsed,"Arcane Flow clone shares state.");
         foreach(var held in hand.Cards.ToArray())await CardPileCmd.Add(held,PileType.Discard,skipVisuals:true);
         if(mode=="blocked")await PowerCmd.Remove(player.Creature.Powers.OfType<NoDrawPower>().Single());
-        await Skill();await Skill();await Attack(charged==0?2:0);
-        // Unspent charges dissipate at end of turn; the once-per-turn draw allowance resets.
-        await Skill();Require(counter.Charges==1,"Missing unspent Arcane Charge.");
+        // A 0-cost Attack neither loses a charge nor Overloads.
+        await Skill();await Attack(false,0,free:true);
+        // Charges carry over between turns; the Overload flag resets.
+        counter.Charges=2;
         await BalanceOracle.End(player,true);
-        Require(!counter.ArcaneDrawUsed&&counter.Charges==0,"Arcane Flow turn reset/dissipation.");
+        Require(counter.Charges==2&&!counter.ArcaneDrawUsed&&counter.MagePaidAttacks==0&&!counter.ChargesHeld,$"Arcane Charges must carry over: {counter.Charges}, flag {counter.ArcaneDrawUsed}.");
         foreach(var held in hand.Cards.ToArray())await CardPileCmd.Add(held,PileType.Discard,skipVisuals:true);
-        // The real monster turn can apply Shrink or gain Block; isolate the draw reset from those damage modifiers.
+        await PlayerCmd.GainEnergy(10,player);
+        // The real monster turn can apply Shrink or gain Block; isolate Overload from those damage modifiers.
         foreach(var power in player.Creature.Powers.Where(p=>p.Type==MegaCrit.Sts2.Core.Entities.Powers.PowerType.Debuff).ToArray())await PowerCmd.Remove(power);
         foreach(var enemy in enemies){foreach(var power in enemy.Powers.ToArray())await PowerCmd.Remove(power);enemy.LoseBlockInternal(enemy.Block);}
-        await Skill();await Attack(1);
-        return new{chargeCount,up,mode,draws,damage,serialized=true,cloneIndependent=true,realTurnReset=true,chargesDissipated=true};
+        await Skill();await Attack(true,P_class.OverloadDraw);
+        await Skill();await Skill();await Attack(false,0);
+        Require(counter.Charges==1,"Paid Attack below Overload must lose exactly 1 charge.");
+        return new{chargeCount,up,mode,draws,damage,serialized=true,cloneIndependent=true,carriedOver=true,cap=P_class.MageChargeCap};
     }
     public static async Task<object> MagePool(RunState run,string key,bool up,string mode,IDisposable selector)
     {
@@ -187,41 +198,42 @@ public static partial class PowerAuditOracle
             Require(restored.DesignCard.Rules()==card.DesignCard.Rules()&&restored.IsUpgraded==up,"Mage pool saved card changed.");run.RemoveCard(restored);
             async Task Skill()=>await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
             if(key=="mage_rune_detonation"){
-                var charges=mode=="one"?1:mode=="zero"?0:2;
+                // 2.0.22: refunds when it Overloads (3 charges), even after an earlier Overload this turn.
+                var charges=mode=="one"?1:mode=="zero"?0:P_class.MageChargeCap;
                 for(var i=0;i<charges;i++)await Skill();
-                if(mode=="used") {await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);await Skill();await Skill();}
+                if(mode=="used") {await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);for(var i=0;i<charges;i++)await Skill();}
                 if(mode=="replay")await Apply(player,"double_tap",1);
-                var refund=cls=="mage"&&charges==2&&mode!="used"?1:0;
+                var refund=cls=="mage"&&charges==P_class.MageChargeCap?1:0;
                 Require(PilotCardInfo.Amount(card,"energy")==refund,"Pilot charge refund prediction.");
                 var before=hand.Cards.Count;await Play(card,enemies[0],refund);
-                var draw=hand.Cards.Count-before+1;Require(draw==(refund>0?2:cls=="mage"&&mode=="one"?1:0),"Rune Detonation charge draw.");
-                var nextRefund=cls=="mage"&&charges==0?1:0;
-                await Skill();await Skill();await Play(await Add(player,NativeCards.Get(key),up),enemies[0],nextRefund);
+                var draw=hand.Cards.Count-before+1;Require(draw==(refund>0?P_class.OverloadDraw:0),"Rune Detonation Overload draw.");
+                var nextRefund=cls=="mage"?1:0;
+                for(var i=0;i<P_class.MageChargeCap;i++)await Skill();await Play(await Add(player,NativeCards.Get(key),up),enemies[0],nextRefund);
                 return new{key,up,mode,cls,refund,draw,nextRefund,saveRoundTrip=true};
             }
             if(key=="mage_moonstone_lance"){
                 Require(!card.ShouldRetainThisTurn,"Moonstone Lance no longer duplicates retained growth.");
-                await Skill();await Skill();var hp=enemies[0].CurrentHp;
-                await Play(card,enemies[0]);Require(hp-enemies[0].CurrentHp==card.DesignCard.Damage+card.DesignCard.SpecialAmount,"Skill sequence Lance damage.");
-                return new{key,up,mode,skills=2,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
+                await Skill();await Skill();await Skill();var hp=enemies[0].CurrentHp;
+                await Play(card,enemies[0]);Require(hp-enemies[0].CurrentHp==(int)((card.DesignCard.Damage+card.DesignCard.SpecialAmount)*1.5m),"Overloaded Lance damage.");
+                return new{key,up,mode,skills=3,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
             }
             if(key=="mage_ember_dart"){
                 Require(card.ShouldRetainThisTurn,"Cash-out Attack must Retain.");
                 await BalanceOracle.End(player,true);Require(hand.Cards.Contains(card),"Cash-out Attack was not retained.");
                 var growth=0;
                 Require(card.DynamicVars.Damage.BaseValue==card.DesignCard.Damage+growth,"Retained cash-out growth.");
-                await Skill();await Skill();var before=hand.Cards.Count;var hp=enemies[0].CurrentHp;
-                await Play(card,enemies[0]);Require(hand.Cards.Count-before+1==2&&hp-enemies[0].CurrentHp==card.DesignCard.Damage+growth,"Retained cash-out damage/draw.");
-                return new{key,up,mode,growth,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
+                await Skill();await Skill();await Skill();var before=hand.Cards.Count;var hp=enemies[0].CurrentHp;
+                // 0-cost: neutral, so it neither Overloads nor loses a charge.
+                await Play(card,enemies[0]);Require(hand.Cards.Count-before+1==0&&hp-enemies[0].CurrentHp==card.DesignCard.Damage+growth&&counter.Charges==P_class.MageChargeCap,"0-cost Attack must be neutral.");
+                return new{key,up,mode,growth,flowDraw=0,cost=card.DesignCard.Cost,saveRoundTrip=true};
             }
             var hpBefore=player.Creature.CurrentHp;var held=hand.Cards.Count;var primedCharges=counter.Charges;var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;
             await Play(card);var drawn=hand.Cards.Count-held+1;
-            Require(counter.Charges==primedCharges+(paid?1:0)+(card.DesignCard.Row.Text("special")=="charge_gain"?card.DesignCard.SpecialAmount:0)&&drawn==card.DesignCard.Amount("draw"),$"Delayed setup draw/charges: {primedCharges}->{counter.Charges}, drew {drawn}.");
+            var built=Math.Min(P_class.MageChargeCap,primedCharges+(paid?1:0)+(card.DesignCard.Row.Text("special")=="charge_gain"?card.DesignCard.SpecialAmount:0));
+            Require(counter.Charges==built&&drawn==card.DesignCard.Amount("draw"),$"Delayed setup draw/charges: {primedCharges}->{counter.Charges}, drew {drawn}.");
             var loss=hpBefore-player.Creature.CurrentHp;Require(loss==card.DesignCard.Amount("hpLoss"),"Overcharge HP payment.");
             await BalanceOracle.End(player,true);
-            Require(player.PlayerCombatState!.Energy==3+card.DesignCard.Amount("nextEnergy")&&counter.Charges==0&&!counter.ArcaneDrawUsed,"Delayed setup Energy and dissipated charges.");
-            var count=hand.Cards.Count;await Play(await Add(player,NativeCards.Get("mage_ember_dart")),enemies[0]);
-            Require(hand.Cards.Count-count==0,"Dissipated charges still drew.");
+            Require(player.PlayerCombatState!.Energy==3+card.DesignCard.Amount("nextEnergy")&&counter.Charges==built&&!counter.ArcaneDrawUsed,"Delayed setup Energy and carried-over charges.");
             return new{key,up,mode,drawn,hpLoss=loss,nextEnergy=card.DesignCard.Amount("nextEnergy"),flowDraw=2,saveRoundTrip=true};
         }
     }
@@ -231,8 +243,9 @@ public static partial class PowerAuditOracle
         var hand=PileType.Hand.GetPile(player);var cls=PlayerBloodlines.Heir(player).classId;
         async Task Skill()=>await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
         if(mode=="blocked")await Apply(player,"no_draw",1);
-        if(mode is "charged" or "flow" or "reset" or "blocked" or "replay" or "replay-charge"){await Skill();await Skill();}
-        if(mode=="one")await Skill();
+        // 2.0.22: Mana Burn costs 0, so it never Overloads; a paid Strike at 3 charges does.
+        var skills=mode is "flow" or "reset" or "blocked" or "replay"?P_class.MageChargeCap:mode is "charged" or "replay-charge"?2:mode=="one"?1:0;
+        for(var i=0;i<skills;i++)await Skill();
         if(mode is "flow" or "one" or "reset" or "blocked" or "replay" or "uncharged-attack")await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);
         if(mode=="reset")await BalanceOracle.End(player,true);
         if(mode is "replay" or "replay-charge")await Apply(player,"double_tap",1);
@@ -243,11 +256,11 @@ public static partial class PowerAuditOracle
         var hp=player.Creature.CurrentHp;var enemyHp=enemies[0].CurrentHp;var beforeHand=hand.Cards.Count;
         await Play(card,enemies[0]);
         var plays=mode is "replay" or "replay-charge"?2:1;
-        var bonus=cls=="mage"&&used?5:0;var expected=(up?7:5)*plays+bonus*plays+(mode=="replay-charge"?5:0);
+        var bonus=cls=="mage"&&used?card.DesignCard.SpecialAmount:0;var expected=(up?7:5)*plays+bonus*plays;
         var damage=enemyHp-enemies[0].CurrentHp;var hpLoss=hp-player.Creature.CurrentHp;var drawn=hand.Cards.Count-beforeHand+1;
         Require(damage==expected,$"Mana Burn damage {mode}: {damage}, expected {expected}.");
         Require(hpLoss==0&&card.Pile?.Type==PileType.Exhaust,"Mana Burn must cost no HP and Exhaust.");
-        Require(drawn==(mode is "charged" or "replay-charge"?2:0),"Mana Burn passive draw sequencing.");
+        Require(drawn==0&&counter.Charges==primed,"0-cost Mana Burn must be neutral.");
         return new{mode,up,cls,usedBefore=used,primed,damage,hpLoss,drawn,plays,pile=card.Pile?.Type.ToString(),cost=card.DesignCard.Cost,modelId=card.Id.ToString(),saveRoundTrip=true};
     }
     public static async Task<object> SecondQuiver(RunState run,bool up,string mode,IDisposable selector)

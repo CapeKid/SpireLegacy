@@ -102,8 +102,14 @@ public static class InheritedDamageHooks
     {
         if (__originalMethod.Name == "ModifyDamageMultiplicative")
         {
-            if (__instance is not BloodlineRelic relic) return true;
-            __result = relic.InheritedDamageMultiplicative((Creature?)__args[0], (decimal)__args[1]!, (ValueProp)__args[2]!, (Creature?)__args[3], (CardModel?)__args[4]);
+            if (__instance is not (BloodlineRelic or LegacyPower)) return true;
+            __result = __instance switch
+            {
+                BloodlineRelic relic => relic.InheritedDamageMultiplicative((Creature?)__args[0], (decimal)__args[1]!, (ValueProp)__args[2]!, (Creature?)__args[3], (CardModel?)__args[4]),
+                // Mage Overload (2.0.22).
+                LegacyPower power => power.InheritedDamageMultiplicative((Creature?)__args[0], (decimal)__args[1]!, (ValueProp)__args[2]!, (Creature?)__args[3], (CardModel?)__args[4]),
+                _ => 1
+            };
             return false;
         }
         if (__instance is not (LegacyCard or LegacyPower or BloodlineRelic)) return true;

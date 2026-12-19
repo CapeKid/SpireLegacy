@@ -48,7 +48,7 @@ internal static class ClassReactions
         return (card.Key, cls) switch
         {
             ("heirloom_blade", "ranger") when counter.AttacksThisTurn >= 2 => n,
-            ("banner_volley", "mage") => Math.Min(8, counter.Charges * n),
+            ("banner_volley", "mage") => counter.Charges * n,
             // Birthright (2.0.22): each class's line is conditional damage on top of 12 base.
             ("birthright", "knight") => card.Discipline * n,
             ("birthright", "mage") => Math.Min(15, counter.Charges * n),

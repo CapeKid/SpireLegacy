@@ -20,8 +20,8 @@
     "classId": "mage",
     "cardId": "mage_unbound_codex",
     "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
-    "role": "unbounded Arcane Flow",
-    "reason": "Arcane Flow draws on every Attack instead of once per turn, but the Mage can no longer Retain cards."
+    "role": "earlier Overload",
+    "reason": "Overload triggers at 2 Arcane Charges instead of 3, with no drawback."
   },
   {
     "id": "mage_echoing_tome",

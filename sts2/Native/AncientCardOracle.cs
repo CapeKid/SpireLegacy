@@ -96,13 +96,14 @@ public static class AncientCardOracle
                 }
                 case "unbound_codex": {
                     await Fuel();await PlayerCmd.GainEnergy(6,player);var draws=new List<int>();
+                    // 2.0.22: Overload at 2 charges, with no drawback.
                     for(var i=0;i<2;i++){
-                        await Play(await Add("mage_guard"));Require(Charges()==1,"Paid Skill did not grant one Arcane Charge.");
+                        await Play(await Add("mage_guard"));await Play(await Add("mage_guard"));Require(Charges()==2,"Paid Skills did not grant two Arcane Charges.");
                         var before=draw.Cards.Count;await Play(await Add("mage_strike"));draws.Add(before-draw.Cards.Count);
+                        Require(Charges()==0,"Overload at 2 did not spend the charges.");
                     }
                     details["flowDraws"]=draws;
-                    Require(draws.All(d=>d==1),"Unbound Codex did not let Arcane Flow draw on every Attack.");
-                    await RetainIsDiscarded();
+                    Require(draws.All(d=>d==P_class.OverloadDraw),"Unbound Codex did not Overload at 2 Arcane Charges.");
                     break;
                 }
                 case "echoing_tome": {

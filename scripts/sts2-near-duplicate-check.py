@@ -39,7 +39,7 @@ for up in [False,True]:
     assert plays[1]['chargesBefore']==2,plays
     assert all(p['damage'][0]==base+4*p['chargesBefore'] and p['blockGained']==0 for p in plays),plays
     plays=probe('mage','birthright',up)['plays']
-    assert plays[1]['chargesBefore']>=2 and all(p['damage'][0]==base+min(15,3*p['chargesBefore']) for p in plays),plays
+    assert plays[1]['chargesBefore']>=2 and all(p['damage'][0]==base+5*p['chargesBefore'] for p in plays),plays
     # Ranger: hits ALL enemies, +3 per other Attack this turn (the first copy counts for the second).
     plays=probe('ranger','birthright',up)['plays']
     assert plays[1]['attacksBefore']>=1 and all(d==base+min(9,3*p['attacksBefore']) for p in plays for d in p['damage']),plays

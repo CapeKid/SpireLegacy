@@ -109,10 +109,10 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Study | Common | Skill | 1 | Shared family card; 2 draw |
 | Magic Barrier | Common | Skill | 1 | Class unique; 6 Block; Gain 1 Arcane Charge(s). |
 | Frost Bolt | Uncommon | Attack | 1 | Class unique; 6 damage; 2 Weak |
-| Spell Surge | Uncommon | Power | 3 | Class unique; Arcane Charges are no longer removed at the end of your turn. |
-| Nova | Rare | Attack | 2 | Class unique; 12 damage to all enemies; Deal 6 additional damage per Arcane Charge. Your Attack consumes the charges normally.; Exhaust |
+| Spell Surge | Uncommon | Power | 1 | Class unique; Your first paid Attack each turn does not lose an Arcane Charge. |
+| Nova | Rare | Attack | 2 | Class unique; 12 damage to all enemies; Deal 6 additional damage per Arcane Charge.; Exhaust |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
-| Arcane Reservoir | Uncommon | Power | 1 | Class unique; Each Arcane Charge adds 1 extra damage to every hit of your next Attack. |
+| Arcane Reservoir | Uncommon | Power | 1 | Class unique; Overload deals double damage instead of 50% more. |
 | Brave Advance | Common | Attack | 1 | Shared family card; 5 damage; 1 Energy next turn |
 | Long Reach | Common | Attack | 1 | Shared family card; 5 damage; 1 Weak |
 | Reforge | Uncommon | Skill | 1 | Shared family card; 3 Block; 1 draw; Exhaust 1 card(s) from your hand. |
@@ -123,19 +123,19 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Guardian Angel | Rare | Skill | 1 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
 | Ember Dart | Common | Attack | 0 | Class unique; 3 damage; Retain |
 | Arcane Missile | Common | Attack | 1 | Class unique; 2 damage ×3; Hits target random enemies.; Upgrade: +1 hit(s) |
-| Witchfire | Common | Attack | 1 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 4 additional damage. |
+| Witchfire | Common | Attack | 1 | Class unique; 5 damage; If you Overloaded this turn, deal 4 additional damage. |
 | Frost Ring | Common | Attack | 1 | Class unique; 3 damage to all enemies; 1 Weak to all enemies |
 | Mana Shield | Common | Skill | 1 | Class unique; 1 Block; 1 Energy next turn; Gain 2 additional Block for each Arcane Charge. |
 | Spell Notes | Common | Skill | 1 | Class unique; Choose a non-Power card in your hand that does not Exhaust. Shuffle 2 copies of it into your draw pile. The copies Exhaust. |
 | Kindle | Common | Skill | 0 | Class unique; 2 Block; Gain 1 Arcane Charge(s).; Exhaust |
 | Thunderchain | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 3 damage to all other enemies. |
-| Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If Arcane Flow has triggered this turn, deal 4 additional damage. |
+| Inferno Wave | Uncommon | Attack | 2 | Class unique; 10 damage to all enemies; If you Overloaded this turn, deal 4 additional damage. |
 | Frozen Spear | Uncommon | Attack | 2 | Class unique; Public-beta only; 10 damage; 2 Weak; 1 Vulnerable |
 | Hex Rune | Uncommon | Attack | 1 | Class unique; 4 damage; Apply 1 Weak per Skill played this turn, counting up to 3 Skills. |
-| Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If Arcane Flow has triggered this turn, deal 5 additional damage.; Exhaust |
-| Rune Detonation | Uncommon | Attack | 1 | Class unique; 6 damage; If you have 2 or more Arcane Charges and Arcane Flow is ready, gain 1 Energy.; Retain |
+| Mana Burn | Uncommon | Attack | 0 | Class unique; 5 damage; If you Overloaded this turn, deal 5 additional damage.; Exhaust |
+| Rune Detonation | Uncommon | Attack | 1 | Class unique; 6 damage; If this Overloads, gain 1 Energy.; Retain |
 | Withering Cloud | Uncommon | Skill | 1 | Class unique; 1 Vulnerable to all enemies; Apply 1 additional Vulnerable for each Arcane Charge you have, up to 2. |
-| Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 1 Energy next turn; Gain 2 Arcane Charge(s).; Exhaust |
+| Overcharge | Uncommon | Skill | 0 | Class unique; 3 HP cost; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
 | Rewrite | Uncommon | Skill | 1 | Class unique; 2 draw; Exhaust 1 card(s) from your hand. |
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |
 | Cleanse Sigil | Uncommon | Skill | 1 | Class unique; Public-beta only; Remove all debuffs from yourself. Gain 2 Arcane Charges.; Exhaust |
@@ -145,15 +145,15 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Rune Storm | Uncommon | Power | 1 | Class unique; Every 5 cards played in a turn, deal 6 damage to ALL enemies.; Upgrade: Every 4 cards played in a turn, deal 6 damage to ALL enemies. |
 | Spell Threads | Rare | Power | 2 | Class unique; Whenever you play a card, deal 1 damage to ALL enemies. |
 | Toxic Theory | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, gain 1 Arcane Charge(s). |
-| Celestial Spear | Rare | Attack | 3 | Class unique; 30 damage; If this Attack consumes 2 or more Arcane Charges, deal 8 additional damage. |
-| Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Attack consumes 2 or more Arcane Charges, deal 3 additional damage. |
+| Celestial Spear | Rare | Attack | 3 | Class unique; 30 damage; If this Overloads, deal 8 additional damage. |
+| Starfall | Rare | Attack | 3 | Class unique; 5 damage ×3 to all enemies; If this Overloads, deal 3 additional damage. |
 | Soulfire | Rare | Attack | 2 | Class unique; 13 damage; Deal 8 additional damage if the target is Weak or Vulnerable. |
 | Perfect Ward | Rare | Skill | 1 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust; Upgrade: Retain |
 | Mana Fountain | Rare | Skill | 1 | Class unique; At the start of each of your next 3 turns, gain 1 Energy.; Exhaust |
 | Grand Thesis | Rare | Skill | 1 | Class unique; 2 draw; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
 | Hourglass | Rare | Skill | 1 | Class unique; Choose a card in your hand. Reduce its cost by 2 this turn.; Exhaust; Upgrade: Retain |
 | Transmutation | Rare | Skill | 1 | Class unique; Exhaust up to 2 cards from your hand. Gain 1 Energy per card Exhausted this way. If you Exhaust any, gain 1 Arcane Charge.; Exhaust |
-| Infinite Script | Rare | Power | 1 | Class unique; Arcane Flow draws 1 additional card(s). |
+| Infinite Script | Rare | Power | 1 | Class unique; Overload draws 1 additional card(s). |
 | Astral Mantle | Rare | Power | 1 | Class unique; Whenever you play a card, gain 1 Block.; Upgrade: Innate |
 | Tripwire | Common | Skill | 1 | Shared family card; 5 Block; 1 Weak |
 | Ancestral Salvage | Rare | Skill | 2 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
@@ -165,7 +165,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 7 Block. |
 | Arcane Meter | Uncommon | Power | 1 | Class unique; Every third Skill you play each turn grants 1 Energy NEXT turn. |
 | Tower Library | Uncommon | Power | 2 | Class unique; Whenever a card is Retained, reduce its cost by 1 until it is played. |
-| Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Attack consumes 2 or more Arcane Charges, deal 6 additional damage. |
+| Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Overloads, deal 6 additional damage. |
 | Geode Ward | Uncommon | Skill | 2 | Class unique; 13 Block; Whenever this is Retained, gain 3 Block until played.; Retain |
 | Hex Rain | Uncommon | Attack | 2 | Class unique; 5 damage to all enemies; 2 Weak to all enemies; 1 Vulnerable to all enemies |
 | Rune Familiar | Uncommon | Power | 1 | Class unique; Whenever you play a Power, draw 1 card(s). |
@@ -180,13 +180,13 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 4 Vigor for your NEXT Attack. |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Mage: Draw 1 card(s). |
-| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Mage: Deal 2 additional damage for each Arcane Charge this consumes, up to 8. |
+| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Mage: Deal 2 additional damage for each Arcane Charge. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
 | Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
-| Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Mage: Gain 1 Arcane Charge at the start of each turn.; Upgrade: Innate |
+| Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Mage: Gain 1 Arcane Charge at the start of every other turn.; Upgrade: Innate |
 | Hearth Memory | Uncommon | Power | 1 | Shared family card; Whenever you Retain a card, gain 3 Block. |
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
-| Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Mage: Does not consume Arcane Charges. Deal 3 additional damage for each Arcane Charge, up to 15. |
+| Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Mage: Does not lose an Arcane Charge or Overload. Deal 5 additional damage for each Arcane Charge. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
 | Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
 

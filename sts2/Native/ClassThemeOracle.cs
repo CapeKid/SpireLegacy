@@ -90,13 +90,15 @@ public static partial class PowerAuditOracle
                     return new{key,up,mode,charges=counter.Charges};
                 }
                 case "surge":{
-                    Require(!card.Keywords.Contains(CardKeyword.Ethereal)&&d.Cost==(up?2:3),"Spell Surge must not be Ethereal and costs 3 (2 upgraded).");
-                    await Play(card);counter.Charges=3;
-                    await BalanceOracle.End(player,true);var afterOne=counter.Charges;
-                    await BalanceOracle.End(player,true);var afterTwo=counter.Charges;
-                    var handBefore=hand.Cards.Count;await Hit(await Strike(),enemy);var drawn=hand.Cards.Count-handBefore;
-                    Require(afterOne==3&&afterTwo==3&&counter.Charges==0&&drawn==3,$"Spell Surge must keep Charges across turns, then Arcane Flow spends them: {afterOne}, {afterTwo}, left {counter.Charges}, drew {drawn}.");
-                    return new{key,up,mode,afterOne,afterTwo,drawn};
+                    // 2.0.22: the first paid Attack each turn does not lose an Arcane Charge.
+                    Require(!card.Keywords.Contains(CardKeyword.Ethereal)&&d.Cost==(up?0:1),"Spell Surge must not be Ethereal and costs 1 (0 upgraded).");
+                    await Play(card);counter.Charges=2;
+                    await Hit(await Strike(),enemy);var afterOne=counter.Charges;
+                    await Hit(await Strike(),enemy);var afterTwo=counter.Charges;
+                    await BalanceOracle.End(player,true);var carried=counter.Charges;
+                    await Hit(await Strike(),enemy);var nextTurn=counter.Charges;
+                    Require(afterOne==2&&afterTwo==1&&carried==1&&nextTurn==1,$"Spell Surge must spare the first paid Attack each turn: {afterOne}, {afterTwo}, carried {carried}, next turn {nextTurn}.");
+                    return new{key,up,mode,afterOne,afterTwo,carried,nextTurn};
                 }
                 default:return await DisciplineTheme(player,enemies,card,key,up,mode);
             }

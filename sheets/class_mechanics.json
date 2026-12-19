@@ -11,7 +11,7 @@
     "name": "Arcane Flow",
     "effect": "charges",
     "amount": 1,
-    "summary": "Each Skill you spend Energy on grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn."
+    "summary": "Each Skill you spend Energy on grants 1 Arcane Charge, up to 3. Charges carry over between turns. Each Attack you spend Energy on loses 1 charge. At 3 charges, your next paid Attack Overloads: it spends all charges, deals 50% more damage, and draws 2 cards."
   },
   {
     "id": "ranger",

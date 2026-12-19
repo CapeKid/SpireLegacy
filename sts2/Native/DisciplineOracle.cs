@@ -176,7 +176,8 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,block=owner.Block};
             }
             case "mage_conduit_lance":{
-                counter.Charges=mode=="flow"?2:0;var damage=await Hit(card,enemy);var expected=(up?4:3)*(mode=="flow"?6:4);
+                // 2.0.22: Overload (3 charges) adds 2 hits and x1.5 damage per hit.
+                counter.Charges=mode=="flow"?P_class.MageChargeCap:0;var damage=await Hit(card,enemy);var hit=up?4:3;var expected=mode=="flow"?6*(int)(hit*1.5m):4*hit;
                 Require(damage==expected&&counter.Charges==0,$"Conduit Lance {mode} dealt {damage} (expected {expected}).");
                 return new{key,up,mode,damage};
             }
@@ -187,10 +188,11 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,kept};
             }
             case "mage_arcane_refill":{
-                counter.Charges=0;counter.ArcaneDrawUsed=true;
-                await Play(card);var reset=!counter.ArcaneDrawUsed;var kept=hand.Cards.Count;
-                await Hit(await Strike(),enemy);var drawn=hand.Cards.Count-kept;
-                Require(reset&&kept==(up?2:1)&&drawn==1&&counter.ArcaneDrawUsed,$"Arcane Refill: Flow reset {reset}, hand {kept}, Flow drew {drawn} (expected 1).");
+                // 2.0.22: paid Attacks keep their Arcane Charges for the rest of the turn.
+                counter.Charges=0;
+                await Play(card);var held=counter.ChargesHeld;var kept=hand.Cards.Count;var charges=counter.Charges;
+                await Hit(await Strike(),enemy);await Hit(await Strike(),enemy);var drawn=hand.Cards.Count-kept;
+                Require(held&&charges==1&&counter.Charges==1&&kept==(up?2:1)&&drawn==0,$"Arcane Refill: held {held}, charges {charges}->{counter.Charges}, hand {kept}, drew {drawn}.");
                 return new{key,up,mode,kept,drawn};
             }
             default:throw new InvalidDataException("No class-theme case for "+key);

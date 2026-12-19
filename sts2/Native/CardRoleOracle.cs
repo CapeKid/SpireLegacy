@@ -52,11 +52,11 @@ public static partial class PowerAuditOracle
             }
             if(key=="mage_cleanse_sigil"){
                 await Apply(player,"weak",2);await Apply(player,"vulnerable",2);await Apply(player,"dexterity",2);
-                await Play(card);Require(!owner.Powers.Any(p=>p.Type==MegaCrit.Sts2.Core.Entities.Powers.PowerType.Debuff)&&owner.GetPowerAmount<DexterityPower>()==2&&counter.Charges==d.SpecialAmount+(d.Cost>0?1:0)&&owner.Block==0&&card.Pile?.Type==PileType.Exhaust,"Sigil must cleanse, preserve buffs, grant its charges plus the Skill charge when paid, and Exhaust without Block.");
+                await Play(card);Require(!owner.Powers.Any(p=>p.Type==MegaCrit.Sts2.Core.Entities.Powers.PowerType.Debuff)&&owner.GetPowerAmount<DexterityPower>()==2&&counter.Charges==Math.Min(P_class.MageChargeCap,d.SpecialAmount+(d.Cost>0?1:0))&&owner.Block==0&&card.Pile?.Type==PileType.Exhaust,"Sigil must cleanse, preserve buffs, grant its charges plus the Skill charge when paid, and Exhaust without Block.");
                 return new{key,up,mode,cost=d.Cost,charges=counter.Charges,saveRoundTrip=true};
             }
             if(key is "nova" or "mage_moonstone_lance"){
-                var count=mode=="zero"?0:mode=="one"?1:mode is "cap" or "reset"?5:2;
+                var count=mode=="zero"?0:mode=="one"?1:mode is "cap" or "reset"?5:mode is "replay" or "reservoir"?3:2;
                 for(var i=0;i<count;i++)await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
                 if(mode=="reset"){
                     Codec(counter);await BalanceOracle.End(player,true);Require(counter.SkillsThisTurn==0,"Skill count did not reset.");
@@ -70,13 +70,16 @@ public static partial class PowerAuditOracle
                 if(mode=="replay")await Apply(player,"double_tap",1);
                 var charges=counter.Charges;var skills=counter.SkillsThisTurn;var hp=enemies.Select(e=>e.CurrentHp).ToArray();
                 var before=hand.Cards.Count;await Play(card,enemies[0]);
-                var expected=d.Damage+(key=="nova"?charges*d.SpecialAmount:charges>=2?d.SpecialAmount:0)+(mode=="reservoir"?charges*2:0);
+                // 2.0.22: charges carry over; at 3 a paid Attack Overloads (x1.5, x2 with Reservoir) and draws 2. Nova reads the charges first.
+                var overload=charges>=P_class.MageChargeCap;var pre=d.Damage+(key=="nova"?charges*d.SpecialAmount:overload?d.SpecialAmount:0);
+                var expected=overload?(int)(pre*(mode=="reservoir"?2m:1.5m)):pre;
                 if(mode=="replay")expected+=d.Damage;
                 Require(hp[0]-enemies[0].CurrentHp==expected,"Sequencing/charge damage differs: "+key+"/"+mode);
                 if(key=="nova")Require(enemies.Select((e,i)=>hp[i]-e.CurrentHp).All(n=>n==expected)&&card.Pile?.Type==PileType.Exhaust,"Nova must hit all targets and Exhaust.");
                 else Require(!card.Keywords.Contains(CardKeyword.Retain)&&card.RetainedGrowth==0,"Lance still duplicates retained growth.");
-                Require(counter.Charges==0&&hand.Cards.Count-before+1==charges,"Attack must consume charges and draw only once through Arcane Flow.");
-                return new{key,up,mode,charges,skills,damage=expected,targets=key=="nova"?enemies.Length:1,flowDraw=charges,saveRoundTrip=true};
+                var draw=overload?P_class.OverloadDraw:0;
+                Require(counter.Charges==(overload?0:Math.Max(0,charges-1))&&hand.Cards.Count-before+1==draw,$"Attack charges/draw: {charges}->{counter.Charges}, drew {hand.Cards.Count-before+1}, expected {draw}.");
+                return new{key,up,mode,charges,skills,damage=expected,targets=key=="nova"?enemies.Length:1,flowDraw=draw,saveRoundTrip=true};
             }
             if(key is "mage_returned_prophecy" or "knight_ancestral_salvage"){
                 var excluded=new List<CardModel>();

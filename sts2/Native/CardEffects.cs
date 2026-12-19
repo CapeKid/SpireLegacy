@@ -17,9 +17,8 @@ using MegaCrit.Sts2.Core.Combat.History.Entries;
 namespace SpireLegacy;
 public static class CardEffects
 {
- internal static bool FullArcaneFlowReady(Player player) =>
-    PlayerBloodlines.Heir(player).classId == "mage" &&
-    player.Creature.GetPower<P_class>() is { Charges: >= 2, ArcaneDrawUsed: false };
+ // Would this Mage Attack Overload? Locked in when the play starts.
+ internal static bool OverloadReady(CardModel card) => card.Owner.Creature.GetPower<P_class>() is {} flow && flow.OverloadReadyFor(card);
 
  private static async Task Cleanse(Player player)
  {
@@ -181,7 +180,7 @@ public static class CardEffects
    // Hunter Rhythm and Arcane Flow payoffs.
    case "rhythm_step":creature.GetPower<P_class>()?.StepRhythm(amount);break;
    case "rhythm_energy":if(card.RhythmReadyNow)await PlayerCmd.GainEnergy(amount,player);break;
-   case "flow_reset":if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} reset)reset.ArcaneDrawUsed=false;break;
+   case "flow_reset":if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} reset)reset.ChargesHeld=true;break;
    case "flow_cycle":
     if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {ArcaneDrawUsed:true}){
      await CardPileCmd.Draw(context,amount,player);
@@ -236,7 +235,7 @@ public static class CardEffects
      candidate=>candidate is not LegacyCard legacy||(pile==PileType.Exhaust?legacy.DesignCard.RecoverableFromExhaust:legacy.DesignCard.RecoverableFromDiscard)));
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
-   case "charged_energy":if(FullArcaneFlowReady(player))await PlayerCmd.GainEnergy(amount,player);break;
+   case "charged_energy":if(OverloadReady(card))await PlayerCmd.GainEnergy(amount,player);break;
    case "discount_hand":var eligible=hand.Cards.Where(c=>!c.EnergyCost.CostsX&&c.EnergyCost.GetWithModifiers(CostModifiers.All)>0).ToList();for(var i=0;i<amount&&eligible.Count>0;i++){var index=player.RunState.Rng.CombatCardSelection.NextInt(eligible.Count);var discounted=eligible[index];eligible.RemoveAt(index);discounted.EnergyCost.AddThisTurnOrUntilPlayed(-1);}break;
    case "discount_card":
    case "discount_choice":

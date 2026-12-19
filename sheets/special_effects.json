@@ -5,11 +5,11 @@
   },
   {
     "id": "arcane_poison",
-    "summary": "If you start this Attack with 2 or more Arcane Charges and Arcane Flow ready, apply that Poison again."
+    "summary": "If this Overloads, apply that Poison again."
   },
   {
     "id": "full_charge_bonus",
-    "summary": "If this Attack consumes 2 or more Arcane Charges, deal {n} additional damage."
+    "summary": "If this Overloads, deal {n} additional damage."
   },
   {
     "id": "block_damage",
@@ -173,11 +173,11 @@
   },
   {
     "id": "charged_energy",
-    "summary": "If you have 2 or more Arcane Charges and Arcane Flow is ready, gain {n} Energy."
+    "summary": "If this Overloads, gain {n} Energy."
   },
   {
     "id": "arcane_aftershock",
-    "summary": "If Arcane Flow has triggered this turn, deal {n} additional damage."
+    "summary": "If you Overloaded this turn, deal {n} additional damage."
   },
   {
     "id": "reload_attacks",
@@ -189,7 +189,7 @@
   },
   {
     "id": "charge_burst",
-    "summary": "Deal {n} additional damage per Arcane Charge. Your Attack consumes the charges normally."
+    "summary": "Deal {n} additional damage per Arcane Charge."
   },
   {
     "id": "charge_poison",
@@ -429,14 +429,14 @@
   },
   {
     "id": "flow_hits",
-    "summary": "If this triggers Arcane Flow, it hits {n} more time(s) for each Arcane Charge spent."
+    "summary": "If this Overloads, it hits {n} more time(s)."
   },
   {
     "id": "flow_cycle",
-    "summary": "If Arcane Flow already triggered this turn, draw {n} cards, then discard 1."
+    "summary": "If you Overloaded this turn, draw {n} cards, then discard 1."
   },
   {
     "id": "flow_reset",
-    "summary": "Arcane Flow can trigger once more this turn."
+    "summary": "Your Attacks do not lose Arcane Charges this turn."
   }
 ]

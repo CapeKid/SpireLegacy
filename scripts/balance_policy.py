@@ -63,7 +63,7 @@ CARD_OVERRIDES = {
     'mage_blood_to_mana': dict(upgradeMagic=1, hpLoss=3, energy=1, special='charge_gain', specialAmount=1),
     'ranger_escape_route': dict(upgradeMagic=1),
     'mage_kindle': dict(block=2, upgradeBlock=0, upgradeSpecial=1),
-    'mage_overcharge': dict(draw=0, nextEnergy=1, upgradeMagic=1, upgradeSpecial=0, exhaust=True),
+    'mage_overcharge': dict(draw=0, nextEnergy=1, specialAmount=1, upgradeMagic=1, upgradeSpecial=0, exhaust=True),
     'mage_ember_dart': dict(retain=True),
     'mage_spell_notes': dict(draw=0, discard=0, special='transcribe', specialAmount=2, upgradeMagic=0, upgradeSpecial=0, retain=False),
     'mage_inferno_wave': dict(upgradeDamage=4, damage=10, special='arcane_aftershock', specialAmount=4),
@@ -126,7 +126,8 @@ CARD_OVERRIDES = {
     'knight_shield_drill': dict(cost=1, block=4),
     'knight_burning_orders': dict(nextDraw=1),
     'mage_spell_threads': dict(rarity='RARE'),
-    'surge': dict(rarity='UNCOMMON', cost=3, strength=0, power='charge_persist', magic=1, upgradeMagic=0, upgradeCost=True, ethereal=False),
+    'reservoir': dict(upgradeCost=True, upgradeMagic=0),  # 2.0.22: Arcane Flow rework
+    'surge': dict(rarity='UNCOMMON', cost=1, strength=0, power='charge_persist', magic=1, upgradeMagic=0, upgradeCost=True, ethereal=False),
     'ranger_tailwind': dict(rarity='RARE'),
     'ranger_heartseeker': dict(rarity='UNCOMMON', damage=9, hits=1, vulnerable=2, retain=False, special='marked_bonus', specialAmount=5, upgradeDamage=3, upgradeMagic=0),
     'ranger_snap_shot': dict(rarity='UNCOMMON'),
@@ -161,7 +162,7 @@ CARD_OVERRIDES = {
     'ranger_deadeye': dict(special='rhythm_vulnerable_first', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'ranger_running_shot': dict(special='rhythm_energy', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'ranger_crippling_bolt': dict(damage=10, special='vulnerable_bonus', specialAmount=4, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
-    'mage_conduit_lance': dict(hits=4, special='flow_hits', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
+    'mage_conduit_lance': dict(hits=4, special='flow_hits', specialAmount=2, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_mystic_echo': dict(draw=0, discard=0, upgradeMagic=0, special='flow_cycle', specialAmount=2, upgradeSpecial=1),  # 2.0.18: class mechanic deepening
     'mage_arcane_refill': dict(draw=2, special='flow_reset', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
 }
@@ -182,4 +183,4 @@ def class_rules(row):
     if row['id'] == 'knight':
         row['summary'] = 'Playing a Skill primes your next Attack for +2 damage on every hit. Attacking consumes the counter.'
     if row['id'] == 'mage':
-        row['summary'] = 'Each Skill you spend Energy on grants 1 Arcane Charge. Your next Attack consumes all charges to draw that many cards, once per turn. Charges dissipate at the end of your turn.'
+        row['summary'] = 'Each Skill you spend Energy on grants 1 Arcane Charge, up to 3. Charges carry over between turns. Each Attack you spend Energy on loses 1 charge. At 3 charges, your next paid Attack Overloads: it spends all charges, deals 50% more damage, and draws 2 cards.'

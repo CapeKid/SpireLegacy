@@ -18,7 +18,8 @@ public static partial class PowerAuditOracle
             var owner=player.Creature;var counter=owner.GetPower<P_class>()!;
             var card=(LegacyCard)await Add(player,NativeCards.Get(key),up);var special=card.DesignCard.Row.Text("special");
             switch(special){
-                case "charge_burst" or "full_charge_bonus":counter.Charges=3;break;
+                case "charge_burst":counter.Charges=3;break;
+                case "full_charge_bonus":counter.Charges=primed?3:2;break;
                 case "arcane_aftershock":counter.ArcaneDrawUsed=true;break;
                 case "chain_damage" or "chain_volley":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
                 case "power_damage":await Play(await Add(player,ModelDb.Card<Inflame>()));await PowerCmd.Remove(owner.GetPower<StrengthPower>()!);break;

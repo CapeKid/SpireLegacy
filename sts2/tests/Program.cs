@@ -326,7 +326,7 @@ foreach (var upgraded in new[] { false, true })
     var deepened = new (string, string, int)[] {
         ("shieldwall","discipline_block",1),("knight_last_stand","discipline_bulwark",3),("knight_measured_cut","discipline_cut_draw",1),("knight_tactical_pause","discipline_gain",1),
         ("ranger_trail_sense","rhythm_step",1),("ranger_deadeye","rhythm_vulnerable_first",0),("ranger_running_shot","rhythm_energy",1),("ranger_crippling_bolt","vulnerable_bonus",4),
-        ("mage_conduit_lance","flow_hits",1),("mage_mystic_echo","flow_cycle",upgraded?3:2),("mage_arcane_refill","flow_reset",0) };
+        ("mage_conduit_lance","flow_hits",2),("mage_mystic_echo","flow_cycle",upgraded?3:2),("mage_arcane_refill","flow_reset",0) };
     foreach (var (deepId, deepSpecial, deepAmount) in deepened) { var deep = new CardDesign(deepId, upgraded); Check(deep.Row.Text("special") == deepSpecial && deep.SpecialAmount == deepAmount, $"{deepId} uses {deepSpecial} {deepAmount} (got {deep.Row.Text("special")} {deep.SpecialAmount})"); }
     var valor = new CardDesign("valor", upgraded);
     Check(valor.Power == "valor_energy" && valor.Magic == 1 && valor.Amount("strength") == 0 && valor.Cost == (upgraded ? 0 : 1), "Valor grants Energy at 3+ Discipline instead of Strength");
@@ -542,13 +542,13 @@ foreach(var upgraded in new[]{false,true}){
     var fireball=new CardDesign("fireball",upgraded);
     Check(fireball.Cost==2&&fireball.Damage==(upgraded?20:16)&&fireball.Retain,"Fireball trades damage for Retain");
     var inferno=new CardDesign("mage_inferno_wave",upgraded);
-    Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Arcane Flow");
+    Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Overload");
     var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);
     Check(bloodMana.Cost==0&&bloodMana.Amount("hpLoss")==3&&bloodMana.Amount("energy")==(upgraded?2:1)&&bloodMana.Row.Text("special")=="charge_gain"&&bloodMana.SpecialAmount==1&&bloodMana.Row.Flag("exhaust"),"Blood to Mana converts HP into Energy and an Arcane Charge");
     var bastion=new CardDesign("bastion",upgraded);
     Check(bastion.Cost==(upgraded?0:1)&&bastion.Amount("dexterity")==2&&bastion.Row.Text("power")=="counterguard_plus"&&bastion.Magic==1,"Bastion raises the Discipline cap");
     var surge=new CardDesign("surge",upgraded);
-    Check(surge.Cost==(upgraded?2:3)&&!surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge keeps Arcane Charges between turns");
+    Check(surge.Cost==(upgraded?0:1)&&!surge.Row.Flag("ethereal")&&surge.Amount("strength")==0&&surge.Row.Text("power")=="charge_persist","Spell Surge spares the first paid Attack's Arcane Charge each turn");
     var axe=new CardDesign("knight_executioner_axe",upgraded);
     Check(axe.Cost==2&&axe.Amount("hpLoss")==2&&axe.Row.Text("special")=="blood_double"&&axe.Rules().Contains("Hits twice if you lost HP from a card this turn."),"Executioner Axe costs HP and pays off earlier HP costs");
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);

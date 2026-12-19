@@ -36,9 +36,11 @@ public static class ItemAuditOracle
         return results;
     }
     private static async Task<CardModel> Add(Player player,string key,bool up=false){var card=player.Creature.CombatState!.CreateCard(NativeCards.Get(key),player);if(up)CardCmd.Upgrade(card);await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);return card;}
-    private static async Task Play(CardModel card){var enemy=card.Owner.Creature.CombatState!.GetOpponentsOf(card.Owner.Creature).First(c=>c.IsAlive);var energy=card.Owner.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
+    private static async Task Play(CardModel card){var enemy=card.Owner.Creature.CombatState!.GetOpponentsOf(card.Owner.Creature).First(c=>c.IsAlive);var energy=card.Owner.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;var crest=card.Owner.Relics.OfType<R_triune_crest>().FirstOrDefault(r=>!r.IsMelted);var crestClaimed=crest?.CombatClaimed??true;
         Require(card.TryManualPlay(card.TargetType==TargetType.AnyEnemy?enemy:null),"Paid item play refused.");await Wait(()=>card.Pile?.Type is not (PileType.Hand or PileType.Play)&&NCard.FindOnTable(card)==null&&!RunManager.Instance.ActionExecutor.IsRunning);
         var gained=card is LegacyCard legacy?legacy.DesignCard.Amount("energy"):0;
+        // Triune Crest gives the Mage Energy the first time they Overload.
+        if(!crestClaimed&&crest!.CombatClaimed&&PlayerBloodlines.Heir(card.Owner).classId=="mage")gained+=(int)Design.Get("heir_relics","triune_crest").Number("extra");
         Require(CardPlayDiagnostics.LastFailure==failure&&card.Owner.PlayerCombatState.Energy==energy-cost+gained,"Item play payment/diagnostic.");}
     public static async Task<object> Relic(RunState run,string key,bool up)
     {

@@ -23,7 +23,7 @@ for cls in read('classes'):
             if row[key]:effects.append(str(row[key])+' '+label+(' to all enemies' if row['aoe'] and key in ('weak','vulnerable','poison') else ''))
         if row['power']=='skill_echo':effects.append('After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn.')
         elif row['power'] in powers:effects.append(powers[row['power']].replace('!M!',str(row['magic'])))
-        if row['power']=='reservoir':effects.append('Each Arcane Charge adds '+str(row['magic'])+' extra damage to every hit of your next Attack.')
+        if row['power']=='reservoir':effects.append('Overload deals double damage instead of 50% more.')
         if row['power']=='quiver':effects.append('Hunter Rhythm draws '+str(row['magic'])+' extra card(s).')
         if row['special'] not in ('none','scry'):
             text=special[row['special']].replace('{n}',str(row['specialAmount']))

@@ -90,15 +90,18 @@ public static partial class PowerAuditOracle
                 await ClearDamageModifiers();
                 if(mode=="double-tap")await Apply(player,"double_tap",1);
                 var attack=await Add(player,ModelDb.Card<TwinStrike>());var beforeAttacks=cls.AttacksThisTurn;var beforeHand=hand.Cards.Count;var hp=enemies[0].CurrentHp;
-                // Arcane Flow draws the stored charges once (uncapped since 1.0.82; only Energy-paid Skills charge).
-                var flowDraw=cls.ArcaneDrawUsed?0:Math.Min(cls.Charges,Math.Min(PileType.Draw.GetPile(player).Cards.Count+PileType.Discard.GetPile(player).Cards.Count,CardPile.MaxCardsInHand-beforeHand+1));
+                // 2.0.22: a paid Attack at full charges Overloads once (x1.5 on that play, draw 2); the replays are neutral.
+                var overload=cls.OverloadReadyFor(attack);var hit=(int)attack.DynamicVars.Damage.BaseValue;
+                var flowDraw=!overload?0:Math.Min(P_class.OverloadDraw,Math.Min(PileType.Draw.GetPile(player).Cards.Count+PileType.Discard.GetPile(player).Cards.Count,CardPile.MaxCardsInHand-beforeHand+1));
                 var plays=1+power.Amount+(mode=="double-tap"?1:0);await Play(attack,enemies[0]);
-                Require(hp-enemies[0].CurrentHp==attack.DynamicVars.Damage.BaseValue*2*plays&&cls.AttacksThisTurn-beforeAttacks==plays,"Thesis replay must cover the complete multi-hit Attack.");
+                Require(hp-enemies[0].CurrentHp==(overload?2*(int)(hit*1.5m)+2*hit*(plays-1):2*hit*plays)&&cls.AttacksThisTurn-beforeAttacks==plays,"Thesis replay must cover the complete multi-hit Attack.");
                 Require(hand.Cards.Count-beforeHand+1==flowDraw&&owner.GetPower<P_thesis_ready>()==null,$"Thesis duplicated Arcane Flow or failed to consume readiness: drew {hand.Cards.Count-beforeHand+1}, expected {flowDraw}.");
                 RequireCountdown(power,0);
                 for(var i=0;i<3;i++)await Skill();Require(owner.GetPower<P_thesis_ready>()==null,"Thesis retriggered in same turn.");
                 beforeAttacks=cls.AttacksThisTurn;await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);Require(cls.AttacksThisTurn==beforeAttacks+1,"Later Attack received another replay.");
                 if(mode=="next-turn"){
+                    // The later Strike can Overload and draw 2; let those draws land before ending the turn (v0.114 otherwise strands a card trail).
+                    var tree=(Godot.SceneTree)Godot.Engine.GetMainLoop();await tree.ToSignal(tree.CreateTimer(.6),Godot.SceneTreeTimer.SignalName.Timeout);
                     await BalanceOracle.End(player,true);await PlayerCmd.GainEnergy(30,player);
                     Require(!power.EchoTriggered&&power.SkillsThisTurn==0,"Used Thesis did not reset next turn.");
                     RequireCountdown(power,3);

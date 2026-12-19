@@ -1457,7 +1457,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 3,
+      "cost": 1,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -1489,7 +1489,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Uncommon pass: drop Ethereal so the 3-cost Charge engine can be held for the right turn; cost stays 3 because persistent Charges enable large spends."
+    "reason": "2.0.22: Arcane Flow rework. Charges now always carry over, so Spell Surge becomes a 1-cost Power that spares your first paid Attack's charge each turn."
   },
   {
     "id": "nova",
@@ -1560,7 +1560,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "AoE charge finisher at 2 Energy; per-hit buffs were avoided because full-manor Strength compounds them."
+    "reason": "AoE charge finisher at 2 Energy; per-hit buffs were avoided because full-manor Strength compounds them. 2.0.22: reads charges before the Attack spends them."
   },
   {
     "id": "aim",
@@ -2408,12 +2408,12 @@
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": false,
+      "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "2.0.22: Arcane Flow rework. Overload deals double damage instead of 50% more; upgrade lowers the cost to 0."
   },
   {
     "id": "smokescreen",
@@ -9444,7 +9444,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
+    "reason": "2.0.22: Arcane Flow rework. Your Attacks keep their Arcane Charges this turn; keeps draw 2, discard 1."
   },
   {
     "id": "mage_overcharge",
@@ -9506,7 +9506,7 @@
       "power": "none",
       "magic": 0,
       "special": "charge_gain",
-      "specialAmount": 2,
+      "specialAmount": 1,
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
@@ -9515,7 +9515,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "One-use HP payment banks Energy for the next turn and fills charges; replaces immediate draw, avoiding a redundant charge cantrip. Upgrade improves delayed Energy. 2.0.7: next-turn Energy 2(3) to 1(2); with 2 charges it matched a Rare Offering for 3 HP."
+    "reason": "2.0.22: Arcane Flow rework. Gains 1 Arcane Charge (was 2) because charges now carry over to the Overload; keeps its next-turn Energy."
   },
   {
     "id": "mage_rekindle",
@@ -20521,7 +20521,7 @@
       "power": "none",
       "magic": 0,
       "special": "flow_hits",
-      "specialAmount": 1,
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -20530,7 +20530,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. 2.0.18: class mechanic deepening."
+    "reason": "2.0.22: Arcane Flow rework. Hits 2 more times when it Overloads, instead of 1 per charge spent."
   },
   {
     "id": "mage_bookmark_ward",
@@ -26213,7 +26213,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.22: 12 damage (16 upgraded); the power moves into conditional damage for every class. Knight +3 per Discipline, Mage +3 per Arcane Charge up to 15, Ranger (ALL enemies) +3 per other Attack this turn up to 9."
+    "reason": "2.0.22: 12 damage (16 upgraded); the power moves into conditional damage for every class. Knight +3 per Discipline, Mage +5 per Arcane Charge without losing a charge or Overloading, Ranger (ALL enemies) +3 per other Attack this turn up to 9."
   },
   {
     "id": "crown_breaker",
@@ -26568,7 +26568,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Arcane Flow draws on every Attack instead of once per turn, but the Mage can no longer Retain cards."
+    "reason": "Overload triggers at 2 Arcane Charges instead of 3, with no drawback."
   },
   {
     "id": "mage_echoing_tome",

@@ -83,9 +83,9 @@ public abstract class LegacyCard : CustomCardModel
         : DesignCard.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
         + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0)
         + (Row.Text("special") == "rhythm_hits" && RhythmReadyNow ? DesignCard.SpecialAmount : 0)
-        + (Row.Text("special") == "flow_hits" && FlowReadyNow ? Owner.Creature.GetPower<P_class>()!.Charges * DesignCard.SpecialAmount : 0);
-    // Conduit Lance: would this Attack trigger Arcane Flow?
-    internal bool FlowReadyNow => Owner.Creature.GetPower<P_class>() is {} flow && flow.FlowReadyFor(this);
+        + (Row.Text("special") == "flow_hits" && OverloadReadyNow ? DesignCard.SpecialAmount : 0);
+    // Overload cards (Conduit Lance, Moonstone Lance, Rune Detonation...): would this Attack Overload?
+    internal bool OverloadReadyNow => CardEffects.OverloadReady(this);
     // Volley, Barbed Arrow and Hooked Arrow: would this play trigger Hunter Rhythm?
     internal bool RhythmReadyNow => PlayerBloodlines.Heir(Owner).classId == "ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this);
     // Knight Discipline, read live for card text and damage.
@@ -101,7 +101,7 @@ public abstract class LegacyCard : CustomCardModel
     {
         "blood_double" => AttackHits(null) > DesignCard.Hits,
         "rhythm_bonus" or "rhythm_hits" or "rhythm_poison" or "rhythm_retrieve" or "rhythm_energy" or "rhythm_vulnerable_first" => RhythmReadyNow,
-        "flow_hits" => FlowReadyNow,
+        "flow_hits" or "full_charge_bonus" or "charged_energy" or "arcane_poison" => OverloadReadyNow,
         "flow_cycle" => PlayerBloodlines.Heir(Owner).classId == "mage" && Owner.Creature.GetPower<P_class>() is { ArcaneDrawUsed: true },
         "discipline_cut_draw" => Discipline > 0,
         "grudge_repeat" => AimedTarget is { IsAlive: true } aimed && CombatState!.HittableEnemies.Contains(aimed)
@@ -204,7 +204,7 @@ public abstract class LegacyCard : CustomCardModel
         if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
         // Lock in the Discipline that lowered the cost before hits can change it.
         RoyalSpend = Row.Text("special") == "royal_execute" ? DisciplineDiscount : 0;
-        var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
+        var repeatPoison = Row.Text("special") == "arcane_poison" && OverloadReadyNow;
         // Deadeye: on Hunter Rhythm its Vulnerable lands before the hit, and Execute skips it.
         VulnerableFirst = Row.Text("special") == "rhythm_vulnerable_first" && RhythmReadyNow && play.Target is { IsAlive: true };
         if (VulnerableFirst) await CardEffects.Apply(context, "vulnerable", play.Target!, design.Amount("vulnerable"), Owner.Creature, this);
@@ -309,8 +309,7 @@ public abstract class LegacyCard : CustomCardModel
             "exhaust_damage" => Math.Min(10, PileType.Exhaust.GetPile(Owner).Cards.Count) * n,
             "arcane_aftershock" when PlayerBloodlines.Heir(Owner).classId=="mage" && Owner.Creature.GetPower<P_class>() is {ArcaneDrawUsed:true} => n,
             "charge_burst" when PlayerBloodlines.Heir(Owner).classId=="mage" => (Owner.Creature.GetPower<P_class>()?.Charges ?? 0)*n,
-            "full_charge_bonus" when PlayerBloodlines.Heir(Owner).classId == "mage" &&
-                Owner.Creature.GetPower<P_class>() is { Charges: >= 2 } => n,
+            "full_charge_bonus" when OverloadReadyNow => n,
             "skill_damage" => Math.Min(3,Owner.Creature.GetPower<P_class>()?.SkillsThisTurn ?? 0)*n,
             "guard_bonus" when Owner.Creature.Block > 0 => n,
             "execute" or "royal_execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
