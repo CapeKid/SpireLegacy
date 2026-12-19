@@ -10,7 +10,8 @@ param(
  [Parameter(Mandatory)][string]$Tag,
  [string[]]$Suite=@('release'),
  # Card behaviour does not differ between game branches (check-branch-compat.py covers API breaks),
- # so secondary branches can run the 45-card smoke sweep instead of the full card sweep.
+ # so secondary branches can run smoke versions: the 45-card sweep instead of the full card sweep,
+ # and the power audit's smoke tag (one mode per class, base form only).
  [switch]$SmokeSweep,
  # Concurrent game instances per lab. Each game needs about 400 MB of RAM; 1 runs checks one at a time.
  [int]$Parallel=4,
@@ -76,8 +77,11 @@ $jobs=@(foreach($name in $names){
   $seen[$key]=$name
   $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$suiteTag}else{"sts2-$suiteTag-$label-profile"})
   if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
-  $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
-  if($SmokeSweep -and $name -eq 'card-sweep'){$arguments=@($arguments | ForEach-Object { $_ -replace '-all(-|$)','-smoke$1' })}
+  $templates=@(if($check.args){$check.args}else{'{profile}'})
+  # Smoke rewrites touch only the {tag} templates; rewriting after substitution also renamed the profile path.
+  if($SmokeSweep -and $name -eq 'card-sweep'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-all-','{tag}-smoke-' })}
+  if($SmokeSweep -and $check.script -eq 'sts2-power-audit.py'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-power$','{tag}-power-smoke' })}
+  $arguments=@($templates | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
   # A check that times effects with wall-clock sleeps sets "speedup" (e.g. 1) in suites.json.
   [pscustomobject]@{Suite=$name;Label=$label;Profile=$profile;Speedup=$(if($check.speedup){[double]$check.speedup}else{$Speedup})
    Log=$(if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'})

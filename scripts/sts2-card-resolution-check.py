@@ -138,7 +138,8 @@ if 'guarded' in tag:
             assert r['pile']==('Exhaust' if row['exhaust'] else 'Discard'),r
             print(tag,row['id'],'upgraded' if up else 'base','pass',flush=True)
     send('abandon');print(tag+': already-have-Block specials pass',flush=True);sys.exit(0)
-if 'smoke' in tag:cards=[r for r in cards if r['special']!='none' or r['id'].endswith('_strike')][:45]
+# Smoke: 15 cards with special effects (or Strikes) per class, 45 in total.
+if 'smoke' in tag:cards=[r for cls in ['knight','mage','ranger'] for r in [r for r in cards if r['classId']==cls and (r['special']!='none' or r['id'].endswith('_strike'))][:15]]
 shared={r['cardId'] for r in json.loads((root/'sheets/card_pools.json').read_text()) if r['scope']=='shared'}
 total=0
 for cls in [c for c in ['knight','mage','ranger'] if not tag.endswith(('-knight','-mage','-ranger')) or tag.endswith('-'+c)]:
