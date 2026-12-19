@@ -16,6 +16,20 @@ public static partial class PowerAuditOracle
         using(selector) {
             var player=run.Players.Single();var enemies=await Setup(player);
             var hand=PileType.Hand.GetPile(player);
+            if(mode is "foresight-first" or "luggage-first") {
+                // Owl Watch's turn-start Scry discards an Attack during the new turn, so Ghost Luggage must not return it that same turn.
+                await CardPileCmd.RemoveFromCombat(CardPile.GetCards(player,Piles).ToArray(),skipVisuals:true);
+                if(mode=="foresight-first")await Apply(player,"foresight",1);
+                await Play((LegacyCard)await Add(player,NativeCards.Get("ranger_ghost_luggage"),up));
+                if(mode=="luggage-first")await Apply(player,"foresight",1);
+                for(var i=0;i<12;i++)await Add(player,ModelDb.Card<Bash>(),false,PileType.Draw);
+                await BalanceOracle.End(player,true);
+                var scried=PileType.Discard.GetPile(player).Cards.Count;var held=hand.Cards.Count;
+                Require(scried==1,"Owl Watch did not Scry-discard exactly one Attack: "+mode);
+                Require(held==5,"Ghost Luggage returned a card discarded this turn: "+mode);
+                var order=player.Creature.Powers.OfType<LegacyPower>().Select(p=>p.Key).ToArray();
+                return new{up,mode,scried,held,order};
+            }
             var attack=await Add(player,mode=="x-cost"?ModelDb.Card<Whirlwind>():ModelDb.Card<Bash>());
             if(mode=="zero-cost")attack.EnergyCost.SetThisCombat(0);
             var originalCost=attack.EnergyCost.GetWithModifiers(CostModifiers.All);

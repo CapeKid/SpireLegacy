@@ -10,6 +10,18 @@ def send(command, **args):
  assert record['response']['ok'],record
  return record['response']['result']
 send('trait-speed',value=8)
+# Owl Watch's turn-start Scry discards during the new turn; Ghost Luggage must not return that card the same turn, in either power order.
+for up in [False,True]:
+ for mode in ['foresight-first','luggage-first']:
+  send('start',**{'class':'ranger','traits':[],'quick':True,'manorTier':0,'seed':'GHOST-LUGGAGE'})
+  for _ in range(150):
+   if send('state')['phase']=='Play':break
+   time.sleep(.1)
+  else:raise TimeoutError('Play phase')
+  result=send('ghost-luggage',upgrade=up,mode=mode)
+  print(up,mode,result,flush=True)
+  assert result['scried']==1 and result['held']==5,result
+  send('abandon')
 for up in [False,True]:
  send('start',**{'class':'ranger','traits':[],'quick':True,'manorTier':0,'seed':'GHOST-LUGGAGE'})
  for _ in range(150):
