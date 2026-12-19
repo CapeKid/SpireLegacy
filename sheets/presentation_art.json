@@ -799,5 +799,149 @@
     "author": "CapeKid",
     "license": "MIT",
     "provenance": "Original built-in ImageGen icon for Foresight from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #257."
+  },
+  {
+    "id": "power-discard_block",
+    "path": "heir/presentation/power-discard_block.png",
+    "kind": "power-icon",
+    "sha256": "42f36c2cd4c32154040930b005c182becd257cb224030cd96e4a029e6f2dc7a8",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Light Pack from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-discard_block-big",
+    "path": "heir/presentation/power-discard_block-big.png",
+    "kind": "power-icon",
+    "sha256": "b9bd67e9ba6b17a993d98e025b9fb4f757021706b93605bc3ff46069871d814f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Light Pack from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-skill_block",
+    "path": "heir/presentation/power-skill_block.png",
+    "kind": "power-icon",
+    "sha256": "e7cd09ed1d6705fed79daca2c94c8383d2bc3e3e347d03dff484c70daf059d58",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Woven Incantation from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-skill_block-big",
+    "path": "heir/presentation/power-skill_block-big.png",
+    "kind": "power-icon",
+    "sha256": "59079087606b6c5451a53c373625d6b15b00c36d303f89de856fb08325a0516e",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Woven Incantation from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-scry_block",
+    "path": "heir/presentation/power-scry_block.png",
+    "kind": "power-icon",
+    "sha256": "1c7dc3e172204ef235a94210122a14860261f4be4e767d9400d824b462684e2a",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Forest Oracle from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-scry_block-big",
+    "path": "heir/presentation/power-scry_block-big.png",
+    "kind": "power-icon",
+    "sha256": "48b5248d018145a5dea6d5dd8e5009df0b1cb751f69308e49eaed2be0b9c6f3c",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Forest Oracle from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-status_furnace",
+    "path": "heir/presentation/power-status_furnace.png",
+    "kind": "power-icon",
+    "sha256": "c4e2a8e5be2529e5ea7141ee2840026c5fbf6aa20b9b87a4b906c1bae43ae9f9",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Iron Furnace from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-status_furnace-big",
+    "path": "heir/presentation/power-status_furnace-big.png",
+    "kind": "power-icon",
+    "sha256": "51780240cae918891b66de7f1f4a74a4244fa95e62df2347443d48eb2b54d508",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Iron Furnace from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-hearth_memory",
+    "path": "heir/presentation/power-hearth_memory.png",
+    "kind": "power-icon",
+    "sha256": "ac5be49a0de1d5f0286a9866871023508c690f0a4f69aaaf1ab3ca351e181ec1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Hearth Memory from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-hearth_memory-big",
+    "path": "heir/presentation/power-hearth_memory-big.png",
+    "kind": "power-icon",
+    "sha256": "e90ad197ced58e2bff9ec8429f986856e15c9c71512da536e5b97613b9a195b1",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Hearth Memory from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-sworn_protector",
+    "path": "heir/presentation/power-sworn_protector.png",
+    "kind": "power-icon",
+    "sha256": "37ac70653f1ca86ac6fd8bb998926cc692bcf1bcca4c8c171ed09b79e2649298",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Sworn Protector from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-sworn_protector-big",
+    "path": "heir/presentation/power-sworn_protector-big.png",
+    "kind": "power-icon",
+    "sha256": "6abd9f2c026aa327a30decf70cd0ae79f9c796cd7d20f2a70075e5342b20d710",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Sworn Protector from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-metallicize",
+    "path": "heir/presentation/power-metallicize.png",
+    "kind": "power-icon",
+    "sha256": "f6ccb6e86c3de6624f3cd493b2b30e40c02683eacfe86336a6dda6e36f29994f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Metallicize from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-metallicize-big",
+    "path": "heir/presentation/power-metallicize-big.png",
+    "kind": "power-icon",
+    "sha256": "ecc0a6f935940e2be780b077832f229d1d7bbbe89cd3c04eb12294ff4c88b43f",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Metallicize from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-plated",
+    "path": "heir/presentation/power-plated.png",
+    "kind": "power-icon",
+    "sha256": "69a6a706a0ed2164e13e4632b3c18e545de5a1aa41edfdead857927d6bbca85b",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Plated from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
+  },
+  {
+    "id": "power-plated-big",
+    "path": "heir/presentation/power-plated-big.png",
+    "kind": "power-icon",
+    "sha256": "24af15f61695a02ad1ca0896f45dc67de146bdc5c064977ff3e510aa12d132c8",
+    "author": "CapeKid",
+    "license": "MIT",
+    "provenance": "Original built-in ImageGen icon for Plated from the mod written art direction. Cropped and downsampled from the transparent source atlas for issue #259."
   }
 ]

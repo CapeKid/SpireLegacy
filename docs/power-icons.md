@@ -16,6 +16,21 @@ The original icons live under `heir/presentation/` and are assigned in `LegacyPo
 
 The two PNG sizes were prepared from original built-in ImageGen artwork. `sheets/presentation_art.json` records their paths and hashes.
 
+## Original Block power art for issue #259
+
+These eight designs are ready for the follow-up in-game assignment. They use the same `heir/presentation/power-<key>.png` and `heir/presentation/power-<key>-big.png` paths and sizes.
+
+| Power | Key | Design |
+| --- | --- | --- |
+| Light Pack | `discard_block` | Tipped satchel, slipping card and buckler |
+| Woven Incantation | `skill_block` | Buckler wrapped in violet thread |
+| Forest Oracle | `scry_block` | Lifted card and oak-leaf shield |
+| Iron Furnace | `status_furnace` | Iron stove burning a crumpled card |
+| Hearth Memory | `hearth_memory` | Fireplace and card on its mantel |
+| Sworn Protector | `sworn_protector` | Clasped gauntlets and kite shield |
+| Metallicize | `metallicize` | Steel breastplate on an anvil |
+| Plated | `plated` | Overlapping plates with a dented edge |
+
 ## Native icon assignments
 
 Eternal Bookmark (`retained_draw`) inherited the Strength sword from the shared custom-power fallback. The same fallback affected unrelated draw, Block, Energy, Retain, recovery and triggered-damage powers. Castle Heart was the only custom exception.
