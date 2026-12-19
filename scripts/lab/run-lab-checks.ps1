@@ -17,12 +17,24 @@ param(
  # No rendering at all (Godot --headless). Screenshot checks (class-size, localization, ancients) fail headless.
  [switch]$Headless,
  # Minimum game speed in test mode (HEIR_TEST_SPEEDUP, 1-8). 1 restores real time for checks that never set a speed.
- [ValidateRange(1,8)][double]$Speedup=8)
+ [ValidateRange(1,8)][double]$Speedup=8,
+ # Run "whenChanged" suites (see suites.json) even when nothing they cover changed.
+ [switch]$AllChecks)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
 $config=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'suites.json') -Raw | ConvertFrom-Json
 $names=@($Suite | ForEach-Object { if($config.groups.$_){$config.groups.$_}else{$_} } | Select-Object -Unique)
+# A "whenChanged" suite pulled in by a group runs only if a file matching its pattern changed since the
+# last "Release ..." commit before HEAD, or is uncommitted. Naming the suite directly or -AllChecks forces it.
+if(-not $AllChecks -and $config.whenChanged){
+ $direct=@($Suite | Where-Object { -not $config.groups.$_ })
+ $base=git -C $root log -1 --grep='^Release ' --format=%H HEAD~1 2>$null
+ $changed=if($LASTEXITCODE -eq 0 -and $base){@(git -C $root diff --name-only $base)+@(git -C $root ls-files --others --exclude-standard)}else{$null}
+ $names=@($names | Where-Object {
+  $pattern=$config.whenChanged.$_
+  if(-not $pattern -or $_ -in $direct -or $null -eq $changed -or ($changed -match $pattern)){return $true}
+  "Skipped ${_}: nothing matching '$pattern' changed since $($base.Substring(0,7))" | Out-Host;$false })}
 foreach($name in $names){if(-not $config.suites.$name){throw "Unknown suite '$name'. Groups: $($config.groups.PSObject.Properties.Name -join ', '). Suites: $($config.suites.PSObject.Properties.Name -join ', ')"}}
 $py=if($env:SPIRE_PYTHON){$env:SPIRE_PYTHON}else{Join-Path $root 'tools/python/Scripts/python.exe'}
 if(-not (Test-Path -LiteralPath $py)){throw "Python not found at $py; set SPIRE_PYTHON."}
@@ -52,11 +64,16 @@ New-Item -Path (Join-Path $private 'sts2-evidence') -ItemType Directory -Force |
 # Checks are independent (own profile, own game, own env), so they run as concurrent game
 # instances. -Parallel 1 gives the old sequential order. Env goes to each child process directly
 # (never $env:), because parallel runspaces share one process environment.
+# Two suites in one run can list the same check (same script, args template and speed); it runs once.
+$seen=@{}
 $jobs=@(foreach($name in $names){
  $suiteTag="$Tag-$name"
  foreach($check in $config.suites.$name){
   $label=$check.script -replace '\.py$',''
   if($check.name){$label+="-$($check.name)"}
+  $key="$($check.script)|$(@($check.args) -join '|')|$($check.profile)|$($check.speedup)"
+  if($seen.ContainsKey($key)){"Skipped $name/${label}: already runs in $($seen[$key])" | Out-Host;continue}
+  $seen[$key]=$name
   $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$suiteTag}else{"sts2-$suiteTag-$label-profile"})
   if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
   $arguments=@(@(if($check.args){$check.args}else{'{profile}'}) | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
