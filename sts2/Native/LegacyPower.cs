@@ -34,8 +34,6 @@ public abstract class LegacyPower:CustomPowerModel
  // Choose the same source for the status-bar and tooltip icons. Never silently
  // turn a new draw/defense/utility power into the Strength sword again.
  private PowerModel IconSource=>LegacyPowers.NativeIconSource(Key)??Key switch {
-  "metallicize" or "plated"=>ModelDb.Power<PlatingPower>(),
-  "skill_block" or "discard_block" or "scry_block" or "status_furnace"=>ModelDb.Power<PlatingPower>(),
   "discard_next_block"=>ModelDb.Power<BlockNextTurnPower>(),
   "berserk" or "valor_energy" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain"=>ModelDb.Power<EnergyNextTurnPower>(),
   "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver" or "flow_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
@@ -45,7 +43,6 @@ public abstract class LegacyPower:CustomPowerModel
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
   "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
   "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "bloodfire" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
-  "hearth_memory"=>ModelDb.Power<PlatingPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
   "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
@@ -53,17 +50,18 @@ public abstract class LegacyPower:CustomPowerModel
   "rune_storm"=>ModelDb.Power<PanachePower>(),
   "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
   "squire_edge" or "household_guard"=>ModelDb.Power<VigorPower>(),
-  "sworn_protector"=>ModelDb.Power<PlatingPower>(),
   "discipline_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   _=>throw new InvalidOperationException($"No power icon assigned for {Key}.")
  };
- // Original icons (#257) for powers whose closest native icon meant something else.
+ // Original icons (#257, #259) for powers whose closest native icon meant something else.
  // The class counter shows the owner's class: Discipline, Arcane Charges or Hunter Rhythm.
  internal string? OriginalIcon=>Key switch {
   "class"=>"class-"+(IsMutable&&Owner?.Player is {} player?PlayerBloodlines.Heir(player).classId:Runtime.Heir.classId),
   "debuff_charge" or "exhaust_charge" or "arcane_tether"=>"arcane-charge-gain",
   "counterguard_plus" or "unbroken_vow" or "endless_hunt" or "charge_persist" or "reservoir" or "heraldry" or "quarry_mark"
-   or "unbound_codex" or "generations" or "lead_the_hunt" or "foresight"=>Key,
+   or "unbound_codex" or "generations" or "lead_the_hunt" or "foresight"
+   // #259: Block powers no longer borrow Plating, whose native Block decays each turn.
+   or "discard_block" or "skill_block" or "scry_block" or "status_furnace" or "hearth_memory" or "sworn_protector" or "metallicize" or "plated"=>Key,
   _=>null
  };
  public override string CustomPackedIconPath=>OriginalIcon is {} icon?HeirPresentation.PowerIconPath(icon,false):IconSource.PackedIconPath;

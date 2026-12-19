@@ -18,7 +18,7 @@ The two PNG sizes were prepared from original built-in ImageGen artwork. `sheets
 
 ## Original Block power art for issue #259
 
-These eight designs are ready for the follow-up in-game assignment. They use the same `heir/presentation/power-<key>.png` and `heir/presentation/power-<key>-big.png` paths and sizes.
+Plating's helmet implies Block that decays each turn, so these eight Block powers now use original art in game instead. They use the same `heir/presentation/power-<key>.png` and `heir/presentation/power-<key>-big.png` paths and sizes.
 
 | Power | Key | Design |
 | --- | --- | --- |
