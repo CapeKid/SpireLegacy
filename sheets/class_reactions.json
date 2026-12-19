@@ -61,14 +61,14 @@
   },
   {
     "id": "birthright",
-    "knight": "Gain {n} Block.",
-    "knightAmount": 8,
-    "knightUpgrade": 2,
-    "mage": "Does not consume Arcane Charges. Deal {n} additional damage for each Arcane Charge, up to 10.",
-    "mageAmount": 2,
+    "knight": "Deal {n} additional damage for each Discipline.",
+    "knightAmount": 3,
+    "knightUpgrade": 0,
+    "mage": "Does not consume Arcane Charges. Deal {n} additional damage for each Arcane Charge, up to 15.",
+    "mageAmount": 3,
     "mageUpgrade": 0,
-    "ranger": "Hits ALL enemies.",
-    "rangerAmount": 1,
+    "ranger": "Hits ALL enemies. Deal {n} additional damage for each OTHER Attack played this turn, up to 9.",
+    "rangerAmount": 3,
     "rangerUpgrade": 0
   }
 ]

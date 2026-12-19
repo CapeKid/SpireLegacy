@@ -86,7 +86,7 @@ CARD_OVERRIDES = {
     'ranger_patient_hunter': dict(vigor=5),
     'ranger_pocket_wind': dict(block=5),
     'ranger_loose_fletching': dict(damage=6),
-    'birthright': dict(damage=17),
+    'birthright': dict(damage=12),  # 2.0.22: power moved into each class's conditional damage
     'knight_ancestral_salvage': dict(special='exhume_attack', specialAmount=4, upgradeSpecial=2),
     'knight_phoenix_forge': dict(power='exhaust_burst', magic=15, upgradeMagic=0, upgradeInnate=True),
     'knight_iron_furnace': dict(power='status_furnace', magic=5, upgradeMagic=2),

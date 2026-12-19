@@ -143,15 +143,17 @@ public static class BalanceOracle
             }
             if(key is "ranger_pursuit_volley" or "banner_volley" or "knight_banner_charge" or "birthright"){
                 // Near-duplicate fixes: Pursuit Volley pays off its own Vulnerable on the next copy, Banner Volley's
-                // Knight line gains Vigor for the next Attack, Banner Charge spreads Vulnerable, Birthright deals 17 base.
+                // Knight line gains Vigor for the next Attack, Banner Charge spreads Vulnerable, Birthright deals 12 base plus its class bonus.
                 var plays=new List<object>();
                 for(var i=0;i<2;i++){
                     var next=i==0?card:await Add(player,key,upgraded);await PlayerCmd.GainEnergy(3,player);
                     var hp=targets.Select(t=>t.CurrentHp+t.Block).ToArray();var strength=player.Creature.GetPowerAmount<StrengthPower>();
-                    var block=player.Creature.Block;var charges=player.Creature.GetPower<P_class>()?.Charges??0;
+                    // Birthright's second copy gets 2 Discipline or Arcane Charges so its class bonus shows (Ranger counts the first copy).
+                    if(key=="birthright"&&i==1&&Runtime.Heir.classId!="ranger"&&player.Creature.GetPower<P_class>() is {} primed)primed.Charges=2;
+                    var block=player.Creature.Block;var charges=player.Creature.GetPower<P_class>()?.Charges??0;var attacks=player.Creature.GetPower<P_class>()?.AttacksThisTurn??0;
                     await Play(next,targets[0]);
                     plays.Add(new{damage=targets.Select((t,j)=>hp[j]-t.CurrentHp-t.Block).ToArray(),strengthBefore=strength,strengthAfter=player.Creature.GetPowerAmount<StrengthPower>(),
-                        blockGained=player.Creature.Block-block,chargesBefore=charges,vulnerable=targets.Select(t=>t.GetPowerAmount<VulnerablePower>()).ToArray()});
+                        blockGained=player.Creature.Block-block,chargesBefore=charges,attacksBefore=attacks,vulnerable=targets.Select(t=>t.GetPowerAmount<VulnerablePower>()).ToArray()});
                     // Pursuit Volley keeps its own Vulnerable so the second copy shows the payoff.
                     if(key!="ranger_pursuit_volley")foreach(var t in targets)await PowerCmd.Remove<VulnerablePower>(t);
                 }

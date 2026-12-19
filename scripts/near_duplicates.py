@@ -19,6 +19,10 @@ RANK = {'COMMON': 1, 'UNCOMMON': 2, 'RARE': 3}
 ALLOWED = {
     ('banner_volley', 'knight_sweeping_edge'): 'Same base stats on purpose; Banner Volley adds 3 Vigor per play for Knight (Seth, 2026-11-28; Vigor in 1.0.84).',
 }
+# Pairs where the rarer card's printed stats lose but its class line adds conditional damage the check can't score.
+OUTCLASSED_OK = {
+    ('birthright', 'fireball'): 'Mage Birthright: 12 base plus 3 per Arcane Charge (up to 15) and keeps the charges; beats Fireball from 2 charges (Seth, 2026-12-19, 2.0.22).',
+}
 NEAR = 1.0
 CLONE = 1.5
 IGNORED = {'id', 'name', 'classId', 'rarity', 'asset', 'art'}
@@ -88,12 +92,15 @@ def errors(sheets):
     found = find(sheets)
     out = []
     for pair, v in sorted(found.items()):
-        problems = [p for p in v['problems'] if not (pair in ALLOWED and p.startswith('near-duplicate'))]
+        problems = [p for p in v['problems'] if not (pair in ALLOWED and p.startswith('near-duplicate'))
+                    and not (pair in OUTCLASSED_OK and ' is no better than ' in p)]
         if problems:
             out.append(f"Card similarity {'/'.join(v['classes'])}: {pair[0]} vs {pair[1]}: {'; '.join(problems)}. "
                        'Differentiate them, or for a near-duplicate add the pair to ALLOWED in scripts/near_duplicates.py with the reason.')
     out += [f'Card similarity: stale ALLOWED entry {pair}' for pair in ALLOWED
             if not any(p.startswith('near-duplicate') for p in found.get(pair, {}).get('problems', []))]
+    out += [f'Card similarity: stale OUTCLASSED_OK entry {pair}' for pair in OUTCLASSED_OK
+            if not any(' is no better than ' in p for p in found.get(pair, {}).get('problems', []))]
     return out
 
 

@@ -32,8 +32,15 @@ for up in [False,True]:
     assert all(d==hit for d in first['damage']) and all(d==hit+3 for d in second['damage']),(first,second)
     r=probe('knight','knight_banner_charge',up);first=r['plays'][0]
     assert all(d==(6 if up else 4) for d in first['damage']) and all(v==2 for v in first['vulnerable']) and first['strengthAfter']==first['strengthBefore'],first
-    first=probe('knight','birthright',up)['plays'][0]
-    assert first['damage'][0]==(21 if up else 17) and first['blockGained']>=(10 if up else 8),first
-    first=probe('mage','birthright',up)['plays'][0]
-    assert first['damage'][0]==(21 if up else 17)+min(10,2*first['chargesBefore']),first
+    # 2.0.22: 12 base (16 upgraded) plus a class bonus; the oracle primes the second copy with 2 Discipline or Charges.
+    # Knight: +3 per Discipline, and each Discipline also adds 1 per hit; no Block.
+    base=16 if up else 12
+    plays=probe('knight','birthright',up)['plays']
+    assert plays[1]['chargesBefore']==2,plays
+    assert all(p['damage'][0]==base+4*p['chargesBefore'] and p['blockGained']==0 for p in plays),plays
+    plays=probe('mage','birthright',up)['plays']
+    assert plays[1]['chargesBefore']>=2 and all(p['damage'][0]==base+min(15,3*p['chargesBefore']) for p in plays),plays
+    # Ranger: hits ALL enemies, +3 per other Attack this turn (the first copy counts for the second).
+    plays=probe('ranger','birthright',up)['plays']
+    assert plays[1]['attacksBefore']>=1 and all(d==base+min(9,3*p['attacksBefore']) for p in plays for d in p['damage']),plays
 send('abandon')

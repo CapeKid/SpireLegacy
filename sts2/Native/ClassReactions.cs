@@ -20,7 +20,7 @@ internal static class ClassReactions
         switch (card.Key, cls)
         {
             // Riders skip Dexterity: the Manor already scales the card's printed Block.
-            case ("heirloom_blade" or "birthright", "knight"):
+            case ("heirloom_blade", "knight"):
                 await CreatureCmd.GainBlock(player.Creature, n, ValueProp.Unpowered, null); break;
             case ("knight_clean_armor", "knight"):
                 if (counter != null) await counter.GainDiscipline(n); break;
@@ -49,7 +49,11 @@ internal static class ClassReactions
         {
             ("heirloom_blade", "ranger") when counter.AttacksThisTurn >= 2 => n,
             ("banner_volley", "mage") => Math.Min(8, counter.Charges * n),
-            ("birthright", "mage") => Math.Min(10, counter.Charges * n),
+            // Birthright (2.0.22): each class's line is conditional damage on top of 12 base.
+            ("birthright", "knight") => card.Discipline * n,
+            ("birthright", "mage") => Math.Min(15, counter.Charges * n),
+            // AttacksThisTurn does not yet count Birthright itself while it deals damage.
+            ("birthright", "ranger") => Math.Min(9, counter.AttacksThisTurn * n),
             _ => 0
         };
     }

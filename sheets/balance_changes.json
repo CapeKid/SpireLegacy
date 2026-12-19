@@ -26182,7 +26182,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 17,
+      "damage": 12,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -26213,7 +26213,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Commons pass follow-up: 17 damage (21 upgraded) so the Rare stays above Fireball (16, Retain) before its class bonus."
+    "reason": "2.0.22: 12 damage (16 upgraded); the power moves into conditional damage for every class. Knight +3 per Discipline, Mage +3 per Arcane Charge up to 15, Ranger (ALL enemies) +3 per other Attack this turn up to 9."
   },
   {
     "id": "crown_breaker",
