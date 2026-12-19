@@ -70,7 +70,7 @@ if 'zero' in tag:
     send('abandon');print(tag+': area replay after killing all enemies and native Thunderclap control pass',flush=True);sys.exit(0)
 if 'extras' in tag:
     start('knight');send('nimble-eligibility')
-    for key in ['knight_guard','knight_reinforce','knight_stand_ready','mage_crystal_shell','mage_scripted_spark','ranger_ancient_canopy','knight_salvage_guard','mage_spell_pyre','ranger_shed_cloak']:
+    for key in ['knight_guard','knight_reinforce','knight_stand_ready','mage_crystal_shell','mage_scripted_spark','ranger_ancient_canopy','knight_salvage_guard','mage_spell_pyre','knight_cast_off','ranger_shed_cloak']:
         for up in [False,True]:
             start(key.split('_')[0]);send('nimble-play',card=key,upgrade=up)
     for row in cards:

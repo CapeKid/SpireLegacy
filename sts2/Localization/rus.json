@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "Если у вас уже есть защита, получите {n} Дисциплины.",
   "Until your next turn, enemy damage removes only {n} Discipline.": "До вашего следующего хода урон от врагов снимает только {n} Дисциплины.",
   "Deal {n} additional damage for each Discipline.": "Наносит на {n} урона больше за каждую Дисциплину.",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "Наносит урон в {n} раза больше, если у цели половина здоровья или меньше. Стоит на 1 меньше за каждую Дисциплину.",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "Наносит урон в {n} раза больше, если у цели половина здоровья или меньше. Стоит на 1 меньше за каждую Дисциплину. Теряет использованную Дисциплину.",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "Потеряйте всю Дисциплину. Наносит на {n} урона больше за каждую потерянную Дисциплину.",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "Если это запускает Ритм охотника, бьет еще {n} раз(а).",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "Если это запускает Ритм охотника, наложите еще {n} яда.",

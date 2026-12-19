@@ -80,7 +80,8 @@ public static class NimbleOracle
             while(card.Pile?.Type is PileType.Hand or PileType.Play && Time.GetTicksMsec()<deadline)await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
             if(card.Pile?.Type is PileType.Hand or PileType.Play)throw new TimeoutException("Nimble play did not resolve: "+key);
             var expectedImmediate=expected.Block>0?expected.Block+5:0;
-            if(fuel>0)expectedImmediate+=(expected.SpecialAmount+3)*fuel;
+            // Nimble adds 3 to each Exhausted card's Block; Cast Off and Spell Pyre also add the 2 Dexterity.
+            if(fuel>0)expectedImmediate+=(expected.SpecialAmount+3+(card.RowForTestSpecial()=="exhaust_nonattacks"?2:0))*fuel;
             if(creature.Block-before!=expectedImmediate)throw new InvalidDataException($"Nimble immediate Block {key}: {creature.Block-before}, expected {expectedImmediate}");
             if(player.PlayerCombatState.Energy-energy!=-cost)throw new InvalidDataException("Nimble paid energy: "+key);
             var next=creature.GetPower<BlockNextTurnPower>();var nextAmount=next?.Amount??0;

@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "Wenn du bereits Block hast, erhalte {n} Disziplin.",
   "Until your next turn, enemy damage removes only {n} Discipline.": "Bis zu deinem nächsten Zug entfernt gegnerischer Schaden nur {n} Disziplin.",
   "Deal {n} additional damage for each Discipline.": "Verursache {n} zusätzlichen Schaden für jede Disziplin.",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "Verursache {n}-fachen Schaden, wenn das Ziel höchstens die Hälfte seiner LP hat. Kostet 1 weniger für jede Disziplin.",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "Verursache {n}-fachen Schaden, wenn das Ziel höchstens die Hälfte seiner LP hat. Kostet 1 weniger für jede Disziplin. Verliere die verwendete Disziplin.",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "Verliere alle Disziplin. Verursache {n} zusätzlichen Schaden für jede verlorene Disziplin.",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "Wenn dies den Jägerrhythmus auslöst, trifft es {n}-mal öfter.",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "Wenn dies den Jägerrhythmus auslöst, wende {n} zusätzliches Gift an.",

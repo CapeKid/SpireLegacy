@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "Jika kamu sudah memiliki Blok, dapatkan {n} Disiplin.",
   "Until your next turn, enemy damage removes only {n} Discipline.": "Hingga giliranmu berikutnya, damage musuh hanya menghapus {n} Disiplin.",
   "Deal {n} additional damage for each Discipline.": "Berikan {n} damage tambahan untuk setiap Disiplin.",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "Berikan {n} kali lipat damage jika HP target setengah atau kurang. Biaya berkurang 1 untuk setiap Disiplin.",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "Berikan {n} kali lipat damage jika HP target setengah atau kurang. Biaya berkurang 1 untuk setiap Disiplin. Kehilangan Disiplin yang digunakan.",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "Kehilangan semua Disiplin. Berikan {n} damage tambahan untuk setiap Disiplin yang hilang.",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "Jika ini memicu Ritme Pemburu, menyerang {n} kali lagi.",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "Jika ini memicu Ritme Pemburu, berikan {n} Racun tambahan.",

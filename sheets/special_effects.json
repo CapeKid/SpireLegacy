@@ -373,7 +373,7 @@
   },
   {
     "id": "royal_execute",
-    "summary": "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline."
+    "summary": "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used."
   },
   {
     "id": "discipline_cashout",

@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "إذا كان لديك صد بالفعل، اكسب {n} انضباط.",
   "Until your next turn, enemy damage removes only {n} Discipline.": "حتى دورك التالي، ضرر الأعداء يزيل {n} انضباط فقط.",
   "Deal {n} additional damage for each Discipline.": "ألحق {n} ضرر إضافي لكل انضباط.",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "ألحق {n} أضعاف الضرر إذا كانت صحة الهدف نصف الحد الأقصى أو أقل. تكلفتها أقل بـ1 لكل انضباط.",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "ألحق {n} أضعاف الضرر إذا كانت صحة الهدف نصف الحد الأقصى أو أقل. تكلفتها أقل بـ1 لكل انضباط. اخسر الانضباط المستخدم.",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "اخسر كل الانضباط. ألحق {n} ضرر إضافي لكل انضباط خسرته.",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "إذا فعّل هذا إيقاع الصياد، يضرب {n} مرات إضافية.",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "إذا فعّل هذا إيقاع الصياد، طبّق {n} سم إضافي.",

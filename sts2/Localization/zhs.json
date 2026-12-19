@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "如果你已有格挡，获得{n}层戒律。",
   "Until your next turn, enemy damage removes only {n} Discipline.": "直到你的下回合，敌人的伤害只会移除{n}层戒律。",
   "Deal {n} additional damage for each Discipline.": "每层戒律额外造成{n}点伤害。",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "如果目标生命值不超过一半，造成{n}倍伤害。每层戒律使此牌耗能减少1。",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "如果目标生命值不超过一半，造成{n}倍伤害。每层戒律使此牌耗能减少1。失去所用的戒律。",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "失去所有戒律。每失去1层戒律，额外造成{n}点伤害。",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "如果这张牌触发了猎手节奏，额外命中{n}次。",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "如果这张牌触发了猎手节奏，额外施加{n}层中毒。",

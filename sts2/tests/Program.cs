@@ -270,7 +270,7 @@ Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Dam
 Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
 foreach (var exhaustId in new[] { "knight_double_guard" })
     Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");
-Check(new CardDesign("knight_royal_execution", true).Damage == 26 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
+Check(new CardDesign("knight_royal_execution", true).Damage == 22 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
 Check(new CardDesign("mage_rune_storm").Power == "panache" && new CardDesign("mage_rune_storm", true).Power == "rune_storm" && new CardDesign("mage_rune_storm", true).Magic == 6
     && new CardDesign("mage_rune_storm", true).Rules() == "Every 4 cards played in a turn, deal 6 damage to ALL enemies.", "Rune Storm upgrades its trigger to every 4 cards");
 Check(new CardDesign("mage_kindle", true).Block == 2 && new CardDesign("mage_kindle", true).SpecialAmount == 2, "Kindle upgrades to two Arcane Charges");

@@ -3926,7 +3926,7 @@
     "type": "ATTACK",
     "cost": 3,
     "rarity": "RARE",
-    "damage": 24,
+    "damage": 20,
     "block": 0,
     "draw": 0,
     "energy": 0,

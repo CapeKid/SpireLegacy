@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "หากคุณมีบล็อกอยู่แล้ว ได้รับวินัย {n}",
   "Until your next turn, enemy damage removes only {n} Discipline.": "จนถึงเทิร์นถัดไป ความเสียหายจากศัตรูลบวินัยได้เพียง {n}",
   "Deal {n} additional damage for each Discipline.": "สร้างความเสียหายเพิ่ม {n} ต่อวินัยแต่ละหน่วย",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "สร้างความเสียหาย {n} เท่า หากเป้าหมายมีพลังชีวิตเหลือครึ่งหนึ่งหรือน้อยกว่า ค่าใช้จ่ายลดลง 1 ต่อวินัยแต่ละหน่วย",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "สร้างความเสียหาย {n} เท่า หากเป้าหมายมีพลังชีวิตเหลือครึ่งหนึ่งหรือน้อยกว่า ค่าใช้จ่ายลดลง 1 ต่อวินัยแต่ละหน่วย เสียวินัยที่ใช้ไป",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "เสียวินัยทั้งหมด สร้างความเสียหายเพิ่ม {n} ต่อวินัยแต่ละหน่วยที่เสียไป",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "หากการ์ดนี้กระตุ้นจังหวะนักล่า โจมตีเพิ่มอีก {n} ครั้ง",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "หากการ์ดนี้กระตุ้นจังหวะนักล่า ทำให้ติดพิษเพิ่มอีก {n}",

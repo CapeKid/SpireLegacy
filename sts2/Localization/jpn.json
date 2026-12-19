@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "既にブロックがあれば、規律を{n}得る。",
   "Until your next turn, enemy damage removes only {n} Discipline.": "次のターンまで、敵のダメージで失う規律は{n}だけになる。",
   "Deal {n} additional damage for each Discipline.": "規律1につき追加で{n}ダメージを与える。",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "対象のHPが半分以下なら、{n}倍のダメージを与える。規律1につきコストが1減る。",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "対象のHPが半分以下なら、{n}倍のダメージを与える。規律1につきコストが1減る。使用した規律を失う。",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "規律をすべて失う。失った規律1につき追加で{n}ダメージを与える。",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "これが狩人のリズムを発動させた場合、さらに{n}回ヒットする。",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "これが狩人のリズムを発動させた場合、さらに毒を{n}与える。",

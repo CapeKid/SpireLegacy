@@ -1186,7 +1186,7 @@
   "If you already have Block, gain {n} Discipline.": "Zaten Bloğun varsa {n} Disiplin kazan.",
   "Until your next turn, enemy damage removes only {n} Discipline.": "Bir sonraki turuna kadar düşman hasarı yalnızca {n} Disiplin kaldırır.",
   "Deal {n} additional damage for each Discipline.": "Her Disiplin için {n} ek hasar ver.",
-  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline.": "Hedefin Canı yarı veya altındaysa {n} kat hasar ver. Her Disiplin için maliyeti 1 azalır.",
+  "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.": "Hedefin Canı yarı veya altındaysa {n} kat hasar ver. Her Disiplin için maliyeti 1 azalır. Kullanılan Disiplini kaybet.",
   "Lose all Discipline. Deal {n} additional damage for each Discipline lost.": "Tüm Disiplini kaybet. Kaybedilen her Disiplin için {n} ek hasar ver.",
   "If this triggers Hunter Rhythm, it hits {n} more times.": "Bu, Avcı Ritmi'ni tetiklerse {n} kez daha vurur.",
   "If this triggers Hunter Rhythm, apply {n} more Poison.": "Bu, Avcı Ritmi'ni tetiklerse {n} Zehir daha uygula.",

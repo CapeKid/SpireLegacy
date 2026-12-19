@@ -27,7 +27,7 @@ CARD_OVERRIDES = {
     'knight_battlefield_recovery': dict(cost=1, draw=0, heal=0, upgradeMagic=0, special='exhaust_recover', specialAmount=2, upgradeSpecial=1),
     'knight_iron_avalanche': dict(cost=2, specialAmount=14),
     'mage_spellweave': dict(nextDraw=1, upgradeCost=False, upgradeBlock=2),
-    'knight_royal_execution': dict(damage=24, upgradeDamage=2, upgradeRetain=True),
+    'knight_royal_execution': dict(damage=20, upgradeDamage=2, upgradeRetain=True),
     'mage_celestial_spear': dict(damage=30, upgradeDamage=8, special='full_charge_bonus', specialAmount=8),
     'ranger_arrow_cascade': dict(special='chain_volley', specialAmount=4),
     'knight_reforge': dict(block=3, rarity='UNCOMMON', upgradeMagic=0),

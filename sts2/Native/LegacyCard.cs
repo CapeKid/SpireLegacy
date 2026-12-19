@@ -127,8 +127,9 @@ public abstract class LegacyCard : CustomCardModel
             yield return new DamageVar(design.Damage, ValueProp.Move);
             yield return new BlockVar(design.Block, ValueProp.Move);
             if (Row.Number("nextBlock") > 0) yield return new BlockVar("BlockNextTurn", design.Amount("nextBlock"), ValueProp.Move);
-            // Screening Volley's ally Block is card Block, so the Heir's Dexterity applies (like Lift).
-            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") == "screen_allies" ? ValueProp.Move : ValueProp.Unpowered);
+            // Screening Volley's ally Block is card Block, so the Heir's Dexterity applies (like Lift). Cast Off and
+            // Spell Pyre apply it to each Exhausted card, like Second Wind.
+            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") is "screen_allies" or "exhaust_nonattacks" ? ValueProp.Move : ValueProp.Unpowered);
             if (HasSpecialAmount) yield return new DynamicVar("SpecialAmount", design.SpecialAmount);
         }
     }
@@ -201,6 +202,8 @@ public abstract class LegacyCard : CustomCardModel
     {
         var design = DesignCard;
         if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
+        // Lock in the Discipline that lowered the cost before hits can change it.
+        RoyalSpend = Row.Text("special") == "royal_execute" ? DisciplineDiscount : 0;
         var repeatPoison = Row.Text("special") == "arcane_poison" && CardEffects.FullArcaneFlowReady(Owner);
         // Deadeye: on Hunter Rhythm its Vulnerable lands before the hit, and Execute skips it.
         VulnerableFirst = Row.Text("special") == "rhythm_vulnerable_first" && RhythmReadyNow && play.Target is { IsAlive: true };
@@ -270,15 +273,19 @@ public abstract class LegacyCard : CustomCardModel
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
         modifiedCost = originalCost;
+        if (card == this && Row.Text("special") == "royal_execute") DisciplineDiscount = 0;
         if (card == this && Row.Text("special") == "royal_execute" && Owner?.Creature.GetPower<P_class>() is { IsKnight: true, Charges: > 0 } knight)
         {
             modifiedCost = Math.Max(0, modifiedCost - knight.Charges);
+            DisciplineDiscount = (int)(originalCost - modifiedCost);
             return true;
         }
         if (card != this || Row.Text("special") != "power_discount" || Owner?.Creature.GetPower<P_class>() is not { PowersPlayed: > 0 } counter) return false;
         modifiedCost = Math.Max(0, modifiedCost - counter.PowersPlayed);
         return true;
     }
+    // Royal Execution spends the Discipline its last cost check discounted (2.0.21).
+    internal int DisciplineDiscount, RoyalSpend;
     internal bool VulnerableFirst;
     // Shield Wall, Last Stand and Mana Shield: live Block bonus on the card's own Block, like native previews.
     public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)

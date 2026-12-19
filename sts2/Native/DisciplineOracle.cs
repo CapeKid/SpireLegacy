@@ -48,8 +48,8 @@ public static partial class PowerAuditOracle
             }
             case "knight_royal_execution":{
                 await counter.GainDiscipline(2);var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
-                var damage=await Hit(card,enemy);var expected=(up?26:24)+2;
-                Require(cost==1&&damage==expected&&counter.Charges==2,$"Royal Execution cost {cost} (expected 1), dealt {damage} (expected {expected}).");
+                var damage=await Hit(card,enemy);var expected=(up?22:20)+2;
+                Require(cost==1&&damage==expected&&counter.Charges==0,$"Royal Execution cost {cost} (expected 1), dealt {damage} (expected {expected}); Discipline {counter.Charges} (expected 0: it spends what it used).");
                 return new{key,up,mode,cost,damage};
             }
             case "challenge":{
