@@ -18815,7 +18815,7 @@
       "magic": 0,
       "special": "none",
       "specialAmount": 0,
-      "exhaust": true,
+      "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,

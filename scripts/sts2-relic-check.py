@@ -46,8 +46,8 @@ try:
             fresh('training_dummy');play(cls+'_guard');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==1,b
             send('relic-roundtrip');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==0,b
             b=next_turn(2);play(cls+'_guard');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==1,b
-            a=fresh('threadbound_ledger');b=play('knight_king_s_ransom');assert len(b['hand'])==len(a['hand'])+1,b
-            send('relic-roundtrip');a=b;b=play('knight_king_s_ransom');assert len(b['hand'])==len(a['hand']),b
+            a=fresh('threadbound_ledger');b=play('knight_weapons_master');assert len(b['hand'])==len(a['hand'])+1,b
+            send('relic-roundtrip');a=b;b=play('knight_weapons_master');assert len(b['hand'])==len(a['hand']),b
             fresh('wayfarer_ribbon');b=next_turn(2);assert send('relic-counters')[0]['TriggerTurn']==-1
             a=b;b=play('ranger_empty_quiver');assert b['block']-a['block']==7,b
             send('relic-roundtrip');a=b;b=play('ranger_empty_quiver');assert b['block']-a['block']==4,b

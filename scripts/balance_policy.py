@@ -34,7 +34,7 @@ CARD_OVERRIDES = {
     'knight_clean_armor': dict(rarity='COMMON'),
     'knight_second_wind': dict(specialAmount=1, upgradeBlock=0, upgradeSpecial=1),
     'knight_ashen_advance': dict(specialAmount=2, upgradeDamage=4, upgradeSpecial=0),
-    'knight_king_s_ransom': dict(energy=0, strength=2, dexterity=1, upgradeMagic=0, upgradeStrength=1, cost=1),
+    'knight_king_s_ransom': dict(energy=0, strength=2, dexterity=1, upgradeMagic=0, upgradeStrength=1, cost=1, exhaust=False),  # 2.0.24: stays in the deck
     'mage_rune_familiar': dict(cost=1, magic=1, upgradeMagic=1, upgradeCost=False),
     'ranger_long_vigil': dict(cost=2, upgradeDamage=4),
     'ranger_poison_tip': dict(poison=5, upgradeMagic=2),

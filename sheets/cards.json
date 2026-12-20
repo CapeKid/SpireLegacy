@@ -11917,7 +11917,7 @@
     "weak": 0,
     "vulnerable": 0,
     "hits": 1,
-    "exhaust": true,
+    "exhaust": false,
     "upgradeDamage": 0,
     "upgradeBlock": 0,
     "upgradeMagic": 0,

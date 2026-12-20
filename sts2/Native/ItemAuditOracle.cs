@@ -57,7 +57,7 @@ public static class ItemAuditOracle
         switch(key){
             case "heirloom_brooch":await Paid(power);await Paid(power);break;
             case "training_dummy":await CreatureCmd.GainBlock(player.Creature,20,ValueProp.Unpowered,null);await Paid(attack);await Paid(attack);break;
-            case "threadbound_ledger":await Paid("knight_king_s_ransom");await Paid("knight_king_s_ransom");break;
+            case "threadbound_ledger":await Paid("knight_weapons_master");await Paid("knight_weapons_master");break;
             case "wayfarer_ribbon":await Add(player,skill);await Paid("ranger_empty_quiver");await Paid("ranger_empty_quiver");break;
         }
         var restored=(FamilyDropRelic)RelicModel.FromSerializable(relic.ToSerializable());
@@ -123,7 +123,7 @@ public static class ItemAuditOracle
         foreach(var canonical in HeirDropRelics.All)await RelicCmd.Obtain(canonical.ToMutable(),player);
         FamilyDropRelic Relic(string key)=>player.Relics.OfType<FamilyDropRelic>().Single(r=>r.Key==key);
         async Task Sequence(){await PlayerCmd.GainEnergy(40,player);foreach(var card in player.PlayerCombatState!.Hand.Cards.ToArray())await CardPileCmd.Add(card,PileType.Draw,skipVisuals:true);await CreatureCmd.GainBlock(player.Creature,20,ValueProp.Unpowered,null);
-            foreach(var key in new[]{"knight_forge_memory",PlayerBloodlines.Heir(player).classId+"_guard",PlayerBloodlines.Heir(player).classId+"_strike","knight_king_s_ransom","knight_king_s_ransom"})await Play(await Add(player,key));
+            foreach(var key in new[]{"knight_forge_memory",PlayerBloodlines.Heir(player).classId+"_guard",PlayerBloodlines.Heir(player).classId+"_strike","knight_weapons_master","knight_weapons_master"})await Play(await Add(player,key));
             await Add(player,PlayerBloodlines.Heir(player).classId+"_guard");await Play(await Add(player,"ranger_empty_quiver"));}
         await Sequence();var first=player.PlayerCombatState!.TurnNumber;
         var firstCounters=HeirRelicOracle.Counters(run);var saved=System.Text.Json.JsonSerializer.Serialize(firstCounters);await HeirRelicOracle.RoundTrip(run);Require(saved==System.Text.Json.JsonSerializer.Serialize(HeirRelicOracle.Counters(run)),"Stacked counter round trip.");

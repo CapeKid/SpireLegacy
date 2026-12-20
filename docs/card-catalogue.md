@@ -71,7 +71,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Iron Avalanche | Rare | Attack | 2 | Class unique; 6 damage to all enemies; Deal 14 additional damage if you have Block.; Exhaust |
 | Phoenix Forge | Rare | Power | 2 | Class unique; Whenever you Exhaust 3 cards, deal 15 damage to ALL enemies.; Upgrade: Innate |
 | Ancestral Salvage | Rare | Skill | 1 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
-| King's Ransom | Rare | Skill | 1 | Class unique; 2 Strength; 1 Dexterity; 4 HP cost; Exhaust |
+| King's Ransom | Rare | Skill | 1 | Class unique; 2 Strength; 1 Dexterity; 4 HP cost |
 | Bloodfire Mantle | Rare | Power | 1 | Class unique; Whenever you lose HP from a card, deal 4 damage to ALL enemies.; Upgrade: Innate |
 | Grand Melee | Rare | Attack | 3 | Class unique; 3 damage ×5 to all enemies; Upgrade: +1 hit(s) |
 | Warlord's Command | Rare | Skill | 2 | Class unique; 1 Strength; Your next 2 Attack(s) this turn are played twice.; Exhaust |

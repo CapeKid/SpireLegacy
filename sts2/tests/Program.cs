@@ -345,7 +345,7 @@ foreach (var upgraded in new[] { false, true })
     var notes=new CardDesign("mage_spell_notes",upgraded);
     Check(notes.Cost==1&&!notes.Retain&&notes.SpecialAmount==2&&notes.Rules().Contains(upgraded?"Shuffle 2 upgraded copies":"Shuffle 2 copies of it"),"Spell Notes copies a card twice, upgraded copies when upgraded");
     var ransom = new CardDesign("knight_king_s_ransom", upgraded);
-    Check(ransom.Amount("strength") == (upgraded ? 3 : 2) && ransom.Amount("dexterity") == 1,
+    Check(ransom.Amount("strength") == (upgraded ? 3 : 2) && ransom.Amount("dexterity") == 1 && !ransom.Exhaust,
         "King's Ransom upgrades Strength independently of Dexterity");
 }
 var baseMeditation = new CardDesign("knight_battle_meditation");
