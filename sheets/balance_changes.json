@@ -26352,7 +26352,7 @@
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": true,
+      "upgradeCost": false,
       "upgradeDiscard": 0
     },
     "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity."

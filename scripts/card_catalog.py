@@ -41,6 +41,7 @@ for cls in read('classes'):
         if row.get('upgradeHits'):effects.append('Upgrade: +'+str(row['upgradeHits'])+' hit(s)')
         if row.get('upgradeRetain'):effects.append('Upgrade: Retain')
         if row.get('upgradeNoExhaust'):effects.append('Upgrade: no longer Exhausts')
+        if row.get('upgradeNoEthereal'):effects.append('Upgrade: no longer Ethereal')
         if row.get('upgradePower') in powers:effects.append('Upgrade: '+powers[row['upgradePower']].replace('!M!',str(row['magic']+row.get('upgradeMagic',0))))
         lines.append('| '+row['name']+' | '+row['rarity'].title()+' | '+row['type'].title()+' | '+str(row['cost'])+' | '+'; '.join(effects)+' |')
     lines.append('')

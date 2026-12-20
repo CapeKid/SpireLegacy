@@ -94,7 +94,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
 | Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Knight: Deal 3 additional damage for each Discipline. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
-| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
+| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust.; Ethereal; Upgrade: no longer Ethereal |
 
 ## Mage
 
@@ -188,7 +188,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
 | Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Mage: Does not lose an Arcane Charge or Overload. Deal 5 additional damage for each Arcane Charge. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
-| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
+| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust.; Ethereal; Upgrade: no longer Ethereal |
 
 ## Ranger
 
@@ -282,4 +282,4 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Old Grudges | Uncommon | Power | 1 | Shared family card; Whenever you apply Weak or Vulnerable to an enemy, deal 3 damage to ALL enemies. |
 | Birthright | Rare | Attack | 2 | Shared family card; 12 damage; Ranger: Hits ALL enemies. Deal 3 additional damage for each OTHER Attack played this turn, up to 9. |
 | Crown Breaker | Rare | Attack | 2 | Shared family card; 12 damage; If this kills the target, gain 1 Energy and draw 2 cards.; Upgrade: Retain |
-| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust. |
+| Generations | Rare | Power | 3 | Shared family card; At the start of your turn, add 1 random card(s) unique to your class into your hand. They cost 0 this turn and Exhaust.; Ethereal; Upgrade: no longer Ethereal |

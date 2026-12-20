@@ -272,6 +272,7 @@ public abstract class LegacyCard : CustomCardModel
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);
         if (!Row.Flag("innate") && DesignCard.Innate) AddKeyword(CardKeyword.Innate);
         if (Row.Flag("exhaust") && !DesignCard.Exhaust) RemoveKeyword(CardKeyword.Exhaust);
+        if (Row.Flag("ethereal") && !DesignCard.Ethereal) RemoveKeyword(CardKeyword.Ethereal);
     }
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {

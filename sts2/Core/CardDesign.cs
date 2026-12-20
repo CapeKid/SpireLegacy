@@ -11,6 +11,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public int Cost => Row.Number("cost") - (upgraded && Row.Flag("upgradeCost") ? 1 : 0);
     public bool Retain => Row.Flag("retain") || (upgraded && Row.Json.TryGetProperty("upgradeRetain", out var retain) && retain.GetBoolean());
     public bool Innate => Row.Flag("innate") || (upgraded && Row.Json.TryGetProperty("upgradeInnate", out var innate) && innate.GetBoolean());
+    public bool Ethereal => Row.Flag("ethereal") && !(upgraded && Row.Json.TryGetProperty("upgradeNoEthereal", out var keep) && keep.GetBoolean());
     public bool Exhaust => Row.Flag("exhaust") && !(upgraded && Row.Json.TryGetProperty("upgradeNoExhaust", out var keep) && keep.GetBoolean());
     public int Hits => Row.Number("hits") + (upgraded && Row.Json.TryGetProperty("upgradeHits", out var extra) ? extra.GetInt32() : 0);
     public string Power => upgraded && Row.Json.TryGetProperty("upgradePower", out var power) ? power.GetString()! : Row.Text("power");

@@ -167,6 +167,7 @@ CARD_OVERRIDES = {
     'mage_arcane_refill': dict(draw=2, special='flow_reset', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_warding_verse': dict(block=3, special='retain_block_reset', specialAmount=1, upgradeSpecial=0),  # 2.0.23 balance
     'ranger_venom_eclipse': dict(upgradeInnate=False, upgradeMagic=3),  # 2.0.23 balance
+    'generations': dict(ethereal=True, upgradeCost=False, upgradeNoEthereal=True),  # Ethereal; the upgrade drops Ethereal instead of cost
 }
 
 def balance_card(row):

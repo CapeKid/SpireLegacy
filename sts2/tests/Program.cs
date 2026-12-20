@@ -236,7 +236,7 @@ foreach (var upgraded in new[] { false, true })
 foreach (var cardId in Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct())
 {
     var normal = new CardDesign(cardId); var upgraded = new CardDesign(cardId, true);
-    Check(normal.Cost != upgraded.Cost || normal.Damage != upgraded.Damage || normal.Block != upgraded.Block || normal.Retain != upgraded.Retain || normal.Innate != upgraded.Innate || normal.Exhaust != upgraded.Exhaust || normal.Rules() != upgraded.Rules(), cardId + " has an effective upgrade");
+    Check(normal.Cost != upgraded.Cost || normal.Damage != upgraded.Damage || normal.Block != upgraded.Block || normal.Retain != upgraded.Retain || normal.Innate != upgraded.Innate || normal.Exhaust != upgraded.Exhaust || normal.Ethereal != upgraded.Ethereal || normal.Rules() != upgraded.Rules(), cardId + " has an effective upgrade");
 }
 foreach (var upgraded in new[] { false, true })
 {
@@ -268,6 +268,7 @@ Check(new CardDesign("knight_meteor_hammer", true).Damage == new CardDesign("kni
 Check(new CardDesign("knight_sword_dance", true).Damage == new CardDesign("knight_sword_dance").Damage + 1, "Sword Dance upgrades per-hit damage");
 // 2.0.10: per-hit boosts already scale multi-hit, so Volley and Ricochet upgrade damage, not hits.
 Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Damage == 4 && new CardDesign("ranger_ricochet").Damage == 2 && new CardDesign("ranger_ricochet", true).Damage == 3, "Volley and Ricochet upgrade per-hit damage");
+Check(new CardDesign("generations").Ethereal && !new CardDesign("generations", true).Ethereal && new CardDesign("generations").Cost == 3 && new CardDesign("generations", true).Cost == 3, "Generations is Ethereal at cost 3; the upgrade drops Ethereal");
 Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
 foreach (var exhaustId in new[] { "knight_double_guard" })
     Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");

@@ -16710,9 +16710,9 @@
     "discard": 0,
     "aoe": false,
     "retain": false,
-    "ethereal": false,
+    "ethereal": true,
     "innate": false,
-    "upgradeCost": true,
+    "upgradeCost": false,
     "hpLoss": 0,
     "heal": 0,
     "poison": 0,
@@ -16726,7 +16726,8 @@
     "specialAmount": 0,
     "upgradeSpecial": 0,
     "upgradeDiscard": 0,
-    "upgradeDraw": -1
+    "upgradeDraw": -1,
+    "upgradeNoEthereal": true
   },
   {
     "id": "knight_unbroken_vow",
