@@ -22,7 +22,7 @@ def start(cls):
 def power(s,key):return sum(p['amount'] for p in s['powers'] if key.lower() in p['id'].lower())
 def charges(s):return sum(p['display'] for p in s['powers'] if p['id'].endswith('P_CLASS'))
 try:
-    # Discipline no longer adds per-hit damage (2.0.18); Mage charges draw instead of adding damage outside Reservoir.
+    # No class bonus here: Discipline adds 1 damage per hit but a fresh combat starts at 0, and two Mage Skills leave 2 charges, short of Overload.
     for cls,guard,attack,hits,damage,bonus in [('knight','knight_guard','knight_sword_dance',3,2,0),('mage','mage_guard','mage_arcane_missile',4,2,0),('ranger',None,'ranger_rapid_fire',4,1,0)]:
         start(cls);send('kill');send('enter',room='Boss');ready()
         if guard:
