@@ -95,7 +95,7 @@ public static partial class PowerAuditOracle
                 var before=hand.Cards.Count;await Play(card);
                 if(key=="mage_returned_prophecy"){
                     Require(hand.Cards.Count==before-1&&eligible?.Pile?.Type!=PileType.Hand,"Prophecy must not recover or draw immediately.");
-                    var pending=owner.GetPower<P_prophecy_return>()!;Require(pending.Amount==d.SpecialAmount*(mode=="replay"?2:1),"Replay must stack the discount.");Codec(pending);
+                    var pending=owner.GetPower<P_prophecy_return>()!;Require(pending.Amount==d.SpecialAmount*(mode=="replay"?2:1),"Replay must stack the pending recovery.");Codec(pending);
                     if(mode=="hand-cap"){
                         while(hand.Cards.Count<CardPile.MaxCardsInHand)await Add(player,ModelDb.Card<DefendIronclad>());
                         await pending.AfterPlayerTurnStart(Context,player);
@@ -103,7 +103,7 @@ public static partial class PowerAuditOracle
                     }else await BalanceOracle.End(player,true);
                     var returned=eligible?.Pile?.Type==PileType.Hand;
                     Require(returned==(mode is not ("empty" or "cancel" or "hand-cap"))&&owner.GetPower<P_prophecy_return>()==null,"Delayed recovery selection/lifetime differs.");
-                    if(returned){var discount=Math.Min(2,d.SpecialAmount*(mode=="replay"?2:1));Require(eligible!.EnergyCost.GetWithModifiers(CostModifiers.All)==2-discount,"Recovered card discount differs.");await BalanceOracle.End(player,true);Require(eligible.EnergyCost.GetWithModifiers(CostModifiers.All)==2,"Recovery discount did not expire.");}
+                    if(returned){Require(eligible!.EnergyCost.GetWithModifiers(CostModifiers.All)==0,"Recovered card must cost 0 that turn.");await BalanceOracle.End(player,true);Require(eligible.EnergyCost.GetWithModifiers(CostModifiers.All)==2,"Recovery discount did not expire.");}
                 }else {
                     var returned=eligible?.Pile?.Type==PileType.Hand;
                     Require(returned==(mode is not ("cancel" or "skills"))&&skill.Pile?.Type==PileType.Exhaust,"Salvage must select only Attacks.");

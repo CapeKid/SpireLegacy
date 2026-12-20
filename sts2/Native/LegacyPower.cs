@@ -35,8 +35,8 @@ public abstract class LegacyPower:CustomPowerModel
  // turn a new draw/defense/utility power into the Strength sword again.
  private PowerModel IconSource=>LegacyPowers.NativeIconSource(Key)??Key switch {
   "discard_next_block"=>ModelDb.Power<BlockNextTurnPower>(),
-  "berserk" or "valor_energy" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain"=>ModelDb.Power<EnergyNextTurnPower>(),
-  "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver" or "flow_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
+  "berserk" or "valor_energy" or "skill_energy" or "discard_energy" or "retained_attack_energy" or "mana_fountain" or "flow_draw"=>ModelDb.Power<EnergyNextTurnPower>(),
+  "brutality" or "power_draw" or "evolve" or "arcane_echo" or "retained_draw" or "quiver"=>ModelDb.Power<DrawCardsNextTurnPower>(),
   "well_laid" or "establishment"=>ModelDb.Power<WellLaidPlansPower>(),
   "equilibrium"=>ModelDb.Power<RetainHandPower>(),
   "prophecy_return" or "discard_return" or "pocket_stash"=>ModelDb.Power<ReboundPower>(),
@@ -47,7 +47,7 @@ public abstract class LegacyPower:CustomPowerModel
   "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
   "quiver_of_ages"=>ModelDb.Power<RetainHandPower>(),
-  "rune_storm"=>ModelDb.Power<PanachePower>(),
+  "rune_storm" or "rune_storm_plus"=>ModelDb.Power<PanachePower>(),
   "block_retaliate"=>ModelDb.Power<FlameBarrierPower>(),
   "squire_edge" or "household_guard"=>ModelDb.Power<VigorPower>(),
   "discipline_draw"=>ModelDb.Power<DrawCardsNextTurnPower>(),
@@ -78,6 +78,7 @@ public abstract class LegacyPower:CustomPowerModel
   "debuff_charge"=>"Toxic Theory",
   "exhaust_charge"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
+  "rune_storm_plus"=>"Rune Storm",
   "quiver_of_ages"=>"Quiver of Ages",
   "squire_edge"=>"Squire's Edge",
   "quarry_mark"=>"Quarry",
@@ -92,6 +93,7 @@ public abstract class LegacyPower:CustomPowerModel
   "quiver"=>HeirLocalization.Text("Hunter Rhythm draws {Amount} additional cards."),
   "exhaust_burst"=>HeirLocalization.Text("Whenever you Exhaust 3 cards, deal {Amount} damage to ALL enemies. Progress: {Counter}/3."),
   "rune_storm"=>HeirLocalization.Text("Every 4 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/4."),
+  "rune_storm_plus"=>HeirLocalization.Text("Every 3 cards played in a turn, deal {Amount} damage to ALL enemies. Progress: {Counter}/3."),
   "skill_echo"=>PowerRules+" {ThesisProgress}",
   "skill_block" or "skill_energy"=>PowerRules+" "+HeirLocalization.Text("Skills left: {Counter}."),
   "attack_vigor"=>PowerRules+" "+HeirLocalization.Text("Attacks left: {Counter}."),
@@ -149,12 +151,14 @@ public abstract class LegacyPower:CustomPowerModel
  private CardModel? playing;
  internal bool RhythmReady=>Key=="class"&&paidPlay&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
  // Card previews run outside a play: predict whether playing this card now would spend Energy and complete the Rhythm.
- internal bool RhythmReadyFor(CardModel card)=>playing==card?RhythmReady:
+ internal bool RhythmReadyFor(CardModel card)=>ClassReactions.Is(card,"challenge","ranger")?false:playing==card?RhythmReady:
   Key=="class"&&card.EnergyCost.GetWithModifiers(CostModifiers.All)>0&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&(RhythmAttacks+1)%RhythmThreshold==0;
  // Would this Attack Overload now? Read by damage and Overload cards before AfterCardPlayed spends the charges.
- internal bool OverloadReadyFor(CardModel card)=>IsMage&&card.Type==CardType.Attack&&Charges>=OverloadAt&&!ClassReactions.Is(card,"birthright","mage")
+ internal bool OverloadReadyFor(CardModel card)=>IsMage&&card.Type==CardType.Attack&&Charges>=OverloadAt&&!ClassReactions.ChargeNeutral(card)
   &&(playing==card?overloadPlay:card.EnergyCost.GetWithModifiers(CostModifiers.All)>0);
  // Trail Sense: count Attacks toward Hunter Rhythm, but never complete it from a Skill.
+ // Attacks counted toward the next Hunter Rhythm this turn (Challenge and Last Stand spend them).
+ internal int RhythmProgress=>RhythmAttacks%RhythmThreshold;
  internal void StepRhythm(int steps){
   if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
   for(var i=0;i<steps;i++)if((RhythmAttacks+1)%RhythmThreshold!=0)RhythmAttacks++;
@@ -205,7 +209,7 @@ public abstract class LegacyPower:CustomPowerModel
    text.Add("ClassRules",Design.Get("classes",classId).Localized("summary"));
    text.Add("CounterLabel",HeirLocalization.Text(classId=="ranger"?"Attacks left":"Current"));
    if(Key=="class")text.Add("State",ClassState(classId) is {Length:>0} state?" "+state:"");
-   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key=="rune_storm"?plays:DisplayAmount);
+   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key is "rune_storm" or "rune_storm_plus"?plays:DisplayAmount);
    if(Key=="skill_echo")
     text.Add("ThesisProgress",EchoTriggered?HeirLocalization.Text("Triggered this turn."):HeirLocalization.Format($"Skills left: {DisplayAmount}."));
    return text;
@@ -216,7 +220,7 @@ public abstract class LegacyPower:CustomPowerModel
   // Hunt asks about last turn's Attacks, including those played before this
   // Power in its setup turn. Later plays are tracked by the power itself.
   // Like native Panache, the Rune Storm+ that applies the power is not counted.
-  if(Key=="rune_storm")runeSource=cardSource;
+  if(Key is "rune_storm" or "rune_storm_plus")runeSource=cardSource;
   if(Key=="hunt_momentum"&&Owner.CombatState?.CurrentSide==Owner.Side)MomentumAttacks=Math.Clamp(Owner.GetPower<P_class>()?.AttacksThisTurn??0,0,3);
   return Task.CompletedTask;
  }
@@ -269,10 +273,10 @@ public abstract class LegacyPower:CustomPowerModel
     }
     break;
    case "prophecy_return":
-    // Claim before the asynchronous choice. Replays stack the discount, not
-    // additional recovery actions, and no live card references survive a run.
-    var discount=Amount;await PowerCmd.Remove(this);
-    await CardEffects.RecoverFromExhaust(player,context,attacksOnly:false,discount:discount);break;
+    // Claim before the asynchronous choice. Replays add stacks, not additional
+    // recovery actions, and no live card references survive a run. The card costs 0 (2.0.23).
+    await PowerCmd.Remove(this);
+    await CardEffects.RecoverFromExhaust(player,context,attacksOnly:false,free:true);break;
   }
  }
  public override async Task BeforeSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants)
@@ -280,8 +284,6 @@ public abstract class LegacyPower:CustomPowerModel
   if(!participants.Contains(Owner))return;
   if(Key is "metallicize" or "plated")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   if(Key=="combust"){await CreatureCmd.Damage(context,Owner,1,ValueProp.Unblockable|ValueProp.Unpowered,Owner);await DamageAll(context,Amount);}
-  // Unbroken Vow: a turn without a Skill costs HP.
-  if(Key=="unbroken_vow"&&(Owner.GetPower<P_class>()?.SkillsThisTurn??0)==0)await CreatureCmd.Damage(context,Owner,Amount,ValueProp.Unblockable|ValueProp.Unpowered,Owner);
   // Ember Oath burns the top card of the draw pile. That Exhaust grants no Energy.
   if(Key=="ember_oath"&&Owner.Player is {} player&&PileType.Draw.GetPile(player).Cards.FirstOrDefault() is {} top){
    burningTop=true;try{await BranchCommands.Exhaust(context,top);}finally{burningTop=false;}
@@ -298,9 +300,9 @@ public abstract class LegacyPower:CustomPowerModel
   }
   if(Owner.CombatState?.CurrentSide==Owner.Side){
    if(Key=="hunt_momentum"&&card.Type==CardType.Attack)MomentumAttacks=Math.Min(3,MomentumAttacks+1);
-   if(Key=="rune_storm"){
+   if(Key is "rune_storm" or "rune_storm_plus"){
     if(card==runeSource)runeSource=null;
-    else{var stormed=++plays>=4;if(stormed)plays=0;InvokeDisplayAmountChanged();if(stormed)await DamageAll(context,Amount);}
+    else{var stormed=++plays>=(Key=="rune_storm_plus"?3:4);if(stormed)plays=0;InvokeDisplayAmountChanged();if(stormed)await DamageAll(context,Amount);}
    }
    if(Key=="echoing_tome"&&card.Type==CardType.Skill&&!EchoTriggered){EchoTriggered=true;InvokeDisplayAmountChanged();}
    if(Key=="skill_echo"&&card.Type==CardType.Skill&&!EchoTriggered){
@@ -316,18 +318,21 @@ public abstract class LegacyPower:CustomPowerModel
     if(IsMage&&play.Resources.EnergySpent>0)Charges++;}
    if(card.Type==CardType.Attack){AttacksThisTurn++;
     if(card is LegacyCard{Key:"knight_muster"}&&IsKnight&&CardEffects.AllyAttacked(card,play.Target))await GainDiscipline(1);
-    // Birthright neither loses a charge nor Overloads. Knight Discipline is kept through Attacks.
-    if(IsMage&&play.Resources.EnergySpent>0&&!ClassReactions.Is(card,"birthright","mage")){
+    // Birthright, Heirloom Blade and Challenge neither lose a charge nor Overload. Knight Discipline is kept through Attacks.
+    if(IsMage&&play.Resources.EnergySpent>0&&!ClassReactions.ChargeNeutral(card)){
      var overload=overloadPlay;var spared=MagePaidAttacks<FindAmount("charge_persist");MagePaidAttacks++;
      if(overload){
       // Claim before awaiting so replays cannot Overload again.
       var spent=Charges;Charges=0;ArcaneDrawUsed=true;HeirPresentation.Cue(Owner.Player!,"release");
-      await CardPileCmd.Draw(context,OverloadDraw+FindAmount("flow_draw"),Owner.Player!);
+      await CardPileCmd.Draw(context,OverloadDraw,Owner.Player!);
+      // Infinite Script (2.0.23): Overload also gains Energy.
+      if(FindAmount("flow_draw") is var flowEnergy&&flowEnergy>0)await PlayerCmd.GainEnergy(flowEnergy,Owner.Player!);
       foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnArcaneFlow(spent);
      }
      else if(Charges>0&&!spared&&!ChargesHeld)Charges--;
     }
-    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
+    // Ranger Challenge resets Hunter Rhythm and does not count itself.
+    if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&!ClassReactions.Is(card,"challenge","ranger")&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
   if(Key=="class"){paidPlay=false;overloadPlay=false;playing=null;}
   if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);

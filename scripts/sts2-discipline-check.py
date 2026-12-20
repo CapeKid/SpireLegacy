@@ -22,7 +22,7 @@ cases = {
         'knight_shield_drill': ['full'],
         'knight_tower_guard': ['open', 'guarded'],
         'knight_pommel_knock': ['full'],
-        'knight_royal_execution': ['full'],
+        'knight_royal_execution': ['full', 'low'],
         'challenge': ['full'],
         'knight_grit_teeth': ['full'],
         'shieldwall': ['none', 'some'],
@@ -32,6 +32,8 @@ cases = {
         'knight_tactical_pause': ['full'],
     },
     'ranger': {
+        'challenge': ['full'],
+        'knight_last_stand': ['full'],
         'volley': ['plain', 'rhythm'],
         'ranger_barbed_arrow': ['plain', 'rhythm'],
         'ranger_hooked_arrow': ['plain', 'rhythm'],
@@ -42,6 +44,8 @@ cases = {
         'ranger_crippling_bolt': ['plain', 'vulnerable'],
     },
     'mage': {
+        'challenge': ['full'],
+        'knight_last_stand': ['full'],
         'mage_mana_shield': ['empty', 'charged'],
         'mage_conduit_lance': ['plain', 'flow'],
         'mage_mystic_echo': ['plain', 'used'],

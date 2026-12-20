@@ -24,7 +24,8 @@ def validate(historical_assets=False):
             ids.add(id)
             for col in columns|set(row):
                 cells+=1
-                if col not in row or row[col] is None or row[col]=='': errors.append(f'{name}.{id}.{col}: unfilled')
+                # A blank Knight line on a shared card means its own special is the Knight line.
+                if col not in row or row[col] is None or row[col]=='' and not (name=='class_reactions' and col=='knight'): errors.append(f'{name}.{id}.{col}: unfilled')
             if set(row)-optional!=columns: errors.append(f'{name}.{id}: inconsistent columns')
     classes={r['id'] for r in sheets['classes']}; assets={r['id'] for r in sheets['assets']}; cards={r['id'] for r in sheets['cards']}; manor={r['id'] for r in sheets['manor']}; systems={r['id'] for r in sheets['systems']}
     def ref(name,row,col,ids):

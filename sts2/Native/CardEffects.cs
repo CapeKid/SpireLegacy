@@ -83,7 +83,7 @@ public static class CardEffects
  internal static bool AllyAttacked(CardModel card,Creature? target)=>target!=null&&CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>().Any(e=>e.Receiver==target&&e.Result.Props.IsPoweredAttack()&&e.HappenedThisTurn(card.CombatState)&&e.Dealer!=null&&e.Dealer!=card.Owner.Creature&&e.Dealer.Side==card.Owner.Creature.Side);
  private static void GainCharges(Player player,int amount){if(amount>0&&PlayerBloodlines.Heir(player).classId=="mage"&&player.Creature.GetPower<P_class>() is {} counter)counter.Charges+=amount;}
  public static Task Scry(CardModel card,PlayerChoiceContext context,int amount)=>Scry(card.Owner,context,amount);
- public static async Task<bool> RecoverFromExhaust(Player player,PlayerChoiceContext context,bool attacksOnly,int discount=0)
+ public static async Task<bool> RecoverFromExhaust(Player player,PlayerChoiceContext context,bool attacksOnly,int discount=0,bool free=false)
  {
   var prompt=new MegaCrit.Sts2.Core.Localization.LocString("cards",ModelDb.Card<C_knight_arms_vault>().Id.Entry+".returnPrompt");
   if(attacksOnly)prompt=new MegaCrit.Sts2.Core.Localization.LocString("cards",ModelDb.Card<C_ranger_second_quiver>().Id.Entry+".attackReturnPrompt");
@@ -91,6 +91,7 @@ public static class CardEffects
    candidate=>(!attacksOnly||candidate.Type==CardType.Attack)&&(candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust)));
   var returned=false;
   foreach(var card in chosen){await CardPileCmd.Add(card,PileType.Hand);if(card.Pile?.Type!=PileType.Hand)continue;returned=true;
+   if(free&&!card.EnergyCost.CostsX){card.SetToFreeThisTurn();continue;}
    if(discount>0&&!card.EnergyCost.CostsX){var reduction=Math.Min(discount,Math.Max(0,card.EnergyCost.GetWithModifiers(CostModifiers.All)));if(reduction>0)card.EnergyCost.AddThisTurnOrUntilPlayed(-reduction);}}
   return returned;
  }
@@ -106,7 +107,7 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":return;
+   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -172,8 +173,12 @@ public static class CardEffects
    case "discipline_gain":if(creature.GetPower<P_class>() is {} gain)await gain.GainDiscipline(amount);break;
    case "discipline_if_none":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:0} none)await none.GainDiscipline(amount);break;
    case "grit_guard":if(creature.GetPower<P_class>() is {IsKnight:true} grit)grit.GritGuard=grit.GritGuard>0?Math.Min(grit.GritGuard,amount):amount;break;
-   // Challenge's damage already read the Discipline it spends.
-   case "discipline_cashout":case "discipline_bulwark":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:>0} cashout){cashout.Charges=0;HeirPresentation.Cue(player,"release");}break;
+   // Challenge and Last Stand already read the Discipline, Arcane Charges or Hunter Rhythm they spend (2.0.23: Mage and Ranger lines).
+   case "discipline_cashout":case "discipline_bulwark":
+    if(creature.GetPower<P_class>() is not {} cashout)break;
+    if(cashout.IsKnight&&cashout.Charges>0||ClassReactions.ClassOf(card)=="mage"&&cashout.IsMage&&cashout.Charges>0){cashout.Charges=0;HeirPresentation.Cue(player,"release");}
+    else if(ClassReactions.ClassOf(card)=="ranger"&&cashout.RhythmAttacks>0)cashout.RhythmAttacks=0;
+    break;
    // Royal Execution's damage already read its Discipline; spend only what lowered its cost.
    case "royal_execute":if(card.RoyalSpend>0&&creature.GetPower<P_class>() is {IsKnight:true,Charges:>0} royal){royal.Charges=Math.Max(0,royal.Charges-card.RoyalSpend);HeirPresentation.Cue(player,"release");}break;
    case "discipline_cut_draw":if(creature.GetPower<P_class>() is {IsKnight:true,Charges:>0})await CardPileCmd.Draw(context,amount,player);break;

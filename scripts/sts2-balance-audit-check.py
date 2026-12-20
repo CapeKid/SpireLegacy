@@ -20,9 +20,10 @@ def ready(turn=1):
 def start(cls):
     send('start',**{'class':cls,'traits':[],'quick':True});return ready()
 def power(s,key):return sum(p['amount'] for p in s['powers'] if key.lower() in p['id'].lower())
+def charges(s):return sum(p['display'] for p in s['powers'] if p['id'].endswith('P_CLASS'))
 try:
-    # Knight's primed bonus adds to every hit; Mage charges draw instead of adding damage outside Reservoir.
-    for cls,guard,attack,hits,damage,bonus in [('knight','knight_guard','knight_sword_dance',4,1,2),('mage','mage_guard','mage_arcane_missile',4,2,0),('ranger',None,'ranger_rapid_fire',4,1,0)]:
+    # Discipline no longer adds per-hit damage (2.0.18); Mage charges draw instead of adding damage outside Reservoir.
+    for cls,guard,attack,hits,damage,bonus in [('knight','knight_guard','knight_sword_dance',3,2,0),('mage','mage_guard','mage_arcane_missile',4,2,0),('ranger',None,'ranger_rapid_fire',4,1,0)]:
         start(cls);send('kill');send('enter',room='Boss');ready()
         if guard:
             send('play',card=guard)
@@ -41,7 +42,7 @@ try:
     for upgrade in (False,True):
         start('ranger')
         courier=send('discard-balance',card='ranger_falcon_courier',upgrade=upgrade)
-        assert courier['firstEnergyReward']==courier['secondEnergyReward']==3+int(upgrade),courier
+        assert courier['firstEnergyReward']==courier['secondEnergyReward']==2+int(upgrade),courier
         assert courier['firstDiscardPile']==courier['secondDiscardPile']=='Exhaust',courier
     start('mage');pocket=send('play',card='mage_time_pocket',upgrade=True)
     assert power(pocket,'equilibrium')==1,pocket
@@ -49,14 +50,15 @@ try:
     start('mage');send('play',card='mage_astral_mantle',upgrade=True)
     before=send('state');after=send('play',card='mage_guard')
     assert power(after,'afterimage')==1,after
-    assert after['block']-before['block']==4+power(before,'dexterity')+1,(before,after)
+    assert after['block']-before['block']==3+power(before,'dexterity')+1,(before,after) # Defend 3 + Afterimage 1
     for card in ['mage_kindle','mage_overcharge']:
         start('mage');base=send('play',card=card);assert base['powers'],base
         start('mage');upgraded=send('play',card=card,upgrade=True)
-        if card=='mage_kindle':assert upgraded['block']==base['block']+2,(base,upgraded)
+        # Kindle+ adds an Arcane Charge (shown on the class power), not Block.
+        if card=='mage_kindle':assert upgraded['block']==base['block'] and charges(upgraded)==charges(base)+1,(base,upgraded)
         else:assert power(upgraded,'energy_next_turn')==power(base,'energy_next_turn')+1,(base,upgraded)
-    start('mage');cards=send('cards');assert cards['count']==720,cards['count']
+    start('mage');cards=send('cards');assert cards['count']==2*len(json.loads((root/'sheets/cards.json').read_text(encoding='utf-8'))),cards['count'] # Base and upgraded copies.
     send('abandon')
-    print(tag+': multi-hit class bonuses on every hit; saved discard rewards bounded; one retention turn; fixed Mantle Block; meaningful charge upgrades; 720 native base/upgraded card checks.')
+    print(tag+': multi-hit class bonuses on every hit; saved discard rewards bounded; one retention turn; fixed Mantle Block; meaningful charge upgrades; native base/upgraded card checks for every card.')
 finally:
     (root/'private/sts2-evidence'/f'balance114-{tag}.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')

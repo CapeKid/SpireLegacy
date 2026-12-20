@@ -81,11 +81,18 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {Magic} additional card(s)."));
         else if (powerKey == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
         else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", Magic.ToString()));
-        if (Row.Text("special") is not ("none" or "scry")) lines.Add(Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()));
+        var special = Row.Text("special") is not ("none" or "scry") ? Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()) : null;
+        // A blank Knight line means the card's own special is the Knight line (Challenge, Last Stand):
+        // the Compendium labels it Knight, and Mage and Ranger copies show only their own line.
+        var knightSpecial = Reaction is {} own && own.Text("knight") == "" && special != null;
+        if (special != null && !(knightSpecial && classId != "knight")) lines.Add(special);
         // Unowned (Compendium) cards list every class line; an heir's copy shows only its own.
         if (Reaction is {} reaction)
             foreach (var cls in classId is null ? new[] { "knight", "mage", "ranger" } : [classId])
-                lines.Add(Text(Design.Get("classes", cls).Text("name")) + ": " + Text(reaction.Text(cls)).Replace("{n}", ReactionAmount(cls).ToString()));
+            {
+                var line = reaction.Text(cls) is { Length: > 0 } text ? Text(text).Replace("{n}", ReactionAmount(cls).ToString()) : classId is null && knightSpecial ? special : null;
+                if (line != null) lines.Add(Text(Design.Get("classes", cls).Text("name")) + ": " + line);
+            }
         return string.Join("\n", lines);
     }
 }

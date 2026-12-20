@@ -115,6 +115,9 @@
     "three-card-balance": [{"script": "sts2-three-card-balance-check.py"}],
     "transmutation": [{"script": "sts2-transmutation-check.py"}],
     "weak-balance": [{"script": "sts2-weak-balance-check.py"}],
-    "retain-reset": [{"script": "sts2-retain-reset-check.py", "args": ["{profile}", "{tag}"]}]
+    "retain-reset": [{"script": "sts2-retain-reset-check.py", "args": ["{profile}", "{tag}"]}],
+    "balance-audit": [{"script": "sts2-balance-audit-check.py", "args": ["{profile}", "{tag}"]}],
+    "card-balance": [{"script": "sts2-card-balance-check.py", "args": ["{profile}", "{tag}"]}],
+    "undertuning": [{"script": "sts2-undertuning-check.py", "args": ["{profile}", "{tag}"]}]
   }
 }

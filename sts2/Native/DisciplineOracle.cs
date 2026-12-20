@@ -47,10 +47,25 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,damage};
             }
             case "knight_royal_execution":{
+                // "low": the target is at half HP, so the card's own damage gains 50%.
+                if(mode=="low")enemy.SetCurrentHpInternal(enemy.MaxHp/2);
                 await counter.GainDiscipline(2);var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
-                var damage=await Hit(card,enemy);var expected=(up?22:20)+2;
+                var damage=await Hit(card,enemy);var expected=(up?22:20)*(mode=="low"?3:2)/2+2;
                 Require(cost==1&&damage==expected&&counter.Charges==0,$"Royal Execution cost {cost} (expected 1), dealt {damage} (expected {expected}); Discipline {counter.Charges} (expected 0: it spends what it used).");
                 return new{key,up,mode,cost,damage};
+            }
+            case "challenge" when counter.IsMage:{
+                // Mage: spends every Arcane Charge for damage, without losing a charge or Overloading first.
+                counter.Charges=3;var damage=await Hit(card,enemy);var expected=(up?13:11)+5*3;
+                Require(damage==expected&&counter.Charges==0,$"Mage Challenge dealt {damage} (expected {expected}) and left {counter.Charges} charges.");
+                return new{key,up,mode,damage};
+            }
+            case "challenge" when PlayerBloodlines.Heir(player).classId=="ranger":{
+                // Ranger: 2 counted Attacks pay 7 each; Challenge itself does not count or trigger the Rhythm.
+                for(var i=0;i<2;i++)await Hit(await Strike(),enemy);var vulnerable=enemy.GetPowerAmount<VulnerablePower>();
+                var damage=await Hit(card,enemy);var expected=(up?13:11)+7*2;
+                Require(damage==expected&&counter.RhythmAttacks==0&&enemy.GetPowerAmount<VulnerablePower>()==vulnerable+(up?3:2),$"Ranger Challenge dealt {damage} (expected {expected}); Rhythm {counter.RhythmAttacks}; Vulnerable {vulnerable}->{enemy.GetPowerAmount<VulnerablePower>()}.");
+                return new{key,up,mode,damage};
             }
             case "challenge":{
                 await counter.GainDiscipline(3);var damage=await Hit(card,enemy);var expected=(up?13:11)+3+5*3;
@@ -127,6 +142,17 @@ public static partial class PowerAuditOracle
                 Require(strength==0&&lowDiscipline<3&&counter.Charges==3&&full-low==1,$"Valor: Strength {strength}, energy {low} at {lowDiscipline} Discipline, {full} at {counter.Charges} (expected +1).");
                 await PlayerCmd.GainEnergy(30,player);
                 return new{key,up,mode,low,full};
+            }
+            case "knight_last_stand" when counter.IsMage:{
+                counter.Charges=3;await Play(card);var expected=(up?8:6)+3*3;
+                Require(owner.Block==expected&&counter.Charges==0&&card.Pile?.Type==PileType.Exhaust,$"Mage Last Stand: Block {owner.Block} (expected {expected}), charges {counter.Charges}, pile {card.Pile?.Type}.");
+                return new{key,up,mode,block=owner.Block};
+            }
+            case "knight_last_stand" when PlayerBloodlines.Heir(player).classId=="ranger":{
+                for(var i=0;i<2;i++)await Hit(await Strike(),enemy);var expected=(up?8:6)+4*2;
+                await Play(card);
+                Require(owner.Block==expected&&counter.RhythmAttacks==0&&card.Pile?.Type==PileType.Exhaust,$"Ranger Last Stand: Block {owner.Block} (expected {expected}), Rhythm {counter.RhythmAttacks}, pile {card.Pile?.Type}.");
+                return new{key,up,mode,block=owner.Block};
             }
             case "knight_last_stand":{
                 await counter.GainDiscipline(3);await Play(card);var expected=(up?8:6)+3*3;

@@ -51,7 +51,7 @@ try:
         assert turn3['energy'] == 4, turn3
         before = start('ranger')
         tripwire = send('play', card='ranger_tripwire', upgrade=upgrade)
-        assert tripwire['block']-before['block'] == (7 if upgrade else 4), tripwire
+        assert tripwire['block']-before['block'] == (8 if upgrade else 5), tripwire
         assert amount(tripwire['enemies'][0]['powers'], 'weak') == 1, tripwire
     send('abandon')
     print(tag + ': base/upgraded Ward limits both hits and expires after the enemy turn; Timing grants only +1 Energy on consecutive turns; Tripwire gives 4/7 Block and exactly 1 Weak.')

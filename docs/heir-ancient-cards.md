@@ -2,11 +2,11 @@
 
 Each class has two Ancient cards, outside its ordinary Common, Uncommon and Rare reward pool. Dusty Tome uses the game's native selection, upgraded-card preview and deck acquisition. No Ancient card replaces an ordinary reward slot. Dusty Tome intentionally previews and grants its selected card upgraded, just as it does for native characters; the starting deck does not cause this upgrade. See [the native parity investigation](ancient-tome-parity.md).
 
-Every Heir Ancient is a Power that changes a class rule, like the native Ancients Corruption and Wraith Form. All but Unbound Codex also carry a drawback. Upgrading lowers the cost by 1.
+Every Heir Ancient is a Power that changes a class rule, like the native Ancients Corruption and Wraith Form. All but Unbound Codex and Unbroken Vow also carry a drawback. Upgrading lowers the cost by 1.
 
 | Class | Card | Cost | Rule | Drawback |
 |---|---|---|---|---|
-| Knight | Unbroken Vow | 2 (1) | Counterguard is never spent. | At the end of your turn, if you played no Skills this turn, lose 3 HP. |
+| Knight | Unbroken Vow | 2 (1) | Enemy damage removes only 1 Discipline. | None. |
 | Knight | Ember Oath | 2 (1) | Whenever you Exhaust a card during your turn, gain 1 Energy, up to twice per turn. | At the end of your turn, Exhaust the top card of your draw pile. This gives no Energy. |
 | Mage | Unbound Codex | 2 (1) | Overload triggers at 2 Arcane Charges instead of 3. | None. |
 | Mage | Echoing Tome | 3 (2) | The first Skill you play each turn is played twice. | That Skill costs 1 more, so it always spends Energy and grants an Arcane Charge. |

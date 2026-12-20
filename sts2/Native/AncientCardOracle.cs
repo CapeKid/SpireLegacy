@@ -65,7 +65,8 @@ public static class AncientCardOracle
                     Require(amount==3,"Unbroken Vow amount.");
                     await Fuel();var hp=creature.CurrentHp;await NextTurn();
                     details["noSkillHpLoss"]=hp-creature.CurrentHp;
-                    Require(hp-creature.CurrentHp==amount,"Unbroken Vow did not cost HP after a turn without Skills.");
+                    // 2.0.23: no drawback, so a turn without Skills costs no HP.
+                    Require(hp==creature.CurrentHp,"Unbroken Vow cost HP after a turn without Skills.");
                     await PlayerCmd.GainEnergy(5,player);
                     // Enemy damage removes only 1 Discipline, and Attacks keep it.
                     await creature.GetPower<P_class>()!.GainDiscipline(3);Require(Charges()==3,"Discipline did not fill.");

@@ -52,7 +52,8 @@ def check(value, spec, location, errors):
         if (kind=='float' and not math.isfinite(value)) or not spec.get('min', -10000) <= value <= spec.get('max', 10000):
             errors.append(f'{location}: number outside authoring bounds {spec.get("min")}..{spec.get("max")}')
     elif kind == 'str':
-        if not value.strip():
+        # allowEmpty: a blank line means "no separate line" (shared Knight cards use their own special).
+        if not value.strip() and not spec.get('allowEmpty'):
             errors.append(f'{location}: empty text')
         if 'pattern' in spec and not re.fullmatch(spec['pattern'], value):
             errors.append(f'{location}: invalid identifier/hash {value!r}')

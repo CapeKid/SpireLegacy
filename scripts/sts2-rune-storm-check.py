@@ -20,9 +20,10 @@ for upgrade in [False,True]:
     send('start',**{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'RUNE-STORM'});ready()
     send('enter',room='Monster');ready()
     hits=send('balance-probe',card='mage_rune_storm',upgrade=upgrade)['damageBySkill']
-    trigger=3 if upgrade else 4
+    # Damage is cumulative across the 5 probe cards: only the first trigger falls inside the window.
+    trigger=2 if upgrade else 3
     for i,damage in enumerate(hits):
         assert all(d==(magic if i>=trigger else 0) for d in damage),(upgrade,hits)
     print('rune storm',upgrade,'damage after each card',hits,'passed',flush=True)
 send('abandon')
-print('Rune Storm triggers on the 5th card and Rune Storm+ on the 4th.')
+print('Rune Storm triggers on the 4th card and Rune Storm+ on the 3rd.')

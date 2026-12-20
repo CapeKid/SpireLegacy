@@ -778,7 +778,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack. 1.0.84: 11 base damage (was 8). 2.0.18: Discipline rework."
+    "reason": "Improve immediate damage on the reusable two-Energy Vulnerable attack. 1.0.84: 11 base damage (was 8). 2.0.18: Discipline rework. 2.0.23: Mage and Ranger lines: spend Arcane Charges or Hunter Rhythm for damage."
   },
   {
     "id": "valor",
@@ -2829,8 +2829,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "sweep_discipline",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -2839,7 +2839,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "AoE common was far below native Cleave; 5 (7 upgraded) is native minus 3 before manor."
+    "reason": "AoE common was far below native Cleave; 5 (7 upgraded) is native minus 3 before manor. 2.0.23: Gains 1 Discipline if it hits 2 or more enemies."
   },
   {
     "id": "knight_twin_cut",
@@ -4749,14 +4749,14 @@
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 0,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage 3 times (4 upgraded); stays the many-hit Counterguard card, distinct from Twin Cut."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage 3 times (4 upgraded); stays the many-hit Counterguard card, distinct from Twin Cut. 2.0.23: Upgrade adds 1 damage per hit instead of a fourth hit."
   },
   {
     "id": "knight_castle_cleaver",
@@ -5608,7 +5608,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.18: class mechanic deepening. 2.0.23: Mage and Ranger lines: spend Arcane Charges or Hunter Rhythm for Block."
   },
   {
     "id": "knight_arms_vault",
@@ -6238,7 +6238,7 @@
       "power": "none",
       "magic": 0,
       "special": "royal_execute",
-      "specialAmount": 2,
+      "specialAmount": 50,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -6247,7 +6247,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded). 2.0.18: Discipline rework. 2.0.21: spends the Discipline that lowered its cost; 20 damage (22 upgraded)."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded). 2.0.18: Discipline rework. 2.0.21: spends the Discipline that lowered its cost; 20 damage (22 upgraded). 2.0.23: Deals 50% more damage at or below half HP (was double)."
   },
   {
     "id": "knight_meteor_hammer",
@@ -6501,7 +6501,7 @@
     "after": {
       "cost": 2,
       "damage": 0,
-      "block": 28,
+      "block": 20,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -6531,7 +6531,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious. 2.0.18: Discipline rework."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious. 2.0.18: Discipline rework. 2.0.23: 20 Block (was 28)."
   },
   {
     "id": "knight_guardian_angel",
@@ -9496,7 +9496,7 @@
       "vulnerable": 0,
       "poison": 0,
       "heal": 0,
-      "hpLoss": 3,
+      "hpLoss": 0,
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
@@ -9515,7 +9515,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.22: Arcane Flow rework. Gains 1 Arcane Charge (was 2) because charges now carry over to the Overload; keeps its next-turn Energy."
+    "reason": "2.0.22: Arcane Flow rework. Gains 1 Arcane Charge (was 2) because charges now carry over to the Overload; keeps its next-turn Energy. 2.0.23: No longer costs HP."
   },
   {
     "id": "mage_rekindle",
@@ -10285,7 +10285,7 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "panache",
+      "power": "rune_storm",
       "magic": 6,
       "special": "none",
       "specialAmount": 0,
@@ -10297,7 +10297,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 2.0.23: Triggers every 4 cards (upgraded: every 3), was 5 (upgraded: 4)."
   },
   {
     "id": "mage_spell_threads",
@@ -10692,7 +10692,7 @@
     },
     "after": {
       "cost": 3,
-      "damage": 30,
+      "damage": 27,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -10723,7 +10723,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes. 1.0.84: 30 damage (38 upgraded) so the uncharged Rare beats Bludgeon."
+    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes. 1.0.84: 30 damage (38 upgraded) so the uncharged Rare beats Bludgeon. 2.0.23: 27 damage (was 30)."
   },
   {
     "id": "mage_starfall",
@@ -10975,7 +10975,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 1,
+      "cost": 2,
       "damage": 0,
       "block": 5,
       "hits": 1,
@@ -11004,11 +11004,11 @@
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": false,
+      "upgradeCost": true,
       "upgradeDiscard": 0,
-      "upgradeRetain": true
+      "upgradeRetain": false
     },
-    "reason": "One Intangible priced at 1 Energy, matching its single-use power level. 2.0.8: upgrade +3 Block to Retain; Intangible already caps hits at 1, so extra Block did little."
+    "reason": "One Intangible priced at 1 Energy, matching its single-use power level. 2.0.8: upgrade +3 Block to Retain; Intangible already caps hits at 1, so extra Block did little. 2.0.23: Costs 2; the upgrade lowers the cost to 1 instead of adding Retain."
   },
   {
     "id": "mage_mana_fountain",
@@ -11191,7 +11191,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 1,
+      "cost": 0,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -11224,7 +11224,7 @@
       "upgradeDiscard": 0,
       "upgradeRetain": true
     },
-    "reason": "Discount one chosen card by two. Retain on upgrade lets the Mage hold it for a payoff."
+    "reason": "Discount one chosen card by two. Retain on upgrade lets the Mage hold it for a payoff. 2.0.23: Costs 0 (was 1)."
   },
   {
     "id": "mage_transmutation",
@@ -11437,7 +11437,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Draw engine power was overpriced versus native Brutality; 1 (0 upgraded). Arcane Flow draws one more card, the Mage counterpart to Endless Quiver; no longer a copy of Knight Veteran Training."
+    "reason": "Draw engine power was overpriced versus native Brutality; 1 (0 upgraded). Arcane Flow draws one more card, the Mage counterpart to Endless Quiver; no longer a copy of Knight Veteran Training. 2.0.23: Overload gains 1 Energy instead of drawing an additional card."
   },
   {
     "id": "mage_arcane_conductor",
@@ -14411,15 +14411,15 @@
       "magic": 0,
       "special": "none",
       "specialAmount": 0,
-      "exhaust": false,
+      "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. 2.0.23: Exhausts; the upgrade removes Exhaust instead of adding Energy."
   },
   {
     "id": "ranger_pocket_arsenal",
@@ -18720,7 +18720,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 2,
+      "cost": 1,
       "damage": 0,
       "block": 6,
       "hits": 1,
@@ -18752,7 +18752,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Attack-only Exhaust recovery with Vigor on successful return; shared Arms Vault remains general immediate recovery."
+    "reason": "Attack-only Exhaust recovery with Vigor on successful return; shared Arms Vault remains general immediate recovery. 2.0.23: Costs 1 (was 2)."
   },
   {
     "id": "knight_king_s_ransom",
@@ -19164,7 +19164,7 @@
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
-      "nextEnergy": 3,
+      "nextEnergy": 2,
       "nextDraw": 0,
       "nextBlock": 15,
       "power": "none",
@@ -19180,7 +19180,7 @@
       "upgradeDiscard": 0,
       "upgradeNextBlock": 5
     },
-    "reason": "Rare delayed-resource payoff: costs 1 so it nets 2 Energy; upgrade adds 5 delayed Block instead of a 0-cost version."
+    "reason": "Rare delayed-resource payoff: costs 1 so it nets 2 Energy; upgrade adds 5 delayed Block instead of a 0-cost version. 2.0.23: Next-turn Energy 2 (was 3)."
   },
   {
     "id": "mage_scripted_spark",
@@ -19292,7 +19292,7 @@
     "after": {
       "cost": 0,
       "damage": 0,
-      "block": 2,
+      "block": 3,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -19312,8 +19312,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "retain_block_reset",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -19322,7 +19322,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.23: 3 Block; gains 1 Block each time it is Retained, until played."
   },
   {
     "id": "mage_page_turner",
@@ -22090,11 +22090,11 @@
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
-      "upgradeCost": false,
+      "upgradeSpecial": 0,
+      "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Delay Exhaust recovery until next turn, with a one-turn discount; no immediate draw. Recovery-loop exclusions apply."
+    "reason": "Delay Exhaust recovery until next turn, with a one-turn discount; no immediate draw. Recovery-loop exclusions apply. 2.0.23: The returned card costs 0 that turn; the upgrade lowers the cost to 0."
   },
   {
     "id": "mage_eternal_bookmark",
@@ -25046,7 +25046,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 10,
+      "damage": 14,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -25068,8 +25068,8 @@
       "power": "none",
       "magic": 0,
       "special": "discard_energy_exhaust",
-      "specialAmount": 3,
-      "exhaust": true,
+      "specialAmount": 2,
+      "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -25077,7 +25077,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Exhaust Falcon Courier on discard so it cannot cycle back through the discard pile."
+    "reason": "Exhaust Falcon Courier on discard so it cannot cycle back through the discard pile. 2.0.23: No longer Exhausts when played; 14 damage. Discarding it during your turn Exhausts it for 2 Energy (was 3)."
   },
   {
     "id": "ranger_venom_eclipse",
@@ -25143,12 +25143,12 @@
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 3,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 2.0.23: The upgrade adds 3 Poison instead of Innate."
   },
   {
     "id": "ranger_king_cobra",
@@ -25716,7 +25716,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line gains 2 Block (was 4), matching Iron Wave."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line gains 2 Block (was 4), matching Iron Wave. 2.0.23: Mage line: does not lose an Arcane Charge or Overload, instead of drawing a card."
   },
   {
     "id": "banner_volley",
@@ -26426,7 +26426,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Counterguard is never spent, but a turn without a Skill costs HP; rule change in the style of Corruption and Wraith Form."
+    "reason": "Enemy damage removes only 1 Discipline, with no drawback (2.0.22); rule change in the style of Corruption and Wraith Form."
   },
   {
     "id": "knight_ember_oath",

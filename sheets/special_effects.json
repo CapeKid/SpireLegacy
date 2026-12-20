@@ -201,7 +201,7 @@
   },
   {
     "id": "exhume_next_turn",
-    "summary": "At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs {n} less that turn. Cannot return Spire Legacy Exhaust-recovery cards."
+    "summary": "At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs 0 that turn. Cannot return Spire Legacy Exhaust-recovery cards."
   },
   {
     "id": "exhume_attack",
@@ -373,7 +373,7 @@
   },
   {
     "id": "royal_execute",
-    "summary": "Deal {n} times damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used."
+    "summary": "Deal {n}% more damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used."
   },
   {
     "id": "discipline_cashout",
@@ -402,6 +402,10 @@
   {
     "id": "discipline_bulwark",
     "summary": "Lose all Discipline. Gain {n} additional Block for each Discipline lost."
+  },
+  {
+    "id": "sweep_discipline",
+    "summary": "Gain {n} Discipline if this hits 2 or more enemies."
   },
   {
     "id": "discipline_cut_draw",

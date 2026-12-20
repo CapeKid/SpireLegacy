@@ -173,7 +173,7 @@
   },
   {
     "id": "prophecy_return",
-    "summary": "At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs !M! less this turn. Cannot return Spire Legacy Exhaust-recovery cards."
+    "summary": "At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs 0 this turn. Cannot return Spire Legacy Exhaust-recovery cards."
   },
   {
     "id": "retained_draw",
@@ -209,7 +209,7 @@
   },
   {
     "id": "flow_draw",
-    "summary": "Overload draws !M! additional card(s)."
+    "summary": "Overload also gains !M! Energy."
   },
   {
     "id": "heraldry",
@@ -229,7 +229,7 @@
   },
   {
     "id": "unbroken_vow",
-    "summary": "Enemy damage removes only 1 Discipline. At the end of your turn, if you played no Skills this turn, lose !M! HP."
+    "summary": "Enemy damage removes only 1 Discipline."
   },
   {
     "id": "ember_oath",
@@ -254,6 +254,10 @@
   {
     "id": "rune_storm",
     "summary": "Every 4 cards played in a turn, deal !M! damage to ALL enemies."
+  },
+  {
+    "id": "rune_storm_plus",
+    "summary": "Every 3 cards played in a turn, deal !M! damage to ALL enemies."
   },
   {
     "id": "counterguard_plus",

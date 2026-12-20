@@ -51,19 +51,19 @@ try:
             hand_before = len(played['costsBefore']) # Hand before play, excluding the played card.
             if card == 'knight_arms_vault':
                 assert played['fuelReturned'] and played['cost'] == 1, played
-                assert len(played['hand']) == hand_before + 2, played
+                assert len(played['hand']) == hand_before + (3 if upgrade else 2), played # Upgrade draws 2 plus the recovered card.
             elif card == 'mage_returned_prophecy':
-                assert not played['fuelReturned'] and played['cost'] == 1, played
+                assert not played['fuelReturned'] and played['cost'] == (0 if upgrade else 1), played
                 assert len(played['hand']) == hand_before, played # Delayed recovery has a dedicated turn-boundary fixture.
             elif card == 'knight_battle_meditation':
-                assert len(played['hand']) == hand_before + 2, played
+                assert len(played['hand']) == hand_before + (3 if upgrade else 2), played # Draw 3 (4), discard 1.
             elif card == 'ranger_second_quiver':
                 assert played['cost'] == 0 and played['energyChange'] == 0, played
                 assert len(played['hand']) == hand_before, played # Only a Skill is supplied in discard here.
             elif card == 'volley':
                 after = send('state')
                 blocked = state['enemies'][0]['block'] - after['enemies'][0]['block']
-                assert played['enemyDamage'] + blocked == (15 if upgrade else 12) + 6, (state, played, after)
+                assert played['enemyDamage'] + blocked == 3 * ((4 if upgrade else 3) + 2), (state, played, after) # 3 hits with 2 Strength; Rhythm is not ready here.
             elif card == 'mage_geode_ward':
                 assert played['blockChange'] == (18 if upgrade else 15), played
             elif card == 'mage_ash_reading':

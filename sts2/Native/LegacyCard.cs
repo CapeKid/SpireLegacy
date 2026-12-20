@@ -221,6 +221,8 @@ public abstract class LegacyCard : CustomCardModel
                 var (hitVfx, hitSfx) = HeirPresentation.HitFx(PlayerBloodlines.Heir(Owner).classId, DynamicVars.Damage.BaseValue);
                 attack.WithHitFx(hitVfx, null, hitSfx);
                 var victim = play.Target; var victimAlive = victim?.IsAlive == true;
+                // Sweeping Edge: counts the enemies alive when it swings, before any die.
+                var swept = Row.Text("special") == "sweep_discipline" ? CombatState!.GetOpponentsOf(Owner.Creature).Count(e => e.IsAlive) : 0;
                 if (Row.Flag("aoe") || ClassReactions.Is(this, "birthright", "ranger")) attack.TargetingAllOpponents(CombatState!);
                 else if (Row.Text("special") == "random_attack") attack.TargetingRandomOpponents(CombatState!);
                 else attack.Targeting(play.Target!);
@@ -231,6 +233,7 @@ public abstract class LegacyCard : CustomCardModel
                     await PlayerCmd.GainEnergy(1, Owner);
                     await CardPileCmd.Draw(context, 2, Owner);
                 }
+                if (swept >= 2 && Owner.Creature.GetPower<P_class>() is {} sweep) await sweep.GainDiscipline(DesignCard.SpecialAmount);
                 }
             }
         var hadBlock = Owner.Creature.Block > 0;
@@ -295,7 +298,7 @@ public abstract class LegacyCard : CustomCardModel
         return Row.Text("special") switch {
             "discipline_block" or "discipline_bulwark" => Discipline * n,
             "charge_block" when PlayerBloodlines.Heir(Owner).classId == "mage" => (owner.GetPower<P_class>()?.Charges ?? 0) * n,
-            _ => 0 };
+            _ => 0 } + ClassReactions.BlockBonus(this);
     }
     public decimal InheritedDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? source)
     {
@@ -312,7 +315,9 @@ public abstract class LegacyCard : CustomCardModel
             "full_charge_bonus" when OverloadReadyNow => n,
             "skill_damage" => Math.Min(3,Owner.Creature.GetPower<P_class>()?.SkillsThisTurn ?? 0)*n,
             "guard_bonus" when Owner.Creature.Block > 0 => n,
-            "execute" or "royal_execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
+            "execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
+            // Royal Execution (2.0.23): its amount is a percentage bonus.
+            "royal_execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * n / 100m,
             "discipline_damage" or "discipline_cashout" => Discipline * n,
             "rhythm_bonus" when PlayerBloodlines.Heir(Owner).classId=="ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this) => n,
             "full_hp_bonus" when target is not null && target.CurrentHp == target.MaxHp => n,

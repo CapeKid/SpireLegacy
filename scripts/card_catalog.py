@@ -25,12 +25,14 @@ for cls in read('classes'):
         elif row['power'] in powers:effects.append(powers[row['power']].replace('!M!',str(row['magic'])))
         if row['power']=='reservoir':effects.append('Overload deals double damage instead of 50% more.')
         if row['power']=='quiver':effects.append('Hunter Rhythm draws '+str(row['magic'])+' extra card(s).')
-        if row['special'] not in ('none','scry'):
+        # A blank Knight class line means the special is the Knight line (Challenge, Last Stand).
+        knight_special=row['id'] in reactions and not reactions[row['id']]['knight']
+        if row['special'] not in ('none','scry') and not (knight_special and cls['id']!='knight'):
             text=special[row['special']].replace('{n}',str(row['specialAmount']))
             if row['special'] in ('block_damage','chain_damage'):
                 text=text.rstrip('.')+(' to all enemies' if row['aoe'] else '')+(' '+str(row['hits'])+' times' if row['hits']>1 else '')+'.'
             effects.append(text)
-        if row['id'] in reactions:
+        if row['id'] in reactions and reactions[row['id']][cls['id']]:
             reaction=reactions[row['id']]
             effects.append(cls['name']+': '+reaction[cls['id']].replace('{n}',str(reaction[cls['id']+'Amount'])))
         for key,label in [('retain','Retain'),('ethereal','Ethereal'),('innate','Innate'),('exhaust','Exhaust')]:

@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RANK = {'COMMON': 1, 'UNCOMMON': 2, 'RARE': 3}
 # Approved near-duplicates (rule 1 only; clones and inversions always fail). Key is the sorted id pair.
 ALLOWED = {
-    ('banner_volley', 'knight_sweeping_edge'): 'Same base stats on purpose; Banner Volley adds 3 Vigor per play for Knight (Seth, 2026-11-28; Vigor in 1.0.84).',
 }
 # Pairs where the rarer card's printed stats lose but its class line adds conditional damage the check can't score.
 OUTCLASSED_OK = {
