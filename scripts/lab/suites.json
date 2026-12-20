@@ -5,7 +5,7 @@
     "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "power-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "discipline", "screen-filter", "damage-preview", "motto-card", "sort-quiver", "main-menu-abandon", "stuck-run", "compendium-overlay", "algesia", "overcompensation", "heir-motion", "localization", "run-history", "unlock-requirements"],
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
   },
-  "whenChanged": {"ancients": "(?i)^(sts2|sheets|scripts|src)/.*(ancient|tome)"},
+  "whenChanged": {"ancients": "(?i)^(sts2|sheets|scripts|src)/.*(ancient|tome)|^sts2/Native/HeirCharacter\\.cs$"},
   "suites": {
     "overcompensation": [{"script": "sts2-overcompensation-check.py"}],
     "family-charter": [{"script": "sts2-family-charter-check.py"}],
