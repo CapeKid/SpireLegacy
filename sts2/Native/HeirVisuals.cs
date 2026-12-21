@@ -2,8 +2,10 @@ using L = SpireLegacy.HeirLocalization;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using System.Reflection;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
@@ -122,12 +124,29 @@ public static class HeirVisuals
             wave.Parallel().TweenProperty(standard,"modulate",Colors.White,.3f);
         }
     }
-    public static void Animate(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose,
-        MegaCrit.Sts2.Core.Entities.Creatures.Creature? target = null)
+    private static void SyncFacing(Actor actor, Creature? target = null)
+    {
+        if (actor.creature.Entity.GetPower<SurroundedPower>() is { } surrounded)
+        {
+            // The card hook can start the lunge before the native turn toward its target.
+            var left = target?.HasPower<BackAttackLeftPower>() == true ||
+                (target?.HasPower<BackAttackRightPower>() != true && surrounded.Facing == SurroundedPower.Direction.Left);
+            actor.sprite.SetFacingLeft(left);
+            return;
+        }
+        // The transform basis still contains the reflection if Godot decomposes
+        // a negative X scale into a rotation and a negative Y scale.
+        actor.sprite.SetFacingLeft(actor.creature.Body.Transform.X.X < 0);
+    }
+
+    public static void Animate(Creature creature, string pose, Creature? target = null)
     {
         var targetVisuals = target is null ? null : NCombatRoom.Instance?.GetCreatureNode(target)?.Visuals;
         foreach (var actor in actors.Where(a => GodotObject.IsInstanceValid(a.sprite) && a.creature.Entity == creature))
+        {
+            SyncFacing(actor, target);
             actor.sprite.PlayPose(pose, targetVisuals?.VfxSpawnPosition?.GlobalPosition);
+        }
     }
     /// <summary>Plays a pose and samples the #212 tween every frame: peak travel, squash, glow and the resting transform afterwards.</summary>
     public static async Task<object> MotionProbe(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature, string pose, bool capture = false)
@@ -207,9 +226,7 @@ public static class HeirVisuals
         {
             var player=actor.creature.Entity.Player!;
             HideNativeBody(actor.creature.Visuals);
-            // Surrounded (the crab fight) flips Body, not the visual container.
-            // Mirror our sibling sprite without mirroring badges or readable text.
-            actor.sprite.SetFacingLeft(actor.creature.Body.Scale.X<0);
+            SyncFacing(actor);
             actor.sprite.Wounded = !actor.HealthHidden && actor.creature.Entity.CurrentHp <= actor.creature.Entity.MaxHp / 4m;
             if (actor.creature.Entity.IsDead) actor.sprite.PlayPose("dead");
             // Automatic death prevention can heal without sending a Revive trigger.

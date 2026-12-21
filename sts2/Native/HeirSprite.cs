@@ -33,6 +33,7 @@ public partial class HeirSprite : AnimatedSprite2D
     private ulong idleStart;
     private ulong victoryStart;
     private Vector2? attackTarget;
+    private bool attackFacingLeft;
     private Node2D? projectile;
     private float attackSpeed = 1f;
     internal bool Wounded { get; set; }
@@ -222,7 +223,9 @@ public partial class HeirSprite : AnimatedSprite2D
     }
     public void SetFacingLeft(bool left)
     {
-        facingLeft=left;Scale=new Vector2(Math.Abs(Scale.X)*(left?-1:1),Scale.Y);
+        if (left == facingLeft) return;
+        facingLeft = left;
+        AlignFeet();
     }
     public void SetDamageFlash(float amount)
     {
@@ -233,13 +236,18 @@ public partial class HeirSprite : AnimatedSprite2D
     }
     public void PlayPose(string pose, Vector2? target = null)
     {
+        // A card aimed at the opposite arm can start while the previous
+        // attack is still recovering. The native trigger has no target.
+        var redirectAttack = pose == "attack" && Animation == pose && target.HasValue &&
+            facingLeft != attackFacingLeft;
         if (!Poses.ContainsKey(pose) || (Animation == "dead" && pose != "idle") ||
-            (Animation == pose && (IsPlaying() || pose == "victory"))) return;
+            (Animation == pose && (IsPlaying() || pose == "victory") && !redirectAttack)) return;
         // A Power's own play starts the power-up; a Cast trigger during it must not mask it (#240).
         if (pose == "skill" && Animation == "power" && IsPlaying()) return;
         Events.Add(pose);
         if (Events.Count > 24) Events.RemoveAt(0);
         attackTarget = target;
+        if (pose == "attack") attackFacingLeft = facingLeft;
         if (pose == "dead" && IsInstanceValid(projectile)) projectile!.QueueFree();
         victoryRig?.Hide();
         if (rig is not null)
@@ -252,6 +260,7 @@ public partial class HeirSprite : AnimatedSprite2D
         }
         attackSpeed = pose == "attack" && SaveManager.Instance.PrefsSave.FastMode == FastModeType.Fast ? 2f : 1f;
         Play(pose, attackSpeed);
+        if (redirectAttack) SetFrameAndProgress(0, 0);
         AlignFeet();
         Move(pose);
         UpdatePresentation();
