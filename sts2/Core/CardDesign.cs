@@ -53,7 +53,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         ("charge_gift", > 0) => "charge_gift_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
-    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null)
+    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null, Func<string, int, string?>? stat = null)
     {
         string Text(string english) => translate?.Invoke(english) ?? english;
         string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
@@ -73,12 +73,14 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         {
             if (key == "draw" && Row.Text("special") == "scry") lines.Add(Text(Design.Get("special_effects", "scry").Text("summary")).Replace("{n}", SpecialAmount.ToString()));
             var amount = Amount(key); if (amount <= 0) continue;
+            // The native card text colors an upgraded number green only through its card variable.
+            var shown = stat?.Invoke(key, amount) ?? amount.ToString();
             lines.Add(key switch {
-                "hpLoss" => Format($"Lose {amount} HP."), "heal" => Format($"Heal {amount} HP."),
-                "draw" => Format($"Draw {amount} card(s)."), "discard" => Format($"Discard {amount} card(s)."),
-                "nextEnergy" => Format($"Next turn, gain {amount} Energy."), "nextDraw" => Format($"Next turn, draw {amount} card(s)."), "nextBlock" => Format($"Next turn, gain {nextBlock ?? amount.ToString()} Block."),
-                "weak" or "vulnerable" or "poison" => all ? Format($"Apply {amount} {Text(key)} to ALL enemies.") : Format($"Apply {amount} {Text(key)}."),
-                _ => Format($"Gain {amount} {Text(key)}.") });
+                "hpLoss" => Format($"Lose {shown} HP."), "heal" => Format($"Heal {shown} HP."),
+                "draw" => Format($"Draw {shown} card(s)."), "discard" => Format($"Discard {shown} card(s)."),
+                "nextEnergy" => Format($"Next turn, gain {shown} Energy."), "nextDraw" => Format($"Next turn, draw {shown} card(s)."), "nextBlock" => Format($"Next turn, gain {nextBlock ?? shown} Block."),
+                "weak" or "vulnerable" or "poison" => all ? Format($"Apply {shown} {Text(key)} to ALL enemies.") : Format($"Apply {shown} {Text(key)}."),
+                _ => Format($"Gain {shown} {Text(key)}.") });
         }
         if (Gene("heal") > 0) lines.Add(Format($"Heal {Gene("heal")} HP."));
         if (Mercy) lines.Add(Format($"Apply {MercyPoison} Poison. This inherited starter is a Skill."));

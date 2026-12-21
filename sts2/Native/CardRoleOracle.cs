@@ -177,7 +177,7 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,burst=power.Amount,bursts,repeatedPerTurn=true,turnBoundary=true,saveRoundTrip=true};
             }
             if(key=="knight_castle_heart"){
-                var previewChecks=0;
+                var previewChecks=0;var statChecks=0;
                 if(!up)foreach(var row in Design.Rows("cards")) {
                     var preview=(LegacyCard)player.Creature.CombatState!.CreateCard(NativeCards.Get(row.Text("id")),player);
                     var blockBefore=preview.DynamicVars.Block.BaseValue;
@@ -187,12 +187,18 @@ public static partial class PowerAuditOracle
                     // Upgradable special amounts (Counter Lunge's Block bonus) are highlighted like Damage.
                     if(preview.HasSpecialAmount)Require(preview.SpecialAmount.WasJustUpgraded&&preview.SpecialAmount.IntValue==new CardDesign(preview.Key,true).SpecialAmount
                         &&preview.SpecialAmount.ToHighlightedString(false)!=preview.SpecialAmount.IntValue.ToString(),"Special amount upgrade is not highlighted: "+preview.Key);
+                    // Upgraded stat lines (Barbed Arrow's Poison) are highlighted in the card text too.
+                    foreach(var stat in LegacyCard.UpgradableStats.Where(preview.HasStatVar)){
+                        var amount=new CardDesign(preview.Key,true).Amount(stat);var shown=preview.StatText(stat,amount);
+                        Require(preview.DynamicVars["Stat_"+stat].WasJustUpgraded&&shown!=null&&shown!=amount.ToString()&&new CardDesign(preview.Key,true).Rules(stat:preview.StatText).Contains(shown),"Upgraded "+stat+" is not highlighted: "+preview.Key);statChecks++;
+                    }
                     if(preview.Key=="knight_castle_heart") {
                         Require(preview.DynamicVars.Block.BaseValue==blockBefore&&preview.DynamicVars.Block.ToHighlightedString(false)==blockBefore.ToString(),"Castle Heart still highlights unchanged Block.");
                         Require(preview.EnergyCost.GetWithModifiers(CostModifiers.All)==1,"Castle Heart cost-only preview differs.");
                     }
                     player.Creature.CombatState.RemoveCard(preview);previewChecks++;
                 }
+                if(!up)Require(statChecks>0&&new CardDesign("ranger_barbed_arrow").Amount("poison")>0,"No upgraded stat highlights were checked.");
                 await Play(card);var power=owner.GetPower<P_metallicize>()!;
                 var native=ModelDb.Power<PlatingPower>();
                 // #259: Metallicize has its own icon, not the decaying Plating helmet.
@@ -201,7 +207,7 @@ public static partial class PowerAuditOracle
                 Require(owner.Block==d.Block&&power.Amount==d.Magic,"Castle Heart base Block/armor changed.");
                 await power.BeforeSideTurnEnd(Context,owner.Side,[owner]);
                 Require(owner.Block==d.Block+d.Magic,"Castle Heart armor no longer grants its original Block.");
-                return new{key,up,mode,packedIcon=power.PackedIconPath,bigIcon=power.ResolvedBigIconPath,block=owner.Block,armor=power.Amount,previewChecks};
+                return new{key,up,mode,packedIcon=power.PackedIconPath,bigIcon=power.ResolvedBigIconPath,block=owner.Block,armor=power.Amount,previewChecks,statChecks};
             }
             if(key=="knight_iron_furnace"){
                 await Play(card);if(mode=="combined"){await Play(await Add(player,NativeCards.Get("knight_forge_memory")));await Play(await Add(player,NativeCards.Get("knight_furnace_breath")));}

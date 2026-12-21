@@ -79,7 +79,13 @@ public abstract class LegacyCard : CustomCardModel
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this)).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+    // Stat lines whose number an upgrade changes (Barbed Arrow's Poison, for example) get their own
+    // variable so the upgrade preview and upgraded cards show that number in green.
+    internal static readonly string[] UpgradableStats = ["heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard"];
+    private int StatUpgrade(string key) => new CardDesign(Key, true).Amount(key) - new CardDesign(Key).Amount(key);
+    internal bool HasStatVar(string key) => new CardDesign(Key).Amount(key) > 0 && StatUpgrade(key) != 0;
+    internal string? StatText(string key, int amount) => DynamicVars.TryGetValue("Stat_" + key, out var stat) && (int)stat.BaseValue == amount ? stat.ToHighlightedString(false) : null;
     // Hit count for a play, shared by the card text and the attack itself (#219).
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
     internal int AttackHits(Creature? target) => Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
@@ -134,6 +140,7 @@ public abstract class LegacyCard : CustomCardModel
             // Spell Pyre apply it to each Exhausted card, like Second Wind.
             if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") is "screen_allies" or "exhaust_nonattacks" ? ValueProp.Move : ValueProp.Unpowered);
             if (HasSpecialAmount) yield return new DynamicVar("SpecialAmount", design.SpecialAmount);
+            foreach (var key in UpgradableStats.Where(HasStatVar)) yield return new DynamicVar("Stat_" + key, design.Amount(key));
         }
     }
     protected override void DeepCloneFields()
@@ -277,6 +284,7 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Number("nextBlock") > 0 && DesignCard.UpgradeIncrement("nextBlock") != 0) NextBlock.UpgradeValueBy(DesignCard.UpgradeIncrement("nextBlock"));
         if (HasSpecialBlock && Row.Number("upgradeSpecial") != 0) SpecialBlock.UpgradeValueBy(Row.Number("upgradeSpecial"));
         if (HasSpecialAmount) SpecialAmount.UpgradeValueBy(Row.Number("upgradeSpecial"));
+        foreach (var key in UpgradableStats.Where(HasStatVar)) DynamicVars["Stat_" + key].UpgradeValueBy(StatUpgrade(key));
         if (Row.Flag("upgradeCost")) EnergyCost.UpgradeBy(-1);
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);
         if (!Row.Flag("innate") && DesignCard.Innate) AddKeyword(CardKeyword.Innate);
