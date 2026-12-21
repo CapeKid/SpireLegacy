@@ -17,3 +17,7 @@ These cards now cost X and spend all your Energy. At X=3 each matches or slightl
 ## Renamed
 
 - Grand Thesis (Mage) is now called Flurry of Notes.
+
+## Fixes
+
+- The Heir now faces the Kaiser Crab arm it attacks, including when it attacks the other arm right after a first attack.
