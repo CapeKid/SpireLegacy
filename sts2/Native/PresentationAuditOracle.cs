@@ -79,12 +79,14 @@ public static class PresentationAuditOracle
             if(Time.GetTicksMsec()>until)throw new TimeoutException("Presentation paid play did not finish.");
             samples.Add(Facing(player));await Tree.ToSignal(Tree,SceneTree.SignalName.ProcessFrame);
         }
-        return new {key,upgrade,left,accepted,cost,energySpent=before-player.PlayerCombatState.Energy,pile=card.Pile?.Type.ToString(),samples,after=Facing(player)};
+        var targetSide = target.HasPower<BackAttackLeftPower>() ? "Left" : target.HasPower<BackAttackRightPower>() ? "Right" : null;
+        return new {key,upgrade,left,targetSide,accepted,cost,energySpent=before-player.PlayerCombatState.Energy,pile=card.Pile?.Type.ToString(),samples,after=Facing(player)};
     }
     private static object Facing(MegaCrit.Sts2.Core.Entities.Players.Player player)
     {
         var node=NCombatRoom.Instance!.GetCreatureNode(player.Creature)!;var sprite=node.Visuals.GetNode<HeirSprite>("SpireLegacyHeir");
-        return new {owner=player.NetId,cls=sprite.ClassId,nativeX=node.Body.Scale.X,spriteX=sprite.Scale.X,pose=sprite.Animation.ToString(),facing=player.Creature.GetPower<SurroundedPower>()?.Facing.ToString(),events=sprite.Events.ToArray()};
+        return new {owner=player.NetId,cls=sprite.ClassId,nativeX=node.Body.Transform.X.X,spriteX=sprite.Transform.X.X,
+            positionX=sprite.Position.X, pose=sprite.Animation.ToString(),facing=player.Creature.GetPower<SurroundedPower>()?.Facing.ToString(),events=sprite.Events.ToArray()};
     }
     public static async Task<object> Trail(string cls)
     {
