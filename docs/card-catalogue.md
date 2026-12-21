@@ -37,7 +37,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Battle Meditation | Uncommon | Skill | 1 | Shared family card; 3 draw; 1 discard |
 | Reinforce | Uncommon | Skill | 1 | Class unique; 4 Block; 4 Block next turn |
 | Double Guard | Uncommon | Skill | 1 | Class unique; Double your current Block.; Exhaust; Upgrade: no longer Exhausts |
-| Clean Armor | Common | Skill | 1 | Shared family card; 5 Block; Remove all debuffs from yourself.; Knight: Gain 1 Discipline. |
+| Clean Armor | Common | Skill | X | Shared family card; 4 Block X times; Remove X random debuffs from yourself.; Knight: Gain 1 Discipline. |
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Lose all Discipline. Gain 3 additional Block for each Discipline lost.; Exhaust |
 | Bulwark | Uncommon | Power | 1 | Class unique; At the end of your turn, gain 3 Block. |
 | Battle Rhythm | Uncommon | Power | 1 | Class unique; Whenever you gain Block, deal 2 damage to a random enemy. |
@@ -73,7 +73,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Ancestral Salvage | Rare | Skill | 1 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | King's Ransom | Rare | Skill | 1 | Class unique; 2 Strength; 1 Dexterity; 4 HP cost |
 | Bloodfire Mantle | Rare | Power | 1 | Class unique; Whenever you lose HP from a card, deal 4 damage to ALL enemies.; Upgrade: Innate |
-| Grand Melee | Rare | Attack | 3 | Class unique; 3 damage ×5 to all enemies; Upgrade: +1 hit(s) |
+| Grand Melee | Rare | Attack | X | Class unique; 4 damage ×X+1 to all enemies; Upgrade: +1 hit(s) |
 | Warlord's Command | Rare | Skill | 2 | Class unique; 1 Strength; Your next 2 Attack(s) this turn are played twice.; Exhaust |
 | Iron Furnace | Rare | Power | 2 | Class unique; Whenever you draw a Status, Exhaust it and gain 5 Block. |
 | Siege Tomorrow | Rare | Skill | 1 | Class unique; 2 Energy next turn; 15 Block next turn; Exhaust |
@@ -118,7 +118,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Reforge | Uncommon | Skill | 1 | Shared family card; 3 Block; 1 draw; Exhaust 1 card(s) from your hand. |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
 | Battle Meditation | Uncommon | Skill | 1 | Shared family card; 3 draw; 1 discard |
-| Clean Armor | Common | Skill | 1 | Shared family card; 5 Block; Remove all debuffs from yourself.; Mage: Gain 1 Arcane Charge. |
+| Clean Armor | Common | Skill | X | Shared family card; 4 Block X times; Remove X random debuffs from yourself.; Mage: Gain 1 Arcane Charge. |
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Mage: Lose all Arcane Charges. Gain 3 additional Block for each charge lost.; Exhaust |
 | Guardian Angel | Rare | Skill | 1 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
 | Ember Dart | Common | Attack | 0 | Class unique; 3 damage; Retain |
@@ -150,7 +150,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Soulfire | Rare | Attack | 2 | Class unique; 13 damage; Deal 8 additional damage if the target is Weak or Vulnerable. |
 | Perfect Ward | Rare | Skill | 2 | Class unique; 5 Block; Gain 1 Intangible.; Exhaust |
 | Mana Fountain | Rare | Skill | 1 | Class unique; At the start of each of your next 3 turns, gain 1 Energy.; Exhaust |
-| Grand Thesis | Rare | Skill | 1 | Class unique; 2 draw; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
+| Flurry of Notes | Rare | Skill | 1 | Class unique; 2 draw; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
 | Hourglass | Rare | Skill | 0 | Class unique; Choose a card in your hand. Reduce its cost by 2 this turn.; Exhaust; Upgrade: Retain |
 | Transmutation | Rare | Skill | 1 | Class unique; Exhaust up to 2 cards from your hand. Gain 1 Energy per card Exhausted this way. If you Exhaust any, gain 1 Arcane Charge.; Exhaust |
 | Infinite Script | Rare | Power | 1 | Class unique; Overload also gains 1 Energy. |
@@ -176,7 +176,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Returned Prophecy | Rare | Skill | 1 | Class unique; At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs 0 that turn. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; At the start of your turn, if you Retained any cards last turn, draw 2 cards. |
 | Sun in a Bottle | Rare | Attack | 3 | Class unique; 13 damage to all enemies; Whenever this is Retained, gain 6 damage this combat.; Retain |
-| Grand Incantation | Rare | Attack | 3 | Class unique; 3 damage ×8; Hits target random enemies. |
+| Grand Incantation | Rare | Attack | X | Class unique; 3 damage ×2X+2; Hits target random enemies. |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 4 Vigor for your NEXT Attack. |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Mage: Does not lose an Arcane Charge or Overload. |
@@ -212,7 +212,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Reforge | Uncommon | Skill | 1 | Shared family card; 3 Block; 1 draw; Exhaust 1 card(s) from your hand. |
 | Merciless | Uncommon | Attack | 1 | Shared family card; 6 damage; 2 Weak; 2 Vulnerable; Exhaust |
 | Battle Meditation | Uncommon | Skill | 1 | Shared family card; 3 draw; 1 discard |
-| Clean Armor | Common | Skill | 1 | Shared family card; 5 Block; Remove all debuffs from yourself.; Ranger: Draw 1 card(s). |
+| Clean Armor | Common | Skill | X | Shared family card; 4 Block X times; Remove X random debuffs from yourself.; Ranger: Draw 1 card(s). |
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Ranger: Reset Hunter Rhythm. Gain 4 additional Block for each Attack it had counted.; Exhaust |
 | Guardian Angel | Rare | Skill | 1 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
 | Memory Prism | Uncommon | Skill | 1 | Shared family card; 3 Block; Return 1 card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Retain |
@@ -238,7 +238,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Pocket Arsenal | Uncommon | Skill | 1 | Class unique; Public-beta only; Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn.; Retain; Exhaust |
 | Patient Hunter | Uncommon | Skill | 1 | Class unique; 5 next Attack damage; Next turn, Hunter Rhythm starts with 1 Attack counted. |
 | Cruel Precision | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, deal 3 damage to it. |
-| Storm of Arrows | Rare | Attack | 3 | Class unique; 3 damage ×4 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
+| Grand Barrage | Rare | Attack | X | Class unique; 3 damage ×X+1 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Assassinate | Rare | Attack | 2 | Class unique; 18 damage; Deal 9 additional damage if the target is Vulnerable or Poisoned. |
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 9 damage; 2 Vulnerable; Deal 5 additional damage if the target is Vulnerable or Poisoned. |
 | Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 6 Poison |

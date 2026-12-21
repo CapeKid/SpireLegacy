@@ -5434,9 +5434,9 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 1,
+      "cost": 0,
       "damage": 0,
-      "block": 5,
+      "block": 4,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -5456,17 +5456,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "cleanse",
+      "special": "cleanse_x",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 3,
+      "upgradeBlock": 1,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core: Clean Armor becomes a repeatable class-reactive defense instead of a one-use cleanse."
+    "reason": "Shared family core: Clean Armor becomes a repeatable class-reactive defense instead of a one-use cleanse. 3.0.1: X cost; 4 Block (5 upgraded) and 1 random debuff removed per X."
   },
   {
     "id": "knight_first_aid",
@@ -15097,10 +15097,10 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 3,
+      "cost": 0,
       "damage": 3,
       "block": 0,
-      "hits": 4,
+      "hits": 1,
       "draw": 0,
       "discard": 0,
       "energy": 0,
@@ -15129,7 +15129,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 3.0.1: X cost; matches the old card at X=3."
   },
   {
     "id": "ranger_assassinate",
@@ -18934,10 +18934,10 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 3,
-      "damage": 3,
+      "cost": 0,
+      "damage": 4,
       "block": 0,
-      "hits": 5,
+      "hits": 1,
       "draw": 0,
       "discard": 0,
       "energy": 0,
@@ -18966,7 +18966,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 3.0.1: X cost; matches the old card at X=3."
   },
   {
     "id": "knight_warlord_s_command",
@@ -22347,10 +22347,10 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 3,
+      "cost": 0,
       "damage": 3,
       "block": 0,
-      "hits": 8,
+      "hits": 2,
       "draw": 0,
       "discard": 0,
       "energy": 0,
@@ -22379,7 +22379,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Exhaust removed: a repeatable card at this output does not need to be single-use."
+    "reason": "1.0.14: bounded recurring effects, smaller multi-hit upgrades, and meaningful upgrade choices. Exhaust removed: a repeatable card at this output does not need to be single-use. 3.0.1: X cost; matches the old card at X=3."
   },
   {
     "id": "ranger_loose_fletching",

@@ -68,6 +68,10 @@
     "summary": "Remove all debuffs from yourself."
   },
   {
+    "id": "cleanse_x",
+    "summary": "Remove X random debuffs from yourself."
+  },
+  {
     "id": "exhume",
     "summary": "Return a card from your Exhaust pile to your hand. Cannot return Spire Legacy Exhaust-recovery cards."
   },

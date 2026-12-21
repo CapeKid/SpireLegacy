@@ -20,11 +20,19 @@ public static class CardEffects
  // Would this Mage Attack Overload? Locked in when the play starts.
  internal static bool OverloadReady(CardModel card) => card.Owner.Creature.GetPower<P_class>() is {} flow && flow.OverloadReadyFor(card);
 
- private static async Task Cleanse(Player player)
+ // limit: remove only that many debuffs, chosen at random (X-cost Clean Armor).
+ private static async Task Cleanse(Player player, int? limit = null)
  {
     var creature = player.Creature;
     var hadChains = creature.GetPower<ChainsOfBindingPower>() is not null;
-    foreach (var debuff in creature.Powers.Where(power => power.Type == PowerType.Debuff).ToArray())
+    var debuffs = creature.Powers.Where(power => power.Type == PowerType.Debuff).ToList();
+    if (limit is {} count)
+    {
+        var chosen = new List<PowerModel>();
+        for (var i = 0; i < count && debuffs.Count > 0; i++) { var index = player.RunState.Rng.CombatCardSelection.NextInt(debuffs.Count); chosen.Add(debuffs[index]); debuffs.RemoveAt(index); }
+        debuffs = chosen;
+    }
+    foreach (var debuff in debuffs)
         await PowerCmd.Remove(debuff);
 
     // Chains normally clears Bound at turn end. Removing the power skips that cleanup.
@@ -134,6 +142,7 @@ public static class CardEffects
    case "exhaust_nonattacks":foreach(var fuel in hand.Cards.Where(c=>c.Type!=CardType.Attack).ToArray()){await BranchCommands.Exhaust(context,fuel);await CreatureCmd.GainBlock(creature,card.SpecialBlock,play);}break;
    case "double_block":await CreatureCmd.GainBlock(creature,creature.Block,ValueProp.Unpowered,play);break;
    case "cleanse":await Cleanse(player);break;
+   case "cleanse_x":if(card.XValue>0)await Cleanse(player,card.XValue);break;
    case "cleanse_charge":
     await Cleanse(player);
     if(PlayerBloodlines.Heir(player).classId=="mage"&&creature.GetPower<P_class>() is {} cleansedCharge)cleansedCharge.Charges+=amount;break;

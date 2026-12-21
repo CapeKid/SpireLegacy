@@ -195,7 +195,8 @@ public static partial class PowerAuditOracle
                 }
                 await Play(card);var power=owner.GetPower<P_metallicize>()!;
                 var native=ModelDb.Power<PlatingPower>();
-                Require(power.PackedIconPath==native.PackedIconPath&&power.ResolvedBigIconPath==native.ResolvedBigIconPath,"Castle Heart is not using native armor icons.");
+                // #259: Metallicize has its own icon, not the decaying Plating helmet.
+                Require(power.OriginalIcon=="metallicize"&&power.PackedIconPath!=native.PackedIconPath&&power.PackedIconPath==HeirPresentation.PowerIconPath("metallicize",false),"Castle Heart is not using its original armor icon.");
                 Require(MegaCrit.Sts2.Core.Assets.PreloadManager.Cache.GetTexture2D(power.PackedIconPath).GetWidth()>0,"Armor icon did not load.");
                 Require(owner.Block==d.Block&&power.Amount==d.Magic,"Castle Heart base Block/armor changed.");
                 await power.BeforeSideTurnEnd(Context,owner.Side,[owner]);

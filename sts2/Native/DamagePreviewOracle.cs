@@ -44,6 +44,8 @@ public static partial class PowerAuditOracle
             card.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,card.DynamicVars);
             var shown=card.DynamicVars.Damage.PreviewValue;var text=card.GetDescriptionForPile(PileType.Hand);
             var hits=card.AttackHits(enemy) is var h&&(h>0||special=="chain_volley")?h:1;
+            // Play pays X=3 for X-cost cards; outside a play X reads 0.
+            if(card.EnergyCost.CostsX)hits+=card.DesignCard.XHits*3;
             var hp=enemy.CurrentHp;await Play(card,enemy);var dealt=hp-enemy.CurrentHp;
             return new{key,up,special,shown=(int)shown,hand=(int)hand,perHit=hits==0?0:dealt/hits,hits,dealt,text,glow,aimedGlow};
         }

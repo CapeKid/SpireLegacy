@@ -69,13 +69,16 @@ public static class CardResolutionOracle
             if(mode=="discount")card.SetToFreeThisTurn();
             await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
             await PlayerCmd.GainEnergy(20,player);
+            // X-cost cards are checked at X = 3, where they match their fixed-cost versions.
+            var costsX=card.EnergyCost.CostsX;
+            if(costsX)await PlayerCmd.LoseEnergy(player.PlayerCombatState!.Energy-3,player);
             var countBefore=CardPile.GetCards(player,Piles).Count();
             var cardsBefore=CardPile.GetCards(player,Piles).ToHashSet();
             var copyable=PileType.Hand.GetPile(player).Cards.Any(c=>c!=card&&c.Type!=CardType.Power&&!c.Keywords.Contains(CardKeyword.Exhaust));
             var manaFuel=row?.Text("special")=="exhaust_mana"?PileType.Hand.GetPile(player).Cards.Where(held=>held!=card).ToArray():[];
             var hp=creature.CurrentHp;var block=creature.Block;var strengthBefore=creature.GetPowerAmount<StrengthPower>();var energy=player.PlayerCombatState!.Energy;
             var enemyHp=enemies.Select(e=>e.CurrentHp).ToArray();
-            var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
+            var cost=costsX?(mode=="discount"?0:3):card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
             var target=card.TargetType==TargetType.AnyEnemy?enemies[0]:null;
             if(mode=="invalid") {
                 Require(card.TargetType==TargetType.AnyEnemy,"Invalid-target fixture needs a targeted card.");

@@ -54,8 +54,9 @@ for upgraded in (False, True):
 
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
     melee = send('card-resolution', card='knight_grand_melee', upgrade=upgraded, mode='normal')
+    # 3.0.1: X cost, played at X = 3: 4 damage X+1 times (X+2 upgraded).
     assert melee['cost'] == 3 and melee['pile'] == 'Discard', melee
-    assert len(melee['damage']) >= 2 and all(damage == (18 if upgraded else 15) for damage in melee['damage']), melee
+    assert len(melee['damage']) >= 2 and all(damage == (20 if upgraded else 16) for damage in melee['damage']), melee
     send('play', card='knight_guard', upgrade=False)
     primed = send('card-resolution', card='knight_grand_melee', upgrade=upgraded, mode='normal')
     # Since 2.0.18 Discipline grows only when a turn ends protected, so playing Guard alone adds no damage.

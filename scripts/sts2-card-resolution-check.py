@@ -34,6 +34,9 @@ def play(row,up,mode='normal'):
         # Battlefield Recovery heals 3 per card it Exhausts; the sweep's selector picks 1 (2.0.1).
         if row['special']=='exhaust_recover':heal=3*min(1,row['specialAmount']+(row['upgradeSpecial'] if up else 0))
         assert result['hpDelta']==min(20+row['hpLoss'],heal)-row['hpLoss'],result
+        # The oracle plays X-cost cards at X = 3.
+        xvalue=3 if row.get('xCost') else 0
+        if row.get('xCost'):assert result['energyDelta']==-3,result
         damage=row['damage']+(row['upgradeDamage'] if up else 0)
         if row['special'] in ['block_damage','chain_damage','chain_volley']:damage=0
         if row['special']=='exhaust_damage':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
@@ -42,11 +45,11 @@ def play(row,up,mode='normal'):
             splash=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
             assert result['damage']==[damage]+[splash]*(len(result['damage'])-1),result
         else:
-            hits=row['hits']+(row.get('upgradeHits',0) if up else 0)
+            hits=row['hits']+(row.get('upgradeHits',0) if up else 0)+row.get('xHits',0)*xvalue
             # Ranger Birthright hits ALL enemies through its class reaction.
             aoe=row['aoe'] or (row['id']=='birthright' and current['cls']=='ranger')
             assert sum(result['damage'])==damage*hits*(len(result['damage']) if aoe else 1),result
-        block=row['block']+(row['upgradeBlock'] if up else 0)
+        block=(row['block']+(row['upgradeBlock'] if up else 0))*(xvalue if row.get('xCost') else 1)
         if row['special']=='double_block':block*=2
         if row['special']=='exhaust_block':block+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='exhaust_nonattacks':block+=(row['specialAmount']+(row['upgradeSpecial'] if up else 0))*(3+amount('draw')-amount('discard'))

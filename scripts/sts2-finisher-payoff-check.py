@@ -27,10 +27,12 @@ for tier in [0,2]:
                 result=send('balance-probe',card=key,upgrade=upgrade,supported=supported)
                 strength=2 if tier==2 else 0
                 if cls=='knight':
-                    damage=(22 if upgrade else 20)*(2 if supported else 1)+strength;cost=3
+                    # Below half HP, +50% base damage (2.0.23).
+                    base=22 if upgrade else 20;damage=base+(base//2 if supported else 0)+strength;cost=3
                 elif cls=='mage':
-                    damage=(38 if upgrade else 30)+strength+(8 if supported else 0);cost=3
-                    assert result['charges']==(2 if supported else 0),result
+                    # At 3 charges the +8 bonus applies and Overload adds 50% (2.0.22), rounded down.
+                    base=(35 if upgrade else 27)+strength;damage=(base+8)*3//2 if supported else base;cost=3
+                    assert result['charges']==(3 if supported else 0),result
                 else:
                     # Separate hits: Strength applies once per preceding Attack, and no setup means no hits.
                     damage=(4+strength)*2 if supported else 0;cost=1 if upgrade else 2

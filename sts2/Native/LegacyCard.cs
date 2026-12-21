@@ -47,6 +47,9 @@ public abstract class LegacyCard : CustomCardModel
     // Living players on the owner's side, other than the owner.
     internal IEnumerable<Creature> OtherPlayers => CombatState?.GetTeammatesOf(Owner.Creature).Where(c => c != null && c != Owner.Creature && c.IsAlive && c.IsPlayer).ToArray() ?? [];
     public override CardPoolModel Pool => IsMutable && Owner?.Character is HeirCharacter heir ? heir.CardPool : ModelDb.Character<HeirCharacter>().CardPool;
+    protected override bool HasEnergyCostX => Row.Json.TryGetProperty("xCost", out var x) && x.GetBoolean();
+    // X for the current play, including Chemical X style bonuses; 0 outside a play.
+    internal int XValue;
     public override CardType Type => DesignCard.Mercy ? CardType.Skill : base.Type;
     // BaseLib infers this from the presence of a BlockVar, including our zero-value
     // compatibility slot. Enchantment eligibility must reflect actual card effects.
@@ -80,7 +83,7 @@ public abstract class LegacyCard : CustomCardModel
     // Hit count for a play, shared by the card text and the attack itself (#219).
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
     internal int AttackHits(Creature? target) => Row.Text("special") == "chain_volley" ? Owner.Creature.GetPower<P_class>()?.AttacksThisTurn ?? 0
-        : DesignCard.Hits + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
+        : DesignCard.Hits + DesignCard.XHits * XValue + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
         + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0)
         + (Row.Text("special") == "rhythm_hits" && RhythmReadyNow ? DesignCard.SpecialAmount : 0)
         + (Row.Text("special") == "flow_hits" && OverloadReadyNow ? DesignCard.SpecialAmount : 0);
@@ -201,6 +204,11 @@ public abstract class LegacyCard : CustomCardModel
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         var design = DesignCard;
+        XValue = HasEnergyCostX ? ResolveEnergyXValue() : 0;
+        try { await PlayCard(context, play, design); } finally { XValue = 0; }
+    }
+    private async Task PlayCard(PlayerChoiceContext context, CardPlay play, CardDesign design)
+    {
         if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
         // Lock in the Discipline that lowered the cost before hits can change it.
         RoyalSpend = Row.Text("special") == "royal_execute" ? DisciplineDiscount : 0;
@@ -241,7 +249,8 @@ public abstract class LegacyCard : CustomCardModel
         if (DynamicVars.Block.BaseValue > 0) {
             if (Row.Text("special") == "ally_guard") { if (play.Target is { IsAlive: true } ally) await CreatureCmd.GainBlock(ally, DynamicVars.Block, play); }
             else {
-                await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+                // Clean Armor gains its Block once per X.
+                for (var times = HasEnergyCostX ? XValue : 1; times > 0; times--) await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
                 if (Row.Text("special") == "ward_circle") foreach (var ally in OtherPlayers) await CreatureCmd.GainBlock(ally, DynamicVars.Block, play);
             }
         }

@@ -65,7 +65,10 @@ public static partial class PowerAuditOracle
     private static async Task Play(CardModel card,Creature? target=null,int energyGain=0)
     {
         var failure=CardPlayDiagnostics.LastFailure;
-        var energy=card.Owner.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
+        var energy=card.Owner.PlayerCombatState!.Energy;
+        // X-cost cards spend all Energy: pay X=3, the value they're balanced around.
+        if(card.EnergyCost.CostsX&&energy>3){await PlayerCmd.LoseEnergy(energy-3,card.Owner);energy=3;}
+        var cost=card.EnergyCost.CostsX?energy:card.EnergyCost.GetWithModifiers(CostModifiers.All);
         Require(card.TryManualPlay(card.TargetType==TargetType.AnyEnemy?target:null),"Power probe paid play refused: "+card.Id);
         await Wait(()=>card.Pile?.Type is not (PileType.Hand or PileType.Play)&&NCard.FindOnTable(card)==null&&!RunManager.Instance.ActionExecutor.IsRunning);
         Require(CardPlayDiagnostics.LastFailure==failure,"Power action diagnostic changed.");

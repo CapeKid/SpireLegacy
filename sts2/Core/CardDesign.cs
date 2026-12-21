@@ -14,6 +14,11 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public bool Ethereal => Row.Flag("ethereal") && !(upgraded && Row.Json.TryGetProperty("upgradeNoEthereal", out var keep) && keep.GetBoolean());
     public bool Exhaust => Row.Flag("exhaust") && !(upgraded && Row.Json.TryGetProperty("upgradeNoExhaust", out var keep) && keep.GetBoolean());
     public int Hits => Row.Number("hits") + (upgraded && Row.Json.TryGetProperty("upgradeHits", out var extra) ? extra.GetInt32() : 0);
+    // X-cost cards (3.0.1): the cost orb shows X, and xHits adds that many hits per X.
+    public bool XCost => Row.Json.TryGetProperty("xCost", out var x) && x.GetBoolean();
+    public int XHits => Row.Json.TryGetProperty("xHits", out var x) ? x.GetInt32() : 0;
+    // Hit count as printed: "X+2" or "2X+2" for X-cost cards.
+    public string HitsText => XHits == 0 ? Hits.ToString() : (XHits == 1 ? "X" : XHits + "X") + (Hits > 0 ? "+" + Hits : "");
     public string Power => upgraded && Row.Json.TryGetProperty("upgradePower", out var power) ? power.GetString()! : Row.Text("power");
     // Shared family cards may carry one extra line per class; only the owner's line applies in combat.
     public Design.Row? Reaction => Design.Rows("class_reactions").FirstOrDefault(r => r.Text("id") == id);
@@ -54,8 +59,8 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
         var lines = new List<string>();
         var all = Row.Flag("aoe");
-        var hits = Hits;
-        if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, hits > 1) switch
+        var hits = HitsText;
+        if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, XHits > 0 || Hits > 1) switch
         {
             (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hits} times."),
             (true, false) => Text("Deal {Damage} damage to ALL enemies."),
@@ -63,7 +68,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
             _ => Text("Deal {Damage} damage.")
         });
         // Ally-targeted Block reads in the special line instead.
-        if (Block > 0 && Row.Text("special") is not ("ally_guard" or "ward_circle")) lines.Add(Text("Gain {Block} Block."));
+        if (Block > 0 && Row.Text("special") is not ("ally_guard" or "ward_circle")) lines.Add(XCost ? Text("Gain {Block} Block X times.") : Text("Gain {Block} Block."));
         foreach (var key in new[] { "hpLoss", "heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "nextBlock", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard" })
         {
             if (key == "draw" && Row.Text("special") == "scry") lines.Add(Text(Design.Get("special_effects", "scry").Text("summary")).Replace("{n}", SpecialAmount.ToString()));

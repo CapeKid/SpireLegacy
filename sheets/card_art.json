@@ -1874,7 +1874,7 @@
   {
     "id": "mage_grand_thesis",
     "cardId": "mage_grand_thesis",
-    "name": "Grand Thesis",
+    "name": "Flurry of Notes",
     "path": "heir/cards/mage_grand_thesis.png",
     "width": 250,
     "height": 190,
@@ -2546,7 +2546,7 @@
   {
     "id": "ranger_storm_of_arrows",
     "cardId": "ranger_storm_of_arrows",
-    "name": "Storm of Arrows",
+    "name": "Grand Barrage",
     "path": "heir/cards/ranger_storm_of_arrows.png",
     "width": 250,
     "height": 190,

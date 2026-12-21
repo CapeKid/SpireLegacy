@@ -8,7 +8,7 @@ CARD_OVERRIDES = {
     'challenge': dict(damage=11),
     'ranger_serpent_oil': dict(poison=5, upgradeMagic=0, upgradeRetain=True),
     'knight_serrated_spear': dict(upgradeMagic=1, vulnerable=2),  # 2 Vulnerable (3 upgraded)
-    'knight_grand_melee': dict(damage=3, hits=5, upgradeDamage=0, upgradeHits=1),
+    'knight_grand_melee': dict(cost=0, xCost=True, damage=4, hits=1, xHits=1, upgradeDamage=0, upgradeHits=1),  # 3.0.1: X cost, X+1 hits
     'mage_hourglass': dict(special='discount_card', specialAmount=2, upgradeSpecial=0, upgradeRetain=True, cost=0),
     'ranger_scouting': dict(draw=2, discard=1, specialAmount=2),
     'ranger_forest_remedy': dict(block=6, cost=1, upgradeBlock=3, upgradeCost=False),
@@ -31,7 +31,7 @@ CARD_OVERRIDES = {
     'mage_celestial_spear': dict(damage=27, upgradeDamage=8, special='full_charge_bonus', specialAmount=8),
     'ranger_arrow_cascade': dict(special='chain_volley', specialAmount=4),
     'knight_reforge': dict(block=3, rarity='UNCOMMON', upgradeMagic=0),
-    'knight_clean_armor': dict(rarity='COMMON'),
+    'knight_clean_armor': dict(rarity='COMMON', cost=0, xCost=True, block=4, upgradeBlock=1, special='cleanse_x'),  # 3.0.1: X cost
     'knight_second_wind': dict(specialAmount=1, upgradeBlock=0, upgradeSpecial=1),
     'knight_ashen_advance': dict(specialAmount=2, upgradeDamage=4, upgradeSpecial=0),
     'knight_king_s_ransom': dict(energy=0, strength=2, dexterity=1, upgradeMagic=0, upgradeStrength=1, cost=1, exhaust=False),  # 2.0.24: stays in the deck
@@ -49,6 +49,7 @@ CARD_OVERRIDES = {
     'knight_battle_meditation': dict(draw=3, upgradeDiscard=0),
     'mage_mana_shield': dict(block=1, upgradeBlock=2, special='charge_block', specialAmount=2, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
+    'mage_grand_incantation': dict(cost=0, xCost=True, hits=2, xHits=2),  # 3.0.1: X cost, 2X+2 hits
     'mage_woven_incantation': dict(magic=7, upgradeMagic=2),
     'mage_perfect_ward': dict(cost=2, block=5, upgradeBlock=0, power='intangible', magic=1, upgradeMagic=0, upgradeRetain=False, upgradeCost=True),
     'ranger_perfect_timing': dict(cost=3, magic=1, upgradeMagic=0, upgradeCost=True),
@@ -137,7 +138,7 @@ CARD_OVERRIDES = {
     'double': dict(cost=0, damage=1, hits=2),
     'barrier': dict(draw=0, special='charge_gain', specialAmount=1),
     'mage_starfall': dict(damage=5, special='full_charge_bonus', specialAmount=3, upgradeDamage=1, upgradeHits=0),
-    'ranger_storm_of_arrows': dict(damage=3, special='marked_bonus', specialAmount=2, upgradeDamage=0, upgradeHits=1),
+    'ranger_storm_of_arrows': dict(cost=0, xCost=True, damage=3, hits=1, xHits=1, special='marked_bonus', specialAmount=2, upgradeDamage=0, upgradeHits=1),  # 3.0.1: X cost, X+1 hits
     'ranger_unseen_hunter': dict(cost=1, block=0, power='tools', magic=2, upgradeMagic=0),
     'mage_book_of_embers': dict(power='exhaust_charge', cost=1, magic=1, upgradeMagic=0, upgradeCost=True),
     'knight_twin_cut': dict(damage=4, block=0, upgradeDamage=1, upgradeHits=0, upgradeBlock=0, special='wounds', specialAmount=1),  # 2.0.13: Status setup

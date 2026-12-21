@@ -251,13 +251,24 @@ foreach (var upgraded in new[] { false, true })
 }
 Check(Design.Rows("cards").Where(c => c.Number("hits") > 1).All(c => c.Number("upgradeDamage") <= 1), "Multi-hit upgrade budget");
 // 1.0.82 upgrade review: these upgrades change the card rather than add a flat number.
-foreach (var (multiId, baseHits) in new[] { ("knight_grand_melee", 5), ("mage_arcane_missile", 3),
-    ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 4),
+foreach (var (multiId, baseHits) in new[] { ("knight_grand_melee", 1), ("mage_arcane_missile", 3),
+    ("ranger_rapid_fire", 3), ("ranger_pursuit_volley", 2), ("ranger_storm_of_arrows", 1),
     })
 {
     var plain = new CardDesign(multiId); var plus = new CardDesign(multiId, true);
-    Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{baseHits + 1} times"), multiId + " upgrades with an extra hit");
+    Check(plain.Hits == baseHits && plus.Hits == baseHits + 1 && plus.Damage == plain.Damage && plus.Rules().Contains($"{plus.HitsText} times"), multiId + " upgrades with an extra hit");
 }
+// 3.0.1: X-cost cards match their old fixed-cost versions at X = 3.
+foreach (var (xId, xHits, hits, plusHits, damage, text) in new[] { ("knight_grand_melee", 1, 1, 2, 4, "X+1"), ("mage_grand_incantation", 2, 2, 2, 3, "2X+2"), ("ranger_storm_of_arrows", 1, 1, 2, 3, "X+1") })
+{
+    var plain = new CardDesign(xId); var plus = new CardDesign(xId, true);
+    Check(plain.XCost && plain.Row.Number("cost") == 0 && plain.XHits == xHits && plain.Hits == hits && plus.Hits == plusHits && plain.Damage == damage && plain.Rules().Contains(text + " times"), xId + " is an X-cost multi-hit");
+}
+Check(new CardDesign("mage_grand_incantation", true).Damage == 4 && new CardDesign("mage_grand_incantation", true).Rules().Contains("2X+2 times"), "Grand Incantation upgrades its damage");
+Check(Design.Get("cards", "ranger_storm_of_arrows").Text("name") == "Grand Barrage", "Storm of Arrows is now Grand Barrage");
+var cleanArmor = new CardDesign("knight_clean_armor"); var cleanArmorPlus = new CardDesign("knight_clean_armor", true);
+Check(cleanArmor.XCost && cleanArmor.Block == 4 && cleanArmorPlus.Block == 5 && cleanArmor.Row.Text("special") == "cleanse_x" && cleanArmor.Rules().Contains("Gain {Block} Block X times.") && cleanArmor.Rules().Contains("Remove X random debuffs"), "Clean Armor is X cost: 4 Block (5 upgraded) and 1 random debuff per X");
+Check(Design.Rows("cards").Count(c => new CardDesign(c.Text("id")).XCost) == 4, "Exactly four X-cost cards");
 // 1.0.84: these upgrades add per-hit damage, Block or Poison instead of a hit.
 foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3), ("volley", 3), ("ranger_ricochet", 4), ("knight_sword_dance", 3) })
     Check(new CardDesign(sameHitsId).Hits == hits && new CardDesign(sameHitsId, true).Hits == hits, sameHitsId + " keeps its hit count when upgraded");
@@ -341,7 +352,7 @@ foreach (var upgraded in new[] { false, true })
     var thesis = new CardDesign("mage_grand_thesis", upgraded);
     Check(thesis.Cost == 1 && thesis.Row.Flag("exhaust") && thesis.SpecialAmount == 1 &&
         thesis.Amount("draw") == 2 && thesis.Amount("nextEnergy") == (upgraded ? 2 : 1),
-        "Grand Thesis upgrades delayed Energy only");
+        "Flurry of Notes upgrades delayed Energy only");
     var notes=new CardDesign("mage_spell_notes",upgraded);
     Check(notes.Cost==1&&!notes.Retain&&notes.SpecialAmount==2&&notes.Rules().Contains(upgraded?"Shuffle 2 upgraded copies":"Shuffle 2 copies of it"),"Spell Notes copies a card twice, upgraded copies when upgraded");
     var ransom = new CardDesign("knight_king_s_ransom", upgraded);
