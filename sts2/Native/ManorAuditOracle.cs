@@ -137,7 +137,7 @@ public static class ManorAuditOracle
     }
 
     // #223: abandon a native save in place through the game's own confirmation.
-    public static async Task<object> AbandonInPlace(string fixture, bool coOp, bool confirm)
+    public static async Task<object> AbandonInPlace(string fixture, bool coOp, bool confirm, string? paidRunId = null)
     {
         var profile = Runtime.Profile;
         Require(profile.active is null, "Expected no active record.");
@@ -149,6 +149,8 @@ public static class ManorAuditOracle
         store.WriteFile(path, fixture);
         var run = profile.Begin(180);
         if (coOp) run.coop = true;
+        // Match the record to the saved climb, as if it was never settled, so abandoning it pays its crowns.
+        if (paidRunId is not null) { run.id = paidRunId; run.ownerNetId = 1; profile.settledId = ""; profile.chronicle.settledRuns.Remove(paidRunId); }
         profile.Save(Runtime.FamilyPath);
         var before = Progress();
         try
@@ -177,7 +179,7 @@ public static class ManorAuditOracle
                 foreach (var key in new[] { "manor", "family", "motto", "banner", "emblem", "familyId" })
                     Require(JsonNode.DeepEquals(before[key], after[key]), "Abandon in place changed " + key);
                 var gained = after["crowns"]!.GetValue<int>() - before["crowns"]!.GetValue<int>();
-                Require(gained >= 0, "Abandon in place lost crowns.");
+                Require(paidRunId is null ? gained >= 0 : gained > 0, $"Abandon in place changed crowns by {gained}.");
                 Require(Says("Your crowns and Manor upgrades are unchanged.") == (gained == 0) && Says("The crowns it earned were added to your family.") == (gained > 0),
                     $"The abandon notice does not match a crown change of {gained}.");
             }

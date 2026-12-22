@@ -22,7 +22,7 @@ send('start',**{'class':'knight','quick':True,'traits':[],'seed':'SPIRELEGACY-ST
 print(tag,'banner mid-climb',send('manor-banner-mid-climb'),flush=True)
 send('crown-play',upgrade=False,win=True)
 saved=send('manor-capture-run-save')
-r=send('main-menu-abandon');assert r['hadSave'] and not r['saveRemains'] and not r['active'],r
+r=send('main-menu-abandon');settled=r['settledId'];assert r['hadSave'] and not r['saveRemains'] and not r['active'],r
 result=send('manor-stuck-run',savedRun=saved)
 assert all(result.values()) and set(result)=={'soloSaveKept','coOpSaveKept','otherProfileBackupKept','coOpRecordCleared',
     'cancelPreservedRecord','recheckedAtConfirmation','deadHeirCleared','emptyReset','progressPreserved','diagnostic'},result
@@ -31,4 +31,7 @@ for coop in (False,True):
         r=send('manor-abandon-in-place',savedRun=saved,coOp=coop,confirm=confirm)
         assert r['saveRemains']!=confirm and r['active']!=confirm,r
         print(tag,'abandon in place','co-op' if coop else 'solo','confirmed' if confirm else 'declined',r,flush=True)
+r=send('manor-abandon-in-place',savedRun=saved,coOp=False,confirm=True,paidRunId=settled)
+assert not r['saveRemains'] and not r['active'],r
+print(tag,'abandon in place solo paid',r,flush=True)
 print(tag,'reset-heir pass',flush=True)
