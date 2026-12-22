@@ -176,7 +176,10 @@ public static class ManorAuditOracle
                 var after = Progress();
                 foreach (var key in new[] { "manor", "family", "motto", "banner", "emblem", "familyId" })
                     Require(JsonNode.DeepEquals(before[key], after[key]), "Abandon in place changed " + key);
-                Require(after["crowns"]!.GetValue<int>() >= before["crowns"]!.GetValue<int>(), "Abandon in place lost crowns.");
+                var gained = after["crowns"]!.GetValue<int>() - before["crowns"]!.GetValue<int>();
+                Require(gained >= 0, "Abandon in place lost crowns.");
+                Require(Says("Your crowns and Manor upgrades are unchanged.") == (gained == 0) && Says("The crowns it earned were added to your family.") == (gained > 0),
+                    $"The abandon notice does not match a crown change of {gained}.");
             }
             else
                 Require(exists && profile.active?.id == run.id && Says("The saved climb was kept.") && JsonNode.DeepEquals(before, Progress()),
@@ -191,6 +194,40 @@ public static class ManorAuditOracle
             if (store.FileExists(path)) store.DeleteFile(path);
             if (store.FileExists(path + ".backup")) store.DeleteFile(path + ".backup");
             if (profile.active is { } left) { profile.CommitResetHeir(left.id, Runtime.FamilyPath); }
+        }
+    }
+
+    // A banner changed mid-climb reaches the top-bar crest, and a failed save changes nothing and says so.
+    public static async Task<object> BannerMidClimb()
+    {
+        var profile = Runtime.Profile;
+        var crest = MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.TopBar.Portrait.GetNode<Button>(HeirRunDetailsButton.ButtonName);
+        Color Shown() => NativeTestBridge.Descendants(crest).OfType<Polygon2D>().Single(node => node.Name == "FamilyBanner" && !node.IsQueuedForDeletion()).Color;
+        const string failed = "The family file could not be saved.";
+        var (color, symbol) = (profile.banner, profile.emblem);
+        try
+        {
+            OpenManor();
+            var before = Progress();
+            foreach (var name in new[] { "ManorBannerColor", "ManorBannerEmblem" })
+            {
+                FamilyStore.Fault.Value = step => { if (step == "before-commit") throw new IOException("Injected"); };
+                try { Press(name); } finally { FamilyStore.Fault.Value = null; }
+                Require(Says(failed) && (profile.banner, profile.emblem) == (color, symbol) && JsonNode.DeepEquals(before, Progress()),
+                    name + " did not report a failed save, or changed the family.");
+            }
+            Press("ManorBannerColor");
+            Require(!Says(failed) && profile.banner != color && FamilyProfile.Load(Runtime.FamilyPath).banner == profile.banner, "The banner color was not saved.");
+            var expected = ManorUi.BannerColorFor(profile.banner);
+            for (var frame = 0; frame < 5; frame++) await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+            var shown = Shown();
+            Require(shown == expected && expected != ManorUi.BannerColorFor(color), $"The top-bar crest shows {shown}, expected {expected}.");
+            return new { from = color, to = profile.banner, crest = shown.ToHtml() };
+        }
+        finally
+        {
+            profile.CommitBanner(color, symbol, Runtime.FamilyPath);
+            ManorUi.Notice = null; ManorUi.Close();
         }
     }
 

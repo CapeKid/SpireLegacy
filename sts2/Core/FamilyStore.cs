@@ -96,6 +96,10 @@ public static class FamilyTransfer
         var stamp=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
         FamilyProfile incoming;
         try{incoming=FamilyStore.Inspect(import);}
+        catch(UnsupportedFamilySchemaException){
+            File.Move(import,import+".rejected-"+stamp);
+            return "Family import rejected: the file was saved by a newer version of Spire Legacy. Update the mod, rename "+ImportName+".rejected-"+stamp+" back to "+ImportName+" and restart the game. Your family is unchanged.";
+        }
         catch(Exception error) when(error is JsonException or InvalidDataException or IOException){
             File.Move(import,import+".rejected-"+stamp);
             return "Family import rejected: the file is not a valid family save. It was renamed to "+ImportName+".rejected-"+stamp+" and your family is unchanged.";

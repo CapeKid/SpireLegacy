@@ -308,6 +308,7 @@ public static class NativeTestBridge
                 case "manor-capture-run-save":result=ManorAuditOracle.CaptureRecoverySave();break;
                 case "manor-stuck-run":result=ManorAuditOracle.StuckRun(request.GetProperty("savedRun").GetString()!);break;
                 case "manor-abandon-in-place":result=await ManorAuditOracle.AbandonInPlace(request.GetProperty("savedRun").GetString()!,request.GetProperty("coOp").GetBoolean(),request.GetProperty("confirm").GetBoolean());break;
+                case "manor-banner-mid-climb":result=await ManorAuditOracle.BannerMidClimb();break;
                 case "manor-run-launch":result=ManorAuditOracle.LaunchRun();break;
                 case "manor-double-press":result=ManorAuditOracle.Duplicate(request.GetProperty("text").GetString()!);break;
                 case "manor-embark":ManorAuditOracle.OpenEmbarkPicker();result=ManorAuditOracle.Inspect();break;

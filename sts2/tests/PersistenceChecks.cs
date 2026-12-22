@@ -61,6 +61,13 @@ public static class PersistenceChecks
             var path=Seed();var p=FamilyProfile.Load(path);p.crowns=333;FamilyStore.Fault.Value=s=>{if(s==step)throw new IOException("Injected disk failure at "+s);};try{p.Save(path);check(false,"Injected failure must propagate");}catch(IOException){ }finally{FamilyStore.Fault.Value=null;}
             check(FamilyProfile.Load(path).crowns==(step=="after-commit"?333:200),"Fault preserves atomic old-or-new family: "+step);check(FamilyProfile.Load(path+".bak").crowns is 100 or 200,"Fault leaves readable backup: "+step);
         }
+        foreach(var step in new[]{"before-commit","after-commit"}){
+            var path=Seed();var p=FamilyProfile.Load(path);var was=(p.family,p.banner,p.emblem);var failures=0;FamilyStore.Fault.Value=s=>{if(s==step)throw new IOException("Injected");};
+            try{try{p.CommitFamilyName("Renamed",path);}catch(IOException){failures++;}if(step=="before-commit")try{p.CommitBanner(1,2,path);}catch(IOException){failures++;}}finally{FamilyStore.Fault.Value=null;}
+            var disk=FamilyProfile.Load(path);
+            check(failures==(step=="before-commit"?2:1)&&(p.family,p.banner,p.emblem)==(disk.family,disk.banner,disk.emblem)&&(step=="before-commit"?(p.family,p.banner,p.emblem)==was:p.family=="Renamed"),"A failed name or banner save leaves live and saved family equal: "+step);
+        }
+        {var path=Seed();var p=FamilyProfile.Load(path);p.CommitBanner(1,0,path);p.CommitFamilyName("Renamed",path);var disk=FamilyProfile.Load(path);check(p.banner==1&&p.family=="Renamed"&&disk.family=="Renamed","Name and banner commits reach memory and disk");}
         var locked=Seed();var loaded=FamilyProfile.Load(locked);using(var handle=File.Open(locked,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){try{loaded.Save(locked);check(false,"Locked primary cannot overwrite");}catch(IOException){check(true,"Locked primary fails before touching backup");}}
         using(var handle=File.Open(locked+".bak",FileMode.Open,FileAccess.ReadWrite,FileShare.None)){loaded.crowns=800;try{loaded.Save(locked);check(false,"Locked backup cannot commit");}catch(IOException){check(File.ReadAllText(locked).Contains("200"),"Locked backup prevents primary mutation");}}
         loaded=FamilyProfile.Load(locked);

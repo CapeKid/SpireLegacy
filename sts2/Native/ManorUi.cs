@@ -290,6 +290,23 @@ public static partial class ManorUi
         holder.AddChild(standard);
         return holder;
     }
+    private const string SaveFailed = "The family file could not be saved. Restart the game before trying again.";
+    // Runs a family transaction. A failed write leaves the family unchanged and raises SaveFailed in the Notice.
+    private static bool TrySave(Func<bool> commit)
+    {
+        try
+        {
+            var done = commit();
+            if (Notice == SaveFailed) Notice = null;
+            return done;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            GD.PrintErr("Spire Legacy could not save the family file: ", error.Message);
+            Notice = SaveFailed;
+            return false;
+        }
+    }
     private static void Render()
     {
         back=RequestClose;
@@ -315,8 +332,8 @@ public static partial class ManorUi
         options.AddChild(MakeButton("Write family motto",EditFamilyMotto,"ManorMotto"));
         var unread=Design.Rows("family_chronicle").Count(r=>profile.chronicle.unlocked.Contains(r.Text("id"))&&!profile.chronicle.read.Contains(r.Text("id")));
         options.AddChild(MakeButton(L.Format($"Family Chronicle · {unread} unread"),ShowChronicle,"ManorChronicle"));
-        options.AddChild(MakeButton("Change banner color",() => { profile.banner = FamilyHeraldry.Next(profile,"color",profile.banner); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerColor"));
-        options.AddChild(MakeButton("Change banner emblem",() => { profile.emblem = FamilyHeraldry.Next(profile,"emblem",profile.emblem); profile.Save(Runtime.FamilyPath); Render(); },"ManorBannerEmblem"));
+        options.AddChild(MakeButton("Change banner color",() => { TrySave(() => profile.CommitBanner(FamilyHeraldry.Next(profile,"color",profile.banner),profile.emblem,Runtime.FamilyPath)); Render(); },"ManorBannerColor"));
+        options.AddChild(MakeButton("Change banner emblem",() => { TrySave(() => profile.CommitBanner(profile.banner,FamilyHeraldry.Next(profile,"emblem",profile.emblem),Runtime.FamilyPath)); Render(); },"ManorBannerEmblem"));
         // Always offered outside a climb, whether or not a stuck state is detected (#223).
         if (ownerRun is null) options.AddChild(MakeButton("Reset current heir",ConfirmResetHeir,"ManorResetHeir"));
         options.AddChild(MakeButton("Close",RequestClose));
@@ -380,7 +397,7 @@ public static partial class ManorUi
         var profile=Runtime.Profile;if(!profile.chronicle.unlocked.Contains(id))return;
         var row=Design.Get("family_chronicle",id);
         // Persist before rendering, so a failed write cannot silently mark a story read.
-        if(!profile.CommitChronicleRead(id,Runtime.FamilyPath))return;
+        if(!TrySave(()=>profile.CommitChronicleRead(id,Runtime.FamilyPath))){Render();return;}
         back=ShowChronicle;BeginPage("story_"+id);AddText(row.Localized("title"),32);
         AddText(row.Localized("story").Replace("{Family}",profile.family),25);
         AddText(FamilyChronicle.Reward(row,L.Text),23);
@@ -395,7 +412,7 @@ public static partial class ManorUi
         AddText("Confirm manor purchases",32);
         foreach (var group in cart.GroupBy(x => x)) AddText(L.Format($"{Design.Get("manor",group.Key).Localized("name")} × {group.Count()}"));
         AddText(L.Format($"Spend {profile.crowns - trial.crowns} crowns? You will have {trial.crowns} left."));
-        AddButton("Confirm and save",() => { if (CanConfigure() && profile.CommitPurchases(cart,Runtime.FamilyPath)) cart.Clear(); Render(); });
+        AddButton("Confirm and save",() => { if (CanConfigure() && TrySave(() => profile.CommitPurchases(cart,Runtime.FamilyPath))) cart.Clear(); Render(); });
         AddButton("Back to selection",Render); ConfigureNavigation();
     }
     private static void EditFamilyName()
@@ -409,8 +426,8 @@ public static partial class ManorUi
         AddButton("Save",() =>
         {
             var name = entry.Text.Trim(); if (name.Length == 0) { error.Text = L.Text("Enter a family name."); return; }
-            Runtime.Profile.family = name;
-            Runtime.Profile.Save(Runtime.FamilyPath); Render();
+            if (!TrySave(() => Runtime.Profile.CommitFamilyName(name,Runtime.FamilyPath))) { error.Text = L.Text(SaveFailed); return; }
+            Render();
         });
         AddButton("Cancel",Render);
         AddKeyboard(entry,"ABCDEFGHIJKLM","NOPQRSTUVWXYZ","abcdefghijklm","nopqrstuvwxyz");
@@ -427,7 +444,7 @@ public static partial class ManorUi
         AddButton("Save",() =>
         {
             var motto = string.Join(' ', entry.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-            if (!profile.CommitMotto(motto,Runtime.FamilyPath)) { error.Text = L.Text("Use letters, numbers and simple punctuation."); return; }
+            if (!TrySave(() => profile.CommitMotto(motto,Runtime.FamilyPath))) { error.Text = L.Text(Notice == SaveFailed ? SaveFailed : "Use letters, numbers and simple punctuation."); return; }
             Render();
         });
         AddButton("Cancel",Render);
@@ -509,7 +526,7 @@ public static partial class ManorUi
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
-                    Notice = "The family file could not be saved. Restart the game before trying again.";
+                    Notice = SaveFailed;
                 }
             }
             Render();
@@ -522,6 +539,7 @@ public static partial class ManorUi
     private static async void AbandonSave(bool coOp, string? expectedRunId)
     {
         var expected = Runtime.Profile.active;
+        var crowns = Runtime.Profile.crowns;
         Close();
         var status = coOp ? StuckRunRecovery.Status.CoOpSave : StuckRunRecovery.Status.CurrentSave;
         try
@@ -533,7 +551,9 @@ public static partial class ManorUi
             if (gone && (profile.active is null || profile.active.id == expectedRunId))
                 profile.CommitResetHeir(profile.active?.id, Runtime.FamilyPath);
             StuckRunRecovery.Log(coOp ? "abandon-coop" : "abandon-solo", status, expected, gone);
-            Notice = gone ? "Saved climb abandoned and heir reset. Your crowns and Manor upgrades are unchanged." : "The saved climb was kept.";
+            Notice = !gone ? "The saved climb was kept."
+                : profile.crowns > crowns ? "Saved climb abandoned and heir reset. The crowns it earned were added to your family. Your Manor upgrades are unchanged."
+                : "Saved climb abandoned and heir reset. Your crowns and Manor upgrades are unchanged.";
         }
         catch (Exception error)
         {

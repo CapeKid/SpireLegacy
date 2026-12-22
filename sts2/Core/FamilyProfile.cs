@@ -142,6 +142,7 @@ public sealed class FamilyProfile
         finally {
             if(previous!=(trial.storagePath,trial.storageRevision)) {
                 crowns=trial.crowns;lastEarned=trial.lastEarned;generation=trial.generation;
+                family=trial.family;banner=trial.banner;emblem=trial.emblem;
                 manor=trial.manor;offers=trial.offers;selected=trial.selected;
                 // Menu-only transactions must not detach the active object shared
                 // with the native character's room-progress/quickstart hooks.
@@ -192,6 +193,14 @@ public sealed class FamilyProfile
         if(!chronicle.unlocked.Contains(id))return false;
         if(chronicle.read.Contains(id))return true;
         var trial=Trial();trial.chronicle.read.Add(id);Persist(trial,path);return true;
+    }
+    public bool CommitFamilyName(string name,string path)
+    {
+        var trial=Trial();trial.family=name;Persist(trial,path);return true;
+    }
+    public bool CommitBanner(int color,int symbol,string path)
+    {
+        var trial=Trial();trial.banner=color;trial.emblem=symbol;Persist(trial,path);return true;
     }
     public bool CommitMotto(string motto,string path)
     {

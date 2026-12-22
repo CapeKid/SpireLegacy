@@ -112,6 +112,8 @@ public abstract class LegacyPower:CustomPowerModel
  public IReadOnlyList<CardModel> Pocketed=>pocketed;
  public void Pocket(CardModel card)=>pocketed=[..pocketed,card];
  private int plays;private CardModel? runeSource;
+ // Amounts these powers had when each card in play began, like native Afterimage.
+ private Dictionary<CardModel,int>? amountsAtPlay;
  // Co-op state: Household Guard's pending bonus and triggers this turn, Lead the Hunt's paid Attacks, Quarry's last counted card.
  private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
@@ -177,6 +179,8 @@ public abstract class LegacyPower:CustomPowerModel
    paidPlay=play.Resources.EnergySpent>0;playing=null;
    // Lock the Overload in before hits, so charges gained mid-Attack (Toxic Theory) cannot change it.
    overloadPlay=paidPlay&&OverloadReadyFor(play.Card);playing=play.Card;}
+  // The card that applies or stacks the power must not trigger what it just added.
+  if(Key is "power_draw" or "thousand_cuts"&&play.Card.Owner.Creature==Owner)(amountsAtPlay??=[])[play.Card]=Amount;
   return Task.CompletedTask;}
  private bool overloadPlay;
  [SavedProperty] public int SkillsThisTurn {get;set;}
@@ -335,9 +339,10 @@ public abstract class LegacyPower:CustomPowerModel
     if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&!ClassReactions.Is(card,"challenge","ranger")&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
   if(Key=="class"){paidPlay=false;overloadPlay=false;playing=null;}
-  if(Key=="power_draw"&&card.Type==CardType.Power)await CardPileCmd.Draw(context,Amount,Owner.Player!);
+  var heldAmount=0;amountsAtPlay?.Remove(card,out heldAmount);
+  if(Key=="power_draw"&&card.Type==CardType.Power&&heldAmount>0)await CardPileCmd.Draw(context,heldAmount,Owner.Player!);
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
-  if(Key=="thousand_cuts")await DamageAll(context,Amount);
+  if(Key=="thousand_cuts"&&heldAmount>0)await DamageAll(context,heldAmount);
   if((Key is "skill_block" or "skill_energy"&&card.Type==CardType.Skill)||(Key=="attack_vigor"&&card.Type==CardType.Attack)){
    var triggered=++plays==PlayThreshold;
    if(triggered)plays=0;

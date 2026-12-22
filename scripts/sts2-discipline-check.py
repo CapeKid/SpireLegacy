@@ -22,7 +22,7 @@ cases = {
         'knight_shield_drill': ['full'],
         'knight_tower_guard': ['open', 'guarded'],
         'knight_pommel_knock': ['full'],
-        'knight_royal_execution': ['full', 'low'],
+        'knight_royal_execution': ['full', 'low', 'auto', 'replay'],
         'challenge': ['full'],
         'knight_grit_teeth': ['full'],
         'shieldwall': ['none', 'some'],
@@ -50,6 +50,8 @@ cases = {
         'mage_conduit_lance': ['plain', 'flow'],
         'mage_mystic_echo': ['plain', 'used'],
         'mage_arcane_refill': ['full'],
+        'mage_rune_familiar': ['full'],
+        'mage_spell_threads': ['full'],
     },
 }
 send('trait-speed', value=8)

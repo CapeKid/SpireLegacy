@@ -623,6 +623,9 @@ foreach(var up in new[]{false,true}) {
     Check(Directory.GetFiles(Path.Combine(dir,"backups")).Any(b=>FamilyProfile.Load(b).crowns==3),"Family import keeps the previous family as a backup");
     Check(FamilyTransfer.ApplyPending(home)==null,"No pending import is a no-op");
     File.WriteAllText(import,"{\"not\":\"a family\"}");Check(FamilyTransfer.ApplyPending(home)!.StartsWith("Family import rejected")&&FamilyProfile.Load(home).crowns==40&&!File.Exists(import),"Invalid imports are set aside");
+    foreach(var set in Directory.GetFiles(dir,FamilyTransfer.ImportName+".rejected-*"))File.Delete(set); // Same-second names would collide.
+    File.WriteAllText(import,"{\"schema\":2,\"new_family_format\":true}");var newer=FamilyTransfer.ApplyPending(home)!;
+    Check(newer.StartsWith("Family import rejected")&&newer.Contains("newer version")&&!newer.Contains("not a valid")&&FamilyProfile.Load(home).crowns==40&&!File.Exists(import),"An import from a newer mod version is named as such");
     var running=FamilyProfile.Load(home);running.selected=new(){classId="knight",traits=[]};running.Begin(5);running.Save(home);File.Copy(Path.Combine(dir,"other.json"),import);
     Check(FamilyTransfer.ApplyPending(home)!.StartsWith("Family import waiting")&&File.Exists(import)&&FamilyProfile.Load(home).active!=null,"An import never orphans a local active run");
 }

@@ -19,6 +19,7 @@ def ready():
 # after one combat. Abandoning that run leaves a fresh family with no saves.
 send('trait-speed',value=8)
 send('start',**{'class':'knight','quick':True,'traits':[],'seed':'SPIRELEGACY-STUCK-RUN','manorTier':0});ready()
+print(tag,'banner mid-climb',send('manor-banner-mid-climb'),flush=True)
 send('crown-play',upgrade=False,win=True)
 saved=send('manor-capture-run-save')
 r=send('main-menu-abandon');assert r['hadSave'] and not r['saveRemains'] and not r['active'],r

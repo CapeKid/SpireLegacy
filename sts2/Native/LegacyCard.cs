@@ -224,7 +224,8 @@ public abstract class LegacyCard : CustomCardModel
     {
         if (Key is "knight_banner_charge" or "knight_crimson_banner" or "banner_volley") HeirVisuals.BannerReaction(Owner.Creature);
         // Lock in the Discipline that lowered the cost before hits can change it.
-        RoyalSpend = Row.Text("special") == "royal_execute" ? DisciplineDiscount : 0;
+        // Auto-plays and replays pay no cost, so they spend none.
+        RoyalSpend = Row.Text("special") == "royal_execute" && !play.IsAutoPlay && play.IsFirstInSeries ? DisciplineDiscount : 0;
         var repeatPoison = Row.Text("special") == "arcane_poison" && OverloadReadyNow;
         // Deadeye: on Hunter Rhythm its Vulnerable lands before the hit, and Execute skips it.
         VulnerableFirst = Row.Text("special") == "rhythm_vulnerable_first" && RhythmReadyNow && play.Target is { IsAlive: true };

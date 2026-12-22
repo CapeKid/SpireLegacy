@@ -46,6 +46,36 @@ public static partial class PowerAuditOracle
                 Require(damage==expected&&counter.Charges==2,$"Pommel Knock dealt {damage} (expected {expected}); Discipline {counter.Charges}.");
                 return new{key,up,mode,damage};
             }
+            case "knight_royal_execution" when mode=="auto":{
+                // An auto-play pays no Energy, so it spends no Discipline.
+                await counter.GainDiscipline(2);var energy=player.PlayerCombatState!.Energy;var hp=enemy.CurrentHp;
+                await CardCmd.AutoPlay(Context,card,enemy);var damage=hp-enemy.CurrentHp;var expected=(up?22:20)+2;
+                Require(player.PlayerCombatState.Energy==energy&&damage==expected&&counter.Charges==2,$"Auto-played Royal Execution dealt {damage} (expected {expected}), Energy {energy}->{player.PlayerCombatState.Energy}; Discipline {counter.Charges} (expected 2).");
+                return new{key,up,mode,damage,discipline=counter.Charges};
+            }
+            case "knight_royal_execution" when mode=="replay":{
+                // With Bastion's cap of 5, only the paid play spends its 3 discounted Discipline.
+                await Apply(player,"counterguard_plus",1);await Apply(player,"double_tap",1);await counter.GainDiscipline(5);
+                var primed=counter.Charges;var damage=await Hit(card,enemy);var expected=2*(up?22:20)+5+2;
+                Require(primed==5&&damage==expected&&counter.Charges==2,$"Replayed Royal Execution dealt {damage} (expected {expected}); Discipline {primed}->{counter.Charges} (expected 5->2).");
+                return new{key,up,mode,damage,discipline=counter.Charges};
+            }
+            case "mage_rune_familiar":{
+                // Only later Powers draw. A second copy draws for the first, not for itself.
+                var n=up?2:1;await Play(card);var own=hand.Cards.Count;
+                await Play(await Add(player,NativeCards.Get(key),up));var second=hand.Cards.Count-own;
+                await Play(await Add(player,NativeCards.Get("mage_astral_mantle")));var third=hand.Cards.Count-own-second;
+                Require(own==0&&second==n&&third==2*n,$"Rune Familiar drew {own} from its own play (expected 0), {second} from a second copy (expected {n}) and {third} from another Power (expected {2*n}).");
+                return new{key,up,mode,own,second,third};
+            }
+            case "mage_spell_threads":{
+                // Only later cards deal damage. A second copy triggers the first, not itself.
+                var n=up?2:1;var hp=enemy.CurrentHp;await Play(card);var own=hp-enemy.CurrentHp;
+                hp=enemy.CurrentHp;await Play(await Add(player,NativeCards.Get(key),up));var second=hp-enemy.CurrentHp;
+                hp=enemy.CurrentHp;await Play(await Add(player,ModelDb.Card<DefendIronclad>()));var third=hp-enemy.CurrentHp;
+                Require(own==0&&second==n&&third==2*n,$"Spell Threads dealt {own} from its own play (expected 0), {second} from a second copy (expected {n}) and {third} from a Defend (expected {2*n}).");
+                return new{key,up,mode,own,second,third};
+            }
             case "knight_royal_execution":{
                 // "low": the target is at half HP, so the card's own damage gains 50%.
                 if(mode=="low")enemy.SetCurrentHpInternal(enemy.MaxHp/2);

@@ -105,8 +105,8 @@ public static class HeirVisuals
         visuals.Body.Hide();
         visuals.GetNodeOrNull<Node2D>("%PhobiaModeVisuals")?.Hide();
     }
-    private static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
-    private static int Emblem(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.emblem:Runtime.Profile.emblem;
+    internal static int Banner(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.banner:Runtime.Profile.banner;
+    internal static int Emblem(MegaCrit.Sts2.Core.Entities.Players.Player player)=>PlayerBloodlines.State(player) is {coop:true} run?run.emblem:Runtime.Profile.emblem;
     /// <summary>Banner cards wave and brighten their owner's standard.</summary>
     public static void BannerReaction(MegaCrit.Sts2.Core.Entities.Creatures.Creature creature)
     {
@@ -439,15 +439,27 @@ public static class HeirRunDetailsButton
         topBar.Portrait.AddChild(button);
         button.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        var crest = HeirVisuals.BannerPreview(bloodline?.banner ?? profile.banner, bloodline?.emblem ?? profile.emblem);
-        crest.Position = new(49, 34);
-        crest.Scale = Vector2.One * .25f;
-        button.AddChild(crest);
+        // Follows the combat standard, including a banner changed in the Manor mid-climb.
+        Node2D? crest = null;
+        var shown = (Banner: -1, Emblem: -1);
+        void SyncCrest()
+        {
+            var current = (Banner: HeirVisuals.Banner(player), Emblem: HeirVisuals.Emblem(player));
+            if (crest is not null && current == shown) return;
+            crest?.Free();
+            shown = current;
+            crest = HeirVisuals.BannerPreview(current.Banner, current.Emblem);
+            crest.Position = new(49, 34);
+            crest.Scale = Vector2.One * .25f;
+            button.AddChild(crest);
+        }
+        SyncCrest();
         Callable.From(() => HeirTopBarNavigation.Refresh(topBar)).CallDeferred();
 
         var tree = __instance.GetTree();
         void Sync()
         {
+            SyncCrest();
             var visible = !CompendiumHidesRunDetails.Showing;
             if (button.Visible == visible) return;
             button.Visible = visible;
