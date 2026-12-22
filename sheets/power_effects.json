@@ -9,7 +9,7 @@
   },
   {
     "id": "rupture",
-    "summary": "Whenever you lose HP from a card, gain !M! Strength."
+    "summary": "Whenever you lose HP on your turn, gain !M! Strength."
   },
   {
     "id": "feel_no_pain",

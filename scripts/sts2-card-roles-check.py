@@ -31,7 +31,7 @@ cases = {
     },
     # Ghost Luggage now returns discarded Attacks; sts2-ghost-luggage-check.py covers it.
     'ranger': {
-        'ranger_pocket_arsenal': ['full', 'hand-cap'],
+        'ranger_pocket_arsenal': ['full', 'hand-cap', 'recovery', 'second-copy'],
     },
 }
 send('trait-speed', value=8)

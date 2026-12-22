@@ -4,10 +4,10 @@
     "knight": "If you have no Discipline, gain {n} Discipline.",
     "knightAmount": 1,
     "knightUpgrade": 0,
-    "mage": "Gain {n} additional Arcane Charge.",
+    "mage": "Gain {n} Arcane Charge.",
     "mageAmount": 1,
     "mageUpgrade": 0,
-    "ranger": "Counts as an Attack for Hunter Rhythm.",
+    "ranger": "Counts as an Attack this turn, including for Hunter Rhythm.",
     "rangerAmount": 1,
     "rangerUpgrade": 0
   },
@@ -43,7 +43,7 @@
     "mage": "Deal {n} additional damage for each Arcane Charge.",
     "mageAmount": 2,
     "mageUpgrade": 0,
-    "ranger": "Counts as 2 Attacks for Hunter Rhythm.",
+    "ranger": "Counts as 2 Attacks this turn, including for Hunter Rhythm.",
     "rangerAmount": 2,
     "rangerUpgrade": 0
   },

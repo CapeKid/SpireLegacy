@@ -149,9 +149,10 @@ public static class CardEffects
    case "pocket_stash":
    {
     // Pocket Arsenal: Exhaust one card now; P_pocket_stash returns that exact card next turn at 0 cost.
+    // Any other card qualifies, even another Pocket Arsenal: each play still uses up one copy.
     var prompt=new LocString("cards",card.Id.Entry+".stashPrompt");
     var stashed=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(prompt,1),
-     candidate=>candidate!=card&&(candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust),card));
+     candidate=>candidate!=card,card));
     foreach(var held in stashed.Where(c=>c.Pile?.Type==PileType.Hand).ToArray()){
      await BranchCommands.Exhaust(context,held);
      if(held.Pile?.Type!=PileType.Exhaust)continue;

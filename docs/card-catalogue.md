@@ -41,10 +41,10 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Lose all Discipline. Gain 3 additional Block for each Discipline lost.; Exhaust |
 | Bulwark | Uncommon | Power | 1 | Class unique; At the end of your turn, gain 3 Block. |
 | Battle Rhythm | Uncommon | Power | 1 | Class unique; Whenever you gain Block, deal 2 damage to a random enemy. |
-| Forged in Pain | Uncommon | Power | 1 | Class unique; Whenever you lose HP from a card, gain 1 Strength. |
+| Forged in Pain | Uncommon | Power | 1 | Class unique; Whenever you lose HP on your turn, gain 1 Strength. |
 | Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever your Block fully stops an attack, deal 4 damage to the attacker. |
 | Veteran Training | Rare | Power | 1 | Class unique; At the start of your turn, if you have Discipline, draw 1 card(s). |
-| Royal Execution | Rare | Attack | 3 | Class unique; 20 damage; Deal 50% more damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.; Upgrade: Retain |
+| Royal Execution | Rare | Attack | 3 | Class unique; 20 damage; Deal 50% more base damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used.; Upgrade: Retain |
 | Meteor Hammer | Uncommon | Attack | 2 | Class unique; 5 damage ×3; 1 Weak |
 | Unbroken Wall | Rare | Skill | 2 | Class unique; 20 Block; Gain 1 Discipline.; Exhaust; Upgrade: Retain |
 | Guardian Angel | Rare | Skill | 1 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
@@ -178,7 +178,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Sun in a Bottle | Rare | Attack | 3 | Class unique; 13 damage to all enemies; Whenever this is Retained, gain 6 damage this combat.; Retain |
 | Grand Incantation | Rare | Attack | X | Class unique; 3 damage ×2X+2; Hits target random enemies. |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 4 Vigor for your NEXT Attack. |
-| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 additional Arcane Charge.; Upgrade: Innate |
+| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Mage: Gain 1 Arcane Charge.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Mage: Does not lose an Arcane Charge or Overload. |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Mage: Deal 2 additional damage for each Arcane Charge. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
@@ -235,7 +235,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Scouting | Uncommon | Skill | 1 | Class unique; Public-beta only; Scry 2.; 2 draw; 1 discard |
 | Double Dose | Uncommon | Skill | 1 | Class unique; Apply 3 Poison twice.; Upgrade: +1 hit(s) |
 | Escape Route | Uncommon | Skill | 0 | Class unique; 2 discard; 1 Energy; Exhaust; Upgrade: no longer Exhausts |
-| Pocket Arsenal | Uncommon | Skill | 1 | Class unique; Public-beta only; Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn.; Retain; Exhaust |
+| Pocket Arsenal | Uncommon | Skill | 1 | Class unique; Public-beta only; Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn unless it costs X.; Retain; Exhaust |
 | Patient Hunter | Uncommon | Skill | 1 | Class unique; 5 next Attack damage; Next turn, Hunter Rhythm starts with 1 Attack counted. |
 | Cruel Precision | Uncommon | Power | 1 | Class unique; Whenever you apply a debuff to an enemy, deal 3 damage to it. |
 | Grand Barrage | Rare | Attack | X | Class unique; 3 damage ×X+1 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
@@ -243,7 +243,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 9 damage; 2 Vulnerable; Deal 5 additional damage if the target is Vulnerable or Poisoned. |
 | Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 6 Poison |
 | Serpent Oil | Rare | Skill | 2 | Class unique; 5 Poison; Double Poison on the target.; Exhaust; Upgrade: Retain |
-| Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand.; Exhaust |
+| Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Exhaust |
 | Poisoned Arsenal | Rare | Power | 2 | Class unique; Whenever an Attack deals unblocked damage, apply 1 Poison. |
 | Unseen Hunter | Rare | Power | 1 | Class unique; Public-beta only; At the start of your turn, draw 2 card(s), then discard 2 card(s). |
 | Ancestral Salvage | Rare | Skill | 1 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
@@ -272,9 +272,9 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Arrow Cascade | Rare | Attack | 2 | Class unique; Deal 4 damage to ALL enemies once for each OTHER Attack played this turn.; Exhaust |
 | Hunt Without End | Rare | Power | 2 | Class unique; At the start of your turn, gain 2 Vigor for each Attack you played last turn, counting up to 3 Attacks. |
 | Forest Oracle | Rare | Power | 2 | Class unique; Whenever you Scry, gain 4 Block.; Upgrade: Innate |
-| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack for Hunter Rhythm.; Upgrade: Innate |
+| Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack this turn, including for Hunter Rhythm.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Ranger: Deal 4 additional damage if this is your third or later Attack this turn. |
-| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Ranger: Counts as 2 Attacks for Hunter Rhythm. |
+| Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Ranger: Counts as 2 Attacks this turn, including for Hunter Rhythm. |
 | Inherited Grudge | Uncommon | Attack | 1 | Shared family card; 5 damage; If the target is Weak or Vulnerable, deal this damage again. |
 | Lineage Strike | Uncommon | Attack | 1 | Shared family card; 6 damage; Deal 3 additional damage for each Power you have played this combat. |
 | Heraldry | Uncommon | Power | 1 | Shared family card; At the start of your turn, gain your class's Heraldry bonus.; Ranger: Hunter Rhythm starts each turn with 1 Attack counted.; Upgrade: Innate |

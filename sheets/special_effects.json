@@ -185,7 +185,7 @@
   },
   {
     "id": "reload_attacks",
-    "summary": "Return up to {n} Attacks from your discard pile to your hand."
+    "summary": "Return up to {n} Attacks from your discard pile to your hand. Cannot return other Spire Legacy recovery cards."
   },
   {
     "id": "cleanse_charge",
@@ -265,7 +265,7 @@
   },
   {
     "id": "pocket_stash",
-    "summary": "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn."
+    "summary": "Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn unless it costs X."
   },
   {
     "id": "transcribe",
@@ -377,7 +377,7 @@
   },
   {
     "id": "royal_execute",
-    "summary": "Deal {n}% more damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used."
+    "summary": "Deal {n}% more base damage if the target is at or below half HP. Costs 1 less for each Discipline. Lose the Discipline used."
   },
   {
     "id": "discipline_cashout",

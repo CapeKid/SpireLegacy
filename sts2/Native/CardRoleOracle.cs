@@ -128,12 +128,13 @@ public static partial class PowerAuditOracle
                 return new{key,up,mode,copies=copies.Length,upgradedCopies=copies.Count(c=>c.IsUpgraded),saveRoundTrip=true};
             }
             if(key=="ranger_pocket_arsenal"){
-                // Pocket Arsenal: Exhaust exactly the chosen card, return that card next turn at 0 cost, never a recovery card.
+                // Pocket Arsenal: Exhaust exactly the chosen card, return that card next turn at 0 cost. Recovery cards and a second copy qualify.
                 Require(card.Keywords.Contains(CardKeyword.Retain),"Pocket Arsenal must Retain.");
-                var excluded=await Add(player,NativeCards.Get("mage_returned_prophecy"),false);
-                var pocketed=await Add(player,ModelDb.Card<Bash>(),false);
+                var second=mode=="second-copy";
+                var pocketed=second?await Add(player,NativeCards.Get(key),up):mode=="recovery"?await Add(player,NativeCards.Get("mage_returned_prophecy"),false):await Add(player,ModelDb.Card<Bash>(),false);
+                var baseCost=pocketed.EnergyCost.GetWithModifiers(CostModifiers.All);
                 await Play(card);
-                Require(pocketed.Pile?.Type==PileType.Exhaust&&excluded.Pile?.Type==PileType.Hand&&card.Pile?.Type==PileType.Exhaust,"Pocket Arsenal must Exhaust the chosen card and itself, never a recovery card.");
+                Require(pocketed.Pile?.Type==PileType.Exhaust&&card.Pile?.Type==PileType.Exhaust,"Pocket Arsenal must Exhaust the chosen card and itself.");
                 var pocket=owner.GetPower<P_pocket_stash>()!;
                 Require(pocket.Amount==1&&pocket.Pocketed.Single()==pocketed,"Pocket must hold the exact chosen card.");Codec(pocket);
                 if(mode=="hand-cap"){
@@ -143,8 +144,19 @@ public static partial class PowerAuditOracle
                 }else{
                     await BalanceOracle.End(player,true);
                     Require(pocketed.Pile?.Type==PileType.Hand&&pocketed.EnergyCost.GetWithModifiers(CostModifiers.All)==0&&owner.GetPower<P_pocket_stash>()==null,"Pocketed card must return next turn at 0 cost.");
+                    Require(card.Pile?.Type==PileType.Exhaust,"The played Pocket Arsenal must stay Exhausted.");
+                    if(second){
+                        // The returned copy stashes a fresh card, then both copies are used up.
+                        foreach(var other in hand.Cards.Where(c=>c!=pocketed).ToArray())await CardPileCmd.Add(other,PileType.Discard,skipVisuals:true);
+                        var bash=await Add(player,ModelDb.Card<Bash>(),false);
+                        await Play(pocketed);
+                        Require(bash.Pile?.Type==PileType.Exhaust&&owner.GetPower<P_pocket_stash>()?.Pocketed.Single()==bash,"The returned copy must stash a new card.");
+                        await BalanceOracle.End(player,true);
+                        Require(bash.Pile?.Type==PileType.Hand&&card.Pile?.Type==PileType.Exhaust&&pocketed.Pile?.Type==PileType.Exhaust&&owner.GetPower<P_pocket_stash>()==null,"Two copies must be used up after two plays.");
+                        return new{key,up,mode,copiesUsedUp=true,saveRoundTrip=true};
+                    }
                     await BalanceOracle.End(player,true);
-                    Require(pocketed.EnergyCost.GetWithModifiers(CostModifiers.All)==2,"Pocket discount must last one turn.");
+                    Require(pocketed.EnergyCost.GetWithModifiers(CostModifiers.All)==baseCost,"Pocket discount must last one turn.");
                 }
                 return new{key,up,mode,pocketReturned=mode!="hand-cap",saveRoundTrip=true};
             }
