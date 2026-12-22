@@ -18,7 +18,9 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public bool XCost => Row.Json.TryGetProperty("xCost", out var x) && x.GetBoolean();
     public int XHits => Row.Json.TryGetProperty("xHits", out var x) ? x.GetInt32() : 0;
     // Hit count as printed: "X+2" or "2X+2" for X-cost cards.
-    public string HitsText => XHits == 0 ? Hits.ToString() : (XHits == 1 ? "X" : XHits + "X") + (Hits > 0 ? "+" + Hits : "");
+    public string HitsText => HitsTextWith(null);
+    // hits replaces the fixed hit number, so an upgraded count can be highlighted.
+    public string HitsTextWith(string? hits) => XHits == 0 ? hits ?? Hits.ToString() : (XHits == 1 ? "X" : XHits + "X") + (Hits > 0 ? "+" + (hits ?? Hits.ToString()) : "");
     public string Power => upgraded && Row.Json.TryGetProperty("upgradePower", out var power) ? power.GetString()! : Row.Text("power");
     // Shared family cards may carry one extra line per class; only the owner's line applies in combat.
     public Design.Row? Reaction => Design.Rows("class_reactions").FirstOrDefault(r => r.Text("id") == id);
@@ -53,25 +55,25 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         ("charge_gift", > 0) => "charge_gift_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
-    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null, Func<string, int, string?>? stat = null)
+    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null, Func<string, int, string?>? stat = null, string? magic = null, string? hits = null)
     {
         string Text(string english) => translate?.Invoke(english) ?? english;
         string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
         var lines = new List<string>();
         var all = Row.Flag("aoe");
-        var hits = HitsText;
+        var hitsText = HitsTextWith(hits);
         if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, XHits > 0 || Hits > 1) switch
         {
-            (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hits} times."),
+            (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hitsText} times."),
             (true, false) => Text("Deal {Damage} damage to ALL enemies."),
-            (false, true) => Format($"Deal {{Damage}} damage {hits} times."),
+            (false, true) => Format($"Deal {{Damage}} damage {hitsText} times."),
             _ => Text("Deal {Damage} damage.")
         });
         // Ally-targeted Block reads in the special line instead.
         if (Block > 0 && Row.Text("special") is not ("ally_guard" or "ward_circle")) lines.Add(XCost ? Text("Gain {Block} Block X times.") : Text("Gain {Block} Block."));
         foreach (var key in new[] { "hpLoss", "heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "nextBlock", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard" })
         {
-            if (key == "draw" && Row.Text("special") == "scry") lines.Add(Text(Design.Get("special_effects", "scry").Text("summary")).Replace("{n}", SpecialAmount.ToString()));
+            if (key == "draw" && Row.Text("special") == "scry") lines.Add(Text(Design.Get("special_effects", "scry").Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()));
             var amount = Amount(key); if (amount <= 0) continue;
             // The native card text colors an upgraded number green only through its card variable.
             var shown = stat?.Invoke(key, amount) ?? amount.ToString();
@@ -86,9 +88,9 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         if (Mercy) lines.Add(Format($"Apply {MercyPoison} Poison. This inherited starter is a Skill."));
         var powerKey = Power;
         if (powerKey == "reservoir") lines.Add(Text("Overload deals double damage instead of 50% more."));
-        else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {Magic} additional card(s)."));
+        else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {magic ?? Magic.ToString()} additional card(s)."));
         else if (powerKey == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
-        else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", Magic.ToString()));
+        else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", magic ?? Magic.ToString()));
         var special = Row.Text("special") is not ("none" or "scry") ? Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()) : null;
         // A blank Knight line means the card's own special is the Knight line (Challenge, Last Stand):
         // the Compendium labels it Knight, and Mage and Ranger copies show only their own line.

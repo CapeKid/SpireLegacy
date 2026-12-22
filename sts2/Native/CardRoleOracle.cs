@@ -192,6 +192,14 @@ public static partial class PowerAuditOracle
                         var amount=new CardDesign(preview.Key,true).Amount(stat);var shown=preview.StatText(stat,amount);
                         Require(preview.DynamicVars["Stat_"+stat].WasJustUpgraded&&shown!=null&&shown!=amount.ToString()&&new CardDesign(preview.Key,true).Rules(stat:preview.StatText).Contains(shown),"Upgraded "+stat+" is not highlighted: "+preview.Key);statChecks++;
                     }
+                    // Power-line numbers, hit counts and Scry amounts are highlighted in the card text too.
+                    // Venom Reserve+ reads "Triple Poison", so its upgraded amount has no number to color.
+                    var upText=new CardDesign(preview.Key,true).Rules(null,preview.HasSpecialAmount?preview.SpecialAmount.ToHighlightedString(false):null,null,null,preview.StatText,
+                        preview.HasMagicVar?preview.DynamicVars["PowerMagic"].ToHighlightedString(false):null,preview.HasHitsVar?preview.DynamicVars["HitCount"].ToHighlightedString(false):null);
+                    foreach(var (has,name,value) in new[]{(preview.HasMagicVar,"PowerMagic",new CardDesign(preview.Key,true).Magic),(preview.HasHitsVar,"HitCount",new CardDesign(preview.Key,true).Hits),(preview.HasSpecialAmount,"SpecialAmount",new CardDesign(preview.Key,true).SpecialAmount)}){
+                        if(!has)continue;var v=preview.DynamicVars[name];var shown=v.ToHighlightedString(false);
+                        Require(v.WasJustUpgraded&&v.IntValue==value&&shown!=value.ToString()&&(upText.Contains(shown)||name=="SpecialAmount"&&preview.Key=="ranger_venom_reserve"),"Upgraded "+name+" is not highlighted: "+preview.Key);statChecks++;
+                    }
                     if(preview.Key=="knight_castle_heart") {
                         Require(preview.DynamicVars.Block.BaseValue==blockBefore&&preview.DynamicVars.Block.ToHighlightedString(false)==blockBefore.ToString(),"Castle Heart still highlights unchanged Block.");
                         Require(preview.EnergyCost.GetWithModifiers(CostModifiers.All)==1,"Castle Heart cost-only preview differs.");

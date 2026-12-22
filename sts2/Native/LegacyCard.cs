@@ -59,7 +59,7 @@ public abstract class LegacyCard : CustomCardModel
     public BlockVar SpecialBlock => (BlockVar)DynamicVars["SpecialBlock"];
     // Other upgradable special amounts (such as Counter Lunge's Block bonus) use a plain variable so
     // the upgrade preview and upgraded cards show the number in green, like Damage and Block.
-    public bool HasSpecialAmount => !HasSpecialBlock && Row.Text("special") is not ("none" or "" or "scry") && Row.Number("upgradeSpecial") != 0;
+    public bool HasSpecialAmount => !HasSpecialBlock && Row.Text("special") is not ("none" or "") && Row.Number("upgradeSpecial") != 0;
     public DynamicVar SpecialAmount => DynamicVars["SpecialAmount"];
     public override Texture2D CustomPortrait => Runtime.Texture(Design.Get("card_art", Row.Text("art")).Text("path"));
     public override string PortraitPath => MissingPortraitPath;
@@ -79,12 +79,16 @@ public abstract class LegacyCard : CustomCardModel
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText, HasMagicVar ? DynamicVars["PowerMagic"].ToHighlightedString(false) : null, HasHitsVar ? DynamicVars["HitCount"].ToHighlightedString(false) : null).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
     // Stat lines whose number an upgrade changes (Barbed Arrow's Poison, for example) get their own
     // variable so the upgrade preview and upgraded cards show that number in green.
     internal static readonly string[] UpgradableStats = ["heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard"];
     private int StatUpgrade(string key) => new CardDesign(Key, true).Amount(key) - new CardDesign(Key).Amount(key);
     internal bool HasStatVar(string key) => new CardDesign(Key).Amount(key) > 0 && StatUpgrade(key) != 0;
+    // Power-line numbers (!M!) and upgraded hit counts are highlighted the same way.
+    internal bool HasMagicVar => Row.Text("power") is { Length: > 0 } and not "none" && Row.Number("upgradeMagic") != 0;
+    // Double Dose prints its repeats as words ("three times"), so it has no number to color.
+    internal bool HasHitsVar => Row.Text("special") != "poison_twice" && Row.Json.TryGetProperty("upgradeHits", out var extra) && extra.GetInt32() != 0;
     internal string? StatText(string key, int amount) => DynamicVars.TryGetValue("Stat_" + key, out var stat) && (int)stat.BaseValue == amount ? stat.ToHighlightedString(false) : null;
     // Hit count for a play, shared by the card text and the attack itself (#219).
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
@@ -140,6 +144,8 @@ public abstract class LegacyCard : CustomCardModel
             // Spell Pyre apply it to each Exhausted card, like Second Wind.
             if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") is "screen_allies" or "exhaust_nonattacks" ? ValueProp.Move : ValueProp.Unpowered);
             if (HasSpecialAmount) yield return new DynamicVar("SpecialAmount", design.SpecialAmount);
+            if (HasMagicVar) yield return new DynamicVar("PowerMagic", design.Magic);
+            if (HasHitsVar) yield return new DynamicVar("HitCount", design.Hits);
             foreach (var key in UpgradableStats.Where(HasStatVar)) yield return new DynamicVar("Stat_" + key, design.Amount(key));
         }
     }
@@ -285,6 +291,8 @@ public abstract class LegacyCard : CustomCardModel
         if (HasSpecialBlock && Row.Number("upgradeSpecial") != 0) SpecialBlock.UpgradeValueBy(Row.Number("upgradeSpecial"));
         if (HasSpecialAmount) SpecialAmount.UpgradeValueBy(Row.Number("upgradeSpecial"));
         foreach (var key in UpgradableStats.Where(HasStatVar)) DynamicVars["Stat_" + key].UpgradeValueBy(StatUpgrade(key));
+        if (HasMagicVar) DynamicVars["PowerMagic"].UpgradeValueBy(Row.Number("upgradeMagic"));
+        if (HasHitsVar) DynamicVars["HitCount"].UpgradeValueBy(Row.Json.GetProperty("upgradeHits").GetInt32());
         if (Row.Flag("upgradeCost")) EnergyCost.UpgradeBy(-1);
         if (!Row.Flag("retain") && DesignCard.Retain) AddKeyword(CardKeyword.Retain);
         if (!Row.Flag("innate") && DesignCard.Innate) AddKeyword(CardKeyword.Innate);
