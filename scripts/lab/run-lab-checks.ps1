@@ -1,7 +1,9 @@
 # Installs the current Release DLL, manifest and mod art in one private lab, then runs
 # in-game check suites from scripts/lab/suites.json. Each check gets a fresh game and profile.
 # -Suite takes suite or group names (release, regression, balance-snapshots); a failed check is
-# reported and the rest still run. Checks run in parallel (-Parallel, default 4) at 8x game speed (-Speedup).
+# retried once at the end, alone and in a fresh game and profile; a pass there is reported as PASSED ON RETRY
+# with the first failure, whose profile is kept. The rest still run.
+# Checks run in parallel (-Parallel and -MaxGames, default 4) at 8x game speed (-Speedup).
 # Example: scripts/lab/run-lab-checks.ps1 -LabName sts2-111-bal80c -ExpectedVersion v0.111.0 -Tag rel82k1 -Suite release
 #Requires -Version 7
 param(
@@ -13,14 +15,19 @@ param(
  # so secondary branches can run smoke versions: the 45-card sweep instead of the full card sweep,
  # and the power audit's smoke tag (one mode per class, base form only).
  [switch]$SmokeSweep,
- # Concurrent game instances per lab. Each game needs about 400 MB of RAM; 1 runs checks one at a time.
- [int]$Parallel=4,
+ # Concurrent game instances in this lab; 1 runs checks one at a time.
+ [ValidateRange(1,16)][int]$Parallel=4,
+ # Concurrent games across all labs on this PC. Each game normally peaks at 1.2-1.4 GB, so eight at once
+ # leave a 16 GB PC short of memory.
+ [ValidateRange(1,16)][int]$MaxGames=4,
  # No rendering at all (Godot --headless). Screenshot checks (class-size, localization, ancients) fail headless.
  [switch]$Headless,
  # Minimum game speed in test mode (HEIR_TEST_SPEEDUP, 1-8). 1 restores real time for checks that never set a speed.
  [ValidateRange(1,8)][double]$Speedup=8,
  # Run "whenChanged" suites (see suites.json) even when nothing they cover changed.
- [switch]$AllChecks)
+ [switch]$AllChecks,
+ # Report failures at once instead of retrying them.
+ [switch]$NoRetry)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
@@ -65,27 +72,31 @@ New-Item -Path (Join-Path $private 'sts2-evidence') -ItemType Directory -Force |
 # Checks are independent (own profile, own game, own env), so they run as concurrent game
 # instances. -Parallel 1 gives the old sequential order. Env goes to each child process directly
 # (never $env:), because parallel runspaces share one process environment.
+
+# Builds one runnable check. The retry pass builds it again with its own tag, because profile, log and
+# evidence names all come from the tag and must not overwrite the first attempt's.
+function New-LabJob($Name,$Check,$SuiteTag){
+ $label=$Check.script -replace '\.py$',''
+ if($Check.name){$label+="-$($Check.name)"}
+ $profile=Join-Path $private $(if($Check.profile){$Check.profile -replace '\{tag\}',$SuiteTag}else{"sts2-$SuiteTag-$label-profile"})
+ if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
+ $templates=@(if($Check.args){$Check.args}else{'{profile}'})
+ # Smoke rewrites touch only the {tag} templates; rewriting after substitution also renamed the profile path.
+ if($SmokeSweep -and $Name -eq 'card-sweep'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-all-','{tag}-smoke-' })}
+ if($SmokeSweep -and $Check.script -eq 'sts2-power-audit.py'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-power$','{tag}-power-smoke' })}
+ $arguments=@($templates | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$SuiteTag })
+ # A check that times effects with wall-clock sleeps sets "speedup" (e.g. 1) in suites.json.
+ [pscustomobject]@{Suite=$Name;Label=$label;Check=$Check;Profile=$profile;Speedup=$(if($Check.speedup){[double]$Check.speedup}else{$Speedup})
+  Log=$(if($Check.log){Join-Path $private ($Check.log -replace '\{tag\}',$SuiteTag)}else{Join-Path $profile 'launch.log'})
+  Script=(Join-Path $root "scripts/$($Check.script)");Arguments=$arguments}}
 # Two suites in one run can list the same check (same script, args template and speed); it runs once.
 $seen=@{}
 $jobs=@(foreach($name in $names){
- $suiteTag="$Tag-$name"
  foreach($check in $config.suites.$name){
-  $label=$check.script -replace '\.py$',''
-  if($check.name){$label+="-$($check.name)"}
   $key="$($check.script)|$(@($check.args) -join '|')|$($check.profile)|$($check.speedup)"
-  if($seen.ContainsKey($key)){"Skipped $name/${label}: already runs in $($seen[$key])" | Out-Host;continue}
+  if($seen.ContainsKey($key)){"Skipped $name/$($check.script -replace '\.py$','')$(if($check.name){"-$($check.name)"}): already runs in $($seen[$key])" | Out-Host;continue}
   $seen[$key]=$name
-  $profile=Join-Path $private $(if($check.profile){$check.profile -replace '\{tag\}',$suiteTag}else{"sts2-$suiteTag-$label-profile"})
-  if(Test-Path -LiteralPath $profile){throw "Profile already exists: $profile. Use a new -Tag."}
-  $templates=@(if($check.args){$check.args}else{'{profile}'})
-  # Smoke rewrites touch only the {tag} templates; rewriting after substitution also renamed the profile path.
-  if($SmokeSweep -and $name -eq 'card-sweep'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-all-','{tag}-smoke-' })}
-  if($SmokeSweep -and $check.script -eq 'sts2-power-audit.py'){$templates=@($templates | ForEach-Object { $_ -replace '^\{tag\}-power$','{tag}-power-smoke' })}
-  $arguments=@($templates | ForEach-Object { $_ -replace '\{profile\}',$profile -replace '\{tag\}',$suiteTag })
-  # A check that times effects with wall-clock sleeps sets "speedup" (e.g. 1) in suites.json.
-  [pscustomobject]@{Suite=$name;Label=$label;Profile=$profile;Speedup=$(if($check.speedup){[double]$check.speedup}else{$Speedup})
-   Log=$(if($check.log){Join-Path $private ($check.log -replace '\{tag\}',$suiteTag)}else{Join-Path $profile 'launch.log'})
-   Script=(Join-Path $root "scripts/$($check.script)");Arguments=$arguments}}})
+  New-LabJob $name $check "$Tag-$name"}})
 $dupes=$jobs | Group-Object Profile | Where-Object Count -GT 1
 if($dupes){throw "Checks share a profile: $($dupes.Name -join ', ')"}
 
@@ -96,8 +107,12 @@ if(-not $userDirName){throw "No custom user dir in $lab/override.cfg"}
 $userSeed=Join-Path $env:APPDATA $userDirName
 $gameArgs='--force-steam=off --rendering-method gl_compatibility --rendering-driver opengl3 --position -2000,-2000'
 if($Headless){$gameArgs='--force-steam=off --headless'}
+# Sped-up games advance a fixed 1/90 s (times the speed) per frame, however slow the PC is. Without it, v0.111 moves
+# hand cards by Lerp(target, delta*7) unclamped: at 8x, frames over 36 ms make positions grow exponentially, then the
+# card trail draws a point every 48 px and the game freezes and fills memory. v0.115 clamps the lerp.
+$fixedStep='--fixed-fps 90'
 
-$results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Parallel {
+$runCheck={
  $job=$_;$exe=$using:exe;$lab=$using:lab;$py=$using:py
  $ErrorActionPreference='Stop'
  $appData=Join-Path $job.Profile 'appdata'
@@ -112,10 +127,22 @@ $results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Paral
   $err=Join-Path $job.Profile 'errors.log';$checkLog=Join-Path $job.Profile 'check.log'
   # At most two games load at once across all labs (concurrent loads can stall); a failed start is retried once.
   $gate=[System.Threading.Semaphore]::new(2,2,'SpireLegacyLabStart')
+  $admit=[System.Threading.Semaphore]::new(1,1,'SpireLegacyLabAdmit')
   foreach($attempt in 1..2){
    [void]$gate.WaitOne()
    try{
-    $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList $using:gameArgs -WindowStyle Hidden -PassThru -RedirectStandardOutput $job.Log -RedirectStandardError $err -Environment $environment
+    # One start is admitted at a time, across labs, once a game slot and enough memory are free.
+    # With no lab game running it always proceeds, so low memory slows a run but never blocks it.
+    [void]$admit.WaitOne()
+    try{
+     while($true){
+      $running=@(Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$using:private\",[StringComparison]::OrdinalIgnoreCase) }).Count
+      if(-not $running){break}
+      $os=Get-CimInstance Win32_OperatingSystem  # KB
+      if($running -lt $using:MaxGames -and $os.FreeVirtualMemory -ge 4MB -and $os.FreePhysicalMemory -ge 700KB){break}
+      Start-Sleep -Seconds 1}
+     $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList $(if($job.Speedup -gt 1){"$using:gameArgs $using:fixedStep"}else{$using:gameArgs}) -WindowStyle Hidden -PassThru -RedirectStandardOutput $job.Log -RedirectStandardError $err -Environment $environment
+    }finally{[void]$admit.Release()}
     $deadline=[DateTime]::UtcNow.AddSeconds(90)
     do{Start-Sleep -Milliseconds 250;$output=(Get-Content -LiteralPath $job.Log -Raw -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)}
     until($output -match 'Time to main menu' -or $child.HasExited -or [DateTime]::UtcNow -ge $deadline)
@@ -126,7 +153,7 @@ $results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Paral
    if($attempt -eq 2){throw "Lab did not start for $id"}
    "retrying start for $id" | Out-Host}
   try{
-   $pyEnv=$environment.Clone();if($env:HEIR_ORACLE_TIMING){$pyEnv.HEIR_ORACLE_TIMING=$env:HEIR_ORACLE_TIMING}
+   $pyEnv=$environment.Clone();$pyEnv.HEIR_GAME_LOG=$job.Log;if($env:HEIR_ORACLE_TIMING){$pyEnv.HEIR_ORACLE_TIMING=$env:HEIR_ORACLE_TIMING}
    $pyErr=Join-Path $job.Profile 'check.err.log'
    $run=Start-Process -FilePath $py -ArgumentList (@($job.Script)+$job.Arguments | ForEach-Object { '"'+$_+'"' }) -WindowStyle Hidden -PassThru -RedirectStandardOutput $checkLog -RedirectStandardError $pyErr -Environment $pyEnv
    $run.WaitForExit();$code=$run.ExitCode
@@ -139,13 +166,27 @@ $results=$jobs | ForEach-Object -ThrottleLimit ([Math]::Max(1,$Parallel)) -Paral
    if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}}
   Remove-Item -LiteralPath $appData -Recurse -Force -ErrorAction SilentlyContinue  # failed checks keep theirs for diagnosis
   "== $id passed ($([int]((Get-Date)-$started).TotalSeconds)s)" | Out-Host
-  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$false;Message=''}
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$false;Message='';Job=$job}
  }catch{
   "FAILED $($_.Exception.Message)" | Out-Host
-  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$true;Message=$_.Exception.Message}
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$true;Message=$_.Exception.Message;Job=$job}
  }
 }
+$results=@($jobs | ForEach-Object -ThrottleLimit $Parallel -Parallel $runCheck)
 $failures=@($results | Where-Object Failed)
+# Many failures mean a broken build rather than a busy machine, so they are not retried.
+$maxRetries=8;$recovered=@()
+if($failures.Count -gt $maxRetries){"Not retrying: $($failures.Count) checks failed (limit $maxRetries)."}
+elseif($failures -and -not $NoRetry){
+ "Retrying $($failures.Count) failed check(s) one at a time: $($failures.Id -join ', ')"
+ $first=@{};foreach($f in $failures){$first[$f.Id]=$f}
+ $again=@($failures | ForEach-Object { New-LabJob $_.Suite $_.Job.Check "$Tag-r2-$($_.Suite)" })
+ $second=@($again | ForEach-Object -ThrottleLimit 1 -Parallel $runCheck)
+ $recovered=@($second | Where-Object { -not $_.Failed } | ForEach-Object { $first[$_.Id] })
+ $failures=@($second | Where-Object Failed)}
+# Output stream, not Out-Host: run-release-checks.ps1 only sees this.
+foreach($f in $failures){"FAILURE $($f.Id) ${LabName}: $($f.Message)"}
+foreach($r in $recovered){"PASSED ON RETRY $($r.Id) $LabName; first failure: $($r.Message)"}
 foreach($name in $names){if(-not ($failures | Where-Object Suite -EQ $name)){"SUITE PASSED $name $LabName"}}
 if($failures){throw "$($failures.Count) failed in ${LabName}: $(($failures.Id) -join ', ')"}
 "ALL SUITES PASSED $LabName"

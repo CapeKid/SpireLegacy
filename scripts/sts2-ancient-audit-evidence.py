@@ -53,7 +53,6 @@ for branch,game in [('regular','v0.107.1'),('beta','v0.111.0')]:
     expected_cards={r['cardId'] for r in json.loads((root/'sheets/ancient_cards.json').read_text())}
     modifiers=[r for r in stages[4]['results'] if r['input']['command']=='ancient-audit-play-modifier']
     assert {(r['input']['card'],r['input']['upgrade'],tuple(r['traits'])) for r in modifiers}=={(card,up,trait) for card in expected_cards for up in [False,True] for trait in [(),('cantattack',),('megahealth',),('superhealer',)]}
-    for r in modifiers:
     for s in stages[5:8]:
         owners=[r['result'] for r in s['results'] if r['input']['command']=='ancient-audit-owners'];assert len(owners)==2 and owners[0]==owners[1]
         assert all(len(o['ancientKeys'])==24 for o in owners[0])
