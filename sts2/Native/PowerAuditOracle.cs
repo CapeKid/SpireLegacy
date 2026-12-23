@@ -220,16 +220,6 @@ public static partial class PowerAuditOracle
                 await Play(card,enemies[0]);Require(hp-enemies[0].CurrentHp==(int)((card.DesignCard.Damage+card.DesignCard.SpecialAmount)*1.5m),"Overloaded Lance damage.");
                 return new{key,up,mode,skills=3,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
             }
-            if(key=="mage_ember_dart"){
-                Require(card.ShouldRetainThisTurn,"Cash-out Attack must Retain.");
-                await BalanceOracle.End(player,true);Require(hand.Cards.Contains(card),"Cash-out Attack was not retained.");
-                var growth=0;
-                Require(card.DynamicVars.Damage.BaseValue==card.DesignCard.Damage+growth,"Retained cash-out growth.");
-                await Skill();await Skill();await Skill();var before=hand.Cards.Count;var hp=enemies[0].CurrentHp;
-                // 0-cost: neutral, so it neither Overloads nor loses a charge.
-                await Play(card,enemies[0]);Require(hand.Cards.Count-before+1==0&&hp-enemies[0].CurrentHp==card.DesignCard.Damage+growth&&counter.Charges==P_class.MageChargeCap,"0-cost Attack must be neutral.");
-                return new{key,up,mode,growth,flowDraw=0,cost=card.DesignCard.Cost,saveRoundTrip=true};
-            }
             var hpBefore=player.Creature.CurrentHp;var held=hand.Cards.Count;var primedCharges=counter.Charges;var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;
             await Play(card);var drawn=hand.Cards.Count-held+1;
             var built=Math.Min(P_class.MageChargeCap,primedCharges+(paid?1:0)+(card.DesignCard.Row.Text("special")=="charge_gain"?card.DesignCard.SpecialAmount:0));
@@ -531,25 +521,17 @@ public static partial class PowerAuditOracle
                 await Play(await Add(player,NativeCards.Get("ranger_perch_discipline"),up));
                 Require(energyBefore-player.PlayerCombatState.Energy==(up?1:2),"Patient Perch paid the wrong cost.");
 
-                var skill=await Add(player,NativeCards.Get("mage_crystal_seed"));
                 await BalanceOracle.End(player,true);
-                Require(skill.Pile?.Type==PileType.Hand&&player.PlayerCombatState.Energy==3,"A retained Skill triggered Patient Perch.");
-
-                var first=await Add(player,NativeCards.Get("ranger_long_vigil"));
-                var second=await Add(player,NativeCards.Get("ranger_eagle_focus"));
+                Require(player.PlayerCombatState.Energy==4&&creature.GetPower<EnergyNextTurnPower>()==null,"Patient Perch did not pay exactly 1 Energy after a turn without Attacks.");
+                await PlayerCmd.GainEnergy(3,player);
+                for(var i=0;i<3;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);
                 await BalanceOracle.End(player,true);
-                Require(first.Pile?.Type==PileType.Hand&&second.Pile?.Type==PileType.Hand,"The Attack fixtures were not retained.");
-                Require(player.PlayerCombatState.Energy==4&&creature.GetPower<EnergyNextTurnPower>()==null,"Patient Perch did not pay exactly 1 Energy next turn.");
-                Require(first.EnergyCost.GetWithModifiers(CostModifiers.Local)==2&&second.EnergyCost.GetWithModifiers(CostModifiers.Local)==2,"Patient Perch still discounted Attacks.");
-
-                await CardPileCmd.RemoveFromCombat([first,second],skipVisuals:true);
-                await BalanceOracle.End(player,true);
-                Require(player.PlayerCombatState.Energy==3,"Patient Perch repeated its payout without a retained Attack.");
-                return new{mode,up,cost=up?1:2,skillEnergy=3,attackEnergy=4,followingEnergy=3};
+                Require(player.PlayerCombatState.Energy==3,"Patient Perch paid after 3 Attacks.");
+                return new{mode,up,cost=up?1:2,quietEnergy=4,busyEnergy=3};
             }
             if(mode=="misc") {
                 await Apply(player,"power_draw",2);await Apply(player,"thousand_cuts",3);
-                await Apply(player,"foresight",2);await Apply(player,"scry_block",3);await Apply(player,"establishment",1);
+                await Apply(player,"foresight",2);await Apply(player,"scry_block",3);
                 var hp=enemies.Select(e=>e.CurrentHp).ToArray();var hand=player.PlayerCombatState!.Hand.Cards.Count;
                 await Play(await Add(player,ModelDb.Card<Inflame>(),up));
                 Require(player.PlayerCombatState.Hand.Cards.Count-hand==2&&enemies.Select((e,i)=>hp[i]-e.CurrentHp).All(n=>n==3),"Power draw/Thousand Cuts mismatch.");
@@ -557,7 +539,7 @@ public static partial class PowerAuditOracle
                 var cost=retained.EnergyCost.GetWithModifiers(CostModifiers.Local);
                 for(var i=1;i<=2;i++) {
                     await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play);
-                    Require(retained.Pile?.Type==PileType.Hand&&retained.EnergyCost.GetWithModifiers(CostModifiers.Local)==Math.Max(0,cost-i)&&creature.Block==3,"Establishment/Foresight turn ordering mismatch.");
+                    Require(retained.Pile?.Type==PileType.Hand&&retained.EnergyCost.GetWithModifiers(CostModifiers.Local)==cost&&creature.Block==3,"Retain/Foresight turn ordering mismatch.");
                 }
                 return new{mode,up,powerDraw=2,cuts=3,scryBlock=3,retainedTurns=2,cost=retained.EnergyCost.GetWithModifiers(CostModifiers.Local)};
             }

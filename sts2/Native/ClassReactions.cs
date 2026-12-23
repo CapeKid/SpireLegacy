@@ -28,12 +28,10 @@ internal static class ClassReactions
                 if (counter != null) await counter.GainDiscipline(n); break;
             case ("family_motto", "knight"):
                 if (counter is { Charges: 0 }) await counter.GainDiscipline(n); break;
-            case ("banner_volley", "knight"):
+            case ("banner_volley", "knight") or ("knight_clean_armor", "ranger"):
                 await CardEffects.Apply(context, "vigor", player.Creature, n, player.Creature, card); break;
             case ("family_motto" or "knight_clean_armor", "mage"):
                 if (counter != null) counter.Charges += n; break;
-            case ("knight_clean_armor", "ranger"):
-                await CardPileCmd.Draw(context, n, player); break;
             // Family Motto always counts; Banner Volley counts only when paid, like any Attack.
             // Its own paid play adds the final step in P_class.AfterCardPlayed.
             case ("family_motto", "ranger"):

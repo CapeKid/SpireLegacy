@@ -31,9 +31,10 @@ send('start', **{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'S
 wait_for_play()
 for upgraded in (False, True):
     hourglass = send('expansion-play', card='mage_hourglass', upgrade=upgraded)
-    assert hourglass['cost'] == 1 and hourglass['pile'] == 'Exhaust', hourglass
+    assert hourglass['cost'] == 0 and hourglass['pile'] == 'Exhaust', hourglass
     assert hourglass['costsBefore'][0] == 3, hourglass
-    assert hourglass['costsAfter'] == [1] + hourglass['costsBefore'][1:], hourglass
+    kept = len(hourglass['costsBefore'])  # The upgrade draws one more card.
+    assert hourglass['costsAfter'][:kept] == [1] + hourglass['costsBefore'][1:] and len(hourglass['costsAfter']) == kept + upgraded, hourglass
     assert hourglass['saveRoundTrip'], hourglass
     send('enter', room='Monster')
     wait_for_play()

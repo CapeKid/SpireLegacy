@@ -28,7 +28,7 @@ for tier in [0,2]:
                 strength=2 if tier==2 else 0
                 if cls=='knight':
                     # Below half HP, +50% base damage (2.0.23).
-                    base=22 if upgrade else 20;damage=base+(base//2 if supported else 0)+strength;cost=3
+                    base=26 if upgrade else 20;damage=base+(base//2 if supported else 0)+strength;cost=3
                 elif cls=='mage':
                     # At 3 charges the +8 bonus applies and Overload adds 50% (2.0.22), rounded down.
                     base=(35 if upgrade else 27)+strength;damage=(base+8)*3//2 if supported else base;cost=3

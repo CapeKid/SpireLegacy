@@ -39,14 +39,14 @@ for kind in ['vulnerable','exhaust','lethal','area','execute','execute-upgraded'
         time.sleep(.2)
     r=send('balance-tactical-probe',kind=kind)
     if kind=='vulnerable':assert r['vulnerable']==2 and r['followUpDamage']==6 and r['energySpent']==3,r
-    elif kind=='exhaust':assert r['fuelExhausted'] and r['blockGained']==6,r
+    elif kind=='exhaust':assert r['fuelExhausted'] and r['blockGained']==7,r
     elif kind=='lethal':assert r['targetDead'] and r['Reason']=='estimated-lethal',r
     elif kind=='area':assert r['picked']=='knight_sweeping_edge' and len(r['damage'])>1 and all(d==5 for d in r['damage']),r
     else:
         assert r['targetDead'] and r['damage']==r['expected'] and r['Reason']=='estimated-lethal',r
         if 'finisher' in kind:
             if not kind.startswith('exhaust'):assert r['dormantDeclined'],r
-        else:assert r['rewardSpecial'] in {'execute','guard_bonus','marked_bonus','retain_damage','retain_damage_reset'},r
+        else:assert r['rewardSpecial'] in {'execute','royal_execute','guard_bonus','marked_bonus','unhurt_bonus','retain_damage','retain_damage_reset'},r
     print(tag,r,flush=True)
 for kind in ['bash','shrug','repeat','skip','lethal-cost','avoid-offering','avoid-bloodletting','avoid-hemokinesis','safe-offering','only-fatal']:
     send('start',**{'class':'ironclad','manorTier':0,'quick':False,'traits':[],'seed':'SPIRELEGACY-CONTROL-CHECK'})

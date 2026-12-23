@@ -54,12 +54,13 @@ public abstract class LegacyCard : CustomCardModel
     // BaseLib infers this from the presence of a BlockVar, including our zero-value
     // compatibility slot. Enchantment eligibility must reflect actual card effects.
     public override bool GainsBlock => DesignCard.Block > 0 || Row.Number("nextBlock") > 0 || HasSpecialBlock || Row.Text("special") == "double_block";
-    public bool HasSpecialBlock => Row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "guard_block" or "screen_allies";
+    public bool HasSpecialBlock => Row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "guard_block" or "screen_allies" or "memory_prism";
     public BlockVar NextBlock => (BlockVar)DynamicVars["BlockNextTurn"];
     public BlockVar SpecialBlock => (BlockVar)DynamicVars["SpecialBlock"];
     // Other upgradable special amounts (such as Counter Lunge's Block bonus) use a plain variable so
     // the upgrade preview and upgraded cards show the number in green, like Damage and Block.
-    public bool HasSpecialAmount => !HasSpecialBlock && Row.Text("special") is not ("none" or "") && Row.Number("upgradeSpecial") != 0;
+    // Memory Prism prints its amount as Block and as Vigor, so it carries both variables.
+    public bool HasSpecialAmount => (!HasSpecialBlock || Row.Text("special") == "memory_prism") && Row.Text("special") is not ("none" or "") && Row.Number("upgradeSpecial") != 0;
     public DynamicVar SpecialAmount => DynamicVars["SpecialAmount"];
     public override Texture2D CustomPortrait => Runtime.Texture(Design.Get("card_art", Row.Text("art")).Text("path"));
     public override string PortraitPath => MissingPortraitPath;
@@ -73,13 +74,14 @@ public abstract class LegacyCard : CustomCardModel
             if (Row.Text("special") == "discount_card") entries.Add(("discountPrompt", HeirLocalization.Text("Choose a card to discount this turn.")));
             if (Row.Text("special") == "transcribe") entries.Add(("transcribePrompt", HeirLocalization.Text("Choose a card to copy.")));
             if (Row.Text("special") == "pocket_stash") entries.Add(("stashPrompt", HeirLocalization.Text("Choose a card to pocket until next turn.")));
+            if (Row.Text("power") == "retained_draw") entries.Add(("bookmarkPrompt", HeirLocalization.Text("Choose a card to bookmark.")));
             if (Row.Text("special") == "discount_choice") entries.Add(("discountPrompt", HeirLocalization.Text("Choose cards to discount this turn.")));
             return entries;
         }
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText, HasMagicVar ? DynamicVars["PowerMagic"].ToHighlightedString(false) : null, HasHitsVar ? DynamicVars["HitCount"].ToHighlightedString(false) : null).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText, HasMagicVar ? DynamicVars["PowerMagic"].ToHighlightedString(false) : null, HasHitsVar ? DynamicVars["HitCount"].ToHighlightedString(false) : null, HasSpecialBlock && HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
     // Stat lines whose number an upgrade changes (Barbed Arrow's Poison, for example) get their own
     // variable so the upgrade preview and upgraded cards show that number in green.
     internal static readonly string[] UpgradableStats = ["heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard"];
@@ -96,13 +98,22 @@ public abstract class LegacyCard : CustomCardModel
         : DesignCard.Hits + DesignCard.XHits * XValue + (Row.Text("special") == "blood_double" && Owner.Creature.GetPower<P_class>() is { CardHpLossesThisTurn: > 0 } ? 1 : 0)
         + (Row.Text("special") == "grudge_repeat" && target is {} marked && (marked.GetPowerAmount<WeakPower>() > 0 || marked.GetPowerAmount<VulnerablePower>() > 0) ? 1 : 0)
         + (Row.Text("special") == "rhythm_hits" && RhythmReadyNow ? DesignCard.SpecialAmount : 0)
-        + (Row.Text("special") == "flow_hits" && OverloadReadyNow ? DesignCard.SpecialAmount : 0);
+        + (Row.Text("special") == "flow_hits" && OverloadReadyNow ? DesignCard.SpecialAmount : 0)
+        + (Row.Text("special") == "discipline_hits" && Discipline >= 2 ? DesignCard.SpecialAmount : 0);
     // Overload cards (Conduit Lance, Moonstone Lance, Rune Detonation...): would this Attack Overload?
     internal bool OverloadReadyNow => CardEffects.OverloadReady(this);
     // Volley, Barbed Arrow and Hooked Arrow: would this play trigger Hunter Rhythm?
     internal bool RhythmReadyNow => PlayerBloodlines.Heir(Owner).classId == "ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this);
     // Knight Discipline, read live for card text and damage.
     internal int Discipline => Owner.Creature.GetPower<P_class>() is { IsKnight: true } counter ? counter.Charges : 0;
+    // Patient Riposte: no HP lost to enemies since the owner's last turn ended.
+    internal bool Unhurt => Owner.Creature.GetPower<P_class>() is { HurtSinceLastTurn: false };
+    // Ember Dart: a Mage holding 2 or more Arcane Charges.
+    internal bool ChargedDamageReady => Owner.Creature.GetPower<P_class>() is { IsMage: true, Charges: >= 2 };
+    // Warding Verse counts Skills played before it, and a replay does not count its own first play.
+    internal int OtherSkillsThisTurn => Owner.Creature.GetPower<P_class>()?.SkillsBefore(this) ?? 0;
+    // Ambush: nothing else has been played this turn. Replays of the first card keep the bonus.
+    internal bool FirstCardNow => Owner.Creature.GetPower<P_class>()?.FirstCardThisTurn(this) == true;
     // Like native variable multi-hit cards (My Shinies, Flechettes), show live values in combat.
     // Target the native card text is rendered for (NCard passes it while aiming); null otherwise.
     internal static readonly AsyncLocal<Creature?> DescriptionTarget = new();
@@ -117,6 +128,11 @@ public abstract class LegacyCard : CustomCardModel
         "flow_hits" or "full_charge_bonus" or "charged_energy" or "arcane_poison" => OverloadReadyNow,
         "flow_cycle" => PlayerBloodlines.Heir(Owner).classId == "mage" && Owner.Creature.GetPower<P_class>() is { ArcaneDrawUsed: true },
         "discipline_cut_draw" => Discipline > 0,
+        "discipline_hits" => Discipline >= 2,
+        "unhurt_bonus" => Unhurt,
+        "charged_damage" => ChargedDamageReady,
+        "skill_flow_block" => OtherSkillsThisTurn >= 2,
+        "first_card_bonus" => FirstCardNow,
         "grudge_repeat" => AimedTarget is { IsAlive: true } aimed && CombatState!.HittableEnemies.Contains(aimed)
             ? AttackHits(aimed) > DesignCard.Hits
             : CombatState!.HittableEnemies.Any(e => AttackHits(e) > DesignCard.Hits),
@@ -125,7 +141,7 @@ public abstract class LegacyCard : CustomCardModel
     private bool InCombat => IsMutable && CombatState != null && Owner?.Creature.GetPower<P_class>() != null;
     private string HitsLine => !InCombat ? "" : Row.Text("special") switch
     {
-        "chain_volley" or "blood_double" or "flow_hits" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
+        "chain_volley" or "blood_double" or "flow_hits" or "discipline_hits" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         // Inherited Grudge depends on the target, so it shows only while one is being aimed at (#233).
         "grudge_repeat" when DescriptionTarget.Value is {} aimed && AttackHits(aimed) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         "charge_vulnerable" =>"\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
@@ -142,7 +158,7 @@ public abstract class LegacyCard : CustomCardModel
             if (Row.Number("nextBlock") > 0) yield return new BlockVar("BlockNextTurn", design.Amount("nextBlock"), ValueProp.Move);
             // Screening Volley's ally Block is card Block, so the Heir's Dexterity applies (like Lift). Cast Off and
             // Spell Pyre apply it to each Exhausted card, like Second Wind.
-            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") is "screen_allies" or "exhaust_nonattacks" ? ValueProp.Move : ValueProp.Unpowered);
+            if (HasSpecialBlock) yield return new BlockVar("SpecialBlock", design.SpecialAmount, Row.Text("special") is "screen_allies" or "exhaust_nonattacks" or "memory_prism" ? ValueProp.Move : ValueProp.Unpowered);
             if (HasSpecialAmount) yield return new DynamicVar("SpecialAmount", design.SpecialAmount);
             if (HasMagicVar) yield return new DynamicVar("PowerMagic", design.Magic);
             if (HasHitsVar) yield return new DynamicVar("HitCount", design.Hits);
@@ -188,10 +204,10 @@ public abstract class LegacyCard : CustomCardModel
             if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
             keys.AddRange(special switch {
                 "charge_vulnerable" or "vulnerable_bonus" => ["vulnerable"],
-                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" => ["poison"],
+                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "venom_reserve" => ["poison"],
                 "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
                 "marked_bonus" => ["vulnerable", "poison"],
-                "discard_vigor" or "exhume_attack" => ["vigor"],
+                "discard_vigor" or "exhume_attack" or "memory_prism" => ["vigor"],
                 "guard_strength" => ["strength"],
                 _ => [] });
             var tips = base.ExtraHoverTips.Concat(keys.Distinct().Select(k => HoverTipFactory.FromPower(LegacyPowers.Get(k)))).ToList();
@@ -310,6 +326,12 @@ public abstract class LegacyCard : CustomCardModel
             DisciplineDiscount = (int)(originalCost - modifiedCost);
             return true;
         }
+        // Geode Ward: cheaper once the Mage has Overloaded this turn.
+        if (card == this && Row.Text("special") == "overload_discount" && Owner?.Creature.GetPower<P_class>() is { ArcaneDrawUsed: true })
+        {
+            modifiedCost = Math.Max(0, modifiedCost - DesignCard.SpecialAmount);
+            return true;
+        }
         if (card != this || Row.Text("special") != "power_discount" || Owner?.Creature.GetPower<P_class>() is not { PowersPlayed: > 0 } counter) return false;
         modifiedCost = Math.Max(0, modifiedCost - counter.PowersPlayed);
         return true;
@@ -325,6 +347,8 @@ public abstract class LegacyCard : CustomCardModel
         return Row.Text("special") switch {
             "discipline_block" or "discipline_bulwark" => Discipline * n,
             "charge_block" when PlayerBloodlines.Heir(Owner).classId == "mage" => (owner.GetPower<P_class>()?.Charges ?? 0) * n,
+            // Only the card's own Block; it has no second Block line.
+            "skill_flow_block" when OtherSkillsThisTurn >= 2 => n,
             _ => 0 } + ClassReactions.BlockBonus(this);
     }
     public decimal InheritedDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? source)
@@ -341,6 +365,11 @@ public abstract class LegacyCard : CustomCardModel
             "charge_burst" when PlayerBloodlines.Heir(Owner).classId=="mage" => (Owner.Creature.GetPower<P_class>()?.Charges ?? 0)*n,
             "full_charge_bonus" when OverloadReadyNow => n,
             "skill_damage" => Math.Min(3,Owner.Creature.GetPower<P_class>()?.SkillsThisTurn ?? 0)*n,
+            "unhurt_bonus" when Unhurt => n,
+            "first_card_bonus" when FirstCardNow => n,
+            "charged_damage" when ChargedDamageReady => n,
+            "overload_memory" => (Owner.Creature.GetPower<P_class>()?.OverloadsThisCombat ?? 0) * n,
+            "rhythm_memory" => (Owner.Creature.GetPower<P_class>()?.RhythmTriggersThisCombat ?? 0) * n,
             "guard_bonus" when Owner.Creature.Block > 0 => n,
             "execute" when target is not null && target.CurrentHp * 2 <= target.MaxHp => basis * (n - 1),
             // Royal Execution (2.0.23): its amount is a percentage bonus.
@@ -367,12 +396,19 @@ public abstract class LegacyCard : CustomCardModel
         // Start-of-turn discards (Tools of the Trade, Foresight Scry) count as "during your turn"; end-of-turn discards do not.
         if (card != this || Owner.PlayerCombatState is not { Phase: not PlayerTurnPhase.End } || CombatState?.CurrentSide != Owner.Creature.Side) return;
         var special = Row.Text("special");
-        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust")) return;
+        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust" or "discard_damage")) return;
         if (special == "discard_energy_exhaust")
         {
             if (Pile?.Type != PileType.Discard) return;
             await BranchCommands.Exhaust(context, this);
             await PlayerCmd.GainEnergy(DesignCard.SpecialAmount, Owner);
+            return;
+        }
+        if (special == "discard_damage")
+        {
+            // Hidden Knife pays on every discard, like native Tingsha: unpowered damage to one random enemy.
+            if (Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies) is {} struck)
+                await CreatureCmd.Damage(context, struck, DesignCard.SpecialAmount, ValueProp.Unpowered, Owner.Creature);
             return;
         }
         var turn = Owner.PlayerCombatState.TurnNumber;

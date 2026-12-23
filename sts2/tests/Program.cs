@@ -268,6 +268,7 @@ Check(new CardDesign("mage_grand_incantation", true).Damage == 4 && new CardDesi
 Check(Design.Get("cards", "ranger_storm_of_arrows").Text("name") == "Grand Barrage", "Storm of Arrows is now Grand Barrage");
 var cleanArmor = new CardDesign("knight_clean_armor"); var cleanArmorPlus = new CardDesign("knight_clean_armor", true);
 Check(cleanArmor.XCost && cleanArmor.Block == 4 && cleanArmorPlus.Block == 5 && cleanArmor.Row.Text("special") == "cleanse_x" && cleanArmor.Rules().Contains("Gain {Block} Block X times.") && cleanArmor.Rules().Contains("Remove X random debuffs"), "Clean Armor is X cost: 4 Block (5 upgraded) and 1 random debuff per X");
+Check(cleanArmor.Rules(classId: "ranger").EndsWith("Gain 3 Vigor.") && cleanArmorPlus.ReactionAmount("ranger") == 3 && !cleanArmor.Rules().Contains("Draw"), "Clean Armor gives a Ranger 3 Vigor instead of a card");
 Check(Design.Rows("cards").Count(c => new CardDesign(c.Text("id")).XCost) == 4, "Exactly four X-cost cards");
 // 1.0.84: these upgrades add per-hit damage, Block or Poison instead of a hit.
 foreach (var (sameHitsId, hits) in new[] { ("knight_twin_cut", 2), ("ranger_razor_fletching", 2), ("knight_meteor_hammer", 3), ("mage_starfall", 3), ("volley", 3), ("ranger_ricochet", 4), ("knight_sword_dance", 3) })
@@ -283,7 +284,7 @@ Check(new CardDesign("generations").Ethereal && !new CardDesign("generations", t
 Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
 foreach (var exhaustId in new[] { "knight_double_guard" })
     Check(new CardDesign(exhaustId).Exhaust && !new CardDesign(exhaustId, true).Exhaust && new CardDesign(exhaustId, true).Cost == new CardDesign(exhaustId).Cost, exhaustId + " stops Exhausting when upgraded");
-Check(new CardDesign("knight_royal_execution", true).Damage == 22 && new CardDesign("knight_royal_execution", true).Retain && !new CardDesign("knight_royal_execution").Retain, "Royal Execution upgrades to Retain");
+Check(new CardDesign("knight_royal_execution", true).Damage == 26 && !new CardDesign("knight_royal_execution", true).Retain, "Royal Execution upgrades its damage");
 Check(new CardDesign("mage_rune_storm").Power == "rune_storm" && new CardDesign("mage_rune_storm", true).Power == "rune_storm_plus" && new CardDesign("mage_rune_storm", true).Magic == 6
     && new CardDesign("mage_rune_storm").Rules() == "Every 4 cards played in a turn, deal 6 damage to ALL enemies."
     && new CardDesign("mage_rune_storm", true).Rules() == "Every 3 cards played in a turn, deal 6 damage to ALL enemies.", "Rune Storm triggers every 4 cards and upgrades to every 3");
@@ -293,7 +294,7 @@ Check(new CardDesign("ranger_empty_quiver", true).Block == 5 && new CardDesign("
 foreach (var (perSkillId, perSkill) in new[] { ("knight_pommel_knock", 2) })
     Check(new CardDesign(perSkillId, true).Damage == new CardDesign(perSkillId).Damage && new CardDesign(perSkillId).SpecialAmount == perSkill
         && new CardDesign(perSkillId, true).SpecialAmount == perSkill + 1, perSkillId + " upgrades its per-Discipline effect, not its base damage");
-Check(new CardDesign("knight_unbroken_wall", true).Block == 26 && new CardDesign("knight_unbroken_wall", true).Retain && !new CardDesign("knight_unbroken_wall").Retain, "Unbroken Wall upgrades to Retain");
+Check(new CardDesign("knight_unbroken_wall", true).Block == 26 && new CardDesign("knight_unbroken_wall", true).SpecialAmount == 2 && !new CardDesign("knight_unbroken_wall", true).Retain, "Unbroken Wall upgrades its Block and Discipline");
 // 2.0.18 Discipline rework and Hunter Rhythm payoffs.
 foreach (var (disciplineId, phrase) in new[] {
     ("fortify", "If you have no Discipline, gain 1 Discipline."), ("knight_shield_drill", "Gain 1 Discipline."),
@@ -307,7 +308,38 @@ Check(!new CardDesign("knight_tower_guard").Exhaust && new CardDesign("knight_to
 Check(new CardDesign("ranger_patient_hunter").Amount("nextDraw") == 0 && new CardDesign("ranger_patient_hunter").Amount("vigor") == 5, "Patient Hunter keeps Vigor and primes Hunter Rhythm instead of drawing");
 Check(new CardDesign("ranger_perch_discipline").Row.Text("name") == "Patient Perch", "Perch Discipline is renamed Patient Perch");
 Check(Design.Get("class_mechanics", "knight").Text("name") == "Discipline" && !Design.Get("classes", "knight").Text("summary").Contains("Counterguard"), "Knight mechanic is Discipline");
-Check(new CardDesign("crown_breaker", true).Damage == 14 && new CardDesign("crown_breaker", true).Retain && !new CardDesign("crown_breaker").Retain, "Crown Breaker upgrades to Retain");
+Check(new CardDesign("crown_breaker").Damage == 14 && new CardDesign("crown_breaker", true).Damage == 18 && !new CardDesign("crown_breaker", true).Retain, "Crown Breaker upgrades its damage");
+// Retain rework: only Stored Ember and Crystal Seed keep the keyword among pool cards; Time Pocket Retains the hand.
+Check(Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct().Where(id => new CardDesign(id, true).Retain || new CardDesign(id).Retain).Order().SequenceEqual(new[] { "mage_crystal_seed", "mage_stored_ember" }), "Only two pool cards Retain themselves");
+foreach (var (reworkId, normal, plus) in new[] {
+    ("mage_memory_prism", "Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards.", "Return a card from your discard pile to your hand. If it is a Skill, gain 6 Block. If it is an Attack, gain 6 Vigor. Cannot return other Spire Legacy recovery cards."),
+    ("mage_eternal_bookmark", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile.", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile."),
+    ("hearth_memory", "At the end of your turn, gain 2 Block for each card left in your hand.", "At the end of your turn, gain 3 Block for each card left in your hand."),
+    ("knight_sword_dance", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline.", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline."),
+    ("knight_patient_riposte", "Deal {Damage} damage.\nDeal 6 additional damage if you have lost no HP to enemies since your last turn.", "Deal {Damage} damage.\nDeal 8 additional damage if you have lost no HP to enemies since your last turn."),
+    ("mage_ember_dart", "Deal {Damage} damage.\nIf you have 2 or more Arcane Charges, deal 3 additional damage.", "Deal {Damage} damage.\nIf you have 2 or more Arcane Charges, deal 4 additional damage."),
+    ("mage_rewrite", "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.", "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn."),
+    ("ranger_hidden_knife", "Deal {Damage} damage.\nWhen discarded during your turn, deal 4 damage to a random enemy.", "Deal {Damage} damage.\nWhen discarded during your turn, deal 6 damage to a random enemy."),
+    ("ranger_reposition", "Gain {Block} Block.\nNext turn, gain 1 Energy.\nDiscard 1 card(s).", "Gain {Block} Block.\nNext turn, gain 1 Energy.\nDiscard 1 card(s)."),
+    ("knight_reforge", "Gain {Block} Block.\nExhaust a card from your hand. If you do, Upgrade a card in your hand for this combat.", "Gain {Block} Block.\nExhaust a card from your hand. If you do, Upgrade a card in your hand for this combat."),
+    ("knight_battle_meditation", "Gain 4 vigor.\nScry 3.", "Gain 6 vigor.\nScry 5."),
+    ("mage_rune_detonation", "Deal {Damage} damage.\nIf this Overloads, gain 1 Energy.", "Deal {Damage} damage.\nIf this Overloads, gain 1 Energy."),
+    ("mage_warding_verse", "Gain {Block} Block.\nGain 3 more Block if you have played 2 other Skills this turn.", "Gain {Block} Block.\nGain 3 more Block if you have played 2 other Skills this turn."),
+    ("mage_geode_ward", "Gain {Block} Block.\nCosts 1 less if you Overloaded this turn.", "Gain {Block} Block.\nCosts 1 less if you Overloaded this turn."),
+    ("mage_sun_in_a_bottle", "Deal {Damage} damage to ALL enemies.\nDeal 6 additional damage for each time you Overloaded this combat.", "Deal {Damage} damage to ALL enemies.\nDeal 7 additional damage for each time you Overloaded this combat."),
+    ("mage_hourglass", "Choose a card in your hand. Reduce its cost by 2 this turn.", "Choose a card in your hand. Reduce its cost by 2 this turn. Draw 1 card."),
+    ("mage_tower_library", "The first card you play each turn that costs 2 or more costs 1 less.", "The first card you play each turn that costs 2 or more costs 1 less."),
+    ("ranger_ambush", "Deal {Damage} damage.\nDeal 6 additional damage if this is the first card you play this turn.", "Deal {Damage} damage.\nDeal 8 additional damage if this is the first card you play this turn."),
+    ("ranger_venom_reserve", "Apply 4 poison.\nAt the start of your next turn, apply 4 Poison to the same enemy.", "Apply 5 poison.\nAt the start of your next turn, apply 5 Poison to the same enemy."),
+    ("ranger_serpent_oil", "Apply 5 poison.\nDouble Poison on the target.", "Apply 8 poison.\nDouble Poison on the target."),
+    ("ranger_perch_discipline", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn.", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn."),
+    ("ranger_endless_hunt", "Hunter Rhythm triggers every second Attack instead of every third.", "Hunter Rhythm triggers every second Attack instead of every third.") })
+{
+    Check(new CardDesign(reworkId).Rules() == normal, reworkId + " text: " + new CardDesign(reworkId).Rules());
+    Check(new CardDesign(reworkId, true).Rules() == plus, reworkId + "+ text: " + new CardDesign(reworkId, true).Rules());
+}
+Check(!new CardDesign("mage_memory_prism").RecoverableFromDiscard, "Memory Prism cannot return another Memory Prism");
+Check(new CardDesign("mage_memory_prism").Rules(specialBlock: "7").Contains("gain 7 Block") && new CardDesign("mage_memory_prism").Rules(specialBlock: "7").Contains("gain 4 Vigor"), "Memory Prism Block modifiers do not change its Vigor");
 // 2.0.13 Hex Rune: Weak per Skill played this turn; the upgrade adds damage.
 Check(new CardDesign("mage_venom_rune").Row.Text("name") == "Hex Rune" && new CardDesign("mage_venom_rune").Row.Text("special") == "skill_weak" && new CardDesign("mage_venom_rune").Amount("poison") == 0
     && new CardDesign("mage_venom_rune", true).SpecialAmount == new CardDesign("mage_venom_rune").SpecialAmount && new CardDesign("mage_venom_rune", true).Damage == new CardDesign("mage_venom_rune").Damage + 2, "Hex Rune applies Weak per Skill and upgrades its damage");
@@ -328,8 +360,6 @@ foreach (var upgraded in new[] { false, true })
     Check(quiver.Cost==0&&quiver.Amount("draw")==0&&quiver.Amount("energy")==0&&quiver.Row.Text("special")=="reload_attacks"&&quiver.SpecialAmount==(upgraded?3:2),"Second Quiver is free selective Attack recovery, distinct from Meditate");
     var reading = new CardDesign("mage_ash_reading", upgraded);
     Check(reading.Cost == 0 && reading.Amount("hpLoss") == 0 && reading.Row.Flag("exhaust") && reading.SpecialAmount == 1, "Free positive-draw Ash Reading is single use and exhausts fuel");
-    var meditation = new CardDesign("knight_battle_meditation", upgraded);
-    Check(meditation.Cost > 0 && meditation.Amount("discard") == 1, "Paid Battle Meditation keeps a fixed discard price");
     var prophecy = new CardDesign("mage_returned_prophecy", upgraded);
     var vault = new CardDesign("knight_arms_vault", upgraded);
     Check(prophecy.Cost==(upgraded?0:1)&&vault.Cost==1&&prophecy.Amount("draw")==0&&prophecy.Row.Text("special")=="exhume_next_turn"&&prophecy.SpecialAmount==1,"Prophecy delays a free recovery and upgrades its cost instead of duplicating Arms Vault draw");
@@ -359,9 +389,6 @@ foreach (var upgraded in new[] { false, true })
     Check(ransom.Amount("strength") == (upgraded ? 3 : 2) && ransom.Amount("dexterity") == 1 && !ransom.Exhaust,
         "King's Ransom upgrades Strength independently of Dexterity");
 }
-var baseMeditation = new CardDesign("knight_battle_meditation");
-var upgradedMeditation = new CardDesign("knight_battle_meditation", true);
-Check(upgradedMeditation.Amount("draw") - upgradedMeditation.Amount("discard") > baseMeditation.Amount("draw") - baseMeditation.Amount("discard"), "Battle Meditation upgrade improves net hand size");
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "exhume_next_turn" or "exhume_attack"))
     Check(!new CardDesign(row.Text("id")).RecoverableFromExhaust, row.Text("id") + " cannot participate in discounted recovery cycles");
 Check(new CardDesign("mage_guard").RecoverableFromExhaust && new CardDesign("mage_memory_prism").RecoverableFromExhaust, "Recovery restriction preserves ordinary cards and discard recovery");
@@ -375,7 +402,7 @@ foreach (var upgraded in new[] {false,true})
     var familiar=new CardDesign("mage_rune_familiar",upgraded);
     Check(familiar.Cost==1&&familiar.Magic==(upgraded?2:1),"Rune Familiar upgrade improves payoff rather than repairing cost");
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
-    Check(vigil.Cost==2&&vigil.Damage==(upgraded?19:15),"Long Vigil has an affordable retained finisher budget");
+    Check(vigil.Cost==2&&vigil.Damage==(upgraded?15:12)&&vigil.SpecialAmount==(upgraded?7:6)&&vigil.Row.Text("special")=="rhythm_memory","Long Vigil grows with Hunter Rhythm");
     Check(new CardDesign("ranger_poison_tip",upgraded).Amount("poison")==(upgraded?7:5),"Poison Tip supplies a useful Poison seed without global manor scaling");
     // 2.0.13: Toxic Cloud became Withering Cloud, a Mage Vulnerable setup.
     var cloud=new CardDesign("mage_toxic_cloud",upgraded);
@@ -549,12 +576,12 @@ foreach(var upgraded in new[]{false,true}){
         fountain.Magic == (upgraded ? 4 : 3) && fountain.Row.Flag("exhaust"),
         "Mana Fountain grants the delayed Energy through a bounded countdown");
     var bookmark=new CardDesign("mage_eternal_bookmark",upgraded);
-    Check(bookmark.Cost==(upgraded?1:2)&&bookmark.Magic==2&&bookmark.Row.Text("power")=="retained_draw","Rare Bookmark rewards retention with draw; upgrade reduces setup cost");
+    Check(bookmark.Cost==(upgraded?1:2)&&bookmark.Magic==1&&bookmark.Row.Text("power")=="retained_draw","Eternal Bookmark returns one chosen card; upgrade reduces setup cost");
     var recovery=new CardDesign("knight_battlefield_recovery",upgraded);
     Check(recovery.Cost==1&&recovery.Amount("draw")==0&&recovery.Amount("heal")==0&&recovery.Row.Text("special")=="exhaust_recover"&&recovery.SpecialAmount==(upgraded?3:2)&&recovery.Row.Flag("exhaust")&&recovery.Rules().Contains("For each, draw 1 card and heal 3 HP."),"Battlefield Recovery draws and heals only for cards it Exhausts");
     // Class-theme pass after 2.0.0: each card now leans on its class mechanic.
     var fireball=new CardDesign("fireball",upgraded);
-    Check(fireball.Cost==2&&fireball.Damage==(upgraded?20:16)&&fireball.Retain,"Fireball trades damage for Retain");
+    Check(fireball.Cost==2&&fireball.Damage==(upgraded?20:16)&&!fireball.Retain&&fireball.Row.Text("special")=="steady_charge","Fireball gains a charge when it does not Overload");
     var inferno=new CardDesign("mage_inferno_wave",upgraded);
     Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Overload");
     var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);
@@ -568,7 +595,7 @@ foreach(var upgraded in new[]{false,true}){
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
     Check(vengeful.Cost==1&&vengeful.Block==3&&vengeful.Row.Text("power")=="block_retaliate"&&vengeful.Magic==(upgraded?5:4),"Vengeful Armor rewards fully Blocked hits");
     var snipe=new CardDesign("snipe",upgraded);
-    Check(snipe.Cost==(upgraded?1:2)&&snipe.Damage==16&&snipe.Retain&&snipe.Row.Flag("exhaust")&&snipe.Row.Text("special")=="rhythm_bonus"&&snipe.SpecialAmount==10,"Snipe pays off Hunter Rhythm; the upgrade lowers its cost");
+    Check(snipe.Cost==2&&snipe.Damage==(upgraded?20:16)&&!snipe.Retain&&!snipe.Row.Flag("exhaust")&&snipe.Row.Text("special")=="rhythm_bonus"&&snipe.SpecialAmount==10,"Snipe pays off Hunter Rhythm and stays in the deck");
     var retreat=new CardDesign("retreat",upgraded);
     Check(retreat.Cost==1&&retreat.Block==(upgraded?8:6)&&retreat.Amount("draw")==1&&retreat.Amount("discard")==1,"Retreat draws then discards");
     var avalanche=new CardDesign("knight_iron_avalanche",upgraded);
@@ -577,7 +604,7 @@ foreach(var upgraded in new[]{false,true}){
     Check(woven.Cost==1&&woven.Magic==(upgraded?9:7)&&woven.Rules().Contains("each turn"),
         "Woven Incantation keeps the turn-local trigger and gains more Block");
     var pocket=new CardDesign("ranger_pocket_arsenal",upgraded);
-    Check(pocket.Cost==(upgraded?0:1)&&pocket.Amount("draw")==0&&pocket.Row.Flag("exhaust")&&pocket.Row.Flag("retain")&&
+    Check(pocket.Cost==(upgraded?0:1)&&pocket.Amount("draw")==1&&pocket.Row.Flag("exhaust")&&!pocket.Row.Flag("retain")&&
         pocket.Row.Text("special")=="pocket_stash"&&pocket.SpecialAmount==1&&!pocket.RecoverableFromExhaust,
         "Pocket Arsenal pockets one card until next turn, then returns it free");
     var fletching=new CardDesign("ranger_razor_fletching",upgraded);
@@ -604,15 +631,17 @@ foreach(var up in new[]{false,true}) {
     Check(reset.Row.Flag("exhaust")&&reset.Cost==(up?0:1)&&reset.Row.Text("special")=="refill_hand","Trail Reset keeps its hand exchange and cost but cannot replay the free Reflex loop");
 }
 foreach(var up in new[]{false,true}) {
-    var meditation=new CardDesign("knight_battle_meditation",up);var study=new CardDesign("study",up);
-    Check(meditation.Cost==1&&meditation.Amount("draw")==3+(up?1:0)&&meditation.Amount("discard")==1,"Battle Meditation matches the paid native dig budget without a free upgrade");
-    Check(meditation.Amount("draw")-meditation.Amount("discard")==study.Amount("draw"),"Meditation preserves Study hand advantage while digging one card deeper");
+    foreach(var drawless in new[]{"knight_battle_meditation","knight_reforge","mage_ember_dart","mage_rune_detonation","mage_rewrite","ranger_hidden_knife","ranger_reposition"})
+        Check(new CardDesign(drawless,up).Amount("draw")==0&&!new CardDesign(drawless,up).Exhaust,drawless+" no longer draws");
+    var knife=new CardDesign("ranger_hidden_knife",up);var dart=new CardDesign("mage_ember_dart",up);
+    Check(knife.Damage==(up?4:2)&&knife.SpecialAmount==(up?6:4)&&dart.Damage==(up?2:1)&&dart.SpecialAmount==(up?4:3),"Hidden Knife and Ember Dart leave room for Manor Strength");
+    Check(new CardDesign("knight_reforge",up).Block==(up?7:4)&&new CardDesign("ranger_reposition",up).Block==(up?8:5),"Reforge and Reposition Block");
 }
 foreach(var up in new[]{false,true}) {
     var dose=new CardDesign("ranger_double_dose",up);var reserve=new CardDesign("ranger_venom_reserve",up);
     Check(dose.Cost==1&&!dose.Row.Flag("exhaust")&&!dose.Row.Flag("retain"),"Double Dose is a paid repeatable poison starter");
     Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==3&&dose.Rules()==(up?"Apply 3 Poison three times.":"Apply 3 Poison twice."),"Double Dose upgrades from two doses to three");
-    Check(reserve.Row.Text("special")=="double_poison"&&reserve.Row.Flag("retain")&&reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Rules()==(up?"Triple Poison on the target.":"Double Poison on the target."),"Venom Reserve remains the retained one-use multiplier and triples when upgraded");
+    Check(reserve.Row.Text("special")=="venom_reserve"&&!reserve.Row.Flag("retain")&&!reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Amount("poison")==(up?5:4)&&reserve.SpecialAmount==(up?5:4),"Venom Reserve poisons now and again next turn");
 }
 // #236: a copied family is applied from family-import.json with a backup, and never orphans a local run.
 {

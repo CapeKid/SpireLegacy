@@ -726,7 +726,7 @@ public static class NativeTestBridge
                             var expected = card.DesignCard;
                             if (card.DynamicVars.Damage.BaseValue != expected.Damage || card.DynamicVars.Block.BaseValue != expected.Block) throw new InvalidDataException("Native stats differ: " + card.Key);
                             var description = card.GetDescriptionForPile(PileType.Deck);
-                            if (description.Contains("{0}") || description.Contains("!M!") || description.Contains("{n}") || description.Contains("{Rules}")) throw new InvalidDataException("Unresolved card text: " + card.Key);
+                            if (description.Contains("{0}") || description.Contains("!M!") || description.Contains("{n}") || description.Contains("{v}") || description.Contains("{Rules}")) throw new InvalidDataException("Unresolved card text: " + card.Key);
                             _ = card.CustomPortrait;
                             checks.Add(new {id=card.Key,upgraded=card.IsUpgraded,description});
                         }

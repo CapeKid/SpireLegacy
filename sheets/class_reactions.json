@@ -31,8 +31,8 @@
     "mage": "Gain {n} Arcane Charge.",
     "mageAmount": 1,
     "mageUpgrade": 0,
-    "ranger": "Draw {n} card(s).",
-    "rangerAmount": 1,
+    "ranger": "Gain {n} Vigor.",
+    "rangerAmount": 3,
     "rangerUpgrade": 0
   },
   {

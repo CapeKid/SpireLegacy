@@ -185,13 +185,13 @@ public static class TacticalPilot
                 return new{kind,key,upgraded,expected,damage=hp-target.CurrentHp,targetDead=!target.IsAlive,dormantDeclined=before==null,decision.Reason};
             }
             if(scenario is "execute" or "guarded" or "marked" or "retained"){
-                var key=scenario switch{"execute"=>"knight_royal_execution","guarded"=>"knight_counter_lunge","marked"=>"ranger_ambush",_=>"knight_patient_riposte"};
+                var key=scenario switch{"execute"=>"knight_royal_execution","guarded"=>"knight_counter_lunge","marked"=>"ranger_heartseeker",_=>"knight_patient_riposte"};
                 var conditional=await Add(key,upgraded);await Add("knight_strike");
                 var target=enemies.Last();var design=conditional.DesignCard;
                 var expected=design.Damage;
                 var beforeReason="";
                 if(scenario=="execute"){
-                    expected*=design.SpecialAmount;
+                    expected=expected*(100+design.SpecialAmount)/100; // Royal Execution adds a percentage.
                     // Distinguish the exact half-health boundary from one HP above it.
                     enemies[0].SetMaxHpInternal(expected*2);enemies[0].SetCurrentHpInternal(expected+1);
                     target.SetMaxHpInternal(expected*2);target.SetCurrentHpInternal(expected);
@@ -202,12 +202,7 @@ public static class TacticalPilot
                     if(scenario=="guarded")await CreatureCmd.GainBlock(player.Creature,2,MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered,null);
                     else await PowerCmd.Apply<PoisonPower>(new BlockingPlayerChoiceContext(),target,1,player.Creature,null);
                 }else{
-                    // Patient Riposte survives a real turn flush without growing, then pays its Block condition.
-                    await CreatureCmd.GainBlock(player.Creature,999,MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered,null);
-                    await BalanceOracle.End(player,false);
-                    foreach(var other in hand.Cards.Where(c=>c!=conditional).ToArray())await CardPileCmd.Add(other,PileType.Draw,skipVisuals:true);
-                    if(!hand.Cards.Contains(conditional)||conditional.RetainedGrowth!=0)throw new InvalidDataException("Patient Riposte retention changed");
-                    await CreatureCmd.GainBlock(player.Creature,2,MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered,null);
+                    // Patient Riposte pays its bonus while the Knight is unhurt.
                     expected+=design.SpecialAmount;target.SetCurrentHpInternal(expected);
                 }
                 var decision=Choose(player,0)!;
@@ -257,7 +252,7 @@ public static class TacticalPilot
     }
     public static bool WouldExhaustLastOffense(CardModel card)
     {
-        if(card is not LegacyCard lc||lc.DesignCard.Row.Text("special") is not ("exhaust_one" or "discipline_drill")||!PlayerBloodlines.Traits(card.Owner).Has("pacifist"))return false;
+        if(card is not LegacyCard lc||lc.DesignCard.Row.Text("special") is not ("exhaust_one" or "reforge" or "rewrite" or "discipline_drill")||!PlayerBloodlines.Traits(card.Owner).Has("pacifist"))return false;
         var others=PileType.Hand.GetPile(card.Owner).Cards.Where(c=>c!=card).ToArray();
         var offense=new[]{PileType.Hand,PileType.Draw,PileType.Discard}.SelectMany(p=>p.GetPile(card.Owner).Cards).Where(PilotCardInfo.Offense).ToArray();
         // Do not play a mandatory exhaust when its required fuel includes our last

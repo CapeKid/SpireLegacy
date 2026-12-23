@@ -59,23 +59,10 @@ public static partial class PowerAuditOracle
                     Require(full==(up?5:4)&&partial==0&&open==0&&unpowered==0,$"Vengeful Armor must strike back only at fully Blocked attacks: full {full}, partial {partial}, open {open}, unpowered {unpowered}.");
                     return new{key,up,mode,full,partial,open,unpowered};
                 }
-                case "snipe":{
-                    Require(card.Keywords.Contains(CardKeyword.Retain)&&d.Cost==(up?1:2),"Snipe must Retain; the upgrade lowers its cost.");
-                    var lead=mode=="plain"?0:2;for(var i=0;i<lead;i++)await Hit(await Strike(),enemy);
-                    if(mode=="free")card.SetToFreeThisTurn();
-                    var damage=await Hit(card,enemy);var expected=mode=="rhythm"?26:16;var rhythm=counter.RhythmAttacks;
-                    Require(damage==expected&&rhythm==(mode=="free"?2:lead+1)&&card.Pile?.Type==PileType.Exhaust,$"Snipe {mode} dealt {damage} (expected {expected}); Rhythm {rhythm}.");
-                    return new{key,up,mode,damage,rhythm};
-                }
                 case "retreat":{
                     await Play(card);
                     Require(owner.Block==(up?8:6)&&hand.Cards.Count==0&&discard.Cards.Count==2,$"Retreat must Block, draw 1, then discard 1: block {owner.Block}, hand {hand.Cards.Count}, discard {discard.Cards.Count}.");
                     return new{key,up,mode,block=owner.Block};
-                }
-                case "fireball":{
-                    Require(card.Keywords.Contains(CardKeyword.Retain),"Fireball must Retain.");
-                    var damage=await Hit(card,enemy);Require(damage==(up?20:16),$"Fireball dealt {damage}.");
-                    return new{key,up,mode,damage};
                 }
                 case "mage_inferno_wave":{
                     if(mode=="flow")counter.ArcaneDrawUsed=true;

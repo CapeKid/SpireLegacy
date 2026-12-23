@@ -129,7 +129,7 @@
   },
   {
     "id": "establishment",
-    "summary": "Whenever a card is Retained, reduce its cost by !M! until it is played."
+    "summary": "The first card you play each turn that costs 2 or more costs !M! less."
   },
   {
     "id": "burst",
@@ -177,7 +177,7 @@
   },
   {
     "id": "retained_draw",
-    "summary": "At the start of your turn, if you Retained any cards last turn, draw !M! cards."
+    "summary": "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile."
   },
   {
     "id": "skill_echo",
@@ -197,7 +197,7 @@
   },
   {
     "id": "retained_attack_energy",
-    "summary": "If you Retain any Attacks at the end of your turn, gain !M! Energy next turn."
+    "summary": "At the end of your turn, if you played 2 or fewer Attacks, gain !M! Energy next turn."
   },
   {
     "id": "debuff_charge",
@@ -217,7 +217,7 @@
   },
   {
     "id": "hearth_memory",
-    "summary": "Whenever you Retain a card, gain !M! Block."
+    "summary": "At the end of your turn, gain !M! Block for each card left in your hand."
   },
   {
     "id": "old_grudges",
@@ -245,7 +245,7 @@
   },
   {
     "id": "endless_hunt",
-    "summary": "Hunter Rhythm triggers every second Attack instead of every third. At the end of your turn, discard any cards you would Retain."
+    "summary": "Hunter Rhythm triggers every second Attack instead of every third."
   },
   {
     "id": "quiver_of_ages",
@@ -310,5 +310,9 @@
   {
     "id": "valor_energy",
     "summary": "At the start of your turn, if you have 3 or more Discipline, gain !M! Energy."
+  },
+  {
+    "id": "venom_reserve",
+    "summary": "At the start of your next turn, apply !M! Poison to this enemy."
   }
 ]

@@ -36,10 +36,17 @@ def play(key, upgrade=False, limit=1, mode='normal'):
 def charges():
     return next(power['display'] for power in send('state')['powers'] if power['id'].endswith('P_CLASS'))
 
+def spend_charges():
+    # Charges carry over (2.0.22): a paid Strike spends one, or all three when it Overloads.
+    for _ in range(4):
+        if charges() == 0: return
+        send('card-resolution', card='mage_strike', upgrade=False, mode='normal')
+    raise AssertionError('Arcane Charges were not spent')
+
 for upgrade in (False, True):
     cost = 0 if upgrade else 1
     for limit, mode in ((0,'normal'),(1,'normal'),(2,'normal'),(2,'empty')):
-        play('mage_strike')
+        spend_charges()
         exhausted = 0 if mode == 'empty' else limit
         result = play('mage_transmutation', upgrade, limit, mode)
         assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (cost,exhausted-cost,0 if mode=='empty' else 3-exhausted,'Exhaust'),result
@@ -52,7 +59,8 @@ for upgrade in (False, True):
     print(f'Transmutation zero, one, two and no available fuel, plus Meditate, verified. Upgrade={upgrade}', flush=True)
 send('abandon')
 send('start', **{'class':'mage','traits':['cantattack'],'quick':False,'manorTier':0,'seed':'PACIFIST146-CALIBRATION','ascension':5})
-pacifist = send('balance-pacifist-probe', card='mage_strike', upgraded=False)
+# Reforge upgrades another hand card, so start with an upgraded starter to keep its Poison fixed.
+pacifist = send('balance-pacifist-probe', card='mage_strike', upgraded=True)
 assert pacifist['optionalFuelSafe'] and pacifist['guarded'],pacifist
 print('Pacifist can use optional fuel while preserving its Poison starter.', flush=True)
 send('abandon')

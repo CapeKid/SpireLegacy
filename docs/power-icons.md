@@ -39,14 +39,15 @@ Both the status-bar and tooltip icons now use one explicit source:
 
 | Effect | Native artwork |
 | --- | --- |
-| Draw (Eternal Bookmark, Rune Familiar, Arcane Conductor, Second Quiver) | Draw Cards Next Turn: card with a plus sign |
+| Draw (Rune Familiar, Arcane Conductor, Second Quiver) | Draw Cards Next Turn: card with a plus sign |
 | Block (Woven Incantation and other Block engines) | Plating: metallic helmet, also used by Castle Heart |
 | Block next turn | Block Next Turn |
-| Energy (Arcane Meter, Tailwind, Berserk) | Energy Next Turn: lightning bolt |
+| Energy (Arcane Meter, Tailwind, Berserk, Tower Library, Patient Perch) | Energy Next Turn: lightning bolt |
 | Retain / card planning | Well-Laid Plans or Retain Hand |
-| Recovery (Ghost Luggage, Prophecy Return) | Rebound: return arrow |
+| Recovery (Ghost Luggage, Prophecy Return, Eternal Bookmark) | Rebound: return arrow |
 | Next-Attack bonus | Vigor |
 | Repeated Attack | Echo Form |
+| Delayed Poison (Venom Reserve) | Noxious Fumes |
 | Triggered damage | Inferno: fiery impact |
 | Class charges / Reservoir | Focus |
 

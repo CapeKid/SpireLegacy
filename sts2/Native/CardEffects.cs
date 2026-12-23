@@ -85,6 +85,7 @@ public static class CardEffects
    if(d.Mercy)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
   }
   if(d.Power!="none")await Apply(context,d.Power,creature,d.Magic,creature,card);
+  if(d.Power=="retained_draw")await Bookmark(card,context);
   await Special(card,context,play,enemies);
  }
  // Like native Gang Up: another player on this side hit the target with a powered attack this turn.
@@ -109,13 +110,20 @@ public static class CardEffects
   if(top.Length>0){var chosen=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromSimpleGrid(context,top,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,0,top.Length)));var scried=chosen.ToArray();if(scried.Length>0)await CardCmd.Discard(context,scried);}// Native discard fires AfterCardDiscarded hooks.
   foreach(var engine in player.Creature.Powers.OfType<LegacyPower>().Where(p=>p.Key=="scry_block"))await CreatureCmd.GainBlock(player.Creature,engine.Amount,ValueProp.Unpowered,null);
  }
+ // Eternal Bookmark: P_retained_draw returns this exact card each turn. Any other card in hand qualifies.
+ private static async Task Bookmark(LegacyCard card,PlayerChoiceContext context)
+ {
+  var player=card.Owner;var prompt=new LocString("cards",card.Id.Entry+".bookmarkPrompt");
+  var marked=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(prompt,1),candidate=>candidate!=card&&player.Creature.GetPower<P_retained_draw>()?.Pocketed.Contains(candidate)!=true,card));
+  foreach(var held in marked)player.Creature.GetPower<P_retained_draw>()?.Pocket(held);
+ }
  private static async Task Special(LegacyCard card,PlayerChoiceContext context,CardPlay play,IEnumerable<Creature> enemies)
  {
   var row=card.DesignCard.Row;var amount=card.DesignCard.SpecialAmount;var player=card.Owner;var creature=player.Creature;var hand=PileType.Hand.GetPile(player);
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
+   case "none":case "charged_damage":case "discard_damage":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -212,6 +220,25 @@ public static class CardEffects
    case "rhythm_prime":if(creature.GetPower<P_class>() is {} prime&&PlayerBloodlines.Heir(player).classId=="ranger")prime.NextRhythmPrime+=amount;break;
    case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.
     amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);break;
+   case "reforge":
+   {
+    var fuel=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,1),null,card))).FirstOrDefault();
+    if(fuel is null)break;
+    await BranchCommands.Exhaust(context,fuel);
+    if(fuel.Pile?.Type!=PileType.Exhaust)break;
+    foreach(var forged in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.UpgradeSelectionPrompt,1),c=>c.IsUpgradable,card)))
+     if(forged.IsUpgradable)CardCmd.Upgrade(forged);
+    break;
+   }
+   case "rewrite":
+   {
+    var source=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.TransformSelectionPrompt,1),null,card))).FirstOrDefault();
+    if(source is null||LegacyPower.RandomClassCard(player,"mage") is not {} rewritten)break;
+    if(card.IsUpgraded&&rewritten.IsUpgradable)CardCmd.Upgrade(rewritten);
+    rewritten.SetToFreeThisTurn();
+    await CardCmd.Transform(source,rewritten);
+    break;
+   }
    case "exhaust_recover":
    {
     // Each card Exhausted this way draws 1 and heals 3; choosing none is allowed.
@@ -251,6 +278,20 @@ public static class CardEffects
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
    case "charged_energy":if(OverloadReady(card))await PlayerCmd.GainEnergy(amount,player);break;
+   // Fireball's charge arrives in P_class.AfterCardPlayed, after a paid Attack's normal loss.
+   case "steady_charge":break;
+   case "venom_reserve":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"venom_reserve",enemy,amount,creature,card);break;
+   case "memory_prism":
+   {
+    var recalled=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new LocString("cards",card.Id.Entry+".returnPrompt"),1),
+     candidate=>candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromDiscard));
+    foreach(var recovered in recalled.ToArray()){
+     await CardPileCmd.Add(recovered,PileType.Hand);
+     if(recovered.Type==CardType.Skill)await CreatureCmd.GainBlock(creature,card.SpecialBlock,play);
+     else if(recovered.Type==CardType.Attack)await Apply(context,"vigor",creature,amount,creature,card);
+    }
+    break;
+   }
    case "discount_hand":var eligible=hand.Cards.Where(c=>!c.EnergyCost.CostsX&&c.EnergyCost.GetWithModifiers(CostModifiers.All)>0).ToList();for(var i=0;i<amount&&eligible.Count>0;i++){var index=player.RunState.Rng.CombatCardSelection.NextInt(eligible.Count);var discounted=eligible[index];eligible.RemoveAt(index);discounted.EnergyCost.AddThisTurnOrUntilPlayed(-1);}break;
    case "discount_card":
    case "discount_choice":
@@ -262,6 +303,7 @@ public static class CardEffects
         candidate => candidate != card && !candidate.EnergyCost.CostsX && candidate.EnergyCost.GetWithModifiers(CostModifiers.All) > 0, card));
     foreach (var discounted in chosen)
         discounted.EnergyCost.AddThisTurnOrUntilPlayed(-Math.Min(chooseMultiple ? 1 : amount, discounted.EnergyCost.GetWithModifiers(CostModifiers.All)));
+    if (!chooseMultiple && card.IsUpgraded) await CardPileCmd.Draw(context, 1, player); // Hourglass+
     break;
    }
    case "free_hand":foreach(var held in hand.Cards.Where(c=>!c.EnergyCost.CostsX))held.SetToFreeThisTurn();await Apply(context,"no_draw",creature,1,creature,card);break;
@@ -269,8 +311,7 @@ public static class CardEffects
     foreach(var enemy in enemies.Where(e=>e.IsAlive))
      for(var dose=0;dose<Math.Max(2,card.DesignCard.Hits)&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
     break;
-   // Serpent Oil keeps 0 (double); Venom Reserve adds its multiplier, so 2 triples.
-   case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>()*Math.Max(1,amount),creature,card);break;
+   case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>(),creature,card);break;
    // Co-op cards (#220). Ally targets are chosen like native Lift and Tutor.
    case "ally_guard":if(play.Target is {IsAlive:true} guarded)await Apply(context,"squire_edge",guarded,amount,creature,card);break;
    case "cover_allies":foreach(var ally in card.OtherPlayers)await PowerCmd.Apply<CoveredPower>(context,ally,1,creature,card);break;

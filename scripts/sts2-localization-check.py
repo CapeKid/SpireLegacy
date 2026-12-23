@@ -38,7 +38,7 @@ try:
         assert len(translated) >= 0.7 * len(titles), (lang, len(translated), len(titles))
         rules = [c['rules'] for c in r['cards']]
         assert sum(a != b['rules'] for a, b in zip(rules, english['cards'])) >= 0.9 * len(rules), lang
-        assert not any('!M!' in x or '{n}' in x or 'LocException' in x for x in rules), (lang, [x for x in rules if '!M!' in x or '{n}' in x][:3])
+        assert not any('!M!' in x or '{n}' in x or '{v}' in x or 'LocException' in x for x in rules), (lang, [x for x in rules if '!M!' in x or '{n}' in x][:3])
         for field in ('character', 'relic', 'potion', 'prompt'):
             assert r[field] != english[field], (lang, field, r[field])
         assert all(a != b for a, b in zip(r['ending'], english['ending'])), (lang, r['ending'])

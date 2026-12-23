@@ -56,7 +56,7 @@ try:
                 assert not played['fuelReturned'] and played['cost'] == (0 if upgrade else 1), played
                 assert len(played['hand']) == hand_before, played # Delayed recovery has a dedicated turn-boundary fixture.
             elif card == 'knight_battle_meditation':
-                assert len(played['hand']) == hand_before + (3 if upgrade else 2), played # Draw 3 (4), discard 1.
+                assert len(played['hand']) == hand_before, played # Scry and Vigor; no draw.
             elif card == 'ranger_second_quiver':
                 assert played['cost'] == 0 and played['energyChange'] == 0, played
                 assert len(played['hand']) == hand_before, played # Only a Skill is supplied in discard here.
@@ -65,7 +65,7 @@ try:
                 blocked = state['enemies'][0]['block'] - after['enemies'][0]['block']
                 assert played['enemyDamage'] + blocked == 3 * ((4 if upgrade else 3) + 2), (state, played, after) # 3 hits with 2 Strength; Rhythm is not ready here.
             elif card == 'mage_geode_ward':
-                assert played['blockChange'] == (18 if upgrade else 15), played
+                assert played['blockChange'] == (17 if upgrade else 14), played
             elif card == 'mage_ash_reading':
                 assert played['cost'] == 0 and len(played['hand']) == hand_before + int(upgrade), played
             elif card == 'mage_grand_thesis':

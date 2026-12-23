@@ -28,7 +28,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public int SpecialAmount => Row.Number("specialAmount") + (upgraded ? Row.Number("upgradeSpecial") : 0);
     // Recovery cards cannot retrieve one another after being discounted to zero.
     public bool RecoverableFromExhaust => Row.Text("special") is not ("exhume" or "exhume_attack" or "exhume_next_turn" or "pocket_stash");
-    public bool RecoverableFromDiscard => RecoverableFromExhaust && Row.Text("special") is not ("retrieve" or "rhythm_retrieve");
+    public bool RecoverableFromDiscard => RecoverableFromExhaust && Row.Text("special") is not ("retrieve" or "rhythm_retrieve" or "memory_prism");
     private IEnumerable<Design.Row> Genes => Row.Text("rarity") == "BASIC" ? Design.Rows("starter_genes").Where(r => inherited?.Contains(r.Text("id")) == true) : [];
     public bool Mercy => Row.Text("type") == "ATTACK" && Genes.Any(r => r.Flag("mercy"));
     public int Gene(string key) => Genes.Where(r => Row.Text("type") == "ATTACK" ? key is "damage" or "heal" or "poison" || key == "block" && r.Flag("mercy") : key is "block" or "draw").Sum(r => r.Number(key));
@@ -47,15 +47,16 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     }
     // Upgrades that change how a special reads use a separate summary row.
     private string SpecialTextKey => (Row.Text("special"), SpecialAmount) switch {
-        ("double_poison", >= 2) => "triple_poison",
+        ("discount_card", _) when upgraded => "discount_card_plus",
         ("poison_twice", _) when Hits >= 3 => "poison_thrice",
         ("exhaust_one", > 1) => "exhaust_up_to",
         ("refill_hand", > 0) => "refill_hand_plus",
         ("transcribe", _) when upgraded => "transcribe_plus",
+        ("rewrite", _) when upgraded => "rewrite_plus",
         ("charge_gift", > 0) => "charge_gift_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
-    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null, Func<string, int, string?>? stat = null, string? magic = null, string? hits = null)
+    public string Rules(string? nextBlock = null, string? specialBlock = null, Func<string, string>? translate = null, string? classId = null, Func<string, int, string?>? stat = null, string? magic = null, string? hits = null, string? specialValue = null)
     {
         string Text(string english) => translate?.Invoke(english) ?? english;
         string Format(FormattableString text) => string.Format(Text(text.Format), text.GetArguments());
@@ -91,7 +92,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {magic ?? Magic.ToString()} additional card(s)."));
         else if (powerKey == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
         else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", magic ?? Magic.ToString()));
-        var special = Row.Text("special") is not ("none" or "scry") ? Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()) : null;
+        var special = Row.Text("special") is not ("none" or "scry") ? Text(Design.Get("special_effects", SpecialTextKey).Text("summary")).Replace("{n}", specialBlock ?? SpecialAmount.ToString()).Replace("{v}", specialValue ?? SpecialAmount.ToString()) : null; // {v}: the amount without Block modifiers (Memory Prism's Vigor).
         // A blank Knight line means the card's own special is the Knight line (Challenge, Last Stand):
         // the Compendium labels it Knight, and Mage and Ranger copies show only their own line.
         var knightSpecial = Reaction is {} own && own.Text("knight") == "" && special != null;

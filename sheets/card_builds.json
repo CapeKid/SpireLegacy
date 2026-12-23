@@ -206,7 +206,7 @@
   {
     "id": "knight_patient_riposte",
     "classId": "knight",
-    "build": "retained",
+    "build": "armor",
     "role": "payoff"
   },
   {
@@ -434,7 +434,7 @@
   {
     "id": "mage_tower_library",
     "classId": "mage",
-    "build": "retained",
+    "build": "sequencing",
     "role": "payoff"
   },
   {
@@ -452,7 +452,7 @@
   {
     "id": "mage_geode_ward",
     "classId": "mage",
-    "build": "retained",
+    "build": "sequencing",
     "role": "payoff"
   },
   {
@@ -518,13 +518,13 @@
   {
     "id": "mage_eternal_bookmark",
     "classId": "mage",
-    "build": "retained",
+    "build": "delayed",
     "role": "support"
   },
   {
     "id": "mage_sun_in_a_bottle",
     "classId": "mage",
-    "build": "retained",
+    "build": "sequencing",
     "role": "payoff"
   },
   {
@@ -698,7 +698,7 @@
   {
     "id": "ranger_perch_discipline",
     "classId": "ranger",
-    "build": "retained",
+    "build": "poison",
     "role": "payoff"
   },
   {
@@ -782,7 +782,7 @@
   {
     "id": "ranger_long_vigil",
     "classId": "ranger",
-    "build": "retained",
+    "build": "chain",
     "role": "payoff"
   },
   {

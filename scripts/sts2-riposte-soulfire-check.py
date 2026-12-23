@@ -57,13 +57,7 @@ for upgraded in (False, True):
     start('knight')
     send('card-resolution', card='knight_strike', upgrade=False, mode='normal')
     result = play('knight_patient_riposte', upgraded)
-    assert result['damage'][0] == (12 if upgraded else 10), result
-    retention = send('card-flush', card='knight_patient_riposte', upgrade=upgraded)
-    # Retain growth was replaced by guard_bonus; Retaining must no longer grow it.
-    assert (retention['growth'], retention['deckGrowth'], retention['pile']) == (0, 0, 'Hand'), retention
-    send('enter', room='Monster')
-    wait_for_play()
-    assert send('card-flush-next', card='knight_patient_riposte')['reset']
-    print(f'Patient Riposte base damage, no Retain growth, and next-combat reset verified, upgraded={upgraded}', flush=True)
+    assert result['damage'][0] == (20 if upgraded else 16), result # No HP lost: 6 (8) more.
+    print(f'Patient Riposte unhurt damage verified, upgraded={upgraded}', flush=True)
 
 send('abandon')

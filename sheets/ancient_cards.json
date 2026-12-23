@@ -37,7 +37,7 @@
     "cardId": "ranger_endless_hunt",
     "reference": "Native character Ancient cards: Corruption / Wraith Form / Biased Cognition; a rule-changing Power with a drawback",
     "role": "fast Hunter Rhythm",
-    "reason": "Hunter Rhythm triggers every second Attack, but the Ranger can no longer Retain cards."
+    "reason": "Hunter Rhythm triggers every second Attack, with no drawback."
   },
   {
     "id": "ranger_quiver_of_ages",

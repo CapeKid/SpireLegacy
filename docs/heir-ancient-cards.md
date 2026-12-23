@@ -10,12 +10,12 @@ Every Heir Ancient is a Power that changes a class rule, like the native Ancient
 | Knight | Ember Oath | 2 (1) | Whenever you Exhaust a card during your turn, gain 1 Energy, up to twice per turn. | At the end of your turn, Exhaust the top card of your draw pile. This gives no Energy. |
 | Mage | Unbound Codex | 2 (1) | Overload triggers at 2 Arcane Charges instead of 3. | None. |
 | Mage | Echoing Tome | 3 (2) | The first Skill you play each turn is played twice. | That Skill costs 1 more, so it always spends Energy and grants an Arcane Charge. |
-| Ranger | Endless Hunt | 2 (1) | Hunter Rhythm triggers every second Attack instead of every third. | At the end of your turn, discard any cards you would Retain. |
+| Ranger | Endless Hunt | 2 (1) | Hunter Rhythm triggers every second Attack instead of every third. | None. |
 | Ranger | Quiver of Ages | 2 (1) | At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost 1 less that turn. | Draw 1 fewer card each turn. |
 
 Hunter Rhythm counts only Attacks the Ranger spends Energy on, so a 1-cost Attack that Quiver of Ages reduces to 0 does not advance it. Family Motto still counts.
 
-Related ordinary cards: Heraldry (Ranger) starts each turn with one Attack counted toward Hunter Rhythm, so with Endless Hunt the first Attack each turn triggers it. Measured Breath offers no choice while Unbound Codex or Endless Hunt is active, and these two also discard cards that Quiver of Ages or Equilibrium would keep.
+Related ordinary cards: Heraldry (Ranger) starts each turn with one Attack counted toward Hunter Rhythm, so with Endless Hunt the first Attack each turn triggers it.
 
 The six previous Ancients (Kingbreaker, Royal Arsenal, Arcane Conductor, Elixir of Life, Ancient Canopy and Perfect Escape) are Rare again. They stay registered outside the reward pools, so saved decks that contain them still load. All historical cards remain registered. Ordinary reward counts remain 82 per class on regular and 85 per class on public-beta.
 

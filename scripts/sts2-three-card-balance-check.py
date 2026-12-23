@@ -46,7 +46,7 @@ for upgraded in (False, True):
 
     oil = send('card-resolution', card='ranger_serpent_oil', upgrade=upgraded, mode='normal')
     assert oil['cost'] == 2 and oil['pile'] == 'Exhaust', oil
-    initial = 5  # upgrade adds Retain, not poison
+    initial = 8 if upgraded else 5
     enemies = send('state')['enemies']
     assert [amount(enemy, 'poison_power') for enemy in enemies] == [2 * initial] + [0] * (len(enemies) - 1), enemies
     enemies = send('play', card='ranger_serpent_oil', upgrade=upgraded)['enemies']

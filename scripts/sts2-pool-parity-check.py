@@ -63,11 +63,12 @@ try:
                     assert sum(1-cost for cost in result['costsAfter'])==row['specialAmount']+(row['upgradeSpecial'] if up else 0),result
                 if key=='ranger_pocket_arsenal':
                     # One hand card is pocketed (Exhausted) until next turn; the card-roles suite covers its return.
-                    assert len(result['hand'])==len(result['costsBefore'])-1,result
+                    assert len(result['hand'])==len(result['costsBefore']),result # Draws 1, pockets 1.
                     assert any('pocket_stash' in p['id'].lower() for p in result['powers']),result
                 if key=='mage_hourglass':
                     assert result['costsBefore'][0]==3,result
-                    assert result['costsAfter']==[1]+result['costsBefore'][1:],result
+                    kept=len(result['costsBefore']) # The upgrade draws one more card.
+                    assert result['costsAfter'][:kept]==[1]+result['costsBefore'][1:] and len(result['costsAfter'])==kept+int(up),result
                 if key=='ranger_forest_remedy':
                     assert all(not power['id'].endswith('WEAK_POWER') for power in result['powers']),result
                 if key=='mage_grand_thesis':assert result['charges']==2,result

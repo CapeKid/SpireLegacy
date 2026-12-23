@@ -45,7 +45,7 @@ public static class CardResolutionOracle
             async Task<LegacyCard> Add(string id,PileType pile)
             {
                 var item=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);
-                await CardPileCmd.Add(item,pile,skipVisuals:true);return item;
+                await CardPileCmd.Add(item,pile,skipVisuals:row?.Text("special")!="rewrite"||pile!=PileType.Hand);return item; // Native Transform animates a real hand node.
             }
             var guard=PlayerBloodlines.Heir(player).classId+"_guard";
             if(mode!="empty") {

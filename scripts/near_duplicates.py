@@ -20,7 +20,6 @@ ALLOWED = {
 }
 # Pairs where the rarer card's printed stats lose but its class line adds conditional damage the check can't score.
 OUTCLASSED_OK = {
-    ('birthright', 'fireball'): 'Mage Birthright: 12 base plus 5 per Arcane Charge (max 3) and never loses a charge or Overloads; beats Fireball from 1 charge (Seth, 2026-12-19, 2.0.22).',
 }
 NEAR = 1.0
 CLONE = 1.5

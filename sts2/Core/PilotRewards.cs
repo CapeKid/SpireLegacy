@@ -26,8 +26,15 @@ public static class PilotRewards
             // Self-HP payoffs need cards with an HP cost in the deck.
             "blood_double"=>offer.Damage*Coverage(c=>c.HpLoss>0),
             "blood_scaling"=>offer.SpecialAmount*Math.Min(6,2*deck.Count(c=>c.HpLoss>0)),
-            // Retain lines it up with a Rhythm Attack, but not every turn.
+            // It lines up with a Rhythm Attack, but not every turn.
             "rhythm_bonus"=>offer.SpecialAmount*.5,
+            // Conditions a pilot meets on some turns.
+            "unhurt_bonus" or "first_card_bonus" or "skill_flow_block"=>offer.SpecialAmount*.5,
+            // One Overload or Hunter Rhythm by the time the card is played.
+            "overload_memory" or "rhythm_memory"=>offer.SpecialAmount,
+            // The second dose arrives a turn later.
+            "venom_reserve"=>offer.SpecialAmount*1.5,
+            "memory_prism"=>offer.SpecialAmount,
             "exhaust_recover"=>offer.SpecialAmount*3,
             _=>0
         };

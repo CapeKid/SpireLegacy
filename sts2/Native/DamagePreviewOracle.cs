@@ -20,6 +20,7 @@ public static partial class PowerAuditOracle
             switch(special){
                 case "charge_burst":counter.Charges=3;break;
                 case "full_charge_bonus":counter.Charges=primed?3:2;break;
+                case "charged_damage":counter.Charges=primed?2:1;break;
                 case "arcane_aftershock":counter.ArcaneDrawUsed=true;break;
                 case "chain_damage" or "chain_volley":for(var i=0;i<2;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
                 case "power_damage":await Play(await Add(player,ModelDb.Card<Inflame>()));await PowerCmd.Remove(owner.GetPower<StrengthPower>()!);break;
@@ -29,6 +30,8 @@ public static partial class PowerAuditOracle
                 case "execute" or "royal_execute":enemy.SetCurrentHpInternal(4000);break;
                 case "discipline_damage" or "discipline_cashout":await counter.GainDiscipline(2);break;
                 case "rhythm_bonus" or "rhythm_hits":for(var i=0;i<(primed?2:0);i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
+                case "overload_memory":counter.OverloadsThisCombat=2;break;
+                case "rhythm_memory":counter.RhythmTriggersThisCombat=2;break;
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;
                 case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_double":counter.CardHpLossesThisTurn=primed?1:0;break;

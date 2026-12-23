@@ -35,6 +35,6 @@ for upgraded in [False,True]:
     send('card-resolution',card='ranger_poison_tip',upgrade=False,mode='normal')
     assert poison(send('state'))==tip
     assert poison(send('play',card='ranger_double_dose',upgrade=upgraded))==tip+amount
-    assert poison(send('play',card='ranger_venom_reserve',upgrade=upgraded))==(tip+amount)*(3 if upgraded else 2)
+    assert poison(send('play',card='ranger_venom_reserve',upgrade=upgraded))==tip+amount+(5 if upgraded else 4)
 send('abandon')
-print('Double Dose base/upgraded: paid resolution, discard, save-copy, replay, invalid target, fixed addition and Venom Reserve multiplier passed.')
+print('Double Dose base/upgraded: paid resolution, discard, save-copy, replay, invalid target, fixed addition and Venom Reserve first dose passed.')

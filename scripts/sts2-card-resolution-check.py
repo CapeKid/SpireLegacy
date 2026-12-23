@@ -40,7 +40,7 @@ def play(row,up,mode='normal'):
         damage=row['damage']+(row['upgradeDamage'] if up else 0)
         if row['special'] in ['block_damage','chain_damage','chain_volley']:damage=0
         if row['special']=='exhaust_damage':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
-        if row['special']=='full_hp_bonus':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
+        if row['special'] in ('full_hp_bonus','unhurt_bonus','first_card_bonus'):damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='thunder_splash':
             splash=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
             assert result['damage']==[damage]+[splash]*(len(result['damage'])-1),result
@@ -53,6 +53,8 @@ def play(row,up,mode='normal'):
         if row['special']=='double_block':block*=2
         if row['special']=='exhaust_block':block+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         if row['special']=='exhaust_nonattacks':block+=(row['specialAmount']+(row['upgradeSpecial'] if up else 0))*(3+amount('draw')-amount('discard'))
+        # Memory Prism returns the fixture's Guard, a Skill.
+        if row['special']=='memory_prism':block+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
         # Knight class reactions on shared family cards add Block (1.0.77).
         reaction=reactions.get(row['id'])
         if reaction and current['cls']=='knight' and 'Block' in reaction.get('knight',''):block+=reaction['knightAmount']+(reaction['knightUpgrade'] if up else 0)

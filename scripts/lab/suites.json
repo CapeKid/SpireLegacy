@@ -2,7 +2,7 @@
   "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Pass suite or group names to -Suite. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/. Scripts are relative to scripts/. whenChanged maps a suite to a regex over changed repo paths: from a group, that suite runs only when a matching file changed since the last Release commit or is uncommitted; name it directly or pass -AllChecks to force it. A check listed by two suites in one run (same script, args, profile and speedup) runs once.",
   "groups": {
     "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap", "heir-crab-facing"],
-    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "power-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "discipline", "screen-filter", "damage-preview", "motto-card", "sort-quiver", "main-menu-abandon", "stuck-run", "compendium-overlay", "algesia", "overcompensation", "heir-motion", "heir-crab-facing", "localization", "run-history", "unlock-requirements"],
+    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "power-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "discipline", "retain-rework", "screen-filter", "damage-preview", "motto-card", "sort-quiver", "main-menu-abandon", "stuck-run", "compendium-overlay", "algesia", "overcompensation", "heir-motion", "heir-crab-facing", "localization", "run-history", "unlock-requirements"],
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-nerf", "reforge-rarity", "riposte-soulfire", "spellweave-nerf", "three-card-balance", "transmutation", "weak-balance"]
   },
   "whenChanged": {"ancients": "(?i)^(sts2|sheets|scripts|src)/.*(ancient|tome)|^sts2/Native/HeirCharacter\\.cs$"},
@@ -92,6 +92,7 @@
     "toxic-cloud": [{"script": "sts2-toxic-cloud-check.py"}],
     "class-theme": [{"script": "sts2-class-theme-check.py"}],
     "discipline": [{"script": "sts2-discipline-check.py"}],
+    "retain-rework": [{"script": "sts2-retain-rework-check.py"}],
     "screen-filter": [{"script": "sts2-screen-filter-check.py"}],
     "damage-preview": [{"script": "sts2-damage-preview-check.py"}],
     "tactical": [{"script": "sts2-tactical-check.py", "args": ["{profile}", "{tag}"]}],

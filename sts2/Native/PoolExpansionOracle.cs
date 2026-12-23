@@ -52,14 +52,8 @@ public static class PoolExpansionOracle
             if(restored.Key!=key||restored.IsUpgraded!=upgrade||restored.DesignCard.Rules()!=card.DesignCard.Rules())throw new InvalidDataException("New pool card save mismatch: "+key);
             if (key == "mage_hourglass")
             {
-                if (card.Keywords.Contains(CardKeyword.Retain) != upgrade || restored.Keywords.Contains(CardKeyword.Retain) != upgrade)
-                    throw new InvalidDataException("Hourglass Retain did not match its upgrade or survive loading.");
-                if (upgrade)
-                {
-                    CardCmd.Downgrade(restored);
-                    if (restored.Keywords.Contains(CardKeyword.Retain))
-                        throw new InvalidDataException("Downgraded Hourglass kept Retain.");
-                }
+                if (card.Keywords.Contains(CardKeyword.Retain) || restored.Keywords.Contains(CardKeyword.Retain))
+                    throw new InvalidDataException("Hourglass must not Retain.");
             }
             run.RemoveCard(restored);
             return new{key,upgrade,pile=card.Pile?.Type.ToString(),cost,hpChange=player.Creature.CurrentHp-hp,enemyDamage=enemyHp-enemy.CurrentHp,blockChange=player.Creature.Block-block,energyChange=player.PlayerCombatState.Energy-energy,

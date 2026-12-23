@@ -52,13 +52,6 @@ public static class AncientCardOracle
                 if(player.PlayerCombatState.TurnNumber<=turn)throw new TimeoutException("Ancient check next turn.");
             }
             async Task Fuel(){for(var i=0;i<12;i++)await Add(cls+"_guard",PileType.Draw);}
-            async Task RetainIsDiscarded()
-            {
-                var kept=await Add(cls+"_guard");kept.GiveSingleTurnRetain();
-                await NextTurn();
-                Require(kept.Pile?.Type==PileType.Discard,"No-Retain Ancient kept a Retained card.");
-                details["retainedDiscarded"]=true;
-            }
             int Charges()=>creature.GetPower<P_class>()?.Charges??-1;
             switch(power.Key){
                 case "unbroken_vow": {
@@ -130,7 +123,9 @@ public static class AncientCardOracle
                     await Play(await Add("ranger_strike"));
                     details["vulnerableAfterTwo"]=enemy.GetPowerAmount<VulnerablePower>()-vulnerable;
                     Require(enemy.GetPowerAmount<VulnerablePower>()>vulnerable,"Endless Hunt did not trigger Hunter Rhythm on the second Attack.");
-                    await RetainIsDiscarded();
+                    // No drawback: Retained cards stay in hand.
+                    var kept=await Add(cls+"_guard");kept.GiveSingleTurnRetain();await NextTurn();
+                    Require(kept.Pile?.Type==PileType.Hand,"Endless Hunt discarded a Retained card.");
                     break;
                 }
                 case "quiver_of_ages": {

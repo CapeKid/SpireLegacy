@@ -78,6 +78,7 @@ public sealed class P_quarry_mark : LegacyPower { }
 public sealed class P_lead_the_hunt : LegacyPower { }
 public sealed class P_discipline_draw : LegacyPower { }
 public sealed class P_valor_energy : LegacyPower { }
+public sealed class P_venom_reserve : LegacyPower { }
 public sealed class P_plated : LegacyPower { }
 public sealed class P_reservoir : LegacyPower { }
 public sealed class P_quiver : LegacyPower { }

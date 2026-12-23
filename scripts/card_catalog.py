@@ -30,7 +30,7 @@ for cls in read('classes'):
         # A blank Knight class line means the special is the Knight line (Challenge, Last Stand).
         knight_special=row['id'] in reactions and not reactions[row['id']]['knight']
         if row['special'] not in ('none','scry') and not (knight_special and cls['id']!='knight'):
-            text=special[row['special']].replace('{n}',str(row['specialAmount']))
+            text=special[row['special']].replace('{n}',str(row['specialAmount'])).replace('{v}',str(row['specialAmount']))
             if row['special'] in ('block_damage','chain_damage'):
                 text=text.rstrip('.')+(' to all enemies' if row['aoe'] else '')+(' '+str(row['hits'])+' times' if row['hits']>1 else '')+'.'
             effects.append(text)

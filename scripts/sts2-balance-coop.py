@@ -33,7 +33,7 @@ for upgraded in [False,True]:
     for profile in [host,guest]:send(profile,'balance-audit-coop-draw-prepare',upgrade=upgraded)
     for profile in [host,guest]:
         r=send(profile,'balance-audit-coop-draw-play',upgrade=upgraded)
-        assert r['energySpent']==1 and r['hand']==2+int(upgraded) and r['discarded']==1 and r['pile']=='Discard' and r['ownerIsolated'] and r['checksumEnabled'],r
+        assert r['energySpent']==1 and r['hand']==1+int(upgraded) and r['discarded']==1 and r['pile']=='Discard' and r['ownerIsolated'] and r['checksumEnabled'],r
         for peer in [host,guest]:assert send(peer,'power-coop-checkpoint',minimum=r['checksumNext'])['enabled']
         print(tag,'draw',r,flush=True)
 send(host,'coop-abandon')

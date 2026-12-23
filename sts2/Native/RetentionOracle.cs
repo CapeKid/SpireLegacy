@@ -45,10 +45,10 @@ public static class RetentionOracle
 
         var cases = new (CardModel Model, bool Upgrade, bool Retain)[]
         {
-            (NativeCards.Get("mage_warding_verse"), false, true),
-            (NativeCards.Get("mage_warding_verse"), true, true),
+            (NativeCards.Get("mage_stored_ember"), false, true),
+            (NativeCards.Get("mage_stored_ember"), true, true),
             (NativeCards.Get(cleanse is null ? "mage_crystal_seed" : "mage_cold_read"), false, false),
-            (NativeCards.Get("mage_hourglass"), true, true),
+            (NativeCards.Get("mage_crystal_guard"), true, true),
             (ModelDb.Card<DefendIronclad>(), false, true),
             (NativeCards.Get("mage_guard"), false, false),
         };

@@ -1,0 +1,65 @@
+"""Exercise the cards that lost Retain or card draw, with paid plays in an isolated lab."""
+import json, os, sys, time
+from pathlib import Path
+from oracle_protocol import call
+
+profile = Path(sys.argv[1])
+records = []
+
+def send(command, **args):
+    record = call(profile, dict(command=command, **args), timeout=120,
+                  expected_hash=os.environ['HEIR_EXPECTED_DLL_SHA256'])
+    records.append(record)
+    (profile/'retain-rework-receipts.json').write_text(json.dumps(records, indent=2))
+    assert record['response']['ok'], record
+    assert {m['id'] for m in record['response']['metadata']['mods']}-{'BaseLibCompatibilityHelper'} in ({'BaseLib', 'SpireLegacy'}, {'BaseLib', 'SpireLegacyBeta'})
+    return record['response']['result']
+
+cases = {
+    'knight': {
+        'knight_sword_dance': ['plain', 'one', 'two'],
+        'knight_patient_riposte': ['open', 'hurt', 'self', 'next-turn'],
+        'knight_unbroken_wall': ['full'],
+        'mage_memory_prism': ['skill', 'attack', 'power', 'dexterity', 'recovery'],
+        'mage_eternal_bookmark': ['discard', 'draw-pile', 'exhaust', 'hand-cap', 'stacked'],
+        'hearth_memory': ['empty', 'three'],
+        'knight_reforge': ['pair', 'single', 'empty'],
+        'knight_battle_meditation': ['full'],
+    },
+    'mage': {
+        'fireball': ['empty', 'two', 'overload', 'free'],
+        'mage_ember_dart': ['one', 'two', 'strength'],
+        'mage_rewrite': ['attack', 'status', 'empty'],
+        'mage_warding_verse': ['none', 'one', 'two', 'replay'],
+        'mage_geode_ward': ['plain', 'overloaded'],
+        'mage_sun_in_a_bottle': ['none', 'two', 'self', 'next-turn'],
+        'mage_hourglass': ['full'],
+        'mage_tower_library': ['full', 'free'],
+    },
+    'ranger': {
+        'snipe': ['plain', 'rhythm', 'free'],
+        'ranger_ambush': ['first', 'second', 'replay'],
+        'ranger_venom_reserve': ['once', 'twice'],
+        'ranger_long_vigil': ['none', 'rhythm', 'next-turn'],
+        'ranger_serpent_oil': ['full'],
+        'ranger_perch_discipline': ['none', 'two', 'three'],
+        'ranger_hidden_knife': ['play', 'discard', 'repeat', 'strength', 'end-turn'],
+        'ranger_reposition': ['full'],
+        'knight_clean_armor': ['full'],
+    },
+}
+send('trait-speed', value=8)
+for cls, cards in cases.items():
+    for up in [False, True]:
+        send('start', **{'class': cls, 'traits': [], 'quick': True, 'manorTier': 0, 'seed': 'RETAIN-REWORK'})
+        for _ in range(150):
+            if send('state')['phase'] == 'Play':
+                break
+            time.sleep(.1)
+        else:
+            raise TimeoutError('Run did not reach Play')
+        for key, modes in cards.items():
+            for mode in modes:
+                result = send('class-theme', card=key, upgrade=up, mode=mode)
+                print(cls, up, key, mode, result, 'passed', flush=True)
+        send('abandon')

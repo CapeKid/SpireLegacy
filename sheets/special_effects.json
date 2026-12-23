@@ -244,10 +244,6 @@
     "summary": "Apply {n} Poison three times."
   },
   {
-    "id": "triple_poison",
-    "summary": "Triple Poison on the target."
-  },
-  {
     "id": "exhaust_up_to",
     "summary": "Exhaust up to {n} cards from your hand."
   },
@@ -446,5 +442,69 @@
   {
     "id": "flow_reset",
     "summary": "Your Attacks do not lose Arcane Charges this turn."
+  },
+  {
+    "id": "discount_card_plus",
+    "summary": "Choose a card in your hand. Reduce its cost by {n} this turn. Draw 1 card."
+  },
+  {
+    "id": "memory_prism",
+    "summary": "Return a card from your discard pile to your hand. If it is a Skill, gain {n} Block. If it is an Attack, gain {v} Vigor. Cannot return other Spire Legacy recovery cards."
+  },
+  {
+    "id": "discipline_hits",
+    "summary": "Hits once more if you have 2 or more Discipline."
+  },
+  {
+    "id": "unhurt_bonus",
+    "summary": "Deal {n} additional damage if you have lost no HP to enemies since your last turn."
+  },
+  {
+    "id": "steady_charge",
+    "summary": "If this does not Overload, gain {n} Arcane Charge."
+  },
+  {
+    "id": "skill_flow_block",
+    "summary": "Gain {n} more Block if you have played 2 other Skills this turn."
+  },
+  {
+    "id": "overload_discount",
+    "summary": "Costs {n} less if you Overloaded this turn."
+  },
+  {
+    "id": "overload_memory",
+    "summary": "Deal {n} additional damage for each time you Overloaded this combat."
+  },
+  {
+    "id": "first_card_bonus",
+    "summary": "Deal {n} additional damage if this is the first card you play this turn."
+  },
+  {
+    "id": "venom_reserve",
+    "summary": "At the start of your next turn, apply {n} Poison to the same enemy."
+  },
+  {
+    "id": "rhythm_memory",
+    "summary": "Deal {n} additional damage for each time you triggered Hunter Rhythm this combat."
+  },
+  {
+    "id": "reforge",
+    "summary": "Exhaust a card from your hand. If you do, Upgrade a card in your hand for this combat."
+  },
+  {
+    "id": "charged_damage",
+    "summary": "If you have 2 or more Arcane Charges, deal {n} additional damage."
+  },
+  {
+    "id": "rewrite",
+    "summary": "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn."
+  },
+  {
+    "id": "rewrite_plus",
+    "summary": "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn."
+  },
+  {
+    "id": "discard_damage",
+    "summary": "When discarded during your turn, deal {n} damage to a random enemy."
   }
 ]

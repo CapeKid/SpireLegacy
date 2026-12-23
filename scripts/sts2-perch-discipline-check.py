@@ -35,11 +35,11 @@ for upgraded in (False, True):
     send('start', **{'class':'ranger','traits':[],'quick':True,'manorTier':0,'seed':'SPIRELEGACY-CARDS-52'})
     wait_for_play()
     result=send('power-engines',mode='perch',upgrade=upgraded)
-    assert (result['cost'],result['skillEnergy'],result['attackEnergy'],result['followingEnergy'])==(1 if upgraded else 2,3,4,3),result
-    print(f'Patient Perch, upgraded={upgraded}: retained Skills grant no Energy, two retained Attacks grant one Energy once.',flush=True)
+    assert (result['cost'],result['quietEnergy'],result['busyEnergy'])==(1 if upgraded else 2,4,3),result
+    print(f'Patient Perch, upgraded={upgraded}: a turn with no Attacks grants one Energy, a turn with three grants none.',flush=True)
 send('start', **{'class':'mage','traits':[],'quick':True,'manorTier':0,'seed':'SPIRELEGACY-CARDS-52'})
 wait_for_play()
 result=send('power-engines',mode='misc',upgrade=False)
 assert result['retainedTurns']==2,result
 send('abandon')
-print('Tower Library permanent combat discounts verified.',flush=True)
+print('Retained cards keep their cost.',flush=True)

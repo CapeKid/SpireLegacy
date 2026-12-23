@@ -1123,8 +1123,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "steady_charge",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 4,
       "upgradeBlock": 0,
@@ -1132,9 +1132,9 @@
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0,
-      "retain": true
+      "retain": false
     },
-    "reason": "Commons pass: 16 damage (20 upgraded) for 2 Energy with Retain; 13 lagged other 2-cost commons even with manor Strength."
+    "reason": "Commons pass: 16 damage (20 upgraded) for 2 Energy with Retain; 13 lagged other 2-cost commons even with manor Strength. Retain rework: no longer Retains. 16 (20) damage; gains 1 Arcane Charge when it does not Overload."
   },
   {
     "id": "study",
@@ -2120,16 +2120,16 @@
       "magic": 0,
       "special": "rhythm_bonus",
       "specialAmount": 10,
-      "exhaust": true,
-      "upgradeDamage": 0,
+      "exhaust": false,
+      "upgradeDamage": 4,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
-      "upgradeCost": true,
+      "upgradeCost": false,
       "upgradeDiscard": 0,
-      "retain": true
+      "retain": false
     },
-    "reason": "Give the single-hit Exhaust attack an opening-shot payoff against full-health targets. After 2.0.0: 16 damage plus 10 if this Attack triggers Hunter Rhythm, with Retain to line it up. The upgrade lowers the cost to 1 instead of adding damage."
+    "reason": "Give the single-hit Exhaust attack an opening-shot payoff against full-health targets. After 2.0.0: 16 damage plus 10 if this Attack triggers Hunter Rhythm, with Retain to line it up. The upgrade lowers the cost to 1 instead of adding damage. Retain rework: no longer Retains. 16 (20) damage plus 10 on Hunter Rhythm; no Exhaust, always 2 Energy."
   },
   {
     "id": "shieldwall",
@@ -3732,9 +3732,9 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 3,
+      "block": 4,
       "hits": 1,
-      "draw": 1,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -3752,17 +3752,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "exhaust_one",
+      "special": "reforge",
       "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 3,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Keep Reforge at one draw on both versions and move it to Uncommon."
+    "reason": "Keep Reforge at one draw on both versions and move it to Uncommon. Draw rework: 4 (7) Block; Exhausts a card to Upgrade another for the combat; no longer draws."
   },
   {
     "id": "knight_armored_feint",
@@ -4725,7 +4725,7 @@
     },
     "after": {
       "cost": 1,
-      "damage": 1,
+      "damage": 2,
       "block": 0,
       "hits": 3,
       "draw": 0,
@@ -4746,8 +4746,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discipline_hits",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -4756,7 +4756,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage 3 times (4 upgraded); stays the many-hit Counterguard card, distinct from Twin Cut. 2.0.23: Upgrade adds 1 damage per hit instead of a fourth hit."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 1 damage 3 times (4 upgraded); stays the many-hit Counterguard card, distinct from Twin Cut. 2.0.23: Upgrade adds 1 damage per hit instead of a fourth hit. Retain rework: no longer Retains. 2 (3) damage 3 times, once more with 2 or more Discipline."
   },
   {
     "id": "knight_castle_cleaver",
@@ -5083,8 +5083,8 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 3,
-      "discard": 1,
+      "draw": 0,
+      "discard": 0,
       "energy": 0,
       "strength": 0,
       "dexterity": 0,
@@ -5093,7 +5093,7 @@
       "poison": 0,
       "heal": 0,
       "hpLoss": 0,
-      "vigor": 0,
+      "vigor": 4,
       "thorns": 0,
       "plated": 0,
       "nextEnergy": 0,
@@ -5101,17 +5101,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "scry",
+      "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
-      "upgradeSpecial": 0,
+      "upgradeMagic": 2,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted under-tuning correction: useful setup/recovery and paid draw without reusable free positive-draw loops."
+    "reason": "Targeted under-tuning correction: useful setup/recovery and paid draw without reusable free positive-draw loops. Draw rework: Scry 3 (5) and gain 4 (6) Vigor; no longer draws or discards."
   },
   {
     "id": "knight_reinforce",
@@ -6240,14 +6240,14 @@
       "special": "royal_execute",
       "specialAmount": 50,
       "exhaust": false,
-      "upgradeDamage": 2,
+      "upgradeDamage": 6,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded). 2.0.18: Discipline rework. 2.0.21: spends the Discipline that lowered its cost; 20 damage (22 upgraded). 2.0.23: Deals 50% more damage at or below half HP (was double)."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 24 damage (26 upgraded). 2.0.18: Discipline rework. 2.0.21: spends the Discipline that lowered its cost; 20 damage (22 upgraded). 2.0.23: Deals 50% more damage at or below half HP (was double). Retain rework: no longer Retains. 20 (26) damage; cost, spend and half-HP bonus unchanged."
   },
   {
     "id": "knight_meteor_hammer",
@@ -6527,11 +6527,11 @@
       "upgradeDamage": 0,
       "upgradeBlock": 6,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious. 2.0.18: Discipline rework. 2.0.23: 20 Block (was 28)."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: 28 Block (34 upgraded with Retain), closer to Impervious. 2.0.18: Discipline rework. 2.0.23: 20 Block (was 28). Retain rework: no longer Retains. 20 (26) Block and 1 (2) Discipline; Exhaust."
   },
   {
     "id": "knight_guardian_angel",
@@ -7140,7 +7140,7 @@
     },
     "after": {
       "cost": 0,
-      "damage": 3,
+      "damage": 1,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -7161,18 +7161,18 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "charged_damage",
+      "specialAmount": 3,
       "exhaust": false,
-      "upgradeDamage": 2,
+      "upgradeDamage": 1,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0,
-      "retain": true
+      "retain": false
     },
-    "reason": "Retain gives Arcane Flow a zero-Energy Attack to hold until Skills have filled charges. Printed damage is unchanged."
+    "reason": "Retain gives Arcane Flow a zero-Energy Attack to hold until Skills have filled charges. Printed damage is unchanged. Retain rework: no longer Retains. Draw rework: 1 (2) damage, plus 3 (4) with 2 or more Arcane Charges; no longer draws. Kept low because Manor Strength adds 2."
   },
   {
     "id": "mage_ice_shard",
@@ -9231,7 +9231,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Lower printed damage buys a conditional one-Energy refund: only a Mage with two charges and an unused Arcane Flow draw. Replays/later Attacks cannot repeat the refund that turn."
+    "reason": "Lower printed damage buys a conditional one-Energy refund: only a Mage with two charges and an unused Arcane Flow draw. Replays/later Attacks cannot repeat the refund that turn. Retain rework: no longer Retains. Draw rework: Its Overload payoff is 1 Energy; no extra card."
   },
   {
     "id": "mage_toxic_cloud",
@@ -9629,7 +9629,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 2,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -9647,17 +9647,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "exhaust_one",
+      "special": "rewrite",
       "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Draw rework: Transforms a card in hand into a random Mage card that costs 0 this turn (Upgraded when upgraded); no longer draws."
   },
   {
     "id": "mage_memory_prism",
@@ -9698,7 +9698,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 3,
+      "block": 0,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -9718,17 +9718,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retrieve",
-      "specialAmount": 1,
+      "special": "memory_prism",
+      "specialAmount": 4,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
+      "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Retrieval Skill had no body; 3 Block (5 upgraded) keeps it playable as filler."
+    "reason": "Retrieval Skill had no body; 3 Block (5 upgraded) keeps it playable as filler. Retain rework: no longer Retains. Returns a discarded card and pays Block for a Skill or Vigor for an Attack."
   },
   {
     "id": "mage_cleanse_sigil",
@@ -11221,10 +11221,9 @@
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
-      "upgradeDiscard": 0,
-      "upgradeRetain": true
+      "upgradeDiscard": 0
     },
-    "reason": "Discount one chosen card by two. Retain on upgrade lets the Mage hold it for a payoff. 2.0.23: Costs 0 (was 1)."
+    "reason": "Discount one chosen card by two. Retain on upgrade lets the Mage hold it for a payoff. 2.0.23: Costs 0 (was 1). Retain rework: no longer Retains. The upgrade draws 1 card."
   },
   {
     "id": "mage_transmutation",
@@ -11977,7 +11976,7 @@
       "damage": 2,
       "block": 0,
       "hits": 1,
-      "draw": 1,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -11995,17 +11994,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
-      "exhaust": true,
+      "special": "discard_damage",
+      "specialAmount": 4,
+      "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
-      "upgradeSpecial": 0,
+      "upgradeMagic": 0,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Draw rework: 2 (4) damage; deals 4 (6) unpowered damage to a random enemy whenever discarded during the turn; no longer draws or Exhausts."
   },
   {
     "id": "ranger_tracking_shot",
@@ -12847,17 +12846,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "marked_bonus",
-      "specialAmount": 5,
+      "special": "first_card_bonus",
+      "specialAmount": 6,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: no longer Retains. 6 (8) damage, plus 6 (8) as the first card played this turn."
   },
   {
     "id": "ranger_fan_of_arrows",
@@ -13894,7 +13893,7 @@
       "damage": 0,
       "block": 5,
       "hits": 1,
-      "draw": 2,
+      "draw": 0,
       "discard": 1,
       "energy": 0,
       "strength": 0,
@@ -13907,7 +13906,7 @@
       "vigor": 0,
       "thorns": 0,
       "plated": 0,
-      "nextEnergy": 0,
+      "nextEnergy": 1,
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "none",
@@ -13916,13 +13915,13 @@
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
-      "upgradeBlock": 2,
-      "upgradeMagic": 1,
+      "upgradeBlock": 3,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Draw rework: 5 (8) Block, discard 1, 1 Energy next turn; no longer draws."
   },
   {
     "id": "ranger_deep_cover",
@@ -14462,7 +14461,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 0,
+      "draw": 1,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -14490,7 +14489,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Redesign: Retain; Exhaust a card in hand, it returns next turn at 0 cost (Pocket Arsenal costs 0 upgraded). A tempo-saving card distinct from Enchanted Ink random discounts; recovery cards are excluded."
+    "reason": "Redesign: Retain; Exhaust a card in hand, it returns next turn at 0 cost (Pocket Arsenal costs 0 upgraded). A tempo-saving card distinct from Enchanted Ink random discounts; recovery cards are excluded. Retain rework: no longer Retains. Also draws 1 card."
   },
   {
     "id": "ranger_patient_hunter",
@@ -15550,12 +15549,12 @@
       "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 3,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Raise the seed to 5 Poison and make the upgrade grant Retain so the Rare can be held until a stack is worth doubling (played 0.01 per draw in the 1.0.80 campaign)."
+    "reason": "Raise the seed to 5 Poison and make the upgrade grant Retain so the Rare can be held until a stack is worth doubling (played 0.01 per draw in the 1.0.80 campaign). Retain rework: no longer Retains. 5 (8) Poison, then double it; Exhaust."
   },
   {
     "id": "ranger_second_quiver",
@@ -18457,7 +18456,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "guard_bonus",
+      "special": "unhurt_bonus",
       "specialAmount": 6,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -18467,7 +18466,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Improve starting damage without increasing combat-only growth from Retain. Held counterattack paid by Block instead of copying Long Vigil and Sun in a Bottle."
+    "reason": "Improve starting damage without increasing combat-only growth from Retain. Held counterattack paid by Block instead of copying Long Vigil and Sun in a Bottle. Retain rework: no longer Retains. 10 (12) damage, plus 6 (8) if the Knight has lost no HP to enemies since their last turn."
   },
   {
     "id": "knight_castle_heart",
@@ -19312,8 +19311,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_block_reset",
-      "specialAmount": 1,
+      "special": "skill_flow_block",
+      "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 2,
@@ -19322,7 +19321,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.23: 3 Block; gains 1 Block each time it is Retained, until played."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.23: 3 Block; gains 1 Block each time it is Retained, until played. Retain rework: no longer Retains. 3 (5) Block, plus 3 after 2 other Skills this turn."
   },
   {
     "id": "mage_page_turner",
@@ -21169,7 +21168,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: The first card each turn that costs 2 or more costs 1 less."
   },
   {
     "id": "mage_wax_seal",
@@ -21353,7 +21352,7 @@
     "after": {
       "cost": 2,
       "damage": 0,
-      "block": 13,
+      "block": 12,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -21373,17 +21372,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_block_reset",
-      "specialAmount": 3,
+      "special": "overload_discount",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 3,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
+      "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Uncommon pass: 13 Block (16 upgraded) for 2 Energy plus Retain growth; full-manor Dexterity still adds on top. 2.0.13: retained Block growth now resets when played, like Crystal Seed."
+    "reason": "Uncommon pass: 13 Block (16 upgraded) for 2 Energy plus Retain growth; full-manor Dexterity still adds on top. 2.0.13: retained Block growth now resets when played, like Crystal Seed. Retain rework: no longer Retains. 12 (15) Block; costs 1 less after an Overload this turn."
   },
   {
     "id": "mage_hex_rain",
@@ -21809,7 +21808,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: no longer Retains. Next 1 (2) Skills are played twice; Exhaust."
   },
   {
     "id": "mage_comet_calendar",
@@ -22154,7 +22153,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "retained_draw",
-      "magic": 2,
+      "magic": 1,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -22166,7 +22165,7 @@
       "upgradeDiscard": 0,
       "upgradeDraw": -1
     },
-    "reason": "Reward retained cards with two next-turn draws instead of duplicating Measured Breath retention; upgrade lowers setup cost."
+    "reason": "Reward retained cards with two next-turn draws instead of duplicating Measured Breath retention; upgrade lowers setup cost. Retain rework: Bookmarks one card in hand and returns it from the draw or discard pile every turn."
   },
   {
     "id": "mage_sun_in_a_bottle",
@@ -22227,7 +22226,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_damage",
+      "special": "overload_memory",
       "specialAmount": 6,
       "exhaust": false,
       "upgradeDamage": 2,
@@ -22237,7 +22236,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: no longer Retains. 13 (15) damage to all enemies, plus 6 (7) for each Overload this combat."
   },
   {
     "id": "mage_plague_constellation",
@@ -24204,7 +24203,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 0,
+      "poison": 4,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -24215,17 +24214,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "double_poison",
-      "specialAmount": 1,
-      "exhaust": true,
+      "special": "venom_reserve",
+      "specialAmount": 4,
+      "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. 4 (5) Poison now and again at the start of the next turn; no Exhaust."
   },
   {
     "id": "ranger_perch_discipline",
@@ -24296,7 +24295,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Give the Ranger a next-turn Energy payoff for retaining Attacks while Tower Library discounts retained cards."
+    "reason": "Give the Ranger a next-turn Energy payoff for retaining Attacks while Tower Library discounts retained cards. Retain rework: 1 Energy next turn after playing 2 or fewer Attacks."
   },
   {
     "id": "ranger_eagle_focus",
@@ -25259,7 +25258,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 15,
+      "damage": 12,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -25280,17 +25279,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "retain_damage",
+      "special": "rhythm_memory",
       "specialAmount": 6,
       "exhaust": false,
-      "upgradeDamage": 4,
+      "upgradeDamage": 3,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery."
+    "reason": "Follow-up balance: affordable engines and retention, practical exhaust support, stronger Poison seeds and working historical recovery. Retain rework: no longer Retains. 12 (15) damage, plus 6 (7) for each Hunter Rhythm this combat."
   },
   {
     "id": "ranger_ancient_canopy",
@@ -26060,7 +26059,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "hearth_memory",
-      "magic": 3,
+      "magic": 2,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -26071,7 +26070,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. Retain rework: 2 (3) Block at end of turn for each card left in hand."
   },
   {
     "id": "old_grudges",
@@ -26253,7 +26252,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 12,
+      "damage": 14,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -26277,14 +26276,14 @@
       "special": "crown_breaker",
       "specialAmount": 0,
       "exhaust": false,
-      "upgradeDamage": 2,
+      "upgradeDamage": 4,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. 14 (18) damage with the same kill reward."
   },
   {
     "id": "generations",
@@ -26710,7 +26709,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Hunter Rhythm triggers every second Attack, but the Ranger can no longer Retain cards."
+    "reason": "Hunter Rhythm triggers every second Attack, but the Ranger can no longer Retain cards. Retain rework: Hunter Rhythm triggers every second Attack, with no drawback."
   },
   {
     "id": "ranger_quiver_of_ages",

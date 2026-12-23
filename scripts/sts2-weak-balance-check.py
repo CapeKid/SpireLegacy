@@ -26,6 +26,16 @@ def wait_for_play():
 def amount(enemy, power):
     return sum(p['amount'] for p in enemy['powers'] if p['id'].lower().endswith(power))
 
+def charges():
+    return next((power['display'] for power in send('state')['powers'] if power['id'].endswith('P_CLASS')), 0)
+
+def spend_charges():
+    # Charges carry over (2.0.22): a paid Strike spends one, or all three when it Overloads.
+    for _ in range(4):
+        if charges() == 0: return
+        send('card-resolution', card='mage_strike', upgrade=False, mode='normal')
+    raise AssertionError('Arcane Charges were not spent')
+
 # Cost, Weak, Vulnerable, Block, total damage per target, hits all enemies.
 cards = {
     'ranger_tripwire': (1, (1, 1), (0, 0), (5, 8), (0, 0), False),
@@ -48,6 +58,7 @@ assert sum(enemy['hp'] > 0 for enemy in state['enemies']) >= 2, state
 evidence = []
 for card, (cost, weak, vulnerable, block, damage, aoe) in cards.items():
     for tier in (0, 1):
+        spend_charges()
         played = send('card-resolution', card=card, upgrade=bool(tier), mode='normal')
         assert (played['cost'], played['blockDelta']) == (cost, block[tier]), played
         enemies = [enemy for enemy in send('state')['enemies'] if enemy['hp'] > 0]

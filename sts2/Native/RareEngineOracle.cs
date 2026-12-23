@@ -37,39 +37,6 @@ public static partial class PowerAuditOracle
                 foreach(var enemy in enemies){foreach(var p in enemy.Powers.ToArray())await PowerCmd.Remove(p);enemy.LoseBlockInternal(enemy.Block);}
             }
             async Task Skill()=>await Play(await Add(player,ModelDb.Card<DefendIronclad>()));
-            if(key=="mage_eternal_bookmark"){
-                Require(owner.GetPower<P_well_laid>()==null,"Bookmark must not supply retention.");
-                var retained=0;
-                if(mode=="measured"){
-                    var common=(LegacyCard)await Add(player,NativeCards.Get("ranger_measured_breath"),up);await Play(common);
-                    for(var i=0;i<3;i++)await Add(player,ModelDb.Card<DefendIronclad>());
-                    retained=common.DesignCard.Magic;
-                }else if(mode!="empty"){
-                    retained=mode=="hand-cap"?CardPile.MaxCardsInHand:1;
-                    for(var i=0;i<retained;i++)await Add(player,NativeCards.Get("mage_stored_ember"));
-                }
-                if(mode=="no-draw"){
-                    await power.AfterFlush(Context,player,[],hand.Cards.ToArray());Codec();
-                    await Apply(player,"no_draw",1);var before=hand.Cards.Count;await power.AfterPlayerTurnStart(Context,player);
-                    Require(hand.Cards.Count==before&&!power.RetainedLastTurn,"No Draw must block and consume the retention payout.");
-                    await PowerCmd.Remove(owner.GetPower<NoDrawPower>()!);await power.AfterPlayerTurnStart(Context,player);
-                    Require(hand.Cards.Count==before,"Blocked payout repeated after No Draw removal.");
-                    return new{key,up,mode,drawn=0,noCatchUp=true,saveRoundTrip=true};
-                }
-                if(retained>0){await power.AfterFlush(Context,player,[],hand.Cards.ToArray());Codec();}
-                await BalanceOracle.End(player,true);
-                var expected=Math.Min(CardPile.MaxCardsInHand,retained+5+(retained>0?power.Amount:0));
-                Require(hand.Cards.Count==expected&&!power.RetainedLastTurn,"Bookmark actual retain/turn-start draw differs.");
-                if(mode=="hand-cap"){
-                    await CardPileCmd.Add(hand.Cards.ToArray(),PileType.Discard,skipVisuals:true);await power.AfterPlayerTurnStart(Context,player);
-                    Require(hand.Cards.Count==0,"Full-hand payout repeated after space became available.");
-                }else{
-                    if(owner.GetPower<P_well_laid>() is {} measured)await PowerCmd.Remove(measured);
-                    await CardPileCmd.Add(hand.Cards.Where(c=>c.Keywords.Contains(CardKeyword.Retain)).ToArray(),PileType.Discard,skipVisuals:true);
-                    await BalanceOracle.End(player,true);Require(hand.Cards.Count==5,"Bookmark paid again without retention.");
-                }
-                return new{key,up,mode,retained,firstHand=expected,bonusDrawRequested=retained>0?power.Amount:0,turnBoundary=true,saveRoundTrip=true};
-            }
             if(key=="mage_archmage_thesis"){
                 Require(owner.Block==0,"Thesis must not grant initial Block.");
                 RequireCountdown(power,3);

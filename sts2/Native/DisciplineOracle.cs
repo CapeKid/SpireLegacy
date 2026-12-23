@@ -49,14 +49,14 @@ public static partial class PowerAuditOracle
             case "knight_royal_execution" when mode=="auto":{
                 // An auto-play pays no Energy, so it spends no Discipline.
                 await counter.GainDiscipline(2);var energy=player.PlayerCombatState!.Energy;var hp=enemy.CurrentHp;
-                await CardCmd.AutoPlay(Context,card,enemy);var damage=hp-enemy.CurrentHp;var expected=(up?22:20)+2;
+                await CardCmd.AutoPlay(Context,card,enemy);var damage=hp-enemy.CurrentHp;var expected=(up?26:20)+2;
                 Require(player.PlayerCombatState.Energy==energy&&damage==expected&&counter.Charges==2,$"Auto-played Royal Execution dealt {damage} (expected {expected}), Energy {energy}->{player.PlayerCombatState.Energy}; Discipline {counter.Charges} (expected 2).");
                 return new{key,up,mode,damage,discipline=counter.Charges};
             }
             case "knight_royal_execution" when mode=="replay":{
                 // With Bastion's cap of 5, only the paid play spends its 3 discounted Discipline.
                 await Apply(player,"counterguard_plus",1);await Apply(player,"double_tap",1);await counter.GainDiscipline(5);
-                var primed=counter.Charges;var damage=await Hit(card,enemy);var expected=2*(up?22:20)+5+2;
+                var primed=counter.Charges;var damage=await Hit(card,enemy);var expected=2*(up?26:20)+5+2;
                 Require(primed==5&&damage==expected&&counter.Charges==2,$"Replayed Royal Execution dealt {damage} (expected {expected}); Discipline {primed}->{counter.Charges} (expected 5->2).");
                 return new{key,up,mode,damage,discipline=counter.Charges};
             }
@@ -80,7 +80,7 @@ public static partial class PowerAuditOracle
                 // "low": the target is at half HP, so the card's own damage gains 50%.
                 if(mode=="low")enemy.SetCurrentHpInternal(enemy.MaxHp/2);
                 await counter.GainDiscipline(2);var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);
-                var damage=await Hit(card,enemy);var expected=(up?22:20)*(mode=="low"?3:2)/2+2;
+                var damage=await Hit(card,enemy);var expected=(up?26:20)*(mode=="low"?3:2)/2+2;
                 Require(cost==1&&damage==expected&&counter.Charges==0,$"Royal Execution cost {cost} (expected 1), dealt {damage} (expected {expected}); Discipline {counter.Charges} (expected 0: it spends what it used).");
                 return new{key,up,mode,cost,damage};
             }
@@ -251,7 +251,7 @@ public static partial class PowerAuditOracle
                 Require(held&&charges==1&&counter.Charges==1&&kept==(up?2:1)&&drawn==0,$"Arcane Refill: held {held}, charges {charges}->{counter.Charges}, hand {kept}, drew {drawn}.");
                 return new{key,up,mode,kept,drawn};
             }
-            default:throw new InvalidDataException("No class-theme case for "+key);
+            default:return await RetainRework(player,enemies,card,key,up,mode);
         }
     }
 }

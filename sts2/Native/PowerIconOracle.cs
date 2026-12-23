@@ -22,9 +22,9 @@ public static class PowerIconOracle
             if(power.PackedIconPath==ModelDb.Power<StrengthPower>().PackedIconPath)
                 throw new InvalidDataException("Unrelated Strength icon: "+power.Key);
             if(power.Key=="retained_draw"&&
-               (power.PackedIconPath!=ModelDb.Power<DrawCardsNextTurnPower>().PackedIconPath||
-                power.ResolvedBigIconPath!=ModelDb.Power<DrawCardsNextTurnPower>().ResolvedBigIconPath))
-                throw new InvalidDataException("Eternal Bookmark must use the native draw icons.");
+               (power.PackedIconPath!=ModelDb.Power<ReboundPower>().PackedIconPath||
+                power.ResolvedBigIconPath!=ModelDb.Power<ReboundPower>().ResolvedBigIconPath))
+                throw new InvalidDataException("Eternal Bookmark must use the native Rebound icons.");
             if(power.OriginalIcon is {} icon&&(!power.PackedIconPath.EndsWith("/power-"+icon+".png")||!power.ResolvedBigIconPath.EndsWith("/power-"+icon+"-big.png")||packed.GetWidth()!=64||big.GetWidth()!=256))
                 throw new InvalidDataException("Original power icon not used: "+power.Key);
             var image=big.GetImage();
