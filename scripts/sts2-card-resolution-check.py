@@ -1,6 +1,7 @@
-"""All registered cards: actual paid play, identity/pile conservation and edge cases."""
+"""All obtainable cards: actual paid play, identity/pile conservation and edge cases."""
 import hashlib,json,sys,time
 from pathlib import Path
+from obtainable import obtainable_ids
 from oracle_protocol import call
 root=Path(__file__).resolve().parents[1];profile=Path(sys.argv[1]);tag=sys.argv[2]
 expected=hashlib.sha256((root/'sts2/bin/Release/net9.0/SpireLegacy.dll').read_bytes()).hexdigest();records=[]
@@ -66,6 +67,7 @@ def play(row,up,mode='normal'):
 cards=json.loads((root/'sheets/cards.json').read_text())
 # Co-op cards target another player; a solo oracle run cannot play them.
 coop={r['cardId'] for r in json.loads((root/'sheets/coop_cards.json').read_text())};cards=[r for r in cards if r['id'] not in coop]
+live=obtainable_ids();cards=[r for r in cards if r['id'] in live]
 send('trait-speed',value=8)
 if 'zero' in tag:
     for cls in ['knight','mage','ranger']:
@@ -75,7 +77,7 @@ if 'zero' in tag:
     send('abandon');print(tag+': area replay after killing all enemies and native Thunderclap control pass',flush=True);sys.exit(0)
 if 'extras' in tag:
     start('knight');send('nimble-eligibility')
-    for key in ['knight_guard','knight_reinforce','knight_stand_ready','mage_crystal_shell','mage_scripted_spark','ranger_ancient_canopy','knight_salvage_guard','mage_spell_pyre','knight_cast_off','ranger_shed_cloak']:
+    for key in ['knight_guard','knight_reinforce','knight_salvage_guard','knight_cast_off','mage_guard','ranger_guard']:
         for up in [False,True]:
             start(key.split('_')[0]);send('nimble-play',card=key,upgrade=up)
     for row in cards:
@@ -89,7 +91,7 @@ if 'extras' in tag:
     send('abandon');print(tag+': Nimble, native flush/growth reset and missing-target autoplay checks pass',flush=True);sys.exit(0)
 if 'choices' in tag:
     for cls in ['knight','mage','ranger']:
-        for special in ['scry','exhaust_one','retrieve','exhume']:
+        for special in ['scry','exhaust_one']:
             row=next(r for r in cards if r['special']==special)
             for up in [False,True]:
                 for decline in ([False,True] if special=='scry' else [False]):
@@ -113,7 +115,7 @@ if 'edges' in tag:
         start(row['classId'])
         for up in [False,True]:
             for mode in ['empty','full','discount','save-copy','dupe']:play(row,up,mode)
-    for key in ['knight_strike','mage_guard','ranger_rapid_fire','knight_blood_price','mage_blood_to_mana','ranger_shadow_arrow','ranger_barbed_arrow','knight_crimson_sweep']:
+    for key in ['knight_strike','mage_guard','ranger_rapid_fire','knight_blood_price','mage_blood_to_mana','ranger_barbed_arrow']:
         row=next(r for r in cards if r['id']==key);start(row['classId'])
         for up in [False,True]:
             modes=['replay'] if not row['hpLoss'] else ['self-death']
@@ -145,7 +147,10 @@ if 'guarded' in tag:
     send('abandon');print(tag+': already-have-Block specials pass',flush=True);sys.exit(0)
 # Smoke: 15 cards with special effects (or Strikes) per class, 45 in total.
 if 'smoke' in tag:cards=[r for cls in ['knight','mage','ranger'] for r in [r for r in cards if r['classId']==cls and (r['special']!='none' or r['id'].endswith('_strike'))][:15]]
-shared={r['cardId'] for r in json.loads((root/'sheets/card_pools.json').read_text()) if r['scope']=='shared'}
+pools=json.loads((root/'sheets/card_pools.json').read_text())+json.loads((root/'sheets/branch_cards.json').read_text())
+shared={r['cardId'] for r in pools if r['scope']=='shared'}
+# Each obtainable card plays once, as its own class; shared cards with class lines play as all three classes.
+if '-all-' in tag:shared&=set(reactions)
 total=0
 for cls in [c for c in ['knight','mage','ranger'] if not tag.endswith(('-knight','-mage','-ranger')) or tag.endswith('-'+c)]:
     start(cls)

@@ -1,7 +1,9 @@
 # Runs the same suites in the regular (v0.111.0) and public-beta (v0.115.0) labs in parallel.
 # Example: scripts/lab/run-release-checks.ps1 -Tag rel82k            (release suites)
 #          scripts/lab/run-release-checks.ps1 -Tag rhy3 -Suite rhythm
-#          -AllChecks also runs "whenChanged" suites (ancients) when nothing they cover changed.
+#          -AllChecks also runs the suites that groups skip when nothing they cover changed. Use it before a public release:
+#          scripts/lab/run-release-checks.ps1 -Tag rel82k -Suite release,regression,balance-snapshots -AllChecks
+#          Private releases run card-only checks (cardOnly in suites.json) in the 111 lab only; -AllChecks runs them in both.
 #          The 115 lab runs smoke versions of the card sweep and power audit; -FullSweep runs the full ones there too.
 #          -MaxGames N caps concurrent games across both labs (default 4); -Parallel N caps them per lab.
 #          A failed check is retried once and reported as PASSED ON RETRY; -NoRetry turns that off.

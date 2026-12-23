@@ -38,9 +38,6 @@ for upgraded in (False, True):
     assert hourglass['saveRoundTrip'], hourglass
     send('enter', room='Monster')
     wait_for_play()
-    remedy = send('expansion-play', card='ranger_forest_remedy', upgrade=upgraded)
-    assert (remedy['cost'], remedy['blockChange'], remedy['hpChange'], remedy['pile']) == (1, 9 if upgraded else 6, 4, 'Exhaust'), remedy
-    assert all(not power['id'].endswith('WEAK_POWER') for power in remedy['powers']), remedy
     scouting = send('card-resolution', card='ranger_scouting', upgrade=upgraded, mode='normal')
     assert (scouting['cost'], scouting['hand'], scouting['pile']) == (1, 4, 'Discard'), scouting
     assert scouting['saveRoundTrip'] and scouting['conserved'], scouting

@@ -51,7 +51,8 @@ for up in ([] if any(x in tag for x in ['engines','retention','copies','empty','
         start('ranger');send('power-rhythm',mode=mode,upgrade=up)
     for native in [False,True]:
         start('ironclad' if native else 'mage');send('power-barrier',native=native,upgrade=up)
-if 'engines' in tag:
+# The suite name in the tag also reads 'engines', so the misc run is excluded by its suffix.
+if 'engines' in tag and not tag.endswith('-misc'):
     for cls in ['knight','mage','ranger']:
         for up in [False,True]:
             for mode in ['third','discard','exhaust','draw-chain','sadistic','turn','pocket-wind']:

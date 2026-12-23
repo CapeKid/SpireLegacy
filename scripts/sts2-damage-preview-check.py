@@ -1,6 +1,7 @@
 """Scaling Attacks must show the damage their next hit deals, like native calculated-damage cards."""
 import json, os, re, sys, time
 from pathlib import Path
+from obtainable import obtainable_ids
 from oracle_protocol import call
 
 profile = Path(sys.argv[1])
@@ -15,7 +16,8 @@ def send(command, **args):
     return record['response']['result']
 
 root = Path(__file__).resolve().parents[1]
-rows = json.loads((root/'sheets'/'cards.json').read_text(encoding='utf-8'))
+live = obtainable_ids()
+rows = [r for r in json.loads((root/'sheets'/'cards.json').read_text(encoding='utf-8')) if r['id'] in live]
 scaling = {'block_damage', 'chain_damage', 'chain_volley', 'power_damage', 'exhaust_damage', 'arcane_aftershock', 'charge_burst',
            'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'rhythm_bonus', 'full_hp_bonus', 'marked_bonus',
            'hex_bonus', 'blood_double', 'blood_scaling', 'grudge_repeat', 'unhurt_bonus', 'first_card_bonus', 'charged_damage', 'overload_memory', 'rhythm_memory', 'discipline_damage', 'discipline_cashout'}

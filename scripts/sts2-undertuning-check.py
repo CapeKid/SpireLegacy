@@ -1,4 +1,4 @@
-"""Paid native play of the eight under-tuning corrections, using a full-manor isolated lab."""
+"""Paid native play of the under-tuning corrections, using a full-manor isolated lab."""
 import hashlib, json, sys, time
 from pathlib import Path
 from oracle_protocol import call
@@ -25,8 +25,7 @@ def ready():
         time.sleep(.1)
     raise TimeoutError('Playable combat')
 
-cases = [(cls, card) for cls in ['knight', 'mage', 'ranger']
-         for card in ['knight_arms_vault', 'knight_battle_meditation']]
+cases = [(cls, 'knight_battle_meditation') for cls in ['knight', 'mage', 'ranger']]
 cases += [('ranger', 'ranger_second_quiver'), ('ranger', 'volley')]
 cases += [('mage', card) for card in ['mage_returned_prophecy', 'mage_ash_reading', 'mage_geode_ward', 'mage_grand_thesis']]
 try:
@@ -45,14 +44,11 @@ try:
             assert any('strength' in key and amount == 2 for key, amount in powers.items()), state
             assert any('dexterity' in key and amount == 2 for key, amount in powers.items()), state
             played = send('expansion-play', card=card, upgrade=upgrade)
-            assert played['pile'] == ('Exhaust' if card in ['knight_arms_vault', 'ranger_second_quiver', 'mage_returned_prophecy', 'mage_ash_reading', 'mage_grand_thesis'] else 'Discard'), played
+            assert played['pile'] == ('Exhaust' if card in ['ranger_second_quiver', 'mage_returned_prophecy', 'mage_ash_reading', 'mage_grand_thesis'] else 'Discard'), played
             assert not played['tableNodePresent'] and played['saveRoundTrip'], played
             assert played['hpChange'] == 0, played
             hand_before = len(played['costsBefore']) # Hand before play, excluding the played card.
-            if card == 'knight_arms_vault':
-                assert played['fuelReturned'] and played['cost'] == 1, played
-                assert len(played['hand']) == hand_before + (3 if upgrade else 2), played # Upgrade draws 2 plus the recovered card.
-            elif card == 'mage_returned_prophecy':
+            if card == 'mage_returned_prophecy':
                 assert not played['fuelReturned'] and played['cost'] == (0 if upgrade else 1), played
                 assert len(played['hand']) == hand_before, played # Delayed recovery has a dedicated turn-boundary fixture.
             elif card == 'knight_battle_meditation':

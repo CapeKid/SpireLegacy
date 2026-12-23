@@ -13,7 +13,8 @@ param(
  [string[]]$Suite=@('release'),
  # Card behaviour does not differ between game branches (check-branch-compat.py covers API breaks),
  # so secondary branches can run smoke versions: the 45-card sweep instead of the full card sweep,
- # and the power audit's smoke tag (one mode per class, base form only).
+ # and the power audit's smoke tag (one mode per class, base form only). Group suites also skip their
+ # cardOnly checks (see suites.json) there, unless -AllChecks is passed.
  [switch]$SmokeSweep,
  # Concurrent game instances in this lab; 1 runs checks one at a time.
  [ValidateRange(1,16)][int]$Parallel=4,
@@ -24,7 +25,7 @@ param(
  [switch]$Headless,
  # Minimum game speed in test mode (HEIR_TEST_SPEEDUP, 1-8). 1 restores real time for checks that never set a speed.
  [ValidateRange(1,8)][double]$Speedup=8,
- # Run "whenChanged" suites (see suites.json) even when nothing they cover changed.
+ # Run "whenChanged" and "whenCardsChanged" suites (see suites.json) even when nothing they cover changed.
  [switch]$AllChecks,
  # Report failures at once instead of retrying them.
  [switch]$NoRetry)
@@ -32,20 +33,26 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $private=(Resolve-Path (Join-Path $root 'private')).Path
 $config=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'suites.json') -Raw | ConvertFrom-Json
+# pwsh -File passes 'a,b' as one string.
+$Suite=@($Suite | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $names=@($Suite | ForEach-Object { if($config.groups.$_){$config.groups.$_}else{$_} } | Select-Object -Unique)
 # A "whenChanged" suite pulled in by a group runs only if a file matching its pattern changed since the
 # last "Release ..." commit before HEAD, or is uncommitted. Naming the suite directly or -AllChecks forces it.
-if(-not $AllChecks -and $config.whenChanged){
- $direct=@($Suite | Where-Object { -not $config.groups.$_ })
- $base=git -C $root log -1 --grep='^Release ' --format=%H HEAD~1 2>$null
- $changed=if($LASTEXITCODE -eq 0 -and $base){@(git -C $root diff --name-only $base)+@(git -C $root ls-files --others --exclude-standard)}else{$null}
- $names=@($names | Where-Object {
-  $pattern=$config.whenChanged.$_
-  if(-not $pattern -or $_ -in $direct -or $null -eq $changed -or ($changed -match $pattern)){return $true}
-  "Skipped ${_}: nothing matching '$pattern' changed since $($base.Substring(0,7))" | Out-Host;$false })}
-foreach($name in $names){if(-not $config.suites.$name){throw "Unknown suite '$name'. Groups: $($config.groups.PSObject.Properties.Name -join ', '). Suites: $($config.suites.PSObject.Properties.Name -join ', ')"}}
+# "whenCardsChanged" suites work the same way, by card and effect id (cards_changed.py).
 $py=if($env:SPIRE_PYTHON){$env:SPIRE_PYTHON}else{Join-Path $root 'tools/python/Scripts/python.exe'}
 if(-not (Test-Path -LiteralPath $py)){throw "Python not found at $py; set SPIRE_PYTHON."}
+$direct=@($Suite | Where-Object { -not $config.groups.$_ })
+if(-not $AllChecks){
+ $base=git -C $root log -1 --grep='^Release ' --format=%H HEAD~1 2>$null
+ $changed=if($LASTEXITCODE -eq 0 -and $base){@(git -C $root diff --name-only $base)+@(git -C $root ls-files --others --exclude-standard)}else{$null}
+ $cardSuites=@()
+ if($null -ne $changed){$cardSuites=@(& $py -X utf8 (Join-Path $PSScriptRoot 'cards_changed.py') $base);if($LASTEXITCODE -ne 0){throw 'cards_changed.py failed'}}
+ $names=@($names | Where-Object {
+  $pattern=$config.whenChanged.$_;$byCard=$config.whenCardsChanged.PSObject.Properties.Name -contains $_
+  if((-not $pattern -and -not $byCard) -or $_ -in $direct -or $null -eq $changed){return $true}
+  if(($pattern -and ($changed -match $pattern)) -or $_ -in $cardSuites){return $true}
+  "Skipped ${_}: nothing it covers changed since $($base.Substring(0,7))" | Out-Host;$false })}
+foreach($name in $names){if(-not $config.suites.$name){throw "Unknown suite '$name'. Groups: $($config.groups.PSObject.Properties.Name -join ', '). Suites: $($config.suites.PSObject.Properties.Name -join ', ')"}}
 
 $lab=Join-Path $private $LabName
 $version=(Get-Content -LiteralPath (Join-Path $lab 'release_info.json') -Raw | ConvertFrom-Json).version
@@ -90,13 +97,17 @@ function New-LabJob($Name,$Check,$SuiteTag){
   Log=$(if($Check.log){Join-Path $private ($Check.log -replace '\{tag\}',$SuiteTag)}else{Join-Path $profile 'launch.log'})
   Script=(Join-Path $root "scripts/$($Check.script)");Arguments=$arguments}}
 # Two suites in one run can list the same check (same script, args template and speed); it runs once.
-$seen=@{}
+$seen=@{};$cardOnly=@()
 $jobs=@(foreach($name in $names){
  foreach($check in $config.suites.$name){
+  if($SmokeSweep -and $check.cardOnly -and -not $AllChecks -and $name -notin $direct){$cardOnly+=$name;continue}
   $key="$($check.script)|$(@($check.args) -join '|')|$($check.profile)|$($check.speedup)"
   if($seen.ContainsKey($key)){"Skipped $name/$($check.script -replace '\.py$','')$(if($check.name){"-$($check.name)"}): already runs in $($seen[$key])" | Out-Host;continue}
   $seen[$key]=$name
   New-LabJob $name $check "$Tag-$name"}})
+$cardOnly=@($cardOnly | Select-Object -Unique)
+if($cardOnly){"Card-only checks left to the other lab: $($cardOnly -join ', ')"}
+$names=@($names | Where-Object { $_ -notin $cardOnly -or $_ -in $jobs.Suite })
 $dupes=$jobs | Group-Object Profile | Where-Object Count -GT 1
 if($dupes){throw "Checks share a profile: $($dupes.Name -join ', ')"}
 
