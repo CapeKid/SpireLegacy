@@ -25,6 +25,7 @@ cases = {
         'hearth_memory': ['empty', 'three'],
         'knight_reforge': ['pair', 'single', 'empty'],
         'knight_battle_meditation': ['full'],
+        'knight_bulwark': ['plain', 'stacked', 'enemy'],
     },
     'mage': {
         'fireball': ['empty', 'two', 'overload', 'free'],
@@ -34,12 +35,14 @@ cases = {
         'mage_geode_ward': ['plain', 'overloaded'],
         'mage_sun_in_a_bottle': ['none', 'two', 'self', 'next-turn'],
         'mage_hourglass': ['full'],
+        'mage_book_of_embers': ['overload', 'plain', 'toxic'],
         'mage_tower_library': ['full', 'free'],
     },
     'ranger': {
         'snipe': ['plain', 'rhythm', 'free'],
         'ranger_ambush': ['first', 'second', 'replay'],
         'ranger_venom_reserve': ['play', 'discard', 'repeat', 'next-turn', 'end-turn'],
+        'ranger_black_arrow': ['none', 'one', 'four', 'next-turn'],
         'ranger_long_vigil': ['none', 'rhythm', 'next-turn'],
         'ranger_serpent_oil': ['full'],
         'ranger_perch_discipline': ['none', 'two', 'three'],
@@ -59,6 +62,13 @@ for cls, cards in cases.items():
         else:
             raise TimeoutError('Run did not reach Play')
         for key, modes in cards.items():
+            if key == 'mage_book_of_embers':  # Its Weak hits ALL enemies, so use the two-Nibbit fight.
+                send('vigor-room')
+                for _ in range(150):
+                    if (state := send('state'))['phase'] == 'Play':
+                        break
+                    time.sleep(.1)
+                assert len(state['enemies']) > 1, state
             for mode in modes:
                 result = send('class-theme', card=key, upgrade=up, mode=mode)
                 print(cls, up, key, mode, result, 'passed', flush=True)

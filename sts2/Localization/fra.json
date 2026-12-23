@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel} : {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Chaque fois que vous appliquez un affaiblissement à un ennemi, gagnez !M! Charge(s) arcanique(s).",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Chaque fois que vous épuisez une carte, gagnez !M! Charge(s) arcanique(s).",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Chaque fois que vous provoquez une Surcharge, appliquez !M! Affaibli à TOUS les ennemis.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Si vous avez défaussé une Attaque, gagnez {n} Énergie. Une fois par tour.",
   "If you already have Block, gain {n} additional Block.": "Si vous avez déjà de l'Armure, gagnez {n} d'Armure supplémentaire.",
   "Family Motto": "Devise familiale",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Si vous avez au moins 2 Charges arcaniques, infligez {n} dégâts supplémentaires.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Transformez une carte de votre main en une carte Mage aléatoire pour ce combat. Elle coûte 0 ce tour-ci.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Transformez une carte de votre main en une carte Mage aléatoire améliorée pour ce combat. Elle coûte 0 ce tour-ci.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Lorsqu'elle est défaussée pendant votre tour, infligez {n} dégâts à un ennemi aléatoire."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Lorsqu'elle est défaussée pendant votre tour, infligez {n} dégâts à un ennemi aléatoire.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Chaque fois que vous perdez des PV à cause d'une carte, gagnez !M! d'Armure.",
+  "If this Overloads, apply {n} Vulnerable.": "Si ceci provoque une Surcharge, appliquez {n} Vulnérable.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Appliquez {n} Poison de plus pour chaque carte défaussée ce tour-ci, jusqu'à 3 cartes.",
+  "(Applies {0} Poison)": "(Applique {0} Poison)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Chaque fois que vous épuisez une carte, gagnez !M! Charge(s) arcanique(s)."
 }

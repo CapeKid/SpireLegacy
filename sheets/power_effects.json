@@ -310,5 +310,13 @@
   {
     "id": "valor_energy",
     "summary": "At the start of your turn, if you have 3 or more Discipline, gain !M! Energy."
+  },
+  {
+    "id": "blood_block",
+    "summary": "Whenever you lose HP from a card, gain !M! Block."
+  },
+  {
+    "id": "overload_weak",
+    "summary": "Whenever you Overload, apply !M! Weak to ALL enemies."
   }
 ]

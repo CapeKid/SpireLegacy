@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1}（{2}）",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}：{Counter}。",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "每當你對敵人施加負面效果時，獲得!M!層奧術充能。",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "每當你消耗一張牌時，獲得!M!層奧術充能。",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "每當你過載時，對所有敵人施加!M!層虛弱。",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "如果你丟棄了一張攻擊牌，獲得{n}點能量。每回合只觸發一次。",
   "If you already have Block, gain {n} additional Block.": "如果你已有格擋，額外獲得{n}點格擋。",
   "Family Motto": "家訓",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "如果你擁有至少2層奧術充能，額外造成{n}點傷害。",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "本場戰鬥中，將手中的一張牌變化為一張隨機法師牌。該牌本回合的費用變為0。",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "本場戰鬥中，將手中的一張牌變化為一張隨機的升級過的法師牌。該牌本回合的費用變為0。",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "在你的回合內被棄掉時，對一名隨機敵人造成{n}點傷害。"
+  "When discarded during your turn, deal {n} damage to a random enemy.": "在你的回合內被棄掉時，對一名隨機敵人造成{n}點傷害。",
+  "Whenever you lose HP from a card, gain !M! Block.": "每當你因卡牌失去生命值時，獲得!M!點格擋。",
+  "If this Overloads, apply {n} Vulnerable.": "如果此牌過載，施加{n}層易傷。",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "本回合每棄掉一張牌，就額外施加{n}層中毒，最多計算3張。",
+  "(Applies {0} Poison)": "（施加{0}層中毒）",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "每當你消耗一張牌時，獲得!M!層奧術充能。"
 }

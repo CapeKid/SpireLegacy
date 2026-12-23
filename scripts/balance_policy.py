@@ -71,7 +71,7 @@ CARD_OVERRIDES = {
     'mage_rune_storm': dict(upgradeMagic=0, upgradePower='rune_storm_plus', power='rune_storm'),
     'ranger_poisoned_arsenal': dict(upgradeMagic=0, upgradeCost=True),
     'mage_rune_detonation': dict(damage=6, upgradeDamage=3, special='charged_energy', specialAmount=1, upgradeSpecial=0, retain=False),  # Retain rework
-    'mage_moonstone_lance': dict(cost=1, damage=5, upgradeDamage=2, specialAmount=6, upgradeSpecial=2, retain=False, special='full_charge_bonus'),
+    'mage_moonstone_lance': dict(cost=1, damage=5, upgradeDamage=2, specialAmount=2, upgradeSpecial=1, retain=False, special='overload_vulnerable'),
     'knight_forge_memory': dict(cost=1, block=0, power='exhaust_vigor', magic=3, upgradeMagic=1, upgradeCost=False),
     'ranger_ghost_luggage': dict(cost=2, block=0, power='discard_return', magic=1, upgradeMagic=0, upgradeCost=True),
     'mage_cleanse_sigil': dict(block=0, upgradeBlock=0, special='cleanse_charge', specialAmount=2, upgradeSpecial=0, upgradeCost=True),
@@ -109,7 +109,8 @@ CARD_OVERRIDES = {
     'retreat': dict(discard=1),
     'knight_vengeful_armor': dict(power='block_retaliate', magic=4),
     'knight_burnished_legacy': dict(magic=3),
-    'knight_bulwark': dict(magic=3),
+    'knight_bulwark': dict(magic=4, upgradeMagic=2, power='blood_block'),
+    'ranger_black_arrow': dict(poison=3, special='discarded_poison', specialAmount=2),
     'mage_infinite_script': dict(cost=1, power='flow_draw', magic=1, upgradeMagic=0, nextDraw=0, upgradeCost=True),
     'ranger_cruel_precision': dict(magic=3),
     'mage_toxic_theory': dict(magic=1, power='debuff_charge', upgradeMagic=0, upgradeCost=True),
@@ -140,7 +141,7 @@ CARD_OVERRIDES = {
     'mage_starfall': dict(damage=5, special='full_charge_bonus', specialAmount=3, upgradeDamage=1, upgradeHits=0),
     'ranger_storm_of_arrows': dict(cost=0, xCost=True, damage=3, hits=1, xHits=1, special='marked_bonus', specialAmount=2, upgradeDamage=0, upgradeHits=1),  # 3.0.1: X cost, X+1 hits
     'ranger_unseen_hunter': dict(cost=1, block=0, power='tools', magic=2, upgradeMagic=0),
-    'mage_book_of_embers': dict(power='exhaust_charge', cost=1, magic=1, upgradeMagic=0, upgradeCost=True),
+    'mage_book_of_embers': dict(power='overload_weak', cost=1, magic=1, upgradeMagic=1, upgradeCost=False),
     'knight_twin_cut': dict(damage=4, block=0, upgradeDamage=1, upgradeHits=0, upgradeBlock=0, special='wounds', specialAmount=1),  # 2.0.13: Status setup
     'knight_iron_resolve': dict(cost=1, block=0, vigor=0, draw=3, upgradeMagic=1, special='wounds', specialAmount=1),  # 2.0.13: Status setup
     'knight_bloodfire_mantle': dict(power='bloodfire', magic=4, upgradeMagic=2),  # 2.0.13: self-HP payoff

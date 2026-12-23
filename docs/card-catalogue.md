@@ -39,7 +39,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Double Guard | Uncommon | Skill | 1 | Class unique; Double your current Block.; Exhaust; Upgrade: no longer Exhausts |
 | Clean Armor | Common | Skill | X | Shared family card; 4 Block X times; Remove X random debuffs from yourself.; Knight: Gain 1 Discipline. |
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Lose all Discipline. Gain 3 additional Block for each Discipline lost.; Exhaust |
-| Bulwark | Uncommon | Power | 1 | Class unique; At the end of your turn, gain 3 Block. |
+| Bulwark | Uncommon | Power | 1 | Class unique; Whenever you lose HP from a card, gain 4 Block. |
 | Battle Rhythm | Uncommon | Power | 1 | Class unique; Whenever you gain Block, deal 2 damage to a random enemy. |
 | Forged in Pain | Uncommon | Power | 1 | Class unique; Whenever you lose HP on your turn, gain 1 Strength. |
 | Vengeful Armor | Uncommon | Power | 1 | Class unique; Public-beta only; 3 Block; Whenever your Block fully stops an attack, deal 4 damage to the attacker. |
@@ -165,14 +165,14 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Woven Incantation | Uncommon | Power | 1 | Shared family card; Every third Skill you play each turn grants 7 Block. |
 | Arcane Meter | Uncommon | Power | 1 | Class unique; Every third Skill you play each turn grants 1 Energy NEXT turn. |
 | Tower Library | Uncommon | Power | 2 | Class unique; The first card you play each turn that costs 2 or more costs 1 less. |
-| Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Overloads, deal 6 additional damage. |
+| Moonstone Lance | Uncommon | Attack | 1 | Class unique; 5 damage; If this Overloads, apply 2 Vulnerable. |
 | Geode Ward | Uncommon | Skill | 2 | Class unique; 12 Block; Costs 1 less if you Overloaded this turn. |
 | Hex Rain | Uncommon | Attack | 2 | Class unique; 5 damage to all enemies; 2 Weak to all enemies; 1 Vulnerable to all enemies |
 | Rune Familiar | Uncommon | Power | 1 | Class unique; Whenever you play a Power, draw 1 card(s). |
 | Archmage Thesis | Rare | Power | 2 | Class unique; After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn. |
 | Mirror Manuscript | Rare | Skill | 1 | Shared family card; Your next 1 Skill(s) this turn are played twice.; Exhaust |
 | Comet Calendar | Rare | Skill | 1 | Shared family card; 3 draw next turn; 2 Energy next turn; Exhaust |
-| Book of Embers | Rare | Power | 1 | Class unique; Public-beta only; Whenever you Exhaust a card, gain 1 Arcane Charge(s). |
+| Book of Embers | Rare | Power | 1 | Class unique; Public-beta only; Whenever you Overload, apply 1 Weak to ALL enemies. |
 | Returned Prophecy | Rare | Skill | 1 | Class unique; At the start of your next turn, you may return a card from your Exhaust pile to your hand. It costs 0 that turn. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |
 | Eternal Bookmark | Rare | Power | 2 | Shared family card; Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile. |
 | Sun in a Bottle | Rare | Attack | 3 | Class unique; 13 damage to all enemies; Deal 6 additional damage for each time you Overloaded this combat. |
@@ -241,7 +241,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Grand Barrage | Rare | Attack | X | Class unique; 3 damage ×X+1 to all enemies; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Assassinate | Rare | Attack | 2 | Class unique; 18 damage; Deal 9 additional damage if the target is Vulnerable or Poisoned. |
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 9 damage; 2 Vulnerable; Deal 5 additional damage if the target is Vulnerable or Poisoned. |
-| Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 6 Poison |
+| Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 3 Poison; Apply 2 more Poison for each card you discarded this turn, counting up to 3 cards. |
 | Serpent Oil | Rare | Skill | 2 | Class unique; 5 Poison; Double Poison on the target.; Exhaust |
 | Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Exhaust |
 | Poisoned Arsenal | Rare | Power | 2 | Class unique; Whenever an Attack deals unblocked damage, apply 1 Poison. |

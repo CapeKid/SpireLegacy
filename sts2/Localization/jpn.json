@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}：{Counter}。",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "敵にデバフを与えるたび、秘術チャージを!M!得る。",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "カードを廃棄するたび、秘術チャージを!M!得る。",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "オーバーロードするたび、敵全体に脱力を!M!与える。",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "アタックを捨てていれば、エナジーを{n}得る。1ターンに1回。",
   "If you already have Block, gain {n} additional Block.": "既にブロックがあれば、追加でブロックを{n}得る。",
   "Family Motto": "一族の家訓",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "秘術チャージが2以上あれば、追加で{n}ダメージを与える。",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "この戦闘中、手札のカード1枚をランダムな魔術師のカードに変化させる。このターン、そのコストは0になる。",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "この戦闘中、手札のカード1枚をランダムなアップグレード済みの魔術師のカードに変化させる。このターン、そのコストは0になる。",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "自分のターン中に捨てられた時、ランダムな敵1体に{n}ダメージを与える。"
+  "When discarded during your turn, deal {n} damage to a random enemy.": "自分のターン中に捨てられた時、ランダムな敵1体に{n}ダメージを与える。",
+  "Whenever you lose HP from a card, gain !M! Block.": "カードによってHPを失うたび、ブロックを!M!得る。",
+  "If this Overloads, apply {n} Vulnerable.": "これがオーバーロードしたら、弱体を{n}与える。",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "このターンに捨てたカード1枚につき追加で毒を{n}与える（最大3枚まで数える）。",
+  "(Applies {0} Poison)": "（毒を{0}与える）",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "カードを廃棄するたび、秘術チャージを!M!得る。"
 }

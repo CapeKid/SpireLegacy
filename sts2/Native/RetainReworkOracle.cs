@@ -213,6 +213,35 @@ public static partial class PowerAuditOracle
                 if(mode=="next-turn"){await NextTurn();var before=Poisoned();await Toss();Require(Poisoned()==before+dose,$"Venom Reserve must pay again next turn: {before} to {Poisoned()}.");}
                 return Done(Poisoned());
             }
+            case "mage_book_of_embers":{
+                await Play(card);var weak=up?2:1;
+                if(mode=="toxic")await Play(await Add(player,NativeCards.Get("mage_toxic_theory"),false));
+                for(var i=0;i<(mode=="plain"?1:3);i++)await Play(await Skill());
+                await Play(await Strike(),enemy);var overloaded=mode!="plain";
+                Require(enemies.All(e=>e.GetPowerAmount<WeakPower>()==(overloaded?weak:0)),$"Book of Embers {mode} applied {string.Join(",",enemies.Select(e=>e.GetPowerAmount<WeakPower>()))} Weak.");
+                // Toxic Theory gains 1 charge for each enemy Weakened, after the Overload spent the old ones.
+                var kept=mode=="toxic"?Math.Min(P_class.MageChargeCap,enemies.Length):0;
+                Require(counter.Charges==kept,$"Book of Embers {mode} left {counter.Charges} charges (expected {kept}).");
+                return Done(new{weak,enemies=enemies.Length,charges=counter.Charges});
+            }
+            case "knight_bulwark":{
+                await Play(card);var gain=up?6:4;
+                if(mode=="stacked"){await Play(await Add(player,NativeCards.Get(key),up));gain*=2;}
+                Require(owner.Block==0,"Bulwark must wait for a card's HP cost.");
+                // Only HP lost from the Knight's own cards pays: not an enemy hit, and not the end of the turn.
+                if(mode=="enemy"){await CreatureCmd.Damage(Context,owner,3,ValueProp.Unblockable|ValueProp.Unpowered,enemy);await BalanceOracle.End(player,false);Require(owner.Block==0,$"Bulwark gained {owner.Block} Block without a card's HP cost.");return Done(0);}
+                await Play(await Add(player,NativeCards.Get("knight_bloodied_blade"),false),enemy);Require(owner.Block==gain,$"Bulwark {mode} gained {owner.Block} Block (expected {gain}).");
+                await Play(await Add(player,NativeCards.Get("knight_bloodied_blade"),false),enemy);Require(owner.Block==2*gain,$"Bulwark {mode} gained {owner.Block} Block after two HP costs (expected {2*gain}).");
+                return Done(owner.Block);
+            }
+            case "ranger_black_arrow":{
+                var tossed=mode switch{"one"=>1,"four" or "next-turn"=>4,_=>0};
+                for(var i=0;i<tossed;i++)await CardCmd.Discard(Context,await Skill());
+                if(mode=="next-turn"){await NextTurn();if(card.Pile?.Type!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);tossed=0;}
+                var shown=CardEffects.DiscardedPoison(card);var damage=await Hit(card);var venom=enemy.GetPowerAmount<PoisonPower>();
+                var expected=(up?4:3)+2*Math.Min(3,tossed);
+                Require(damage==(up?15:13)&&venom==expected&&shown==2*Math.Min(3,tossed),$"Black Arrow {mode}: {damage} damage, {venom} Poison (expected {expected}), shown bonus {shown}.");return Done(venom);
+            }
             case "ranger_long_vigil":{
                 var triggers=mode=="none"?0:1;if(triggers>0)for(var i=0;i<3;i++)await Hit(await Strike());
                 if(mode=="next-turn")await NextTurn();else await Clean();

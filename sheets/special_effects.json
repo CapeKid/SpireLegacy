@@ -506,5 +506,13 @@
   {
     "id": "discard_damage",
     "summary": "When discarded during your turn, deal {n} damage to a random enemy."
+  },
+  {
+    "id": "overload_vulnerable",
+    "summary": "If this Overloads, apply {n} Vulnerable."
+  },
+  {
+    "id": "discarded_poison",
+    "summary": "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards."
   }
 ]

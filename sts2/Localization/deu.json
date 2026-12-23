@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Immer wenn du eine Schwächung auf einen Gegner anwendest, erhalte !M! Arkane Ladung(en).",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Immer wenn du eine Karte erschöpfst, erhalte !M! Arkane Ladung(en).",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Immer wenn du überlädst, wende !M! Schwach auf ALLE Gegner an.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Wenn du einen Angriff abgeworfen hast, erhalte {n} Energie. Einmal pro Zug.",
   "If you already have Block, gain {n} additional Block.": "Wenn du bereits Block hast, erhalte {n} zusätzlichen Block.",
   "Family Motto": "Familienmotto",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Wenn du mindestens 2 Arkane Ladungen hast, verursache {n} zusätzlichen Schaden.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Verwandle eine Karte auf deiner Hand für diesen Kampf in eine zufällige Magier-Karte. Sie kostet in diesem Zug 0.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Verwandle eine Karte auf deiner Hand für diesen Kampf in eine zufällige verbesserte Magier-Karte. Sie kostet in diesem Zug 0.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Wenn sie während deines Zuges abgeworfen wird, füge einem zufälligen Gegner {n} Schaden zu."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Wenn sie während deines Zuges abgeworfen wird, füge einem zufälligen Gegner {n} Schaden zu.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Immer wenn du durch eine Karte LP verlierst, erhalte !M! Block.",
+  "If this Overloads, apply {n} Vulnerable.": "Wenn dies überlädt, wende {n} Verwundbar an.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Wende {n} zusätzliches Gift für jede Karte an, die du in diesem Zug abgeworfen hast (bis zu 3 Karten).",
+  "(Applies {0} Poison)": "(Wendet {0} Gift an)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Immer wenn du eine Karte erschöpfst, erhalte !M! Arkane Ladung(en)."
 }

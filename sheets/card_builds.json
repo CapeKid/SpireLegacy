@@ -446,7 +446,7 @@
   {
     "id": "mage_moonstone_lance",
     "classId": "mage",
-    "build": "retained",
+    "build": "debuff",
     "role": "payoff"
   },
   {
@@ -506,7 +506,7 @@
   {
     "id": "mage_book_of_embers",
     "classId": "mage",
-    "build": "exhaust",
+    "build": "debuff",
     "role": "payoff"
   },
   {

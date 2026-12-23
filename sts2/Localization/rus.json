@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Каждый раз, когда вы накладываете негативный эффект на врага, получите !M! тайн. заряд(ов).",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Каждый раз, когда вы сжигаете карту, получите !M! тайн. заряд(ов).",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Каждый раз, когда вы вызываете Перегрузку, накладывает !M! слабости на ВСЕХ врагов.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Если вы сбросили Атаку, получите {n} энергии. Раз за ход.",
   "If you already have Block, gain {n} additional Block.": "Если у вас уже есть защита, получите еще {n} защиты.",
   "Family Motto": "Девиз рода",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Если у вас 2 или больше тайных зарядов, наносит на {n} урона больше.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Превратите карту в руке в случайную карту Мага до конца боя. В этот ход она стоит 0.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Превратите карту в руке в случайную улучшенную карту Мага до конца боя. В этот ход она стоит 0.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "При сбросе в ваш ход наносит {n} урона случайному врагу."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "При сбросе в ваш ход наносит {n} урона случайному врагу.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Каждый раз, когда вы теряете здоровье из-за карты, вы получаете !M! защиты.",
+  "If this Overloads, apply {n} Vulnerable.": "Если это вызывает Перегрузку, накладывает {n} уязвимости.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Накладывает еще {n} яда за каждую карту, сброшенную в этот ход (учитывается до 3 карт).",
+  "(Applies {0} Poison)": "(Накладывает {0} яда)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Каждый раз, когда вы сжигаете карту, получите !M! тайн. заряд(ов)."
 }

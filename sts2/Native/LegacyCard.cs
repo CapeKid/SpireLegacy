@@ -125,7 +125,8 @@ public abstract class LegacyCard : CustomCardModel
     {
         "blood_double" => AttackHits(null) > DesignCard.Hits,
         "rhythm_bonus" or "rhythm_hits" or "rhythm_poison" or "rhythm_retrieve" or "rhythm_energy" or "rhythm_vulnerable_first" => RhythmReadyNow,
-        "flow_hits" or "full_charge_bonus" or "charged_energy" or "arcane_poison" => OverloadReadyNow,
+        "flow_hits" or "full_charge_bonus" or "charged_energy" or "arcane_poison" or "overload_vulnerable" => OverloadReadyNow,
+        "discarded_poison" => CardEffects.DiscardedPoison(this) > 0,
         "flow_cycle" => PlayerBloodlines.Heir(Owner).classId == "mage" && Owner.Creature.GetPower<P_class>() is { ArcaneDrawUsed: true },
         "discipline_cut_draw" => Discipline > 0,
         "discipline_hits" => Discipline >= 2,
@@ -145,6 +146,7 @@ public abstract class LegacyCard : CustomCardModel
         // Inherited Grudge depends on the target, so it shows only while one is being aimed at (#233).
         "grudge_repeat" when DescriptionTarget.Value is {} aimed && AttackHits(aimed) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         "charge_vulnerable" =>"\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
+        "discarded_poison" => "\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("poison") + CardEffects.DiscardedPoison(this)} Poison)"),
         _ => ""
     };
     // Flavor only: the owner's family motto, quoted under Family Motto's rules. Written mottos are
@@ -203,7 +205,7 @@ public abstract class LegacyCard : CustomCardModel
             var keys = TipPowers.Where(k => design.Amount(k) != 0).ToList();
             if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
             keys.AddRange(special switch {
-                "charge_vulnerable" or "vulnerable_bonus" => ["vulnerable"],
+                "charge_vulnerable" or "vulnerable_bonus" or "overload_vulnerable" => ["vulnerable"],
                 "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "discard_poison" => ["poison"],
                 "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
                 "marked_bonus" => ["vulnerable", "poison"],

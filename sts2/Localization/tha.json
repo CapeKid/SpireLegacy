@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "ทุกครั้งที่คุณทำให้ศัตรูติดดีบัฟ ได้รับประจุอาร์เคน !M!",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "ทุกครั้งที่คุณสลายการ์ด ได้รับประจุอาร์เคน !M!",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "ทุกครั้งที่คุณโอเวอร์โหลด ทำให้ศัตรูทั้งหมดติดความอ่อนแอ !M!",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "หากคุณทิ้งการ์ดโจมตี ได้รับ {n} พลังงาน เทิร์นละครั้ง",
   "If you already have Block, gain {n} additional Block.": "หากคุณมีบล็อกอยู่แล้ว ได้รับบล็อกเพิ่ม {n}",
   "Family Motto": "คติประจำตระกูล",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "หากคุณมีประจุอาร์เคน 2 ขึ้นไป สร้างความเสียหายเพิ่ม {n}",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "แปลงการ์ดในมือ 1 ใบเป็นการ์ดจอมเวทแบบสุ่มสำหรับการต่อสู้นี้ การ์ดนั้นมีค่าร่ายเป็น 0 ในเทิร์นนี้",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "แปลงการ์ดในมือ 1 ใบเป็นการ์ดจอมเวทที่อัปเกรดแล้วแบบสุ่มสำหรับการต่อสู้นี้ การ์ดนั้นมีค่าร่ายเป็น 0 ในเทิร์นนี้",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "เมื่อถูกทิ้งระหว่างเทิร์นของคุณ สร้างความเสียหาย {n} แก่ศัตรูแบบสุ่ม 1 ตัว"
+  "When discarded during your turn, deal {n} damage to a random enemy.": "เมื่อถูกทิ้งระหว่างเทิร์นของคุณ สร้างความเสียหาย {n} แก่ศัตรูแบบสุ่ม 1 ตัว",
+  "Whenever you lose HP from a card, gain !M! Block.": "ทุกครั้งที่คุณเสียพลังชีวิตจากการ์ด ได้รับ !M! บล็อก",
+  "If this Overloads, apply {n} Vulnerable.": "หากการ์ดนี้โอเวอร์โหลด ทำให้ติดจุดอ่อน {n}",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "ทำให้ติดพิษเพิ่มอีก {n} ต่อการ์ดที่คุณทิ้งในเทิร์นนี้ นับได้สูงสุด 3 ใบ",
+  "(Applies {0} Poison)": "(ทำให้ติดพิษ {0})",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "ทุกครั้งที่คุณสลายการ์ด ได้รับประจุอาร์เคน !M!"
 }

@@ -71,12 +71,12 @@ public static partial class PowerAuditOracle
                 var charges=counter.Charges;var skills=counter.SkillsThisTurn;var hp=enemies.Select(e=>e.CurrentHp).ToArray();
                 var before=hand.Cards.Count;await Play(card,enemies[0]);
                 // 2.0.22: charges carry over; at 3 a paid Attack Overloads (x1.5, x2 with Reservoir) and draws 2. Nova reads the charges first.
-                var overload=charges>=P_class.MageChargeCap;var pre=d.Damage+(key=="nova"?charges*d.SpecialAmount:overload?d.SpecialAmount:0);
+                var overload=charges>=P_class.MageChargeCap;var pre=d.Damage+(key=="nova"?charges*d.SpecialAmount:0);
                 var expected=overload?(int)(pre*(mode=="reservoir"?2m:1.5m)):pre;
                 if(mode=="replay")expected+=d.Damage;
                 Require(hp[0]-enemies[0].CurrentHp==expected,"Sequencing/charge damage differs: "+key+"/"+mode);
                 if(key=="nova")Require(enemies.Select((e,i)=>hp[i]-e.CurrentHp).All(n=>n==expected)&&card.Pile?.Type==PileType.Exhaust,"Nova must hit all targets and Exhaust.");
-                else Require(!card.Keywords.Contains(CardKeyword.Retain)&&card.RetainedGrowth==0,"Lance still duplicates retained growth.");
+                else Require(enemies[0].GetPowerAmount<VulnerablePower>()==(overload?d.SpecialAmount:0)&&!card.Keywords.Contains(CardKeyword.Retain)&&card.RetainedGrowth==0,$"Lance applied {enemies[0].GetPowerAmount<VulnerablePower>()} Vulnerable, or still Retains.");
                 var draw=overload?P_class.OverloadDraw:0;
                 Require(counter.Charges==(overload?0:Math.Max(0,charges-1))&&hand.Cards.Count-before+1==draw,$"Attack charges/draw: {charges}->{counter.Charges}, drew {hand.Cards.Count-before+1}, expected {draw}.");
                 return new{key,up,mode,charges,skills,damage=expected,targets=key=="nova"?enemies.Length:1,flowDraw=draw,saveRoundTrip=true};

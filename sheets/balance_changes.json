@@ -5809,19 +5809,19 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "metallicize",
-      "magic": 3,
+      "power": "blood_block",
+      "magic": 4,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 2,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Power Block does not scale with the manor; matches native Metallicize at 3 (4 upgraded)."
+    "reason": "Power Block does not scale with the manor; matches native Metallicize at 3 (4 upgraded). Blend pass: pays off HP-cost cards with Block instead of repeating Castle Heart."
   },
   {
     "id": "knight_battle_rhythm",
@@ -15320,7 +15320,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 6,
+      "poison": 3,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -15331,8 +15331,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discarded_poison",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
@@ -15341,7 +15341,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Blend pass: discards add Poison."
   },
   {
     "id": "ranger_perfect_escape",
@@ -21300,18 +21300,18 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "full_charge_bonus",
-      "specialAmount": 6,
+      "special": "overload_vulnerable",
+      "specialAmount": 2,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 2,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0,
       "retain": false
     },
-    "reason": "Skill sequencing Attack with bonus damage per Skill played this turn (up to three), distinct from Stored Ember retained growth. Arcane Flow payoff instead of a Skill-count copy of Venom Rune; same 11 ceiling."
+    "reason": "Skill sequencing Attack with bonus damage per Skill played this turn (up to three), distinct from Stored Ember retained growth. Arcane Flow payoff instead of a Skill-count copy of Venom Rune; same 11 ceiling. Blend pass: Overload applies Vulnerable instead of repeating Celestial Spear."
   },
   {
     "id": "mage_geode_ward",
@@ -22010,19 +22010,19 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "exhaust_charge",
+      "power": "overload_weak",
       "magic": 1,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
-      "upgradeCost": true,
+      "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Exhausts build Arcane Charge; no longer a copy of Knight Forge Sparks."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Exhausts build Arcane Charge; no longer a copy of Knight Forge Sparks. Blend pass: Exhaust has no other Mage payoff, so it now applies Weak on Overload."
   },
   {
     "id": "mage_returned_prophecy",

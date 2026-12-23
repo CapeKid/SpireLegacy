@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Bir düşmana her olumsuz etki uyguladığında !M! Gizemli Yük kazan.",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Her kart Tükettiğinde !M! Gizemli Yük kazan.",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Her Aşırı Yükleme yaptığında TÜM düşmanlara !M! Zayıf uygula.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Bir Saldırıyı ıskarta ettiysen {n} Enerji kazan. Turda bir kez.",
   "If you already have Block, gain {n} additional Block.": "Zaten Bloğun varsa {n} ek Blok kazan.",
   "Family Motto": "Aile Düsturu",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "2 veya daha fazla Gizemli Yükün varsa {n} ek hasar ver.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Elindeki bir kartı bu savaş için rastgele bir Büyücü kartına dönüştür. Bu tur maliyeti 0'dır.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Elindeki bir kartı bu savaş için rastgele geliştirilmiş bir Büyücü kartına dönüştür. Bu tur maliyeti 0'dır.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Turunda ıskarta edildiğinde rastgele bir düşmana {n} hasar ver."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Turunda ıskarta edildiğinde rastgele bir düşmana {n} hasar ver.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Bir karttan her Can kaybettiğinde !M! Blok kazan.",
+  "If this Overloads, apply {n} Vulnerable.": "Bu Aşırı Yükleme yaparsa {n} Savunmasız uygula.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Bu tur ıskartaya attığın her kart için {n} Zehir daha uygula (en fazla 3 kart sayılır).",
+  "(Applies {0} Poison)": "({0} Zehir uygular)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Her kart Tükettiğinde !M! Gizemli Yük kazan."
 }

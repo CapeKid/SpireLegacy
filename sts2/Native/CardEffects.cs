@@ -56,12 +56,15 @@ public static class CardEffects
  }
  // Withering Cloud's extra Vulnerable, also shown live on the card (#219).
  public static int ChargeVulnerable(LegacyCard card)=>card.DesignCard.Row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(card.Owner).classId=="mage"?Math.Min(2,(card.Owner.Creature.GetPower<P_class>()?.Charges??0)*card.DesignCard.SpecialAmount):0;
+ // Black Arrow's extra Poison, also shown live on the card. Scry discards count.
+ public static int DiscardedPoison(LegacyCard card)=>card.DesignCard.Row.Text("special")=="discarded_poison"?card.DesignCard.SpecialAmount*Math.Min(3,CombatManager.Instance.History.Entries.OfType<CardDiscardedEntry>().Count(e=>e.Card.Owner==card.Owner&&e.HappenedThisTurn(card.CombatState))):0;
  public static async Task Execute(LegacyCard card,PlayerChoiceContext context,CardPlay play,bool repeatPoison=false)
  {
   var d=card.DesignCard;var row=d.Row;var player=card.Owner;var creature=player.Creature;
   IEnumerable<Creature> enemies=row.Flag("aoe")?card.CombatState!.GetOpponentsOf(creature):play.Target is {} target?new[]{target}:[];
   // Toxic Cloud reads the Mage's charges once, before Toxic Theory can add more mid-cloud. Skills never spend charges.
   var chargePoison=row.Text("special")=="charge_poison"&&PlayerBloodlines.Heir(player).classId=="mage"?Math.Min(4,(creature.GetPower<P_class>()?.Charges??0)*d.SpecialAmount):0;
+  chargePoison+=DiscardedPoison(card);
   // Withering Cloud reads charges the same way, capped at 2 extra Vulnerable.
   var chargeVulnerable=ChargeVulnerable(card);
   if(d.Amount("hpLoss")>0)await BranchCommands.DamageFromCard(context,creature,d.Amount("hpLoss"),ValueProp.Unblockable|ValueProp.Unpowered,creature,card,play);
@@ -123,7 +126,7 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
+   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discarded_poison":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -277,6 +280,7 @@ public static class CardEffects
      candidate=>candidate is not LegacyCard legacy||(pile==PileType.Exhaust?legacy.DesignCard.RecoverableFromExhaust:legacy.DesignCard.RecoverableFromDiscard)));
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
+   case "overload_vulnerable":if(OverloadReady(card))foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"vulnerable",enemy,amount,creature,card);break;
    case "charged_energy":if(OverloadReady(card))await PlayerCmd.GainEnergy(amount,player);break;
    // Fireball's charge arrives in P_class.AfterCardPlayed, after a paid Attack's normal loss.
    case "steady_charge":break;

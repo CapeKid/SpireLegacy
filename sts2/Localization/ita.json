@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Ogni volta che infliggi un effetto negativo a un nemico, ottieni !M! Carica/che arcana/e.",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Ogni volta che esaurisci una carta, ottieni !M! Carica/che arcana/e.",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Ogni volta che vai in Sovraccarico, infliggi !M! Debolezza a TUTTI i nemici.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Se hai scartato un Attacco, ottieni {n} Energia. Una volta per turno.",
   "If you already have Block, gain {n} additional Block.": "Se hai già Blocco, ottieni {n} di Blocco aggiuntivo.",
   "Family Motto": "Motto di famiglia",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Se hai almeno 2 Cariche arcane, infliggi {n} danni aggiuntivi.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Trasforma una carta in mano in una carta Mago casuale per questo combattimento. Costa 0 in questo turno.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Trasforma una carta in mano in una carta Mago casuale potenziata per questo combattimento. Costa 0 in questo turno.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Quando viene scartata durante il tuo turno, infliggi {n} danni a un nemico casuale."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Quando viene scartata durante il tuo turno, infliggi {n} danni a un nemico casuale.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Ogni volta che perdi PS a causa di una carta, ottieni !M! di Blocco.",
+  "If this Overloads, apply {n} Vulnerable.": "Se questo va in Sovraccarico, infliggi {n} Vulnerabilità.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Infliggi {n} Veleno in più per ogni carta scartata in questo turno, fino a 3 carte.",
+  "(Applies {0} Poison)": "(Infligge {0} Veleno)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Ogni volta che esaurisci una carta, ottieni !M! Carica/che arcana/e."
 }

@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Setiap kali kamu memberikan debuff pada musuh, dapatkan !M! Muatan Arkana.",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Setiap kali kamu Menghanguskan kartu, dapatkan !M! Muatan Arkana.",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Setiap kali kamu memicu Kelebihan Muatan, berikan !M! Lemah pada SEMUA musuh.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Jika kamu membuang Serangan, dapatkan {n} Energi. Sekali per giliran.",
   "If you already have Block, gain {n} additional Block.": "Jika kamu sudah memiliki Blok, dapatkan {n} Blok tambahan.",
   "Family Motto": "Semboyan Keluarga",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Jika kamu memiliki 2 Muatan Arkana atau lebih, berikan {n} damage tambahan.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Ubah satu kartu di tanganmu menjadi kartu Penyihir acak untuk pertarungan ini. Biayanya 0 pada giliran ini.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Ubah satu kartu di tanganmu menjadi kartu Penyihir acak yang ditingkatkan untuk pertarungan ini. Biayanya 0 pada giliran ini.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Saat dibuang pada giliranmu, berikan {n} damage pada satu musuh acak."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Saat dibuang pada giliranmu, berikan {n} damage pada satu musuh acak.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Setiap kali kamu kehilangan HP akibat kartu, dapatkan !M! Blok.",
+  "If this Overloads, apply {n} Vulnerable.": "Jika ini memicu Kelebihan Muatan, berikan {n} Rentan.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Berikan {n} Racun tambahan untuk setiap kartu yang kamu buang pada giliran ini, dihitung hingga 3 kartu.",
+  "(Applies {0} Poison)": "(Memberikan {0} Racun)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Setiap kali kamu Menghanguskan kartu, dapatkan !M! Muatan Arkana."
 }

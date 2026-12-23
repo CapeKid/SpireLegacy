@@ -10,7 +10,7 @@ The original icons live under `heir/presentation/` and are assigned in `LegacyPo
 | Discipline keyword | `discipline` |
 | Bastion, Unbroken Vow, Endless Hunt | `counterguard_plus`, `unbroken_vow`, `endless_hunt` |
 | Charge Persist, Reservoir | `charge_persist`, `reservoir` |
-| Toxic Theory, Book of Embers, Arcane Tether | `arcane-charge-gain` |
+| Toxic Theory, Arcane Tether | `arcane-charge-gain` |
 | Heraldry, Quarry | `heraldry`, `quarry_mark` |
 | Unbound Codex, Generations, Lead the Hunt, Foresight | `unbound_codex`, `generations`, `lead_the_hunt`, `foresight` |
 

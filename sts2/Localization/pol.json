@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "Za każdym razem, gdy nałożysz osłabienie na wroga, zyskaj !M! Tajemny(ch) Ładunek(ów).",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Za każdym razem, gdy Wyczerpiesz kartę, zyskaj !M! Tajemny(ch) Ładunek(ów).",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "Za każdym razem, gdy wywołasz Przeciążenie, nałóż !M! Słabości na WSZYSTKICH wrogów.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "Jeśli odrzuciłeś Atak, zyskaj {n} Energii. Raz na turę.",
   "If you already have Block, gain {n} additional Block.": "Jeśli masz już Blok, zyskaj dodatkowo {n} pkt. Bloku.",
   "Family Motto": "Dewiza rodu",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "Jeśli masz co najmniej 2 Tajemne Ładunki, zadaj {n} dodatkowych obrażeń.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "Przemień kartę w ręce w losową kartę Maga na czas tej walki. W tej turze kosztuje 0.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "Przemień kartę w ręce w losową ulepszoną kartę Maga na czas tej walki. W tej turze kosztuje 0.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "Gdy zostanie odrzucona w twojej turze, zadaj {n} obrażeń losowemu wrogowi."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "Gdy zostanie odrzucona w twojej turze, zadaj {n} obrażeń losowemu wrogowi.",
+  "Whenever you lose HP from a card, gain !M! Block.": "Za każdym razem, gdy stracisz PŻ przez kartę, zyskaj !M! pkt. Bloku.",
+  "If this Overloads, apply {n} Vulnerable.": "Jeśli to wywoła Przeciążenie, nałóż {n} Wrażliwości.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Nałóż {n} dodatkowej Trucizny za każdą kartę odrzuconą w tej turze, licząc maksymalnie 3 karty.",
+  "(Applies {0} Poison)": "(Nakłada {0} Trucizny)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Za każdym razem, gdy Wyczerpiesz kartę, zyskaj !M! Tajemny(ch) Ładunek(ów)."
 }

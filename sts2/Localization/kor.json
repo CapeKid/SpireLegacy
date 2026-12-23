@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "적에게 디버프를 부여할 때마다, 비전 충전을 !M! 얻습니다.",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "카드를 소멸시킬 때마다, 비전 충전을 !M! 얻습니다.",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "과부하를 일으킬 때마다, 모든 적에게 약화를 !M! 부여합니다.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "공격 카드를 버렸다면, 에너지를 {n} 얻습니다. 턴마다 한 번.",
   "If you already have Block, gain {n} additional Block.": "이미 방어도가 있다면, 방어도를 {n} 추가로 얻습니다.",
   "Family Motto": "가문의 좌우명",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "비전 충전이 2 이상이라면 피해를 {n} 추가로 줍니다.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "이번 전투 동안 손에 있는 카드 1장을 무작위 마법사 카드로 변화시킵니다. 이번 턴에 그 비용이 0이 됩니다.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "이번 전투 동안 손에 있는 카드 1장을 강화된 무작위 마법사 카드로 변화시킵니다. 이번 턴에 그 비용이 0이 됩니다.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "자신의 턴 중에 버려지면 무작위 적에게 피해를 {n} 줍니다."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "자신의 턴 중에 버려지면 무작위 적에게 피해를 {n} 줍니다.",
+  "Whenever you lose HP from a card, gain !M! Block.": "카드로 체력을 잃을 때마다, 방어도를 !M! 얻습니다.",
+  "If this Overloads, apply {n} Vulnerable.": "이 카드가 과부하를 일으키면, 취약을 {n} 부여합니다.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "이번 턴에 버린 카드 1장당 중독을 {n} 추가로 부여합니다 (최대 3장까지 셉니다).",
+  "(Applies {0} Poison)": "(중독 {0} 부여)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "카드를 소멸시킬 때마다, 비전 충전을 !M! 얻습니다."
 }

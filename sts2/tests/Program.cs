@@ -331,6 +331,10 @@ foreach (var (reworkId, normal, plus) in new[] {
     ("mage_tower_library", "The first card you play each turn that costs 2 or more costs 1 less.", "The first card you play each turn that costs 2 or more costs 1 less."),
     ("ranger_ambush", "Deal {Damage} damage.\nDeal 6 additional damage if this is the first card you play this turn.", "Deal {Damage} damage.\nDeal 8 additional damage if this is the first card you play this turn."),
     ("ranger_venom_reserve", "Apply 4 poison.\nWhen discarded during your turn, apply 4 Poison to a random enemy. Triggers at most once per copy each turn.", "Apply 6 poison.\nWhen discarded during your turn, apply 6 Poison to a random enemy. Triggers at most once per copy each turn."),
+    ("mage_book_of_embers", "Whenever you Overload, apply 1 Weak to ALL enemies.", "Whenever you Overload, apply 2 Weak to ALL enemies."),
+    ("knight_bulwark", "Whenever you lose HP from a card, gain 4 Block.", "Whenever you lose HP from a card, gain 6 Block."),
+    ("mage_moonstone_lance", "Deal {Damage} damage.\nIf this Overloads, apply 2 Vulnerable.", "Deal {Damage} damage.\nIf this Overloads, apply 3 Vulnerable."),
+    ("ranger_black_arrow", "Deal {Damage} damage.\nApply 3 poison.\nApply 2 more Poison for each card you discarded this turn, counting up to 3 cards.", "Deal {Damage} damage.\nApply 4 poison.\nApply 2 more Poison for each card you discarded this turn, counting up to 3 cards."),
     ("ranger_serpent_oil", "Apply 5 poison.\nDouble Poison on the target.", "Apply 8 poison.\nDouble Poison on the target."),
     ("ranger_perch_discipline", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn.", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn."),
     ("ranger_endless_hunt", "Hunter Rhythm triggers every second Attack instead of every third.", "Hunter Rhythm triggers every second Attack instead of every third.") })

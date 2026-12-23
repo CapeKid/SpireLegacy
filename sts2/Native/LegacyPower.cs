@@ -62,6 +62,8 @@ public abstract class LegacyPower:CustomPowerModel
    or "unbound_codex" or "generations" or "lead_the_hunt" or "foresight"
    // #259: Block powers no longer borrow Plating, whose native Block decays each turn.
    or "discard_block" or "skill_block" or "scry_block" or "status_furnace" or "hearth_memory" or "sworn_protector" or "metallicize" or "plated"=>Key,
+  "blood_block"=>"metallicize",
+  "overload_weak"=>"reservoir",
   _=>null
  };
  public override string CustomPackedIconPath=>OriginalIcon is {} icon?HeirPresentation.PowerIconPath(icon,false):IconSource.PackedIconPath;
@@ -78,8 +80,9 @@ public abstract class LegacyPower:CustomPowerModel
   "valor_energy"=>"Valor",
   "counterguard_plus"=>"Bastion",
   "debuff_charge"=>"Toxic Theory",
-  "exhaust_charge"=>"Book of Embers",
+  "exhaust_charge" or "overload_weak"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
+  "blood_block"=>"Bulwark",
   "rune_storm_plus"=>"Rune Storm",
   "quiver_of_ages"=>"Quiver of Ages",
   "squire_edge"=>"Squire's Edge",
@@ -357,6 +360,9 @@ public abstract class LegacyPower:CustomPowerModel
       await CardPileCmd.Draw(context,OverloadDraw,Owner.Player!);
       // Infinite Script (2.0.23): Overload also gains Energy.
       if(FindAmount("flow_draw") is var flowEnergy&&flowEnergy>0)await PlayerCmd.GainEnergy(flowEnergy,Owner.Player!);
+      // Book of Embers: after the charges are spent, so Toxic Theory can start refilling them.
+      if(FindAmount("overload_weak") is var embers&&embers>0&&Owner.CombatState is {} field)
+       foreach(var enemy in field.HittableEnemies.ToArray())if(enemy.IsAlive)await CardEffects.Apply(context,"weak",enemy,embers,Owner,card);
       foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnArcaneFlow(spent);
      }
      else if(Charges>0&&!spared&&!ChargesHeld)Charges--;
@@ -522,6 +528,7 @@ public abstract class LegacyPower:CustomPowerModel
   if(target==Owner&&card?.Owner?.Creature==Owner&&result.UnblockedDamage>0){
    if(Key=="class"){CardHpLossesThisTurn++;CardHpLossesThisCombat++;}
    if(Key=="bloodfire")await DamageAll(context,Amount);
+   if(Key=="blood_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   }
   // Discipline: HP lost to an enemy, Thorns included, removes it (only GritGuard points with Grit Teeth or Unbroken Vow).
   if(IsKnight&&target==Owner&&dealer!=null&&dealer.Side!=Owner.Side&&result.UnblockedDamage>0){

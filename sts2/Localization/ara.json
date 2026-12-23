@@ -1014,7 +1014,7 @@
   "{0} {1} — {2}": "{0} {1} — {2}",
   "{ClassRules} {CounterLabel}: {Counter}.": "{ClassRules} {CounterLabel}: {Counter}.",
   "Whenever you apply a debuff to an enemy, gain !M! Arcane Charge(s).": "كلما طبّقت تأثيرًا سلبيًا على عدو، اكسب !M! شحنة سحرية.",
-  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "كلما استهلكت بطاقة، اكسب !M! شحنة سحرية.",
+  "Whenever you Overload, apply !M! Weak to ALL enemies.": "كلما أحدثت فرط الشحن، طبّق !M! ضَعْف على جميع الأعداء.",
   "If you discarded an Attack, gain {n} Energy. Once per turn.": "إذا تخلصت من هجوم، اكسب {n} طاقة. مرة في كل دور.",
   "If you already have Block, gain {n} additional Block.": "إذا كان لديك صد بالفعل، اكسب {n} صد إضافي.",
   "Family Motto": "شعار العائلة",
@@ -1233,5 +1233,10 @@
   "If you have 2 or more Arcane Charges, deal {n} additional damage.": "إذا كان لديك 2 شحنة سحرية أو أكثر، ألحق {n} ضرر إضافي.",
   "Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn.": "حوّل بطاقة في يدك إلى بطاقة ساحر عشوائية لهذا القتال. تكلفتها 0 هذا الدور.",
   "Transform a card in your hand into a random upgraded Mage card for this combat. It costs 0 this turn.": "حوّل بطاقة في يدك إلى بطاقة ساحر عشوائية مطوّرة لهذا القتال. تكلفتها 0 هذا الدور.",
-  "When discarded during your turn, deal {n} damage to a random enemy.": "عند التخلص منها خلال دورك، ألحق {n} ضرر بعدو عشوائي."
+  "When discarded during your turn, deal {n} damage to a random enemy.": "عند التخلص منها خلال دورك، ألحق {n} ضرر بعدو عشوائي.",
+  "Whenever you lose HP from a card, gain !M! Block.": "كلما خسرت صحة بسبب بطاقة، اكسب !M! صد.",
+  "If this Overloads, apply {n} Vulnerable.": "إذا أحدث هذا فرط الشحن، طبّق {n} وَهن.",
+  "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "طبّق {n} سم إضافي لكل بطاقة تخلصت منها هذا الدور، بحد أقصى 3 بطاقات.",
+  "(Applies {0} Poison)": "(يطبّق {0} سم)",
+  "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "كلما استهلكت بطاقة، اكسب !M! شحنة سحرية."
 }

@@ -217,7 +217,7 @@ public static partial class PowerAuditOracle
             if(key=="mage_moonstone_lance"){
                 Require(!card.ShouldRetainThisTurn,"Moonstone Lance no longer duplicates retained growth.");
                 await Skill();await Skill();await Skill();var hp=enemies[0].CurrentHp;
-                await Play(card,enemies[0]);Require(hp-enemies[0].CurrentHp==(int)((card.DesignCard.Damage+card.DesignCard.SpecialAmount)*1.5m),"Overloaded Lance damage.");
+                await Play(card,enemies[0]);Require(hp-enemies[0].CurrentHp==(int)(card.DesignCard.Damage*1.5m)&&enemies[0].GetPowerAmount<VulnerablePower>()==card.DesignCard.SpecialAmount,"Overloaded Lance damage and Vulnerable.");
                 return new{key,up,mode,skills=3,flowDraw=2,cost=card.DesignCard.Cost,saveRoundTrip=true};
             }
             var hpBefore=player.Creature.CurrentHp;var held=hand.Cards.Count;var primedCharges=counter.Charges;var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;
