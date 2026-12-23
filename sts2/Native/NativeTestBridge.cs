@@ -20,6 +20,8 @@ namespace SpireLegacy;
 public static class NativeTestBridge
 {
     private static bool busy;
+    // Set by the lab "start" command: the next climb skips Neow and opens in its first fight.
+    internal static bool QuickStart;
     private static readonly TestRequestLedger receipts=new();
     private static string? requestId;
     private static string? commandName;
@@ -369,6 +371,10 @@ public static class NativeTestBridge
                     }
                     Runtime.Profile.selected = cls=="ironclad"?null:new FamilyProfile.Heir { name="PortTester",classId=cls,traits=request.TryGetProperty("traits",out var traits) ? traits.EnumerateArray().Select(t=>t.GetString()!).ToList() : [] };
                     if(request.TryGetProperty("quick",out var quick) && Runtime.Profile.active==null)Runtime.Profile.generation=quick.GetBoolean()?0:3;
+                    // firstRun starts a new family's first climb the way a player does, with Neow.
+                    var firstRun=request.TryGetProperty("firstRun",out var first)&&first.GetBoolean();
+                    if(firstRun&&Runtime.Profile.active==null)Runtime.Profile.generation=0;
+                    QuickStart=cls!="ironclad"&&!firstRun&&Runtime.Profile.generation==0;
                     await StartSingleplayer(cls=="ironclad"?ModelDb.Character<MegaCrit.Sts2.Core.Models.Characters.Ironclad>():ModelDb.Character<HeirCharacter>(),request.TryGetProperty("seed",out var balanceSeed)?balanceSeed.GetString()!:"SPIRELEGACY-PORT-TEST",request.TryGetProperty("ascension",out var ascension)?ascension.GetInt32():0,request.TryGetProperty("blitz",out var blitzMode)&&blitzMode.GetBoolean()?Enum.Parse<GameMode>("Blitz"):GameMode.Standard);
                     result = StateSummary(); break;
                 case "campaign-purchase":

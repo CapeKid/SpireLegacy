@@ -10,7 +10,7 @@ public static class FamilySnapshot
         var run=new FamilyProfile.FamilyRun {
             id=Guid.NewGuid().ToString(),familyId=profile.familyId,family=profile.family,
             generation=profile.generation,banner=profile.banner,emblem=profile.emblem,motto=profile.chronicle.motto,
-            ownerNetId=owner,coop=coop,quick=!coop&&profile.generation==0,
+            ownerNetId=owner,coop=coop,
             heir=JsonSerializer.Deserialize<FamilyProfile.Heir>(JsonSerializer.Serialize(heir,FamilyProfile.JsonOptions),FamilyProfile.JsonOptions)!,
             chronicleRelics=FamilyChronicle.Relics(profile).ToList()
         };

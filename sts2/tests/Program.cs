@@ -480,13 +480,13 @@ foreach (var card in Design.Get("decks", cls).List("cards").Distinct())
     var design = new CardDesign(card, true, [trait]);
     Check(design.Damage >= 0 && design.Block >= 0 && design.Rules().Length > 0, "Inherited starter " + trait + ": " + card);
 }
-var ordinaryPayout = new FamilyProfile { selected = new FamilyProfile.Heir { classId="knight",traits=[] } };
+var ordinaryPayout = new FamilyProfile { crowns = 1, selected = new FamilyProfile.Heir { classId="knight",traits=[] } };
 var ordinaryRun = ordinaryPayout.Begin(1);
 var ordinaryCrowns = ordinaryPayout.Settle(ordinaryRun.id,20,100,false);
-var fragilePayout = new FamilyProfile { selected = new() { classId = "knight", traits = ["onehitdeath"] } };
+var fragilePayout = new FamilyProfile { crowns = 1, selected = new() { classId = "knight", traits = ["onehitdeath"] } };
 var fragileRun = fragilePayout.Begin(1);
 Check(fragilePayout.Settle(fragileRun.id, 20, 100, false) == ordinaryCrowns * 3, "Fragile triples actual settlement crowns");
-var heroPayout = new FamilyProfile { selected = new FamilyProfile.Heir { classId="knight",traits=["megahealth"] } };
+var heroPayout = new FamilyProfile { crowns = 1, selected = new FamilyProfile.Heir { classId="knight",traits=["megahealth"] } };
 var heroRun = heroPayout.Begin(1);
 Check(heroPayout.Settle(heroRun.id,20,100,false) == ordinaryCrowns * 2, "Hero Complex doubles actual settlement crowns");
 Check(heroPayout.Settle(heroRun.id,20,100,false) == 0, "Hero Complex cannot settle twice");

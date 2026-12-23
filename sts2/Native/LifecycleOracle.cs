@@ -34,6 +34,7 @@ public static class LifecycleOracle
         var percent=Math.Max(0,100+run.heir.traits.Sum(t=>Design.Get("traits",t).Number("goldBonus")));
         var earned=CrownAccounting.Earned(state,player);
         var expected=(int)(((long)earned.floors*2+earned.gold/25+(victory?45:0))*percent*(100+run.bonuses.GetValueOrDefault("gold"))/10000);
+        if(bank==0&&profile.manor.Values.All(v=>v==0)&&(earned.floors>0||earned.gold>=25||victory))expected=Math.Max(expected,67);
         if(fault!="none") {
             FamilyStore.Fault.Value=s=>{if(s==fault)throw new IOException("Native lifecycle interruption: "+s);};
             try {NativeCompat.Call(typeof(RunManager),RunManager.Instance,nameof(RunManager.OnEnded),victory);throw new InvalidDataException("Native fault was not reached.");}

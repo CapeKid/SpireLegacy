@@ -16,6 +16,8 @@ param(
  # and the power audit's smoke tag (one mode per class, base form only). Group suites also skip their
  # cardOnly checks (see suites.json) there, unless -AllChecks is passed.
  [switch]$SmokeSweep,
+ # Group suites skip their systemOnly checks here, unless -AllChecks is passed (another lab runs them).
+ [switch]$SkipSystemChecks,
  # Concurrent game instances in this lab; 1 runs checks one at a time.
  [ValidateRange(1,16)][int]$Parallel=4,
  # Concurrent games across all labs on this PC. Each game normally peaks at 1.2-1.4 GB, so eight at once
@@ -97,17 +99,22 @@ function New-LabJob($Name,$Check,$SuiteTag){
   Log=$(if($Check.log){Join-Path $private ($Check.log -replace '\{tag\}',$SuiteTag)}else{Join-Path $profile 'launch.log'})
   Script=(Join-Path $root "scripts/$($Check.script)");Arguments=$arguments}}
 # Two suites in one run can list the same check (same script, args template and speed); it runs once.
-$seen=@{};$cardOnly=@()
+$seen=@{};$left=@()
 $jobs=@(foreach($name in $names){
  foreach($check in $config.suites.$name){
-  if($SmokeSweep -and $check.cardOnly -and -not $AllChecks -and $name -notin $direct){$cardOnly+=$name;continue}
+  if(-not $AllChecks -and $name -notin $direct -and (($SmokeSweep -and $check.cardOnly) -or ($SkipSystemChecks -and $check.systemOnly) -or $check.publicOnly)){$left+=$name;continue}
   $key="$($check.script)|$(@($check.args) -join '|')|$($check.profile)|$($check.speedup)"
   if($seen.ContainsKey($key)){"Skipped $name/$($check.script -replace '\.py$','')$(if($check.name){"-$($check.name)"}): already runs in $($seen[$key])" | Out-Host;continue}
   $seen[$key]=$name
   New-LabJob $name $check "$Tag-$name"}})
-$cardOnly=@($cardOnly | Select-Object -Unique)
-if($cardOnly){"Card-only checks left to the other lab: $($cardOnly -join ', ')"}
-$names=@($names | Where-Object { $_ -notin $cardOnly -or $_ -in $jobs.Suite })
+$left=@($left | Select-Object -Unique)
+if($left){"Checks left to the other lab or to -AllChecks: $($left -join ', ')"}
+$names=@($names | Where-Object { $_ -notin $left -or $_ -in $jobs.Suite })
+# Longest first, by each check's time in the last run here, so no long check is left running alone at the end.
+# A check without a recorded time goes first.
+$timingFile=Join-Path $private "sts2-evidence/lab-timings-$LabName.json"
+$timings=if(Test-Path -LiteralPath $timingFile){Get-Content -LiteralPath $timingFile -Raw | ConvertFrom-Json -AsHashtable}else{@{}}
+$jobs=@($jobs | Sort-Object -Stable -Descending { $id="$($_.Suite)/$($_.Label)";if($timings.ContainsKey($id)){$timings[$id]}else{[int]::MaxValue} })
 $dupes=$jobs | Group-Object Profile | Where-Object Count -GT 1
 if($dupes){throw "Checks share a profile: $($dupes.Name -join ', ')"}
 
@@ -153,6 +160,7 @@ $runCheck={
       if($running -lt $using:MaxGames -and $os.FreeVirtualMemory -ge 4MB -and $os.FreePhysicalMemory -ge 700KB){break}
       Start-Sleep -Seconds 1}
      $child=Start-Process -FilePath $exe -WorkingDirectory $lab -ArgumentList $(if($job.Speedup -gt 1){"$using:gameArgs $using:fixedStep"}else{$using:gameArgs}) -WindowStyle Hidden -PassThru -RedirectStandardOutput $job.Log -RedirectStandardError $err -Environment $environment
+     $started=Get-Date  # Leave out the wait for a free game slot.
     }finally{[void]$admit.Release()}
     $deadline=[DateTime]::UtcNow.AddSeconds(90)
     do{Start-Sleep -Milliseconds 250;$output=(Get-Content -LiteralPath $job.Log -Raw -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)}
@@ -176,15 +184,19 @@ $runCheck={
    $live=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
    if($live){if($live.ExecutablePath -ne $exe){throw 'Unexpected game process path'};Stop-Process -Id $child.Id;Wait-Process -Id $child.Id -ErrorAction SilentlyContinue}}
   Remove-Item -LiteralPath $appData -Recurse -Force -ErrorAction SilentlyContinue  # failed checks keep theirs for diagnosis
-  "== $id passed ($([int]((Get-Date)-$started).TotalSeconds)s)" | Out-Host
-  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$false;Message='';Job=$job}
+  $seconds=[int]((Get-Date)-$started).TotalSeconds
+  "== $id passed (${seconds}s)" | Out-Host
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$false;Message='';Job=$job;Seconds=$seconds}
  }catch{
   "FAILED $($_.Exception.Message)" | Out-Host
-  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$true;Message=$_.Exception.Message;Job=$job}
+  [pscustomobject]@{Suite=$job.Suite;Id=$id;Failed=$true;Message=$_.Exception.Message;Job=$job;Seconds=[int]((Get-Date)-$started).TotalSeconds}
  }
 }
 $results=@($jobs | ForEach-Object -ThrottleLimit $Parallel -Parallel $runCheck)
 $failures=@($results | Where-Object Failed)
+foreach($r in $results){if(-not $r.Failed){$timings[$r.Id]=$r.Seconds}}
+$timings | ConvertTo-Json | Set-Content -LiteralPath $timingFile
+foreach($r in $results | Sort-Object Seconds -Descending){"TIME $($r.Seconds)s $($r.Id)$(if($r.Failed){' (failed)'})"}
 # Many failures mean a broken build rather than a busy machine, so they are not retried.
 $maxRetries=8;$recovered=@()
 if($failures.Count -gt $maxRetries){"Not retrying: $($failures.Count) checks failed (limit $maxRetries)."}

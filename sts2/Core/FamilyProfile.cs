@@ -95,6 +95,9 @@ public sealed class FamilyProfile
         var percent = new HeirInheritance(active.heir).TraitCrownPercent;
         long basis = (long)Math.Max(0, floors) * Design.Get("systems", "legacy").Number("amount") + Math.Max(0, gold) / Design.Get("systems", "gold_conversion").Number("amount") + (victory ? Design.Get("systems", "victory").Number("amount") : 0);
         var earned = (int)Math.Min(int.MaxValue, basis * percent * (100L + active.bonuses.GetValueOrDefault("gold")) / 10000);
+        // A family's first payout covers a real upgrade. Crowns only leave the bank through the Manor,
+        // so an empty bank and an empty Manor mean the family has never been paid.
+        if (basis > 0 && crowns == 0 && manor.Values.All(level => level == 0)) earned = Math.Max(earned, Design.Get("systems", "first_payout").Number("amount"));
         crowns = (int)Math.Min(int.MaxValue, (long)crowns + earned);
         lastEarned = earned; generation=(int)Math.Min(int.MaxValue,(long)generation+1); settledId = runId;
         FamilyChronicle.Record(this,active,reachedFloor??floors,victory);active = null;
@@ -145,7 +148,7 @@ public sealed class FamilyProfile
                 family=trial.family;banner=trial.banner;emblem=trial.emblem;
                 manor=trial.manor;offers=trial.offers;selected=trial.selected;
                 // Menu-only transactions must not detach the active object shared
-                // with the native character's room-progress/quickstart hooks.
+                // with the native character's room-progress hooks.
                 active=active is {} current&&trial.active is {} next&&FamilySnapshot.Serialize(current)==FamilySnapshot.Serialize(next)?current:trial.active;
                 settledId=trial.settledId;chronicle=trial.chronicle;CopyStorage(trial);
             }
@@ -176,7 +179,7 @@ public sealed class FamilyProfile
         var trial=Trial();
         if(trial.active is {} old)trial.Settle(old.id,0,0,false,old.floors);
         trial.active=FamilySnapshot.Read(FamilySnapshot.Serialize(run));
-        trial.active.generation=trial.generation;trial.active.quick=trial.generation==0;
+        trial.active.generation=trial.generation;trial.active.quick=false;
         trial.selected=null;Persist(trial,path);return true;
     }
     public bool CommitAdoption(FamilyRun run,ulong owner,string path)

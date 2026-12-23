@@ -168,7 +168,7 @@ public static class BeginBloodlineRun
                 relic.FamilyRunSnapshot=FamilySnapshot.Serialize(run);
             }
         }
-        if(run.quick)state.ExtraFields.StartedWithNeow=false;
+        if(NativeTestBridge.QuickStart)state.ExtraFields.StartedWithNeow=false;
     }
 }
 

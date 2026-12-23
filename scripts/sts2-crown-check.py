@@ -15,7 +15,12 @@ def ready():
         if send('state')['phase']=='Play':return
         time.sleep(.1)
     raise TimeoutError('Playable first map fight')
+paid=False
 def settled(expected,bank,generation):
+    # A never-paid family's first payout is at least 67 (first_payout in systems.json).
+    global paid
+    if expected and not bank and not paid:expected=max(expected,67)
+    paid=paid or expected>0
     deadline=time.monotonic()+30
     while time.monotonic()<deadline:
         s=send('lifecycle-state')

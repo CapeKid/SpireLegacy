@@ -18,7 +18,7 @@
     "hook": "run_start",
     "amount": 3,
     "enabled": true,
-    "summary": "Random first heir; later choose one of three, each with two distinct traits."
+    "summary": "Choose one of three heirs before every run, including the first: one per class, each with two distinct traits."
   },
   {
     "id": "legacy",
@@ -39,7 +39,7 @@
     "hook": "first_room",
     "amount": 1,
     "enabled": true,
-    "summary": "First run skips Neow and enters a normal floor-one fight once GAMEPLAY initialization and its fade-in are complete."
+    "summary": "Retired. A family's first run starts with Neow like any other run."
   },
   {
     "id": "family",
@@ -89,6 +89,13 @@
     "amount": 25,
     "enabled": true,
     "summary": "Convert 25 earned, unspent gold into one legacy crown after qualifying combat progress. Starting gold is excluded; earned gold is spent or lost first."
+  },
+  {
+    "id": "first_payout",
+    "hook": "run_end",
+    "amount": 67,
+    "enabled": true,
+    "summary": "A family's first payout is at least 67 crowns: the first level of Living Quarters and of Blacksmith or Armory. It needs qualifying progress and applies while the bank and Manor are empty."
   },
   {
     "id": "playtest_crowns",

@@ -19,6 +19,23 @@ def ready():
         time.sleep(.15)
     raise TimeoutError('First fight did not become playable')
 send('trait-speed',value=8)
+# A new family's very first climb starts with Neow (it used to skip straight to a fight).
+for cls in ['knight','mage','ranger']:
+    state=send('start', **{'class':cls,'traits':[],'firstRun':True,'manorTier':0,'ascension':0,'seed':'FIRST-RUN'})
+    assert send('lifecycle-state')['profile']['generation']==0 and state['room']!='CombatRoom',state
+    dialogue=send('ancient-state')
+    for _ in range(3-dialogue['index']):
+        dialogue=send('ancient-audit-next',controller=False)
+    assert len(dialogue['options'])==3,dialogue
+    time.sleep(.8)
+    send('ancient-audit-choose')
+    state=send('advance')
+    assert state['floor']>=1,state
+    if state['room']!='CombatRoom':
+        send('enter',room='Monster')
+    ready()
+    print(cls,'first climb: Neow offers three gifts, then the first fight starts','pass',flush=True)
+    send('abandon')
 cases=[
     ('mage',['onehitdeath','magic'],2,False,0),
     ('knight',['onehitdeath','nomeat'],2,False,0),

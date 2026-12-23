@@ -1,13 +1,12 @@
 {
-  "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Pass suite or group names to -Suite. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/. Scripts are relative to scripts/. whenChanged maps a suite to a regex over changed repo paths: from a group, that suite runs only when a matching file changed since the last Release commit or is uncommitted; name it directly or pass -AllChecks to force it. whenCardsChanged maps a suite to card, power and special ids: from a group, it runs only when one of those cards' rows, or a changed line in sts2/ or the effect sheets that names one of the ids, differs since that commit. A suite in both maps runs when either matches. Pass -AllChecks before each public release. cardOnly marks a check of specific cards: from a group, the public-beta lab skips it unless -AllChecks is passed, because cards behave the same on both game versions. Cards that can no longer be obtained get no in-game checks (scripts/obtainable.py). A check listed by two suites in one run (same script, args, profile and speedup) runs once.",
+  "_readme": "In-game check suites for scripts/lab/run-lab-checks.ps1. Pass suite or group names to -Suite. Each check launches a fresh lab game with its own profile. args placeholders: {profile} (absolute profile path) and {tag} (unique run tag). Without args, the check gets {profile}. Profiles default to private/sts2-<tag>-<check>-profile (covered by release cleanup); profile/log override that, relative to private/. Scripts are relative to scripts/. whenChanged maps a suite to a regex over changed repo paths: from a group, that suite runs only when a matching file changed since the last Release commit or is uncommitted; name it directly or pass -AllChecks to force it. whenCardsChanged maps a suite to card, power and special ids: from a group, it runs only when one of those cards' rows, or a changed line in sts2/ or the effect sheets that names one of the ids, differs since that commit. A suite in both maps runs when either matches. Pass -AllChecks before each public release. cardOnly marks a check of specific cards: from a group, the public-beta lab skips it unless -AllChecks is passed, because cards behave the same on both game versions. systemOnly marks a menu, save, visual or startup check: from a group, run-release-checks.ps1 runs it only in the public-beta lab unless -AllChecks is passed. publicOnly marks a check that a group runs only with -AllChecks. Naming a suite directly runs it in both labs. Cards that can no longer be obtained get no in-game checks (scripts/obtainable.py). A check listed by two suites in one run (same script, args, profile and speedup) runs once.",
   "groups": {
     "release": ["rhythm", "upgrade-review", "card-sweep", "ancients", "mage-charge-cap", "heir-crab-facing"],
-    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "power-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "discipline", "retain-rework", "screen-filter", "damage-preview", "motto-card", "sort-quiver", "main-menu-abandon", "stuck-run", "compendium-overlay", "algesia", "overcompensation", "heir-motion", "heir-crab-facing", "localization", "run-history", "unlock-requirements"],
+    "regression": ["near-duplicates", "lineage-loop", "fragile-start", "crowns", "choice-lifetime", "revival", "hidden-health", "mage-flow", "mage-pool", "card-roles", "mana-burn", "rare-engines", "power-engines", "second-quiver", "ghost-luggage", "hollow-bones", "phoenix-castle", "power-icons", "double-dose", "issue186", "toxic-cloud", "class-theme", "discipline", "retain-rework", "screen-filter", "damage-preview", "motto-card", "sort-quiver", "main-menu-abandon", "stuck-run", "compendium-overlay", "algesia", "overcompensation", "heir-motion", "heir-crab-facing", "localization", "run-history", "unlock-requirements"],
     "balance-snapshots": ["chilling-words", "hourglass-scouting-remedy", "perch-discipline", "play-countdowns", "reforge-rarity", "riposte-soulfire", "three-card-balance", "transmutation", "weak-balance", "tactical", "retain-reset", "undertuning"]
   },
   "whenChanged": {"ancients": "(?i)^(sts2|sheets|scripts|src)/.*(ancient|tome)|^sts2/Native/HeirCharacter\\.cs$",
-    "hollow-bones": "(?i)^(sts2/Native/(HeirSprite|HeirVisuals|TraitAppearance)[^/]*\\.cs|sheets/.*trait.*|src/main/resources/heir/.*(sprite|hero|standard|banner).*)$|^scripts/sts2-hollow-bones-check\\.py$",
-    "tactical": "^sts2/Native/.*Pilot.*\\.cs$|^scripts/sts2-tactical-check\\.py$"},
+    "hollow-bones": "(?i)^(sts2/Native/(HeirSprite|HeirVisuals|TraitAppearance)[^/]*\\.cs|sheets/.*trait.*|src/main/resources/heir/.*(sprite|hero|standard|banner).*)$|^scripts/sts2-hollow-bones-check\\.py$"},
   "whenCardsChanged": {
     "ghost-luggage": ["ranger_ghost_luggage", "discard_return"],
     "second-quiver": ["ranger_second_quiver", "reload_attacks", "RecoverableFromDiscard"],
@@ -25,14 +24,14 @@
     "undertuning": ["volley", "knight_battle_meditation", "mage_grand_thesis", "ranger_second_quiver", "mage_ash_reading", "mage_geode_ward", "mage_returned_prophecy", "rhythm_hits", "exhume_next_turn"]
   },
   "suites": {
-    "overcompensation": [{"script": "sts2-overcompensation-check.py"}],
+    "overcompensation": [{"script": "sts2-overcompensation-check.py", "systemOnly": true}],
     "family-charter": [{"script": "sts2-family-charter-check.py"}],
     "heir-frames": [{"script": "sts2-heir-frames-check.py"}],
-    "heir-crab-facing": [{"script": "sts2-heir-crab-facing.py", "speedup": 1}],
+    "heir-crab-facing": [{"script": "sts2-heir-crab-facing.py", "speedup": 1, "systemOnly": true}],
     "heir-animation-review": [{"script": "sts2-heir-animation-review.py"}],
     "selection-motion": [{"script": "sts2-selection-motion-check.py"}],
-    "run-history": [{"script": "sts2-run-history-check.py"}],
-    "unlock-requirements": [{"script": "sts2-unlock-requirements-check.py"}],
+    "run-history": [{"script": "sts2-run-history-check.py", "systemOnly": true}],
+    "unlock-requirements": [{"script": "sts2-unlock-requirements-check.py", "systemOnly": true}],
     "coop-class-solo": [
       {"script": "sts2-coop-class-cards.py"}
     ],
@@ -69,15 +68,15 @@
       {"script": "sts2-lineage-loop-check.py", "args": ["{profile}", "{tag}-lineage"], "cardOnly": true},
       {"script": "sts2-finisher-payoff-check.py", "args": ["{profile}", "{tag}-cascade-volley"], "cardOnly": true}
     ],
-    "fragile-start": [{"script": "sts2-fragile-start-check.py"}],
-    "algesia": [{"script": "sts2-algesia-check.py"}],
-    "heir-motion": [{"script": "sts2-heir-motion-check.py", "args": ["{profile}", "{tag}"]}],
+    "fragile-start": [{"script": "sts2-fragile-start-check.py", "systemOnly": true}],
+    "algesia": [{"script": "sts2-algesia-check.py", "systemOnly": true}],
+    "heir-motion": [{"script": "sts2-heir-motion-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
     "class-size": [{"script": "sts2-class-size-check.py", "args": ["{profile}", "{profile}/captures"]}],
-    "choice-lifetime": [{"script": "sts2-choice-lifetime-check.py"}],
-    "revival": [{"script": "sts2-revival-visual-check.py"}],
+    "choice-lifetime": [{"script": "sts2-choice-lifetime-check.py", "systemOnly": true}],
+    "revival": [{"script": "sts2-revival-visual-check.py", "systemOnly": true}],
     "hidden-health": [
-      {"script": "sts2-hidden-health-check.py"},
-      {"script": "sts2-hidden-health-check.py", "args": ["{profile}", "--vanilla-only"], "name": "vanilla"}
+      {"script": "sts2-hidden-health-check.py", "systemOnly": true},
+      {"script": "sts2-hidden-health-check.py", "args": ["{profile}", "--vanilla-only"], "name": "vanilla", "systemOnly": true}
     ],
     "mage-flow": [{"script": "sts2-mage-flow-check.py"}],
     "mage-pool": [
@@ -86,7 +85,7 @@
     "card-roles": [{"script": "sts2-card-roles-check.py", "cardOnly": true}],
     "mana-burn": [{"script": "sts2-mana-burn-check.py", "cardOnly": true}],
     "rare-engines": [{"script": "sts2-rare-engines-check.py", "cardOnly": true}],
-    "compendium-overlay": [{"script": "sts2-compendium-overlay-check.py"}],
+    "compendium-overlay": [{"script": "sts2-compendium-overlay-check.py", "systemOnly": true}],
     "power-engines": [
       {"script": "sts2-power-audit.py", "args": ["{profile}", "{tag}-engines"], "name": "engines", "cardOnly": true},
       {"script": "sts2-power-audit.py", "args": ["{profile}", "{tag}-misc"], "name": "misc", "cardOnly": true}
@@ -104,25 +103,26 @@
     ],
     "hollow-bones": [{"script": "sts2-hollow-bones-check.py", "speedup": 1}],
     "phoenix-castle": [{"script": "sts2-phoenix-castle-check.py", "cardOnly": true}],
-    "power-icons": [{"script": "sts2-power-icons-check.py"}],
+    "power-icons": [{"script": "sts2-power-icons-check.py", "systemOnly": true}],
     "double-dose": [{"script": "sts2-double-dose-check.py", "cardOnly": true}],
     "issue186": [{"script": "sts2-issue186-check.py", "cardOnly": true}],
     "toxic-cloud": [{"script": "sts2-toxic-cloud-check.py", "cardOnly": true}],
     "class-theme": [{"script": "sts2-class-theme-check.py", "cardOnly": true}],
     "discipline": [{"script": "sts2-discipline-check.py", "cardOnly": true}],
     "retain-rework": [{"script": "sts2-retain-rework-check.py", "cardOnly": true}],
-    "screen-filter": [{"script": "sts2-screen-filter-check.py"}],
+    "screen-filter": [{"script": "sts2-screen-filter-check.py", "systemOnly": true}],
     "damage-preview": [{"script": "sts2-damage-preview-check.py"}],
-    "tactical": [{"script": "sts2-tactical-check.py", "args": ["{profile}", "{tag}"]}],
+    "tactical": [{"script": "sts2-tactical-check.py", "args": ["{profile}", "{tag}"], "publicOnly": true}],
     "health-planning": [{"script": "sts2-health-planning-check.py", "args": ["{profile}", "{tag}"]}],
-    "motto-card": [{"script": "sts2-motto-card-check.py"}],
-    "localization": [{"script": "sts2-localization-check.py"}],
+    "motto-card": [{"script": "sts2-motto-card-check.py", "systemOnly": true}],
+    "localization": [{"script": "sts2-localization-check.py", "systemOnly": true}],
     "sort-quiver": [{"script": "sts2-sort-quiver-check.py", "cardOnly": true}],
     "manor-audit": [{"script": "sts2-manor-audit.py", "args": ["{profile}", "{tag}"]}],
     "lifecycle-ui": [{"script": "sts2-lifecycle-ui-check.py", "args": ["{profile}", "{tag}"]}],
     "chronicle": [{"script": "sts2-chronicle-check.py", "args": ["{tag}"], "profile": "sts2-chronicle-{tag}-profile", "log": "chronicle-{tag}.out.log"}],
-    "main-menu-abandon": [{"script": "sts2-main-menu-abandon-check.py", "args": ["{profile}", "{tag}"]}],
-    "stuck-run": [{"script": "sts2-stuck-run-check.py", "args": ["{profile}", "{tag}"]}],
+    "crowns": [{"script": "sts2-crown-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
+    "main-menu-abandon": [{"script": "sts2-main-menu-abandon-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
+    "stuck-run": [{"script": "sts2-stuck-run-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
 
     "chilling-words": [{"script": "sts2-chilling-words-check.py", "cardOnly": true}],
     "hourglass-scouting-remedy": [{"script": "sts2-hourglass-scouting-remedy-check.py", "cardOnly": true}],

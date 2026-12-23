@@ -31,6 +31,8 @@ for cls in ['knight','mage','ranger']:
         s=send('lifecycle-state');after=s['profile']
         assert s['profile']==s['persisted'],s
         payout=floors*2+gold//25
+        # A never-paid family's first payout is at least 67 (first_payout in systems.json).
+        if payout and not before['crowns'] and not any(before['manor'].values()):payout=max(payout,67)
         assert after['crowns']==before['crowns']+payout and after['generation']==before['generation']+1,(before,after,p)
         assert after['settledId']==run_id and after['chronicle']['settledRuns'].count(run_id)==1,after
         print(tag,cls,case,'paid',payout,'pass',flush=True)

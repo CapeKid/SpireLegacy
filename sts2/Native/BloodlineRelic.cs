@@ -55,11 +55,10 @@ public class BloodlineRelic : CustomRelicModel
                 await RelicCmd.Obtain(relic.ToMutable(),Owner);
             }
         }
-        if (PlayerBloodlines.State(Owner) is { quick:true,coop:false } run && Owner.RunState.TotalFloor == 0)
+        // Lab runs only: skip Neow and go straight to the first fight.
+        if (NativeTestBridge.QuickStart && Owner.RunState.TotalFloor == 0)
         {
-            run.quick = false;
-            FamilyRunSnapshot = JsonSerializer.Serialize(run,FamilyProfile.JsonOptions);
-            Runtime.Profile.Save(Runtime.FamilyPath);
+            NativeTestBridge.QuickStart = false;
             await MegaCrit.Sts2.Core.Runs.RunManager.Instance.EnterMapCoord(Owner.RunState.Map.StartingMapPoint.coord);
         }
     }
