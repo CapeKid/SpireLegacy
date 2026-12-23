@@ -330,7 +330,7 @@ foreach (var (reworkId, normal, plus) in new[] {
     ("mage_hourglass", "Choose a card in your hand. Reduce its cost by 2 this turn.", "Choose a card in your hand. Reduce its cost by 2 this turn. Draw 1 card."),
     ("mage_tower_library", "The first card you play each turn that costs 2 or more costs 1 less.", "The first card you play each turn that costs 2 or more costs 1 less."),
     ("ranger_ambush", "Deal {Damage} damage.\nDeal 6 additional damage if this is the first card you play this turn.", "Deal {Damage} damage.\nDeal 8 additional damage if this is the first card you play this turn."),
-    ("ranger_venom_reserve", "Apply 4 poison.\nAt the start of your next turn, apply 4 Poison to the same enemy.", "Apply 5 poison.\nAt the start of your next turn, apply 5 Poison to the same enemy."),
+    ("ranger_venom_reserve", "Apply 4 poison.\nWhen discarded during your turn, apply 4 Poison to a random enemy. Triggers at most once per copy each turn.", "Apply 6 poison.\nWhen discarded during your turn, apply 6 Poison to a random enemy. Triggers at most once per copy each turn."),
     ("ranger_serpent_oil", "Apply 5 poison.\nDouble Poison on the target.", "Apply 8 poison.\nDouble Poison on the target."),
     ("ranger_perch_discipline", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn.", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn."),
     ("ranger_endless_hunt", "Hunter Rhythm triggers every second Attack instead of every third.", "Hunter Rhythm triggers every second Attack instead of every third.") })
@@ -641,7 +641,7 @@ foreach(var up in new[]{false,true}) {
     var dose=new CardDesign("ranger_double_dose",up);var reserve=new CardDesign("ranger_venom_reserve",up);
     Check(dose.Cost==1&&!dose.Row.Flag("exhaust")&&!dose.Row.Flag("retain"),"Double Dose is a paid repeatable poison starter");
     Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==3&&dose.Rules()==(up?"Apply 3 Poison three times.":"Apply 3 Poison twice."),"Double Dose upgrades from two doses to three");
-    Check(reserve.Row.Text("special")=="venom_reserve"&&!reserve.Row.Flag("retain")&&!reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Amount("poison")==(up?5:4)&&reserve.SpecialAmount==(up?5:4),"Venom Reserve poisons now and again next turn");
+    Check(reserve.Row.Text("special")=="discard_poison"&&!reserve.Row.Flag("retain")&&!reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Amount("poison")==(up?6:4)&&reserve.SpecialAmount==(up?6:4),"Venom Reserve poisons when played or discarded");
 }
 // #236: a copied family is applied from family-import.json with a backup, and never orphans a local run.
 {

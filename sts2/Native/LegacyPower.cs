@@ -27,10 +27,10 @@ public static class LegacyPowers
 public abstract class LegacyPower:CustomPowerModel
 {
  public string Key=>GetType().Name[2..];
- public override PowerType Type=>Key is "quarry_mark" or "venom_reserve"?PowerType.Debuff:PowerType.Buff;
+ public override PowerType Type=>Key=="quarry_mark"?PowerType.Debuff:PowerType.Buff;
  public override PowerStackType StackType=>PowerStackType.Counter;
  // Co-op powers placed on another creature belong to whoever applied them, like native Impaled.
- public override PowerInstanceType InstanceType=>Key=="mana_fountain"?PowerInstanceType.Instanced:Key is "sworn_protector" or "arcane_tether" or "quarry_mark" or "venom_reserve"?PowerInstanceType.InstancedPerApplier:base.InstanceType;
+ public override PowerInstanceType InstanceType=>Key=="mana_fountain"?PowerInstanceType.Instanced:Key is "sworn_protector" or "arcane_tether" or "quarry_mark"?PowerInstanceType.InstancedPerApplier:base.InstanceType;
  // Choose the same source for the status-bar and tooltip icons. Never silently
  // turn a new draw/defense/utility power into the Strength sword again.
  private PowerModel IconSource=>LegacyPowers.NativeIconSource(Key)??Key switch {
@@ -43,7 +43,6 @@ public abstract class LegacyPower:CustomPowerModel
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
   "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
   "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "bloodfire" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
-  "venom_reserve"=>ModelDb.Power<NoxiousFumesPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
   "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
   "echoing_tome"=>ModelDb.Power<EchoFormPower>(),
@@ -251,12 +250,6 @@ public abstract class LegacyPower:CustomPowerModel
  }
  public override async Task AfterPlayerTurnStart(PlayerChoiceContext context,Player player)
  {
-  // Venom Reserve waits on the enemy for the start of its applier's turn.
-  if(Key=="venom_reserve"){
-   if(player.Creature!=Applier||!Owner.IsAlive)return;
-   var (venom,victim,archer)=(Amount,Owner,player.Creature);
-   await PowerCmd.Remove(this);await CardEffects.Apply(context,"poison",victim,venom,archer,null);return;
-  }
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered) || Key=="establishment"&&EchoTriggered;
   plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;MagePaidAttacks=0;ChargesHeld=false;SkillsThisTurn=0;CardsThisTurn=0;EchoTriggered=false;

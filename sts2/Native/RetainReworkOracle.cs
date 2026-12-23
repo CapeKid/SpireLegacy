@@ -203,14 +203,15 @@ public static partial class PowerAuditOracle
                 return Done(damage);
             }
             case "ranger_venom_reserve":{
-                await Play(card,enemy);var dose=up?5:4;if(mode=="twice")await Play(await Add(player,NativeCards.Get(key),up),enemy);
-                var doses=mode=="twice"?2:1;
-                Require(enemy.GetPowerAmount<PoisonPower>()==dose*doses&&enemy.GetPower<P_venom_reserve>()?.Amount==dose*doses&&card.Pile?.Type==PileType.Discard,"Venom Reserve must Poison now and queue the same dose.");
-                // Not NextTurn: the queued dose is a debuff that Clean would remove. The enemy turn ticks Poison once.
-                await BalanceOracle.End(player,true);var poison=enemy.GetPowerAmount<PoisonPower>();
-                Require(poison==2*dose*doses-1&&enemy.GetPower<P_venom_reserve>()==null,$"Venom Reserve {mode}: {poison} Poison next turn (expected {2*dose*doses-1}).");
-                await BalanceOracle.End(player,true);Require(enemy.GetPowerAmount<PoisonPower>()==poison-1,"Venom Reserve must repeat once.");
-                return Done(poison);
+                var dose=up?6:4;int Poisoned()=>enemies.Sum(e=>e.GetPowerAmount<PoisonPower>());
+                async Task Toss(){if(card.Pile?.Type!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);await CardCmd.Discard(Context,card);}
+                if(mode=="play"){await Play(card,enemy);Require(enemy.GetPowerAmount<PoisonPower>()==dose&&Poisoned()==dose&&card.Pile?.Type==PileType.Discard,$"Venom Reserve left {Poisoned()} Poison.");return Done(dose);}
+                // The end-of-turn discard must not pay.
+                if(mode=="end-turn"){await BalanceOracle.End(player,true);Require(Poisoned()==0,$"Venom Reserve left {Poisoned()} Poison from the end-of-turn discard.");return Done(0);}
+                await Toss();if(mode=="repeat")await Toss();
+                Require(Poisoned()==dose&&card.Pile?.Type==PileType.Discard,$"Venom Reserve {mode} left {Poisoned()} Poison (expected {dose}).");
+                if(mode=="next-turn"){await NextTurn();var before=Poisoned();await Toss();Require(Poisoned()==before+dose,$"Venom Reserve must pay again next turn: {before} to {Poisoned()}.");}
+                return Done(Poisoned());
             }
             case "ranger_long_vigil":{
                 var triggers=mode=="none"?0:1;if(triggers>0)for(var i=0;i<3;i++)await Hit(await Strike());

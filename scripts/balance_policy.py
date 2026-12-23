@@ -152,7 +152,7 @@ CARD_OVERRIDES = {
     'ranger_running_volley': dict(damage=3, hits=2, block=2, upgradeDamage=1, upgradeBlock=1),
     'mage_arcane_missile': dict(upgradeDamage=0, upgradeHits=1),
     'knight_double_guard': dict(upgradeCost=False, upgradeNoExhaust=True),
-    'ranger_venom_reserve': dict(upgradeCost=False, specialAmount=4, upgradeSpecial=1, poison=4, upgradeMagic=1, retain=False, exhaust=False, special='venom_reserve'),  # Retain rework
+    'ranger_venom_reserve': dict(upgradeCost=False, specialAmount=4, upgradeSpecial=2, poison=4, upgradeMagic=2, retain=False, exhaust=False, special='discard_poison'),  # Retain rework; discard payoff
     'ranger_empty_quiver': dict(upgradeBlock=0, upgradeSpecial=1),
     'shieldwall': dict(block=8, upgradeBlock=2, special='discipline_block', specialAmount=1, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'valor': dict(strength=0, power='valor_energy', magic=1, upgradeMagic=0),  # 2.0.18: class mechanic deepening

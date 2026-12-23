@@ -24214,17 +24214,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "venom_reserve",
+      "special": "discard_poison",
       "specialAmount": 4,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
-      "upgradeSpecial": 1,
+      "upgradeMagic": 2,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. 4 (5) Poison now and again at the start of the next turn; no Exhaust."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. No Exhaust. 4 (6) Poison, and 4 (6) to a random enemy when discarded, so it no longer matches Double Dose."
   },
   {
     "id": "ranger_perch_discipline",

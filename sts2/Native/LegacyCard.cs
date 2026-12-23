@@ -204,7 +204,7 @@ public abstract class LegacyCard : CustomCardModel
             if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
             keys.AddRange(special switch {
                 "charge_vulnerable" or "vulnerable_bonus" => ["vulnerable"],
-                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "venom_reserve" => ["poison"],
+                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "discard_poison" => ["poison"],
                 "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
                 "marked_bonus" => ["vulnerable", "poison"],
                 "discard_vigor" or "exhume_attack" or "memory_prism" => ["vigor"],
@@ -396,7 +396,7 @@ public abstract class LegacyCard : CustomCardModel
         // Start-of-turn discards (Tools of the Trade, Foresight Scry) count as "during your turn"; end-of-turn discards do not.
         if (card != this || Owner.PlayerCombatState is not { Phase: not PlayerTurnPhase.End } || CombatState?.CurrentSide != Owner.Creature.Side) return;
         var special = Row.Text("special");
-        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust" or "discard_damage")) return;
+        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust" or "discard_damage" or "discard_poison")) return;
         if (special == "discard_energy_exhaust")
         {
             if (Pile?.Type != PileType.Discard) return;
@@ -418,6 +418,9 @@ public abstract class LegacyCard : CustomCardModel
         if (Row.Text("special") == "discard_draw") await CardPileCmd.Draw(context, n, Owner);
         if (Row.Text("special") == "discard_energy") await PlayerCmd.GainEnergy(n, Owner);
         if (Row.Text("special") == "discard_vigor") await CardEffects.Apply(context,"vigor",Owner.Creature,n,Owner.Creature,this);
+        // Venom Reserve: one random enemy, like Hidden Knife, but once per turn.
+        if (Row.Text("special") == "discard_poison" && Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies) is {} dosed)
+            await CardEffects.Apply(context, "poison", dosed, n, Owner.Creature, this);
         if (Row.Text("special") == "discard_block") {
             // This is a discard trigger rather than a card play. Resolve the card's
             // enchantment once, then deliver the result without powered Block hooks.

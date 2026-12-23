@@ -34,12 +34,12 @@ public static class PacifistPilotOracle
         var fuelExhausted=false;var guarded=false;var choseStarter=false;
         if(pacifist){
             if(blockedInfo.Usable||blocked.CanPlay()||reward!=1)throw new InvalidDataException("Pacifist reward legality mismatch.");
-            var reforge=await Add("knight_reforge");
-            using(TacticalPilot.Selector(true))await BalanceOracle.Play(reforge);
+            var fuel=await Add("knight_second_wind");
+            using(TacticalPilot.Selector(true))await BalanceOracle.Play(fuel);
             fuelExhausted=blocked.Pile?.Type==PileType.Exhaust;
             if(!fuelExhausted||starter.Pile?.Type!=PileType.Hand)throw new InvalidDataException("Pacifist fuel selection lost the Poison source.");
-            await CardPileCmd.Add(reforge,PileType.Hand,skipVisuals:true);
-            guarded=TacticalPilot.WouldExhaustLastOffense(reforge);
+            await CardPileCmd.Add(fuel,PileType.Hand,skipVisuals:true);
+            guarded=TacticalPilot.WouldExhaustLastOffense(fuel);
             choseStarter=TacticalPilot.Choose(player,100)?.Card==starter;
             if(!guarded||!choseStarter)throw new InvalidDataException("Pilot would consume its last Poison source.");
         }else if(!blockedInfo.Usable)throw new InvalidDataException("Normal heir attack incorrectly blocked.");

@@ -259,7 +259,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Light Pack | Uncommon | Power | 1 | Class unique; Whenever you discard a card during your turn, gain 2 Block. |
 | Tailwind | Rare | Power | 1 | Class unique; The first time you discard a card each turn, gain 1 Energy. |
 | Spring Nock | Uncommon | Attack | 1 | Class unique; 6 damage; When discarded during your turn, gain 3 Vigor. Triggers at most once per copy each turn. |
-| Venom Reserve | Uncommon | Skill | 1 | Class unique; 4 Poison; At the start of your next turn, apply 4 Poison to the same enemy. |
+| Venom Reserve | Uncommon | Skill | 1 | Class unique; 4 Poison; When discarded during your turn, apply 4 Poison to a random enemy. Triggers at most once per copy each turn. |
 | Patient Perch | Uncommon | Power | 2 | Class unique; At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn. |
 | Pursuit Volley | Uncommon | Attack | 1 | Class unique; 1 damage ×2; 1 Vulnerable; Deal 2 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Tracking Rhythm | Uncommon | Power | 1 | Shared family card; Every third Attack you play each turn grants 4 Vigor for your NEXT Attack. |

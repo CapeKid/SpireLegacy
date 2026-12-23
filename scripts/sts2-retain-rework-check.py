@@ -39,7 +39,7 @@ cases = {
     'ranger': {
         'snipe': ['plain', 'rhythm', 'free'],
         'ranger_ambush': ['first', 'second', 'replay'],
-        'ranger_venom_reserve': ['once', 'twice'],
+        'ranger_venom_reserve': ['play', 'discard', 'repeat', 'next-turn', 'end-turn'],
         'ranger_long_vigil': ['none', 'rhythm', 'next-turn'],
         'ranger_serpent_oil': ['full'],
         'ranger_perch_discipline': ['none', 'two', 'three'],

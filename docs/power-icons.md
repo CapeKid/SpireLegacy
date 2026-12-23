@@ -47,7 +47,6 @@ Both the status-bar and tooltip icons now use one explicit source:
 | Recovery (Ghost Luggage, Prophecy Return, Eternal Bookmark) | Rebound: return arrow |
 | Next-Attack bonus | Vigor |
 | Repeated Attack | Echo Form |
-| Delayed Poison (Venom Reserve) | Noxious Fumes |
 | Triggered damage | Inferno: fiery impact |
 | Class charges / Reservoir | Focus |
 

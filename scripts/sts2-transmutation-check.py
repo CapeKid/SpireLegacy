@@ -59,8 +59,8 @@ for upgrade in (False, True):
     print(f'Transmutation zero, one, two and no available fuel, plus Meditate, verified. Upgrade={upgrade}', flush=True)
 send('abandon')
 send('start', **{'class':'mage','traits':['cantattack'],'quick':False,'manorTier':0,'seed':'PACIFIST146-CALIBRATION','ascension':5})
-# Reforge upgrades another hand card, so start with an upgraded starter to keep its Poison fixed.
-pacifist = send('balance-pacifist-probe', card='mage_strike', upgraded=True)
-assert pacifist['optionalFuelSafe'] and pacifist['guarded'],pacifist
+for upgrade in (False, True):
+    pacifist = send('balance-pacifist-probe', card='mage_strike', upgraded=upgrade)
+    assert pacifist['optionalFuelSafe'] and pacifist['guarded'],pacifist
 print('Pacifist can use optional fuel while preserving its Poison starter.', flush=True)
 send('abandon')

@@ -480,8 +480,8 @@
     "summary": "Deal {n} additional damage if this is the first card you play this turn."
   },
   {
-    "id": "venom_reserve",
-    "summary": "At the start of your next turn, apply {n} Poison to the same enemy."
+    "id": "discard_poison",
+    "summary": "When discarded during your turn, apply {n} Poison to a random enemy. Triggers at most once per copy each turn."
   },
   {
     "id": "rhythm_memory",
