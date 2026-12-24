@@ -312,7 +312,7 @@ public static class CardEffects
    case "free_hand":foreach(var held in hand.Cards.Where(c=>!c.EnergyCost.CostsX))held.SetToFreeThisTurn();await Apply(context,"no_draw",creature,1,creature,card);break;
    case "poison_twice":
     foreach(var enemy in enemies.Where(e=>e.IsAlive))
-     for(var dose=0;dose<Math.Max(2,card.DesignCard.Hits)&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
+     for(var dose=0;dose<2&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
     break;
    case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>(),creature,card);break;
    // Co-op cards (#220). Ally targets are chosen like native Lift and Tutor.

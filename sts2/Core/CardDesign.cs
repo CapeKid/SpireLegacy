@@ -48,7 +48,6 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     // Upgrades that change how a special reads use a separate summary row.
     private string SpecialTextKey => (Row.Text("special"), SpecialAmount) switch {
         ("discount_card", _) when upgraded => "discount_card_plus",
-        ("poison_twice", _) when Hits >= 3 => "poison_thrice",
         ("exhaust_one", > 1) => "exhaust_up_to",
         ("refill_hand", > 0) => "refill_hand_plus",
         ("transcribe", _) when upgraded => "transcribe_plus",

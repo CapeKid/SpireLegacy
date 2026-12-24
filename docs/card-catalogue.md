@@ -233,7 +233,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Ricochet | Uncommon | Attack | 2 | Class unique; 2 damage ×4; Hits target random enemies. |
 | Reposition | Uncommon | Skill | 1 | Class unique; 5 Block; 1 discard; 1 Energy next turn |
 | Scouting | Uncommon | Skill | 1 | Class unique; Public-beta only; Scry 2.; 2 draw; 1 discard |
-| Double Dose | Uncommon | Skill | 1 | Class unique; Apply 3 Poison twice.; Upgrade: +1 hit(s) |
+| Double Dose | Uncommon | Skill | 1 | Class unique; Apply 3 Poison twice. |
 | Escape Route | Uncommon | Skill | 0 | Class unique; 2 discard; 1 Energy; Exhaust; Upgrade: no longer Exhausts |
 | Pocket Arsenal | Uncommon | Skill | 1 | Class unique; Public-beta only; 1 draw; Exhaust a card in your hand. At the start of your next turn, return it to your hand. It costs 0 that turn unless it costs X.; Exhaust |
 | Patient Hunter | Uncommon | Skill | 1 | Class unique; 5 next Attack damage; Next turn, Hunter Rhythm starts with 1 Attack counted. |

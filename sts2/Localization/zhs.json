@@ -1052,7 +1052,6 @@
   "Whenever you Exhaust a card during your turn, gain !M! Energy, up to twice per turn. At the end of your turn, Exhaust the top card of your draw pile.": "在你的回合内每消耗一张牌，获得!M!点能量，每回合最多两次。回合结束时，消耗抽牌堆顶的牌。",
   "The first Skill you play each turn is played twice and costs !M! more.": "你每回合打出的第一张技能牌会打出两次，且费用增加!M!点。",
   "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "回合结束时，保留手中所有攻击牌。被保留的攻击牌当回合费用降低!M!点。每回合少抽!M!张牌。",
-  "Apply {n} Poison three times.": "施加三次{n}层中毒。",
   "Exhaust up to {n} cards from your hand.": "消耗手中至多{n}张牌。",
   "Discard your hand, then draw that many cards plus {n}.": "弃掉所有手牌，再抽等量的牌并额外抽{n}张。",
   "Every 4 cards played in a turn, deal !M! damage to ALL enemies.": "每回合每打出4张牌，对所有敌人造成!M!点伤害。",

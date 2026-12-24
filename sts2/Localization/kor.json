@@ -1052,7 +1052,6 @@
   "Whenever you Exhaust a card during your turn, gain !M! Energy, up to twice per turn. At the end of your turn, Exhaust the top card of your draw pile.": "자신의 턴 중에 카드를 소멸시킬 때마다 에너지를 !M! 얻습니다 (턴당 최대 두 번). 턴 종료 시, 뽑을 카드 더미 맨 위의 카드를 소멸시킵니다.",
   "The first Skill you play each turn is played twice and costs !M! more.": "매 턴 처음 사용하는 스킬은 두 번 사용되며 비용이 !M! 증가합니다.",
   "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "턴 종료 시, 손에 있는 모든 공격 카드를 보존합니다. 보존된 공격 카드는 그 턴에 비용이 !M! 감소합니다. 매 턴 카드를 !M!장 덜 뽑습니다.",
-  "Apply {n} Poison three times.": "중독 {n}을(를) 세 번 부여합니다.",
   "Exhaust up to {n} cards from your hand.": "손에 있는 카드를 최대 {n}장 소멸시킵니다.",
   "Discard your hand, then draw that many cards plus {n}.": "손의 카드를 모두 버리고, 그 수에 {n}을(를) 더한 만큼 카드를 뽑습니다.",
   "Every 4 cards played in a turn, deal !M! damage to ALL enemies.": "한 턴에 카드를 4장 사용할 때마다, 모든 적에게 피해를 !M! 줍니다.",

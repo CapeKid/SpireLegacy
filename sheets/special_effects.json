@@ -240,10 +240,6 @@
     "summary": "If this kills the target, gain 1 Energy and draw 2 cards."
   },
   {
-    "id": "poison_thrice",
-    "summary": "Apply {n} Poison three times."
-  },
-  {
     "id": "exhaust_up_to",
     "summary": "Exhaust up to {n} cards from your hand."
   },

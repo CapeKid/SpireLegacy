@@ -154,7 +154,7 @@ $runCheck={
     [void]$admit.WaitOne()
     try{
      while($true){
-      $running=@(Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$using:private\",[StringComparison]::OrdinalIgnoreCase) }).Count
+      $running=@(Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)".StartsWith("$using:private\",[StringComparison]::OrdinalIgnoreCase) }).Count
       if(-not $running){break}
       $os=Get-CimInstance Win32_OperatingSystem  # KB
       if($running -lt $using:MaxGames -and $os.FreeVirtualMemory -ge 4MB -and $os.FreePhysicalMemory -ge 700KB){break}

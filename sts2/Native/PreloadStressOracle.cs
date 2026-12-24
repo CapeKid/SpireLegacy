@@ -8,7 +8,8 @@ namespace SpireLegacy;
 /// <summary>Lab only: repeats the game's run and main menu preloads to provoke the native loader race.</summary>
 public static class PreloadStressOracle
 {
-    internal static bool ExcludeMod;
+    private static bool excludeMod;
+    internal static bool ExcludeMod { get => excludeMod; set { PreloadStressFilter.Install(); excludeMod = value; } }
     private static readonly HashSet<string> modPaths = new();
     private static int excluded;
     internal static bool IsMod(string path) => path.Contains("SpireLegacy", StringComparison.OrdinalIgnoreCase);
@@ -45,9 +46,16 @@ public static class PreloadStressOracle
     }
 }
 
-[HarmonyPatch(typeof(AssetCache), nameof(AssetCache.CreateSession))]
+// Installed only by the lab commands. It must not carry [HarmonyPatch]: startup installs every such class and
+// treats one that patches nothing as a broken game API, which unloads the mod (3.0.8).
 public static class PreloadStressFilter
 {
-    public static bool Prepare() => System.Environment.GetEnvironmentVariable("HEIR_TEST_MODE") == "1";
+    private static bool installed;
+    public static void Install()
+    {
+        if (installed) return;
+        new Harmony(NativeStartup.Owner + ".PreloadStress").Patch(AccessTools.Method(typeof(AssetCache), nameof(AssetCache.CreateSession)), prefix: new HarmonyMethod(typeof(PreloadStressFilter), nameof(Prefix)));
+        installed = true;
+    }
     public static void Prefix(ref IEnumerable<string> paths) => paths = PreloadStressOracle.Filter(paths);
 }

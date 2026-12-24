@@ -13,7 +13,7 @@ CARD_OVERRIDES = {
     'ranger_scouting': dict(draw=2, discard=1, specialAmount=2),
     'ranger_forest_remedy': dict(block=6, cost=1, upgradeBlock=3, upgradeCost=False),
     'mage_mana_burn': dict(damage=5, upgradeDamage=2, hpLoss=0, exhaust=True, special='arcane_aftershock', specialAmount=5, upgradeSpecial=0),
-    'ranger_double_dose': dict(special='poison_twice', specialAmount=3, upgradeSpecial=0, exhaust=False, upgradeCost=False, hits=2, upgradeHits=1),
+    'ranger_double_dose': dict(special='poison_twice', specialAmount=3, upgradeSpecial=1, exhaust=False, upgradeCost=False, hits=2, upgradeHits=0),
     'ranger_trail_reset': dict(exhaust=True),
     'mage_slow_incantation': dict(upgradeCost=False, upgradeBlock=2),
     'mage_mana_fountain': dict(energy=0, power='mana_fountain', magic=3, upgradeMagic=1, cost=1),

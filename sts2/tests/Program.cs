@@ -644,7 +644,7 @@ foreach(var up in new[]{false,true}) {
 foreach(var up in new[]{false,true}) {
     var dose=new CardDesign("ranger_double_dose",up);var reserve=new CardDesign("ranger_venom_reserve",up);
     Check(dose.Cost==1&&!dose.Row.Flag("exhaust")&&!dose.Row.Flag("retain"),"Double Dose is a paid repeatable poison starter");
-    Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==3&&dose.Rules()==(up?"Apply 3 Poison three times.":"Apply 3 Poison twice."),"Double Dose upgrades from two doses to three");
+    Check(dose.Row.Text("special")=="poison_twice"&&dose.SpecialAmount==(up?4:3)&&dose.Hits==2&&dose.Rules()==(up?"Apply 4 Poison twice.":"Apply 3 Poison twice."),"Double Dose always applies two doses; the upgrade makes them stronger");
     Check(reserve.Row.Text("special")=="discard_poison"&&!reserve.Row.Flag("retain")&&!reserve.Row.Flag("exhaust")&&reserve.Cost==1&&reserve.Amount("poison")==(up?6:4)&&reserve.SpecialAmount==(up?6:4),"Venom Reserve poisons when played or discarded");
 }
 // #236: a copied family is applied from family-import.json with a backup, and never orphans a local run.

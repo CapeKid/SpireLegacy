@@ -15,7 +15,7 @@ public static class PilotCardInfo
     public static int Amount(CardModel card,string effect)
     {
         if(card is LegacyCard mercy&&mercy.DesignCard.Mercy&&effect=="poison")return mercy.DesignCard.MercyPoison;
-        if(card is LegacyCard doses&&doses.DesignCard.Row.Text("special")=="poison_twice"&&effect=="poison")return doses.DesignCard.SpecialAmount*Math.Max(2,doses.DesignCard.Hits);
+        if(card is LegacyCard doses&&doses.DesignCard.Row.Text("special")=="poison_twice"&&effect=="poison")return doses.DesignCard.SpecialAmount*2;
         if(card is LegacyCard rune&&rune.DesignCard.Row.Text("special")=="charged_energy"&&effect=="energy")return CardEffects.OverloadReady(card)?rune.DesignCard.SpecialAmount:0;
         if(card is LegacyCard lc)return lc.DesignCard.Row.Text("power")==effect?Math.Max(lc.DesignCard.Amount(effect),lc.DesignCard.Magic):lc.DesignCard.Amount(effect);
         var name=effect switch{"draw"=>"Cards","energy"=>"Energy","weak"=>"WeakPower","vulnerable"=>"VulnerablePower","poison"=>"PoisonPower","strength"=>"StrengthPower",_=>effect};

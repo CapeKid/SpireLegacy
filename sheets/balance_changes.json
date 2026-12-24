@@ -14343,11 +14343,11 @@
       "upgradeDamage": 0,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "3.0.9: Double Dose+ applies 4 Poison twice (was 3 Poison three times), so it always gives two doses."
   },
   {
     "id": "ranger_escape_route",

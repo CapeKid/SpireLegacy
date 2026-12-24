@@ -9100,10 +9100,10 @@
     "nextBlock": 0,
     "special": "poison_twice",
     "specialAmount": 3,
-    "upgradeSpecial": 0,
+    "upgradeSpecial": 1,
     "upgradeDiscard": 0,
     "upgradeDraw": -1,
-    "upgradeHits": 1
+    "upgradeHits": 0
   },
   {
     "id": "ranger_escape_route",

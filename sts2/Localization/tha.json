@@ -1052,7 +1052,6 @@
   "Whenever you Exhaust a card during your turn, gain !M! Energy, up to twice per turn. At the end of your turn, Exhaust the top card of your draw pile.": "ทุกครั้งที่คุณสลายการ์ดระหว่างเทิร์น ได้รับ !M! พลังงาน สูงสุดสองครั้งต่อเทิร์น เมื่อจบเทิร์น สลายการ์ดใบบนสุดของกองจั่ว",
   "The first Skill you play each turn is played twice and costs !M! more.": "การ์ดทักษะใบแรกที่คุณเล่นในแต่ละเทิร์นจะถูกเล่นสองครั้งและมีค่าร่ายเพิ่มขึ้น !M!",
   "At the end of your turn, Retain all Attacks in your hand. Retained Attacks cost !M! less that turn. Draw !M! fewer card(s) each turn.": "เมื่อจบเทิร์น คงสภาพการ์ดโจมตีทั้งหมดในมือ การ์ดโจมตีที่คงสภาพมีค่าร่ายลดลง !M! ในเทิร์นนั้น จั่วการ์ดน้อยลง !M! ใบทุกเทิร์น",
-  "Apply {n} Poison three times.": "ทำให้ติดพิษ {n} สามครั้ง",
   "Exhaust up to {n} cards from your hand.": "สลายการ์ดในมือได้สูงสุด {n} ใบ",
   "Discard your hand, then draw that many cards plus {n}.": "ทิ้งการ์ดทั้งหมดในมือ แล้วจั่วการ์ดเท่าจำนวนนั้นบวก {n}",
   "Every 4 cards played in a turn, deal !M! damage to ALL enemies.": "ทุกการ์ด 4 ใบที่เล่นในหนึ่งเทิร์น สร้างความเสียหาย !M! แก่ศัตรูทั้งหมด",

@@ -21,7 +21,7 @@ for _ in range(150):
 else:raise TimeoutError('combat')
 tip=next(r for r in json.loads((root/'sheets/cards.json').read_text()) if r['id']=='ranger_poison_tip')['poison']
 for upgraded in [False,True]:
-    amount=9 if upgraded else 6
+    amount=8 if upgraded else 6
     for mode in ['normal','save-copy','replay','invalid']:
         result=send('card-resolution',card='ranger_double_dose',upgrade=upgraded,mode=mode)
         if mode=='invalid':

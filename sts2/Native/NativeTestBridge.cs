@@ -138,6 +138,7 @@ public static class NativeTestBridge
                 case "persistence-adoption":result=PersistenceOracle.Adoption(RunState());break;
                 case "compat-reinitialize":result=CompatibilityOracle.Reinitialize();break;
                 case "compat-rollback":result=CompatibilityOracle.Rollback();break;
+                case "compat-player-startup":result=CompatibilityOracle.PlayerStartup();break;
                 case "compat-scopes":result=CompatibilityOracle.Scopes(RunState().Players.Single());break;
                 case "compat-control":result=await CompatibilityOracle.NativeControl(request.GetProperty("patches").GetBoolean(),request.GetProperty("upgrade").GetBoolean());break;
                 case "compat-export-player":result=await CompatibilityOracle.ExportPlayer(RunState().Players.Single());break;

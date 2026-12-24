@@ -49,6 +49,20 @@ public static class CompatibilityOracle
         if(FamilyHash()!=hash||before!=JsonSerializer.Serialize(NativeStartup.Inventory())||Harmony.GetAllPatchedMethods().Any(m=>Harmony.GetPatchInfo(m)!.Owners.Contains(owner)))throw new InvalidDataException("Failed patch installation left state or hooks behind.");
         return new{rolledBack=true,error=detail};
     }
+    // Labs run with test mode on, so a patch that only applies in test mode can break every player's startup unseen (3.0.8).
+    public static object PlayerStartup()
+    {
+        var mode=System.Environment.GetEnvironmentVariable("HEIR_TEST_MODE");var lab=JsonSerializer.Serialize(NativeStartup.Inventory());
+        NativeStartup.Remove(NativeStartup.Owner);
+        try{
+            System.Environment.SetEnvironmentVariable("HEIR_TEST_MODE",null);
+            var classes=NativeStartup.PatchClasses;var applied=NativeStartup.Install(NativeStartup.Owner,classes);
+            return new{classes=classes.Length,applied,matchesLab=JsonSerializer.Serialize(NativeStartup.Inventory())==lab};
+        }finally{
+            System.Environment.SetEnvironmentVariable("HEIR_TEST_MODE",mode);
+            NativeStartup.Remove(NativeStartup.Owner);NativeStartup.Install(NativeStartup.Owner,NativeStartup.PatchClasses);
+        }
+    }
     public static object Scopes(Player player)
     {
         var original=PlayerBloodlines.Creating.Value;var coop=CoopBloodlines.CreatingMultiplayer.Value;var marker=new FamilyProfile.FamilyRun{id="ambient-marker"};

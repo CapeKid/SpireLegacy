@@ -89,8 +89,7 @@ public abstract class LegacyCard : CustomCardModel
     internal bool HasStatVar(string key) => new CardDesign(Key).Amount(key) > 0 && StatUpgrade(key) != 0;
     // Power-line numbers (!M!) and upgraded hit counts are highlighted the same way.
     internal bool HasMagicVar => Row.Text("power") is { Length: > 0 } and not "none" && Row.Number("upgradeMagic") != 0;
-    // Double Dose prints its repeats as words ("three times"), so it has no number to color.
-    internal bool HasHitsVar => Row.Text("special") != "poison_twice" && Row.Json.TryGetProperty("upgradeHits", out var extra) && extra.GetInt32() != 0;
+    internal bool HasHitsVar => Row.Json.TryGetProperty("upgradeHits", out var extra) && extra.GetInt32() != 0;
     internal string? StatText(string key, int amount) => DynamicVars.TryGetValue("Stat_" + key, out var stat) && (int)stat.BaseValue == amount ? stat.ToHighlightedString(false) : null;
     // Hit count for a play, shared by the card text and the attack itself (#219).
     // Executioner Axe's own HP loss lands after its hits, so it never primes the same play.
