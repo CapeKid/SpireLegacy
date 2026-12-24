@@ -121,6 +121,7 @@
     "lifecycle-ui": [{"script": "sts2-lifecycle-ui-check.py", "args": ["{profile}", "{tag}"]}],
     "chronicle": [{"script": "sts2-chronicle-check.py", "args": ["{tag}"], "profile": "sts2-chronicle-{tag}-profile", "log": "chronicle-{tag}.out.log"}],
     "crowns": [{"script": "sts2-crown-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
+    "preload-race": [{"script": "sts2-preload-race-check.py"}],
     "main-menu-abandon": [{"script": "sts2-main-menu-abandon-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
     "stuck-run": [{"script": "sts2-stuck-run-check.py", "args": ["{profile}", "{tag}"], "systemOnly": true}],
 

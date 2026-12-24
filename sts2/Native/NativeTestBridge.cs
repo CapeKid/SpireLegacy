@@ -383,6 +383,9 @@ public static class NativeTestBridge
                     var purchaseBefore=Runtime.Profile.crowns;
                     var purchased=Runtime.Profile.CommitPurchases([purchaseId],Runtime.FamilyPath);
                     result=new{purchased,upgrade=purchaseId,crownsBefore=purchaseBefore,crownsAfter=Runtime.Profile.crowns,level=Runtime.Profile.Level(purchaseId)};break;
+                case "preload-options":PreloadRace.Enabled=request.GetProperty("fix").GetBoolean();PreloadStressOracle.ExcludeMod=request.GetProperty("excludeMod").GetBoolean();result=new{set=true};break;
+                case "preload-stress":
+                    result=await PreloadStressOracle.Run(request.GetProperty("class").GetString()=="ironclad"?ModelDb.Character<MegaCrit.Sts2.Core.Models.Characters.Ironclad>():ModelDb.Character<HeirCharacter>(),request.GetProperty("rounds").GetInt32(),request.GetProperty("fix").GetBoolean(),request.GetProperty("excludeMod").GetBoolean());break;
                 case "state": result = StateSummary(); break;
                 case "ghost-luggage":result=await PowerAuditOracle.Luggage(RunState(),request.GetProperty("upgrade").GetBoolean(),request.GetProperty("mode").GetString()!,request.GetProperty("mode").GetString()=="cancel"?UseTestSelector(0):BalanceOracle.MaxChoices());break;
                 case "hidden-health": result = await HiddenHealthOracle.Inspect(RunState(),request.TryGetProperty("changeHp",out var healthChange)&&healthChange.GetBoolean()); break;
