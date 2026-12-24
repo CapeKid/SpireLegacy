@@ -24,11 +24,6 @@ public static partial class PowerAuditOracle
             await Play(card);if(mode=="stacked")await Play(await Add(player,NativeCards.Get(key),up));
             var power=owner.Powers.OfType<LegacyPower>().Single(p=>p.Key==d.Row.Text("power"));
             void Codec(){
-                BetaMainCompatibility.CacheSavedProperties(power.GetType());
-                var json=JsonSerializer.Serialize(SavedProperties.From(power),new JsonSerializerOptions{IncludeFields=true});
-                var copy=(LegacyPower)ModelDb.GetById<PowerModel>(power.Id).ToMutable();
-                JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(copy);
-                Require(copy.RetainedLastTurn==power.RetainedLastTurn&&copy.EchoTriggered==power.EchoTriggered&&copy.SkillsThisTurn==power.SkillsThisTurn&&copy.MomentumAttacks==power.MomentumAttacks,"Rare engine property codec.");
                 var clone=(LegacyPower)power.MutableClone();clone.RetainedLastTurn=!power.RetainedLastTurn;clone.EchoTriggered=!power.EchoTriggered;clone.MomentumAttacks=99;
                 Require(power.MomentumAttacks!=99&&clone.RetainedLastTurn!=power.RetainedLastTurn&&clone.EchoTriggered!=power.EchoTriggered,"Rare engine clone shares counters.");
             }

@@ -113,11 +113,13 @@ public abstract class LegacyPower:CustomPowerModel
  private bool burningTop;
  private bool RepeatsOnPlayThreshold=>Key is "skill_block" or "skill_energy" or "attack_vigor";
  // Retain rework: combat counters on the class power, which is new each combat.
- [SavedProperty] public int OverloadsThisCombat {get;set;}
- [SavedProperty] public int RhythmTriggersThisCombat {get;set;}
- [SavedProperty] public int CardsThisTurn {get;set;}
+ // Counters stay off [SavedProperty]: the game never saves powers, and BaseLib logs a warning for each one on every
+ // power class at startup (1,870 lines, about a second).
+ public int OverloadsThisCombat {get;set;}
+ public int RhythmTriggersThisCombat {get;set;}
+ public int CardsThisTurn {get;set;}
  // HP lost to enemies since the owner's last turn ended; HurtSinceTurn instead covers a whole Discipline round.
- [SavedProperty] public bool HurtSinceLastTurn {get;set;}
+ public bool HurtSinceLastTurn {get;set;}
  private int skillsAtPlay;private bool firstCardPlay;
  internal int SkillsBefore(CardModel card)=>playing==card?skillsAtPlay:SkillsThisTurn;
  internal bool FirstCardThisTurn(CardModel card)=>playing==card?firstCardPlay:CardsThisTurn==0;
@@ -133,7 +135,7 @@ public abstract class LegacyPower:CustomPowerModel
  // Co-op state: Household Guard's pending bonus and triggers this turn, Lead the Hunt's paid Attacks, Quarry's last counted card.
  private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
- [SavedProperty] public int Charges {get=>charges;set{var old=charges;charges=IsMutable&&IsMage?Math.Min(MageChargeCap,value):value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,charges);}}}
+ public int Charges {get=>charges;set{var old=charges;charges=IsMutable&&IsMage?Math.Min(MageChargeCap,value):value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,charges);}}}
  // Arcane Flow (2.0.22): paid Skills build charges (max 3) that last between turns; paid Attacks remove 1,
  // and a paid Attack at 3 Overloads: 50% more damage, spends them all and draws 2.
  internal const int MageChargeCap=3, OverloadDraw=2;
@@ -141,15 +143,15 @@ public abstract class LegacyPower:CustomPowerModel
  // Unbound Codex lowers the Overload threshold to 2.
  internal int OverloadAt=>FindAmount("unbound_codex")>0?2:MageChargeCap;
  // Spell Surge spares the first paid Attacks each turn; Arcane Refill spares every Attack this turn.
- [SavedProperty] public int MagePaidAttacks {get;set;}
- [SavedProperty] public bool ChargesHeld {get;set;}
+ public int MagePaidAttacks {get;set;}
+ public bool ChargesHeld {get;set;}
  // Gaining Discipline or Arcane Charge plays the class cue (#229); spending is cued where it happens.
  private void ChargeCue(int old,int value){if(Key=="class"&&value>old&&Owner?.Player is {} player&&PlayerBloodlines.Heir(player).classId is "mage" or "knight")HeirPresentation.Cue(player,"prime");}
  // Knight Discipline: HurtSinceTurn blocks the next natural gain; GritGuard limits the next enemy loss.
- [SavedProperty] public bool HurtSinceTurn {get;set;}
- [SavedProperty] public int GritGuard {get;set;}
+ public bool HurtSinceTurn {get;set;}
+ public int GritGuard {get;set;}
  // Patient Hunter: Attacks counted toward Hunter Rhythm at the start of the next turn.
- [SavedProperty] public int NextRhythmPrime {get;set;}
+ public int NextRhythmPrime {get;set;}
  internal bool IsKnight=>Key=="class"&&PlayerBloodlines.Heir(Owner.Player).classId=="knight";
  internal int DisciplineCap=>FindAmount("counterguard_plus")>0?5:3;
  internal async Task GainDiscipline(int amount){
@@ -158,12 +160,12 @@ public abstract class LegacyPower:CustomPowerModel
   Charges=Math.Min(cap,old+amount);
   if(Charges>=cap)foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnDisciplineFull();
  }
- [SavedProperty] public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
+ public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
  private int rhythm;
- [SavedProperty] public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
+ public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  private bool flowUsed;
- [SavedProperty] public bool ArcaneDrawUsed {get=>flowUsed;set{flowUsed=value;if(IsMutable)InvokeDisplayAmountChanged();}}
+ public bool ArcaneDrawUsed {get=>flowUsed;set{flowUsed=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Set when an owned card is played; read by damage bonuses before AfterCardPlayed advances Hunter Rhythm.
  private bool paidPlay;
  private CardModel? playing;
@@ -206,19 +208,19 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key is "power_draw" or "thousand_cuts"&&play.Card.Owner.Creature==Owner)(amountsAtPlay??=[])[play.Card]=Amount;
   return Task.CompletedTask;}
  private bool overloadPlay;
- [SavedProperty] public int SkillsThisTurn {get;set;}
+ public int SkillsThisTurn {get;set;}
  // Powers played this combat, for Lineage Strike. The class power is new each combat.
- [SavedProperty] public int PowersPlayed {get;set;}
+ public int PowersPlayed {get;set;}
  // Retain the saved field name for compatibility; Phoenix now carries 0–2
  // Exhausts across turns. Legacy capped values are normalized on the next event.
- [SavedProperty] public int ExhaustsThisTurn {get;set;}
- [SavedProperty] public bool RetainedLastTurn {get;set;}
- [SavedProperty] public bool EchoTriggered {get;set;}
- [SavedProperty] public int MomentumAttacks {get;set;}
- [SavedProperty] public int GhostRecoveryTurn {get;set;} = -1;
+ public int ExhaustsThisTurn {get;set;}
+ public bool RetainedLastTurn {get;set;}
+ public bool EchoTriggered {get;set;}
+ public int MomentumAttacks {get;set;}
+ public int GhostRecoveryTurn {get;set;} = -1;
  // Knight self-HP payoffs: times the owner lost HP from a card (Executioner Axe per turn, Bloodied Blade per combat).
- [SavedProperty] public int CardHpLossesThisTurn {get;set;}
- [SavedProperty] public int CardHpLossesThisCombat {get;set;}
+ public int CardHpLossesThisTurn {get;set;}
+ public int CardHpLossesThisCombat {get;set;}
  public override int DisplayAmount=>Key switch {
   "household_guard"=>guardBonus,
   "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-RhythmAttacks%RhythmThreshold:Charges,

@@ -26,12 +26,6 @@ public static partial class PowerAuditOracle
             Require(loaded.Id==card.Id&&loaded.IsUpgraded==up&&loaded.DesignCard.Rules()==d.Rules(),"Redesigned card save round trip.");run.RemoveCard(loaded);
             async Task Fuel(int count){for(var i=0;i<count;i++)await BranchCommands.Exhaust(Context,await Add(player,ModelDb.Card<DefendIronclad>()));}
             void Codec(LegacyPower power){
-                BetaMainCompatibility.CacheSavedProperties(power.GetType());
-                var properties=SavedProperties.From(power)??new SavedProperties();
-                var json=JsonSerializer.Serialize(properties,new JsonSerializerOptions{IncludeFields=true});
-                var copy=(LegacyPower)ModelDb.GetById<PowerModel>(power.Id).ToMutable();
-                JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(copy);
-                Require(copy.SkillsThisTurn==power.SkillsThisTurn&&copy.ExhaustsThisTurn==power.ExhaustsThisTurn,"Counter property codec.");
                 var clone=(LegacyPower)power.MutableClone();clone.ExhaustsThisTurn=99;
                 Require(power.ExhaustsThisTurn!=99,"Power clone shared counters.");
             }

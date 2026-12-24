@@ -57,11 +57,6 @@ public static partial class PowerAuditOracle
             if(second!=null)Require(second.Pile?.Type==PileType.Hand,"Stacked Ghost must recover a second Attack.");
             var expectedCost=expected&&!attack.EnergyCost.CostsX?Math.Max(0,originalCost-1):originalCost;
             Require(attack.EnergyCost.GetWithModifiers(CostModifiers.All)==expectedCost,"Recovery discount/full-hand/X cost differs.");
-            BetaMainCompatibility.CacheSavedProperties(power.GetType());
-            var saved=JsonSerializer.Serialize(SavedProperties.From(power),new JsonSerializerOptions{IncludeFields=true});
-            var copy=(LegacyPower)ModelDb.GetById<PowerModel>(power.Id).ToMutable();
-            JsonSerializer.Deserialize<SavedProperties>(saved,new JsonSerializerOptions{IncludeFields=true})!.Fill(copy);
-            Require(copy.GhostRecoveryTurn==power.GhostRecoveryTurn,"Recovery turn codec differs.");
             var clone=(LegacyPower)power.MutableClone();clone.GhostRecoveryTurn=-99;Require(power.GhostRecoveryTurn!=-99,"Clone shares claim state.");
             await CardPileCmd.Add(hand.Cards.ToArray(),PileType.Discard,skipVisuals:true);
             await power.AfterPlayerTurnStart(Context,player);

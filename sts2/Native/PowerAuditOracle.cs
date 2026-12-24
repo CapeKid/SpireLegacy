@@ -91,13 +91,6 @@ public static partial class PowerAuditOracle
                 var expected=cls=="mage"?Math.Min(P_class.MageChargeCap,i+1+(mode=="reservoir"?1:0)):0;
                 Require(counter.Charges==expected,"Class Skill cap/echo mismatch: "+cls);
             }
-            // Regular does not cache power fields: run saves contain no live powers.
-            // Register this test model explicitly for the separate property-codec probe.
-            BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
-            var saved=SavedProperties.From(counter)??new SavedProperties();
-            var json=JsonSerializer.Serialize(saved,new JsonSerializerOptions{IncludeFields=true});
-            var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(loaded);
-            Require(loaded.Charges==counter.Charges&&loaded.AttacksThisTurn==counter.AttacksThisTurn&&loaded.RhythmAttacks==counter.RhythmAttacks&&loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed,"Saved class properties differ.");
             var clone=(P_class)counter.MutableClone();clone.Charges=0;
             Require(counter.Charges==charges.Last(),"Power clone shares counters.");
             await SaveManager.Instance.SaveRun(null);
@@ -167,10 +160,6 @@ public static partial class PowerAuditOracle
         var expected=!overload||mode=="blocked"?0:mode=="full"?1:P_class.OverloadDraw;
         await Attack(overload,expected);
         Require(counter.ArcaneDrawUsed==overload,"Overload flag differs.");
-        BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
-        var saved=SavedProperties.From(counter)??new SavedProperties();
-        var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();saved.Fill(loaded);
-        Require(loaded.ArcaneDrawUsed==counter.ArcaneDrawUsed&&loaded.Charges==counter.Charges&&loaded.MagePaidAttacks==counter.MagePaidAttacks&&loaded.ChargesHeld==counter.ChargesHeld,"Arcane Flow serialization.");
         var clone=(P_class)counter.MutableClone();clone.ArcaneDrawUsed=!counter.ArcaneDrawUsed;
         Require(clone.ArcaneDrawUsed!=counter.ArcaneDrawUsed,"Arcane Flow clone shares state.");
         foreach(var held in hand.Cards.ToArray())await CardPileCmd.Add(held,PileType.Discard,skipVisuals:true);
@@ -361,11 +350,6 @@ public static partial class PowerAuditOracle
         await Step("banner_paid",await Add(player,NativeCards.Get("banner_volley"),up),7,3,3);
         Require(enemies.All(e=>e.GetPowerAmount<VulnerablePower>()==1),"Banner Volley Rhythm should mark all enemies once.");
         await Step("paid_strike",await Add(player,ModelDb.Card<TwinStrike>(),up),8,4,0);
-        BaseLib.Utils.BetaMainCompatibility.CacheSavedProperties(typeof(P_class));
-        var saved=SavedProperties.From(counter)??new SavedProperties();
-        var json=JsonSerializer.Serialize(saved,new JsonSerializerOptions{IncludeFields=true});
-        var loaded=(P_class)ModelDb.Power<P_class>().ToMutable();JsonSerializer.Deserialize<SavedProperties>(json,new JsonSerializerOptions{IncludeFields=true})!.Fill(loaded);
-        Require(loaded.RhythmAttacks==4&&loaded.AttacksThisTurn==8,"Rhythm counter save round-trip.");
         // Heraldry starts the next turn one Rhythm step in.
         await Apply(player,"heraldry",1);
         await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
