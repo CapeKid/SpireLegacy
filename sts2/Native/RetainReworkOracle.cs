@@ -65,10 +65,80 @@ public static partial class PowerAuditOracle
                 }
                 return Done(true);
             }
+            case "knight_bloodied_blade":{
+                counter.CardHpLossesThisCombat=9;var damage=await Hit(card);var expected=(up?6:4)+9*n;
+                Require(n==2&&damage==expected&&counter.CardHpLossesThisCombat==10,$"Bloodied Blade dealt {damage} (expected {expected}) after {counter.CardHpLossesThisCombat-1} HP losses.");return Done(damage);
+            }
+            case "mage_celestial_spear":{
+                var skills=mode switch{"none"=>0,"overload"=>3,_=>5};for(var i=0;i<skills;i++)await Play(await Skill());
+                if(mode=="next-turn"){await NextTurn();if(card.Pile?.Type!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);}
+                counter.Charges=mode=="overload"?3:0;var damage=await Hit(card);var expected=(up?28:20)+2*skills;if(mode=="overload")expected=expected*3/2;
+                Require(damage==expected&&counter.SkillsThisCombat==skills&&card.Pile?.Type==PileType.Exhaust,$"Celestial Spear {mode} dealt {damage} (expected {expected}), Skills {counter.SkillsThisCombat}, {card.Pile?.Type}.");return Done(damage);
+            }
+            case "reservoir":{
+                var copies=mode switch{"one"=>1,"two"=>2,_=>3};await Play(card);
+                for(var i=1;i<copies;i++)await Play(await Add(player,NativeCards.Get(key),up));
+                var power=owner.Powers.OfType<LegacyPower>().Single(p=>p.Key==key);var text=power.Description.GetFormattedText();
+                counter.Charges=3;var damage=await Hit(await Strike());var expected=(int)(6*(1.5m+.25m*copies));
+                Require(damage==expected&&text.Contains($"{50+25*copies}%"),$"{copies} Reservoirs: Overload dealt {damage} (expected {expected}); tooltip: {text}");return Done(damage);
+            }
+            case "ranger_poison_tip":{
+                int Poison(int i=0)=>enemies[i].GetPowerAmount<PoisonPower>();
+                if(mode=="empty"){await Skill();await Play(card);Require(card.Pile?.Type==PileType.Exhaust&&Poison()==0,"Poison Tip without an Attack must just Exhaust.");return Done(0);}
+                await Skill();var arrow=mode switch{"volley"=>await New(NativeCards.Get("volley")),"area"=>await New(NativeCards.Get("ranger_scattershot")),"knife"=>await New(NativeCards.Get("ranger_hidden_knife")),_=>await Strike()};
+                await Play(card);var copies=1;
+                if(mode=="stack"){await Play(await Add(player,NativeCards.Get(key),up));copies=2;}
+                var text=arrow.GetDescriptionForPile(PileType.Hand);Require(text.Contains($"Applies {n*copies} Poison to each enemy it hits."),"Tipped card text: "+text);
+                Require(card.Pile?.Type==PileType.Exhaust&&Poison()==0,"Tipping must not poison by itself.");
+                if(mode=="knife"){await CardCmd.Discard(Context,[arrow]);Require(enemies.Sum(e=>e.GetPowerAmount<PoisonPower>())==n,"A tipped Hidden Knife must poison when discarded.");return Done(n);}
+                if(mode=="replay")await Apply(player,"double_tap",1);
+                if(mode=="blocked")await CreatureCmd.GainBlock(enemy,50,ValueProp.Unpowered,null);
+                await Play(arrow,enemy);var expected=n*copies*(mode=="replay"?2:1);
+                Require(Poison()==expected&&(enemies.Length<2||Poison(1)==(mode=="area"?n:0)),$"Poison Tip {mode} applied {Poison()} (expected {expected}).");
+                await Play(await Strike(),enemy);Require(Poison()==expected,"An untipped Attack applied Poison.");
+                if(mode=="again"){await CardPileCmd.Add(arrow,PileType.Hand);await Play(arrow,enemy);Require(Poison()==2*n,"A tipped Attack must keep applying Poison.");}
+                return Done(expected);
+            }
+            case "heirloom_blade":{
+                var run=(MegaCrit.Sts2.Core.Runs.RunState)player.RunState;var blade=(LegacyCard)run.CreateCard(NativeCards.Get(key),player);if(up)CardCmd.Upgrade(blade);
+                await CardPileCmd.Add(blade,PileType.Deck,skipVisuals:true);
+                Require(run.IterateHookListeners(owner.CombatState).Contains(blade),"The deck's Heirloom Blade must hear about victories.");
+                foreach(var room in new[]{MegaCrit.Sts2.Core.Rooms.RoomType.Monster,MegaCrit.Sts2.Core.Rooms.RoomType.Elite,MegaCrit.Sts2.Core.Rooms.RoomType.Boss})blade.InheritVictory(room);
+                card.InheritVictory(MegaCrit.Sts2.Core.Rooms.RoomType.Elite); // A combat copy earns nothing itself.
+                var basis=up?9:7;var grown=basis+(up?4:2);
+                var saved=(LegacyCard)run.LoadCard(blade.ToSerializable(),player);
+                Require(blade.DynamicVars.Damage.BaseValue==grown&&saved.DynamicVars.Damage.BaseValue==grown&&card.DynamicVars.Damage.BaseValue==basis,$"Heirloom Blade damage {blade.DynamicVars.Damage.BaseValue}, saved {saved.DynamicVars.Damage.BaseValue}, copy {card.DynamicVars.Damage.BaseValue} (expected {grown}, {grown}, {basis}).");
+                if(!up){CardCmd.Upgrade(blade);Require(blade.DynamicVars.Damage.BaseValue==grown+2,"Upgrading must keep the earned damage.");CardCmd.Downgrade(blade);Require(blade.DynamicVars.Damage.BaseValue==grown,"Downgrading must keep the earned damage.");}
+                await CardPileCmd.Add(saved,PileType.Deck,skipVisuals:true);
+                var inherited=owner.CombatState!.CloneCard(saved);await CardPileCmd.Add(inherited,PileType.Hand);
+                var damage=await Hit(inherited);Require(damage==grown,$"Heirloom Blade dealt {damage} (expected {grown}).");
+                return Done(damage);
+            }
+            case "study":{
+                var run=(MegaCrit.Sts2.Core.Runs.RunState)player.RunState;var deck=PileType.Deck.GetPile(player);
+                Require(card.Keywords.Contains(CardKeyword.Exhaust)&&card.Rarity==CardRarity.Uncommon,"Study must be an uncommon that Exhausts.");
+                int Upgraded()=>deck.Cards.Count(c=>c.IsUpgraded);
+                if(mode=="generated"){var size=deck.Cards.Count;await Play(card);Require(deck.Cards.Count==size&&card.LessonCombats==0,"A generated Study must not touch the deck.");return Done(0);}
+                var lesson=(LegacyCard)run.CreateCard(NativeCards.Get(key),player);if(up)CardCmd.Upgrade(lesson);
+                await CardPileCmd.Add(lesson,PileType.Deck,skipVisuals:true);card.DeckVersion=lesson;
+                if(mode is "finish" or "maxed")lesson.LessonCombats=2;
+                if(mode=="maxed")foreach(var c in deck.Cards.Where(c=>c!=lesson&&c.IsUpgradable).ToArray())CardCmd.Upgrade(c);
+                if(mode=="replay")await Apply(player,"burst",1);
+                var count=deck.Cards.Count;var before=Upgraded()-(up?1:0);await Play(card);
+                if(mode is "first" or "replay"){
+                    var saved=(LegacyCard)run.LoadCard(lesson.ToSerializable(),player);
+                    Require(lesson.LessonCombats==1&&saved.LessonCombats==1&&deck.Cards.Count==count&&Upgraded()-(up?1:0)==before,$"Study {mode}: {lesson.LessonCombats} combats counted, {saved.LessonCombats} saved.");
+                    Require(lesson.GetDescriptionForPile(PileType.Deck).Contains("(1 of 3 combats)"),"Study must show its progress: "+lesson.GetDescriptionForPile(PileType.Deck));
+                    return Done(1);
+                }
+                Require(!deck.Cards.Contains(lesson)&&deck.Cards.Count==count-1,"Study must leave the deck after its last lesson.");
+                Require(Upgraded()==before+(mode=="maxed"?0:1),$"Study {mode} upgraded {Upgraded()-before} deck cards.");
+                return Done(3);
+            }
             case "hearth_memory":{
                 await Play(card);var left=mode=="empty"?0:3;for(var i=0;i<left;i++)await Skill();
                 await owner.GetPower<P_hearth_memory>()!.BeforeSideTurnEnd(Context,owner.Side,[owner]);
-                Require(owner.Block==left*(up?3:2),$"Hearth Memory granted {owner.Block} Block for {left} cards.");
+                Require(owner.Block==left*(up?2:1),$"Hearth Memory granted {owner.Block} Block for {left} cards.");
                 return Done(owner.Block);
             }
             case "knight_sword_dance":{
@@ -92,10 +162,16 @@ public static partial class PowerAuditOracle
                 return Done(counter.Charges);
             }
             case "fireball":{
-                var start=mode switch{"two"=>2,"overload" or "free"=>3,_=>0};counter.Charges=start;if(mode=="free")card.SetToFreeThisTurn();
-                var damage=await Hit(card);var basis=up?20:16;var expected=mode=="overload"?basis*3/2:basis;
-                var after=mode switch{"overload"=>0,"empty"=>1,_=>start};
-                Require(damage==expected&&counter.Charges==after,$"Fireball {mode} dealt {damage} (expected {expected}); charges {start}->{counter.Charges} (expected {after}).");
+                // Skills played at 3 charges feed Fireball wherever it is; the growth is spent when it is played.
+                var pile=mode switch{"draw"=>PileType.Draw,"discard"=>PileType.Discard,_=>PileType.Hand};if(pile!=PileType.Hand)await CardPileCmd.Add(card,pile);
+                var start=mode=="empty"?0:3;var wasted=mode switch{"empty" or "overload"=>0,"double"=>2,_=>1};counter.Charges=start;
+                if(mode=="double")counter.Charges+=2;else if(mode is "one" or "draw" or "discard")await Play(await Skill());
+                if(mode=="free"){counter.Charges++;card.SetToFreeThisTurn();}
+                Require(counter.Charges==start,$"Fireball {mode}: charges {counter.Charges} (expected {start}).");
+                if(pile!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand);
+                var damage=await Hit(card);var basis=(up?18:14)+wasted*(up?4:3);var overloads=start==3&&mode!="free";var expected=overloads?basis*3/2:basis;
+                Require(damage==expected&&counter.Charges==(overloads?0:start),$"Fireball {mode} dealt {damage} (expected {expected}); charges {start}->{counter.Charges}.");
+                Require(((LegacyCard)card).RetainedGrowth==0&&card.DynamicVars.Damage.BaseValue==(up?18:14),$"Fireball {mode} kept {((LegacyCard)card).RetainedGrowth} growth after being played.");
                 return Done(damage);
             }
             case "mage_ember_dart":{
@@ -155,7 +231,7 @@ public static partial class PowerAuditOracle
             case "mage_warding_verse":{
                 var skills=mode switch{"one"=>1,"two"=>2,_=>0};for(var i=0;i<skills;i++)await Play(await Skill());
                 if(mode=="replay"){await Play(await Skill());await Apply(player,"burst",1);}
-                var block=owner.Block;await Play(card);var gained=owner.Block-block;var basis=up?5:3;
+                var block=owner.Block;await Play(card);var gained=owner.Block-block;var basis=up?3:1;
                 // One earlier Skill plus this card's own replay must not count as two other Skills.
                 var expected=mode=="replay"?2*basis:basis+(skills==2?3:0);
                 Require(gained==expected,$"Warding Verse {mode} gained {gained} Block (expected {expected}).");return Done(gained);
@@ -208,7 +284,7 @@ public static partial class PowerAuditOracle
                 if(mode=="play"){await Play(card,enemy);Require(enemy.GetPowerAmount<PoisonPower>()==dose&&Poisoned()==dose&&card.Pile?.Type==PileType.Discard,$"Venom Reserve left {Poisoned()} Poison.");return Done(dose);}
                 // The end-of-turn discard must not pay.
                 if(mode=="end-turn"){await BalanceOracle.End(player,true);Require(Poisoned()==0,$"Venom Reserve left {Poisoned()} Poison from the end-of-turn discard.");return Done(0);}
-                await Toss();if(mode=="repeat")await Toss();
+                await Toss();if(mode=="repeat"){await Toss();dose*=2;}
                 Require(Poisoned()==dose&&card.Pile?.Type==PileType.Discard,$"Venom Reserve {mode} left {Poisoned()} Poison (expected {dose}).");
                 if(mode=="next-turn"){await NextTurn();var before=Poisoned();await Toss();Require(Poisoned()==before+dose,$"Venom Reserve must pay again next turn: {before} to {Poisoned()}.");}
                 return Done(Poisoned());
@@ -233,6 +309,51 @@ public static partial class PowerAuditOracle
                 await Play(await Add(player,NativeCards.Get("knight_bloodied_blade"),false),enemy);Require(owner.Block==gain,$"Bulwark {mode} gained {owner.Block} Block (expected {gain}).");
                 await Play(await Add(player,NativeCards.Get("knight_bloodied_blade"),false),enemy);Require(owner.Block==2*gain,$"Bulwark {mode} gained {owner.Block} Block after two HP costs (expected {2*gain}).");
                 return Done(owner.Block);
+            }
+            case "ranger_spring_nock":{
+                if(mode=="play"){var dealt=await Hit(card);Require(dealt==(up?8:6)&&owner.GetPower<P_cheap_double>()==null,$"Spring Nock dealt {dealt}.");return Done(dealt);}
+                if(mode=="end-turn"){await BalanceOracle.End(player,true);Require(owner.GetPower<P_cheap_double>()==null,"The end-of-turn discard must not trigger Spring Nock.");return Done(0);}
+                await CardCmd.Discard(Context,card);
+                if(mode=="twice")await CardCmd.Discard(Context,await Add(player,NativeCards.Get(key),up));
+                var ready=owner.GetPower<P_cheap_double>()!;Require(ready.Amount==(mode=="twice"?2:1),$"Spring Nock readied {ready.Amount} Attacks.");
+                if(mode=="expire"){await NextTurn();Require(owner.GetPower<P_cheap_double>()==null,"Spring Nock must expire at end of turn.");return Done(0);}
+                if(mode is "costly" or "discounted"){
+                    // Snipe costs 2: skipped at full price, doubled once something makes it cost 1.
+                    var snipe=await New(NativeCards.Get("snipe"));var basis=(int)snipe.DynamicVars.Damage.BaseValue;if(mode=="discounted")snipe.EnergyCost.AddThisTurn(-1);
+                    Require(Cost(snipe)==(mode=="costly"?2:1),$"Snipe costs {Cost(snipe)}.");var shot=await Hit(snipe);
+                    Require((shot>=2*basis)==(mode=="discounted")&&(owner.GetPower<P_cheap_double>()==null)==(mode=="discounted"),$"Spring Nock {mode}: Snipe dealt {shot} from {basis}.");
+                    if(mode=="discounted")return Done(shot);
+                }
+                await Play(await Skill());Require(owner.GetPower<P_cheap_double>()!=null,"A Skill must not use Spring Nock.");
+                // A doubled Attack counts twice for Hunter Rhythm, so clear its Vulnerable between Strikes. With two, the third play marks the target before the fourth.
+                var hits=new List<int>();for(var i=0;i<3;i++){await Clean();hits.Add(await Hit(await Strike()));}
+                Require(hits.SequenceEqual(mode=="twice"?[12,15,6]:[12,6,6]),$"Spring Nock {mode} Strikes dealt {string.Join(", ",hits)}.");return Done(hits);
+            }
+            case "ranger_light_pack":{
+                await Play(card);if(mode=="stacked")await Play(await Add(player,NativeCards.Get(key),up));var gain=(up?7:5)*(mode=="stacked"?2:1);
+                for(var turn=0;turn<2;turn++){
+                    var start=owner.Block;for(var i=0;i<2;i++)await CardCmd.Discard(Context,await Skill());
+                    Require(owner.Block-start==gain,$"Light Pack gained {owner.Block-start} Block on turn {turn} (expected {gain}).");
+                    if(turn==0){await BalanceOracle.End(player,true);await Clean();}
+                }
+                return Done(gain);
+            }
+            case "ranger_scattershot":{
+                var health=enemies.Select(e=>e.CurrentHp).ToArray();int[] Lost()=>enemies.Select((e,i)=>health[i]-e.CurrentHp).ToArray();
+                var filler=await Skill();
+                if(mode=="play")await Play(card);
+                else if(mode=="end-turn")await BalanceOracle.End(player,true);
+                else{
+                    if(mode=="strength")await Apply(player,"strength",3);
+                    if(mode=="tipped")await Play(await Add(player,NativeCards.Get("ranger_poison_tip"),false));
+                    await CardCmd.Discard(Context,card);
+                    if(mode=="repeat"){await CardPileCmd.Add(card,PileType.Hand);await CardCmd.Discard(Context,card);}
+                }
+                var expected=mode switch{"play"=>up?6:4,"end-turn"=>0,"repeat"=>up?10:6,_=>up?5:3};var struck=Lost();
+                Require(struck.All(loss=>loss==expected),$"Scattershot {mode} dealt {string.Join(", ",struck)} (expected {expected}).");
+                if(mode=="play")Require(filler.Pile?.Type==PileType.Hand,"Scattershot must no longer discard.");
+                if(mode=="tipped")Require(enemies.All(e=>e.GetPowerAmount<PoisonPower>()==4),"A tipped Scattershot must poison every enemy when discarded.");
+                return Done(struck);
             }
             case "ranger_black_arrow":{
                 var tossed=mode switch{"one"=>1,"four" or "next-turn"=>4,_=>0};

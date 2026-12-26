@@ -98,7 +98,7 @@ public static class LifecycleChecks
                         check(State(f)==beforeState&&beforeBytes.SequenceEqual(File.ReadAllBytes(file)),"Invalid callback never writes or changes family");break;
                     case 3:
                         var row=Design.Rows("manor")[rng.Next(6)];var id=row.Text("id");var level=levels.GetValueOrDefault(id);
-                        var price=level==0?row.Number("firstCost"):row.Number("baseCost")+level*row.Number("costStep");var prerequisite=row.Text("requires");
+                        var price=row.Json.TryGetProperty("costs",out var costs)?level<costs.GetArrayLength()?costs[level].GetInt32():0:level==0?row.Number("firstCost"):row.Number("baseCost")+level*row.Number("costStep");var prerequisite=row.Text("requires");
                         var allowed=activeId==null&&level<row.Number("maxLevel")&&bank>=price&&(prerequisite=="none"||levels.GetValueOrDefault(prerequisite)>0);
                         check(f.CommitPurchases([id],file)==allowed,"Reference purchase prerequisite/cap/bank decision");
                         if(allowed){bank-=price;levels[id]=level+1;}

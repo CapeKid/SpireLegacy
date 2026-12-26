@@ -52,23 +52,19 @@
     "name": "Library",
     "effect": "draw",
     "perLevel": 1,
-    "maxLevel": 1,
-    "baseCost": 350,
-    "costStep": 0,
+    "maxLevel": 4,
+    "costs": [30, 55, 80, 110],
     "requires": "armory",
-    "summary": "+1 card drawn each turn.",
-    "firstCost": 275
+    "summary": "Every 5th turn, draw 1 extra card. Each level after the first makes that 1 turn sooner, down to every 2nd turn."
   },
   {
     "id": "garden",
     "name": "Healing Garden",
     "effect": "heal",
     "perLevel": 1,
-    "maxLevel": 2,
-    "baseCost": 100,
-    "costStep": 40,
+    "maxLevel": 4,
+    "costs": [15, 30, 45, 70],
     "requires": "none",
-    "summary": "+1 healing after combat per level.",
-    "firstCost": 20
+    "summary": "After every 5th fight you win, heal 2 HP. Each level after the first makes that 1 fight sooner, down to every 2nd fight."
   }
 ]

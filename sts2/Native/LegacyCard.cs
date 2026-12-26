@@ -25,9 +25,37 @@ public abstract class LegacyCard : CustomCardModel
     [SavedProperty] public string TraitSnapshot { get; set; } = "";
     [SavedProperty] public int DiscardRewardTurn { get; set; } = -1;
     [SavedProperty] public int RetainedGrowth { get; set; }
-    // Which stat grows while Retained. The "_reset" forms spend the growth when played.
+    // Heirloom Blade: damage the deck card has earned from Elites and Bosses this run.
+    [SavedProperty] public int HeirloomGrowth { get; set; }
+    public override Task AfterCombatVictory(MegaCrit.Sts2.Core.Rooms.CombatRoom room) { InheritVictory(room.RoomType); return Task.CompletedTask; }
+    internal void InheritVictory(MegaCrit.Sts2.Core.Rooms.RoomType room)
+    {
+        if (Row.Text("special") != "heirloom_growth" || Pile?.Type != PileType.Deck || room is not (MegaCrit.Sts2.Core.Rooms.RoomType.Elite or MegaCrit.Sts2.Core.Rooms.RoomType.Boss)) return;
+        HeirloomGrowth += DesignCard.SpecialAmount;
+        DynamicVars.Damage.BaseValue += DesignCard.SpecialAmount;
+    }
+    // Study: combats in which this deck card has been played.
+    [SavedProperty] public int LessonCombats { get; set; }
+    private object? lessonCombat;
+    // Replays and repeat plays count once per combat. The deck card holds the count; the combat copy mirrors it for its text.
+    internal async Task AdvanceLesson(PlayerChoiceContext context)
+    {
+        if (DeckVersion is not LegacyCard { Pile.Type: PileType.Deck } lesson || CombatState is null || lesson.lessonCombat == CombatState) return;
+        lesson.lessonCombat = CombatState;
+        LessonCombats = ++lesson.LessonCombats;
+        if (LessonCombats < DesignCard.SpecialAmount) return;
+        await CardPileCmd.RemoveFromDeck(lesson);
+        DeckVersion = null;
+        var pupils = PileType.Deck.GetPile(Owner).Cards.Where(c => c.IsUpgradable).ToArray();
+        if (pupils.Length == 0) return;
+        if (!IsUpgraded) { CardCmd.Upgrade(pupils[Owner.RunState.Rng.CombatCardSelection.NextInt(pupils.Length)]); return; }
+        foreach (var pupil in (await CardChoiceLifetime.Run(Owner, () => CardSelectCmd.FromSimpleGrid(context, pupils, Owner, new CardSelectorPrefs(CardSelectorPrefs.UpgradeSelectionPrompt, 1)))).ToArray())
+            if (pupil.IsUpgradable) CardCmd.Upgrade(pupil);
+    }
+    private string LessonLine => Row.Text("special") == "lesson" && IsMutable && LessonCombats > 0 ? "\n" + HeirLocalization.Format($"({LessonCombats} of {DesignCard.SpecialAmount} combats)") : "";
+    // Which stat grows: while Retained, or from wasted Arcane Charges (Fireball). The "_reset" forms spend the growth when played.
     internal static string? GrowthStat(string special) => special switch {
-        "retain_damage" or "retain_damage_reset" => "damage",
+        "retain_damage" or "retain_damage_reset" or "overflow_damage_reset" => "damage",
         "retain_block" or "retain_block_reset" => "block",
         _ => null };
     private string? Growth => GrowthStat(Row.Text("special"));
@@ -75,13 +103,14 @@ public abstract class LegacyCard : CustomCardModel
             if (Row.Text("special") == "transcribe") entries.Add(("transcribePrompt", HeirLocalization.Text("Choose a card to copy.")));
             if (Row.Text("special") == "pocket_stash") entries.Add(("stashPrompt", HeirLocalization.Text("Choose a card to pocket until next turn.")));
             if (Row.Text("power") == "retained_draw") entries.Add(("bookmarkPrompt", HeirLocalization.Text("Choose a card to bookmark.")));
+            if (Row.Text("special") == "tip_attack") entries.Add(("tipPrompt", HeirLocalization.Text("Choose an Attack to tip with Poison.")));
             if (Row.Text("special") == "discount_choice") entries.Add(("discountPrompt", HeirLocalization.Text("Choose cards to discount this turn.")));
             return entries;
         }
     }
     protected override void AddExtraArgsToDescription(LocString description) => description.Add("Rules", DesignCard.Rules(
         Row.Number("nextBlock") > 0 ? NextBlock.ToHighlightedString(false) : null,
-        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText, HasMagicVar ? DynamicVars["PowerMagic"].ToHighlightedString(false) : null, HasHitsVar ? DynamicVars["HitCount"].ToHighlightedString(false) : null, HasSpecialBlock && HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + HitsLine + MottoLine);
+        HasSpecialBlock ? SpecialBlock.ToHighlightedString(false) : HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null, HeirLocalization.Text, ClassReactions.ClassOf(this), StatText, HasMagicVar ? DynamicVars["PowerMagic"].ToHighlightedString(false) : null, HasHitsVar ? DynamicVars["HitCount"].ToHighlightedString(false) : null, HasSpecialBlock && HasSpecialAmount ? SpecialAmount.ToHighlightedString(false) : null).Replace("{Damage}", DynamicVars.Damage.ToHighlightedString(false)).Replace("{Block}", DynamicVars.Block.ToHighlightedString(false)) + LessonLine + HitsLine + MottoLine);
     // Stat lines whose number an upgrade changes (Barbed Arrow's Poison, for example) get their own
     // variable so the upgrade preview and upgraded cards show that number in green.
     internal static readonly string[] UpgradableStats = ["heal", "poison", "vigor", "thorns", "plated", "nextEnergy", "nextDraw", "draw", "energy", "strength", "dexterity", "weak", "vulnerable", "discard"];
@@ -189,7 +218,7 @@ public abstract class LegacyCard : CustomCardModel
     protected override void AfterDowngraded() { base.AfterDowngraded(); RefreshInheritedStats(); }
     private void RefreshInheritedStats()
     {
-        DynamicVars.Damage.BaseValue = DesignCard.Damage + (Growth=="damage" ? RetainedGrowth : 0);
+        DynamicVars.Damage.BaseValue = DesignCard.Damage + HeirloomGrowth + (Growth=="damage" ? RetainedGrowth : 0);
         DynamicVars.Block.BaseValue = DesignCard.Block + (Growth=="block" ? RetainedGrowth : 0);
         if (Row.Number("nextBlock") > 0) NextBlock.BaseValue = DesignCard.Amount("nextBlock");
         if (HasSpecialBlock) SpecialBlock.BaseValue = DesignCard.SpecialAmount;
@@ -205,10 +234,10 @@ public abstract class LegacyCard : CustomCardModel
             if (design.Power is "intangible" or "buffer" or "thorns") keys.Add(design.Power);
             keys.AddRange(special switch {
                 "charge_vulnerable" or "vulnerable_bonus" or "overload_vulnerable" => ["vulnerable"],
-                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "discard_poison" => ["poison"],
+                "double_poison" or "poison_twice" or "hit_poison" or "arcane_poison" or "charge_poison" or "discard_poison" or "tip_attack" => ["poison"],
                 "hex_bonus" or "grudge_repeat" => ["weak", "vulnerable"],
                 "marked_bonus" => ["vulnerable", "poison"],
-                "discard_vigor" or "exhume_attack" or "memory_prism" => ["vigor"],
+                "exhume_attack" or "memory_prism" => ["vigor"],
                 "guard_strength" => ["strength"],
                 _ => [] });
             var tips = base.ExtraHoverTips.Concat(keys.Distinct().Select(k => HoverTipFactory.FromPower(LegacyPowers.Get(k)))).ToList();
@@ -292,6 +321,16 @@ public abstract class LegacyCard : CustomCardModel
         try { await CardEffects.Execute(this, context, play, repeatPoison); } finally { VulnerableFirst = false; }
         await ClassReactions.OnPlay(this, context, play);
         if (Row.Text("special").EndsWith("_reset")) SpendRetainedGrowth();
+    }
+    // Fireball: each Arcane Charge gained above the cap adds damage, in any combat pile.
+    internal void OnChargesWasted(int wasted) { if (Row.Text("special") == "overflow_damage_reset") Grow(wasted); }
+    private void Grow(int times)
+    {
+        if (Growth is null) return;
+        var next = (int)Math.Min(int.MaxValue, RetainedGrowth + (long)DesignCard.SpecialAmount * times);
+        var added = next - RetainedGrowth; RetainedGrowth = next;
+        if (Growth == "damage") DynamicVars.Damage.BaseValue += added;
+        if (Growth == "block") DynamicVars.Block.BaseValue += added;
     }
     private void SpendRetainedGrowth()
     {
@@ -378,7 +417,8 @@ public abstract class LegacyCard : CustomCardModel
             "discipline_damage" or "discipline_cashout" => Discipline * n,
             "rhythm_bonus" when PlayerBloodlines.Heir(Owner).classId=="ranger" && Owner.Creature.GetPower<P_class>() is {} rhythm && rhythm.RhythmReadyFor(this) => n,
             "full_hp_bonus" when target is not null && target.CurrentHp == target.MaxHp => n,
-            "blood_scaling" => Math.Min(6, Owner.Creature.GetPower<P_class>()?.CardHpLossesThisCombat ?? 0) * n,
+            "blood_scaling" => (Owner.Creature.GetPower<P_class>()?.CardHpLossesThisCombat ?? 0) * n,
+            "skill_memory" => (Owner.Creature.GetPower<P_class>()?.SkillsThisCombat ?? 0) * n,
             "vulnerable_bonus" when target is not null && target.GetPowerAmount<VulnerablePower>() > 0 => n,
             "hex_bonus" when target is not null && (target.GetPowerAmount<WeakPower>() > 0 || target.GetPowerAmount<VulnerablePower>() > 0) => n,
             "marked_bonus" when target is not null && (target.GetPowerAmount<VulnerablePower>() > 0 || target.GetPowerAmount<PoisonPower>() > 0) => n,
@@ -397,7 +437,7 @@ public abstract class LegacyCard : CustomCardModel
         // Start-of-turn discards (Tools of the Trade, Foresight Scry) count as "during your turn"; end-of-turn discards do not.
         if (card != this || Owner.PlayerCombatState is not { Phase: not PlayerTurnPhase.End } || CombatState?.CurrentSide != Owner.Creature.Side) return;
         var special = Row.Text("special");
-        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_vigor" or "discard_energy_exhaust" or "discard_damage" or "discard_poison")) return;
+        if (special is not ("discard_draw" or "discard_energy" or "discard_block" or "discard_double" or "discard_energy_exhaust" or "discard_damage" or "discard_damage_all" or "discard_poison")) return;
         if (special == "discard_energy_exhaust")
         {
             if (Pile?.Type != PileType.Discard) return;
@@ -409,17 +449,34 @@ public abstract class LegacyCard : CustomCardModel
         {
             // Hidden Knife pays on every discard, like native Tingsha: unpowered damage to one random enemy.
             if (Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies) is {} struck)
+            {
                 await CreatureCmd.Damage(context, struck, DesignCard.SpecialAmount, ValueProp.Unpowered, Owner.Creature);
+                // A tipped Hidden Knife poisons the enemy it hits this way too.
+                if (struck.IsAlive && Owner.Creature.GetPower<P_class>()?.TipOn(this) is > 0 and var tip) await CardEffects.Apply(context, "poison", struck, tip, Owner.Creature, this);
+            }
+            return;
+        }
+        if (special == "discard_damage_all")
+        {
+            // Scattershot: Hidden Knife's reward, against every enemy.
+            var struckAll = CombatState.HittableEnemies.ToList();
+            await CreatureCmd.Damage(context, struckAll, DesignCard.SpecialAmount, ValueProp.Unpowered, Owner.Creature);
+            if (Owner.Creature.GetPower<P_class>()?.TipOn(this) is > 0 and var tipAll)
+                foreach (var enemy in struckAll.Where(e => e.IsAlive)) await CardEffects.Apply(context, "poison", enemy, tipAll, Owner.Creature, this);
             return;
         }
         var turn = Owner.PlayerCombatState.TurnNumber;
-        if (DiscardRewardTurn == turn) return;
-        DiscardRewardTurn = turn; // Set before drawing: nested discard effects cannot re-enter the reward.
+        // Only Energy (Pocket Wind) and the retired Block reward are limited to once per copy each turn: repeatable Energy would pay for its own redraws.
+        if (special is "discard_energy" or "discard_block")
+        {
+            if (DiscardRewardTurn == turn) return;
+            DiscardRewardTurn = turn;
+        }
         var n = DesignCard.SpecialAmount;
         if (Row.Text("special") == "discard_draw") await CardPileCmd.Draw(context, n, Owner);
         if (Row.Text("special") == "discard_energy") await PlayerCmd.GainEnergy(n, Owner);
-        if (Row.Text("special") == "discard_vigor") await CardEffects.Apply(context,"vigor",Owner.Creature,n,Owner.Creature,this);
-        // Venom Reserve: one random enemy, like Hidden Knife, but once per turn.
+        if (Row.Text("special") == "discard_double") await CardEffects.Apply(context,"cheap_double",Owner.Creature,n,Owner.Creature,this);
+        // Venom Reserve: one random enemy, like Hidden Knife.
         if (Row.Text("special") == "discard_poison" && Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies) is {} dosed)
             await CardEffects.Apply(context, "poison", dosed, n, Owner.Creature, this);
         if (Row.Text("special") == "discard_block") {
@@ -441,12 +498,7 @@ public abstract class LegacyCard : CustomCardModel
     public override Task AfterFlush(PlayerChoiceContext context, Player player, IReadOnlyCollection<CardModel> flushed, IReadOnlyCollection<CardModel> retained)
     {
         if (player == Owner && retained.Contains(this)) {
-            if(Growth is not null) {
-                var next=(int)Math.Min(int.MaxValue,(long)RetainedGrowth+DesignCard.SpecialAmount);
-                var added=next-RetainedGrowth;RetainedGrowth=next;
-                if (Growth == "damage") DynamicVars.Damage.BaseValue += added;
-                if (Growth == "block") DynamicVars.Block.BaseValue += added;
-            }
+            if(Row.Text("special").StartsWith("retain_")) Grow(1);
         }
         return Task.CompletedTask;
     }
@@ -456,5 +508,11 @@ public abstract class LegacyCard : CustomCardModel
 public static class LegacyCardDescriptionTarget
 {
     public static void Prefix(CardModel __instance, Creature? target, out Creature? __state) { __state = LegacyCard.DescriptionTarget.Value; if (__instance is LegacyCard card) { LegacyCard.DescriptionTarget.Value = target; card.AimedTarget = target; } }
+    // Poison Tip: any tipped Attack, native cards included, says what it now applies.
+    public static void Postfix(CardModel __instance, ref string __result)
+    {
+        if (__instance.IsMutable && __instance.CombatState != null && __instance.Owner?.Creature.GetPower<P_class>()?.TipOn(__instance) is > 0 and var tip)
+            __result += "\n" + HeirLocalization.Format($"Applies {tip} Poison to each enemy it hits.");
+    }
     public static void Finalizer(Creature? __state) => LegacyCard.DescriptionTarget.Value = __state;
 }

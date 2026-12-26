@@ -1,7 +1,8 @@
 """Targeted balance overrides shared by authoring regeneration and release updates."""
 CARD_OVERRIDES = {
+    'study': dict(rarity='UNCOMMON', draw=0, upgradeMagic=0, exhaust=True, special='lesson', specialAmount=3, upgradeSpecial=0),  # Pays off after 3 combats
     'ranger_perch_discipline': dict(power='retained_attack_energy'),
-    'mage_transmutation': dict(draw=0, energy=0, special='exhaust_mana'),
+    'mage_transmutation': dict(draw=0, energy=0, special='transmute'),
     'snipe': dict(damage=16, upgradeDamage=4, special='rhythm_bonus', specialAmount=10, retain=False, upgradeCost=False, exhaust=False),  # Retain rework
     'knight_patient_riposte': dict(damage=10, special='unhurt_bonus', specialAmount=6, upgradeSpecial=2, retain=False),  # Retain rework
     'mage_soulfire': dict(poison=0, upgradeMagic=0, special='hex_bonus', specialAmount=8),  # 2.0.13: Weak/Vulnerable payoff
@@ -13,7 +14,7 @@ CARD_OVERRIDES = {
     'ranger_scouting': dict(draw=2, discard=1, specialAmount=2),
     'ranger_forest_remedy': dict(block=6, cost=1, upgradeBlock=3, upgradeCost=False),
     'mage_mana_burn': dict(damage=5, upgradeDamage=2, hpLoss=0, exhaust=True, special='arcane_aftershock', specialAmount=5, upgradeSpecial=0),
-    'ranger_double_dose': dict(special='poison_twice', specialAmount=3, upgradeSpecial=1, exhaust=False, upgradeCost=False, hits=2, upgradeHits=0),
+    'ranger_double_dose': dict(rarity='COMMON', special='poison_twice', specialAmount=3, upgradeSpecial=1, exhaust=False, upgradeCost=False, hits=2, upgradeHits=0),
     'ranger_trail_reset': dict(exhaust=True),
     'mage_slow_incantation': dict(upgradeCost=False, upgradeBlock=2),
     'mage_mana_fountain': dict(energy=0, power='mana_fountain', magic=3, upgradeMagic=1, cost=1),
@@ -21,14 +22,15 @@ CARD_OVERRIDES = {
     'mage_venom_rune': dict(poison=0, upgradeMagic=0, special='skill_weak', specialAmount=1, upgradeDamage=2, upgradeSpecial=0),  # 2.0.13: Hex Rune
     'ranger_razor_fletching': dict(damage=2, hits=2, poison=0, upgradeMagic=0, upgradeDamage=0, special='hit_poison', specialAmount=2, upgradeSpecial=1, upgradeHits=0),
     'ranger_pocket_arsenal': dict(special='pocket_stash', cost=1, draw=1, specialAmount=1, upgradeSpecial=0, exhaust=True, retain=False, upgradeCost=True),  # Retain rework
-    'ranger_spring_nock': dict(special='discard_vigor', specialAmount=3, upgradeSpecial=1),
+    'ranger_spring_nock': dict(special='discard_double', specialAmount=1, upgradeSpecial=0),
+    'ranger_light_pack': dict(magic=5, upgradeMagic=2),
     'ranger_falcon_courier': dict(special='discard_energy_exhaust', damage=14, exhaust=False, specialAmount=2),
     'mage_eternal_bookmark': dict(cost=2, upgradeCost=True, upgradeMagic=0, power='retained_draw', magic=1),  # Retain rework
     'knight_battlefield_recovery': dict(cost=1, draw=0, heal=0, upgradeMagic=0, special='exhaust_recover', specialAmount=2, upgradeSpecial=1),
     'knight_iron_avalanche': dict(cost=2, specialAmount=14),
     'mage_spellweave': dict(nextDraw=1, upgradeCost=False, upgradeBlock=2),
     'knight_royal_execution': dict(damage=20, upgradeDamage=6, specialAmount=50),  # Retain rework
-    'mage_celestial_spear': dict(damage=27, upgradeDamage=8, special='full_charge_bonus', specialAmount=8),
+    'mage_celestial_spear': dict(damage=20, upgradeDamage=8, exhaust=True, special='skill_memory', specialAmount=2),
     'ranger_arrow_cascade': dict(special='chain_volley', specialAmount=4),
     'knight_reforge': dict(block=4, rarity='UNCOMMON', upgradeMagic=0, upgradeBlock=3, draw=0, special='reforge', specialAmount=1, upgradeSpecial=0),  # Draw rework
     'knight_clean_armor': dict(rarity='COMMON', cost=0, xCost=True, block=4, upgradeBlock=1, special='cleanse_x'),  # 3.0.1: X cost
@@ -37,7 +39,7 @@ CARD_OVERRIDES = {
     'knight_king_s_ransom': dict(energy=0, strength=2, dexterity=1, upgradeMagic=0, upgradeStrength=1, cost=1, exhaust=False),  # 2.0.24: stays in the deck
     'mage_rune_familiar': dict(cost=1, magic=1, upgradeMagic=1, upgradeCost=False),
     'ranger_long_vigil': dict(cost=2, upgradeDamage=3, damage=12, retain=False, special='rhythm_memory'),  # Retain rework
-    'ranger_poison_tip': dict(poison=5, upgradeMagic=2),
+    'ranger_poison_tip': dict(rarity='UNCOMMON', poison=0, upgradeMagic=0, exhaust=True, special='tip_attack', specialAmount=4, upgradeSpecial=2),
     'mage_toxic_cloud': dict(cost=1, poison=0, vulnerable=1, upgradeMagic=1, special='charge_vulnerable', specialAmount=1, upgradeSpecial=0),  # 2.0.13: Withering Cloud
     'mage_rekindle': dict(specialAmount=1),
     'knight_arms_vault': dict(specialAmount=1),
@@ -46,7 +48,7 @@ CARD_OVERRIDES = {
     'mage_returned_prophecy': dict(cost=1, draw=0, upgradeMagic=0, special='exhume_next_turn', specialAmount=1, upgradeSpecial=0, upgradeCost=True),
     'mage_ash_reading': dict(cost=0, hpLoss=0, draw=1, upgradeMagic=1, exhaust=True, upgradeCost=False),
     'mage_geode_ward': dict(block=12, upgradeBlock=3, special='overload_discount', retain=False, specialAmount=1, upgradeSpecial=0),  # Retain rework
-    'knight_battle_meditation': dict(draw=0, upgradeDiscard=0, discard=0, vigor=4, upgradeMagic=2, special='scry', specialAmount=3, upgradeSpecial=2),  # Draw rework
+    'knight_battle_meditation': dict(rarity='COMMON', draw=0, upgradeDiscard=0, discard=0, vigor=4, upgradeMagic=2, special='scry', specialAmount=3, upgradeSpecial=2),  # Draw rework
     'mage_mana_shield': dict(block=1, upgradeBlock=2, special='charge_block', specialAmount=2, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_grand_thesis': dict(cost=1, draw=2, nextEnergy=1, upgradeMagic=1, upgradeDraw=0, upgradeSpecial=0),
     'mage_grand_incantation': dict(cost=0, xCost=True, hits=2, xHits=2),  # 3.0.1: X cost, 2X+2 hits
@@ -59,7 +61,7 @@ CARD_OVERRIDES = {
     'knight_merciless': dict(upgradeDamage=3, upgradeMagic=0, upgradeNoExhaust=False),
     'mage_hex_rain': dict(upgradeDamage=3, upgradeMagic=0, damage=5, vulnerable=1),
     'mage_frozen_spear': dict(damage=10, weak=2, upgradeDamage=4),
-    'knight_guardian_angel': dict(cost=1, magic=1, upgradeMagic=0, upgradeCost=True),
+    'knight_guardian_angel': dict(cost=2, magic=1, upgradeMagic=0, upgradeCost=True),
     'mage_astral_mantle': dict(cost=1, magic=1, upgradeMagic=0, upgradeCost=False, upgradeInnate=True),
     'mage_blood_to_mana': dict(upgradeMagic=1, hpLoss=3, energy=1, special='charge_gain', specialAmount=1),
     'ranger_escape_route': dict(upgradeMagic=0, exhaust=True, upgradeNoExhaust=True),
@@ -81,7 +83,8 @@ CARD_OVERRIDES = {
     'ranger_assassinate': dict(exhaust=False),
     'oath': dict(strength=2),
     'knight_salvage_guard': dict(special='exhaust_block', specialAmount=2, upgradeSpecial=1),
-    'ranger_tracking_rhythm': dict(magic=4),
+    'heirloom_blade': dict(special='heirloom_growth', specialAmount=1, upgradeSpecial=1),
+    'ranger_tracking_rhythm': dict(magic=3),
     'ranger_owl_watch': dict(magic=3),
     'mage_time_pocket': dict(draw=2, upgradeMagic=0, upgradeDraw=1),  # 2.0.12: retain 1 turn even upgraded
     'ranger_patient_hunter': dict(vigor=5),
@@ -100,12 +103,12 @@ CARD_OVERRIDES = {
     'knight_reinforce': dict(block=4, nextBlock=4),
     'ranger_finishing_flurry': dict(specialAmount=5, upgradeSpecial=1),
     'knight_sweeping_edge': dict(damage=5, special='sweep_discipline', specialAmount=1, upgradeSpecial=0),
-    'ranger_scattershot': dict(damage=4, discard=1),
+    'ranger_scattershot': dict(damage=4, discard=0, special='discard_damage_all', specialAmount=3, upgradeSpecial=2),
     'knight_long_reach': dict(damage=5, upgradeDamage=3, weak=1, draw=0),
     'knight_executioner_axe': dict(damage=11, hpLoss=2, special='blood_double'),  # 2.0.13: self-HP payoff
     'knight_unbroken_wall': dict(block=20, upgradeBlock=6, upgradeSpecial=1),  # Retain rework
     'bastion': dict(dexterity=2, power='counterguard_plus', magic=1),
-    'fireball': dict(damage=16, retain=False, special='steady_charge', specialAmount=1),  # Retain rework
+    'fireball': dict(damage=14, retain=False, special='overflow_damage_reset', specialAmount=3, upgradeSpecial=1),  # Grows from Arcane Charges wasted above 3
     'retreat': dict(discard=1),
     'knight_vengeful_armor': dict(power='block_retaliate', magic=4),
     'knight_burnished_legacy': dict(magic=3),
@@ -117,11 +120,11 @@ CARD_OVERRIDES = {
     'ranger_barbed_arrow': dict(poison=2),
     'mage_witchfire': dict(damage=5, poison=0, upgradeMagic=0, special='arcane_aftershock', specialAmount=4),
     'mage_memory_prism': dict(block=0, upgradeBlock=0, retain=False, special='memory_prism', specialAmount=4, upgradeSpecial=2),  # Retain rework
-    'meditate': dict(draw=2),
+    'meditate': dict(draw=2, upgradeDraw=0),
     'mage_stored_ember': dict(damage=5, special='retain_damage_reset', specialAmount=3, upgradeSpecial=1),  # 2.0.12: growth resets on play
     'mage_crystal_seed': dict(block=5, special='retain_block_reset', specialAmount=3, upgradeSpecial=1),  # 2.0.12: growth resets on play
     'knight_veteran_training': dict(rarity='RARE'),
-    'knight_meteor_hammer': dict(rarity='UNCOMMON', upgradeDamage=1, upgradeHits=0),
+    'knight_meteor_hammer': dict(damage=4, rarity='UNCOMMON', upgradeDamage=1, upgradeHits=0),
     'knight_blood_price': dict(rarity='UNCOMMON', energy=2, exhaust=True),
     'knight_bloodied_blade': dict(damage=4, hpLoss=2, special='blood_scaling', specialAmount=2),  # 2.0.13: self-HP payoff
     'knight_grit_teeth': dict(block=4),
@@ -133,7 +136,7 @@ CARD_OVERRIDES = {
     'ranger_tailwind': dict(rarity='RARE'),
     'ranger_heartseeker': dict(rarity='UNCOMMON', damage=9, hits=1, vulnerable=2, retain=False, special='marked_bonus', specialAmount=5, upgradeDamage=3, upgradeMagic=0),
     'ranger_snap_shot': dict(rarity='UNCOMMON'),
-    'mark': dict(rarity='COMMON', upgradeMagic=0),
+    'mark': dict(damage=1, rarity='COMMON', upgradeMagic=0),
     'knight_banner_charge': dict(damage=4, aoe=True, vulnerable=2),
     'riposte': dict(damage=6, block=0, upgradeBlock=0, nextBlock=3, upgradeDamage=2, upgradeMagic=1),
     'double': dict(cost=0, damage=1, hits=2),
@@ -167,12 +170,12 @@ CARD_OVERRIDES = {
     'mage_conduit_lance': dict(hits=4, special='flow_hits', specialAmount=2, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
     'mage_mystic_echo': dict(draw=0, discard=0, upgradeMagic=0, special='flow_cycle', specialAmount=2, upgradeSpecial=1),  # 2.0.18: class mechanic deepening
     'mage_arcane_refill': dict(draw=2, special='flow_reset', specialAmount=0, upgradeSpecial=0),  # 2.0.18: class mechanic deepening
-    'mage_warding_verse': dict(block=3, special='skill_flow_block', specialAmount=3, upgradeSpecial=0, retain=False),  # Retain rework
+    'mage_warding_verse': dict(block=1, special='skill_flow_block', specialAmount=3, upgradeSpecial=0, retain=False),  # Retain rework, lowered after 3.0.10
     'ranger_venom_eclipse': dict(upgradeInnate=False, upgradeMagic=3),  # 2.0.23 balance
     'generations': dict(ethereal=True, upgradeCost=False, upgradeNoEthereal=True),  # Ethereal; the upgrade drops Ethereal instead of cost
     'mage_mirror_manuscript': dict(retain=False),  # Retain rework
     'crown_breaker': dict(damage=14, upgradeDamage=4),  # Retain rework
-    'hearth_memory': dict(magic=2),  # Retain rework
+    'hearth_memory': dict(magic=1),  # Retain rework, lowered after 3.0.10
     'mage_sun_in_a_bottle': dict(retain=False, special='overload_memory'),  # Retain rework
     'ranger_ambush': dict(retain=False, special='first_card_bonus', specialAmount=6, upgradeSpecial=2),  # Retain rework
     'mage_rewrite': dict(draw=0, upgradeMagic=0, special='rewrite', specialAmount=1, upgradeSpecial=0),  # Draw rework
@@ -187,8 +190,10 @@ def balance_card(row):
     row.update(CARD_OVERRIDES.get(row['id'], {}))
 
 def balance_manor(row):
-    if row['id'] in ('smith', 'armory', 'garden'):
+    if row['id'] in ('smith', 'armory'):
         row['maxLevel'] = 2
+    if row['id'] in ('library', 'garden'):  # After 3.0.10: levels shorten the wait between bonus turns (Library) or fights (Garden).
+        row['maxLevel'] = 4
     if row['id'] == 'vault':
         row['summary'] = '+5% legacy earnings per level, applied after trait bonuses.'
 

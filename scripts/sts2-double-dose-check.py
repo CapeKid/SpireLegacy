@@ -19,7 +19,7 @@ for _ in range(150):
     if send('state')['phase']=='Play':break
     time.sleep(.1)
 else:raise TimeoutError('combat')
-tip=next(r for r in json.loads((root/'sheets/cards.json').read_text()) if r['id']=='ranger_poison_tip')['poison']
+tip=next(r for r in json.loads((root/'sheets/cards.json').read_text()) if r['id']=='ranger_venom_reserve')['poison']
 for upgraded in [False,True]:
     amount=8 if upgraded else 6
     for mode in ['normal','save-copy','replay','invalid']:
@@ -32,7 +32,7 @@ for upgraded in [False,True]:
         assert poison(send('state'))==amount*(2 if mode=='replay' else 1)
     # Establish a different existing stack with a real paid card, then use the
     # test bridge's explicitly free autoplay to distinguish addition/multiplication.
-    send('card-resolution',card='ranger_poison_tip',upgrade=False,mode='normal')
+    send('card-resolution',card='ranger_venom_reserve',upgrade=False,mode='normal')
     assert poison(send('state'))==tip
     assert poison(send('play',card='ranger_double_dose',upgrade=upgraded))==tip+amount
     assert poison(send('play',card='ranger_venom_reserve',upgrade=upgraded))==tip+amount+(6 if upgraded else 4)

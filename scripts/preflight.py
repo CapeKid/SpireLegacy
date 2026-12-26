@@ -16,7 +16,7 @@ def validate(historical_assets=False):
     errors=[]; cells=0
     for name,rows in sheets.items():
         if not rows: errors.append(f'{name}: empty sheet'); continue
-        optional = {'upgradeRetain', 'upgradeStrength', 'upgradeInnate', 'upgradeHits', 'upgradeNoExhaust', 'upgradeNoEthereal', 'upgradePower', 'upgradeNextDraw', 'upgradeNextBlock', 'xCost', 'xHits'} if name == 'cards' else set()
+        optional = {'upgradeRetain', 'upgradeStrength', 'upgradeInnate', 'upgradeHits', 'upgradeNoExhaust', 'upgradeNoEthereal', 'upgradePower', 'upgradeNextDraw', 'upgradeNextBlock', 'xCost', 'xHits'} if name == 'cards' else {'costs', 'firstCost', 'baseCost', 'costStep'} if name == 'manor' else set()
         columns=set(rows[0])-optional; ids=set()
         for row in rows:
             id=row.get('id','?')
@@ -45,6 +45,8 @@ def validate(historical_assets=False):
             for key,value in row['after'].items():
                 if key not in card or card[key]!=value:errors.append(f'balance_changes.{row["id"]}.after.{key}: stale current stat')
     for row in sheets['manor']:
+        # A price list per level, or a first price and a step.
+        if ('costs' in row)==any(k in row for k in ('firstCost','baseCost','costStep')) or 'costs' in row and len(row['costs'])!=row['maxLevel'] or 'costs' not in row and not all(k in row for k in ('firstCost','baseCost','costStep')):errors.append(f'manor.{row["id"]}: needs one price per level')
         seen={row['id']};parent=row['requires']
         while parent!='none' and parent in manor:
             if parent in seen:errors.append(f'manor.{row["id"]}.requires: prerequisite cycle');break
@@ -139,7 +141,7 @@ def validate(historical_assets=False):
         for key in shared:
             if key not in cards:continue
             card=next(r for r in sheets['cards'] if r['id']==key)
-            if card['rarity']=='BASIC' or card['power'] in ('reservoir','quiver') or card['special'] in ('charge_gain','charged_energy','arcane_aftershock','arcane_poison','charge_burst','charge_poison','rhythm_bonus','rhythm_memory','overload_memory','overload_discount','steady_charge','charged_damage','rewrite','discipline_hits','unhurt_bonus','full_charge_bonus','cleanse_charge','exhaust_mana','skill_damage','skill_poison','skill_weak','charge_vulnerable'):errors.append('Class-specific mechanic in shared core '+key)
+            if card['rarity']=='BASIC' or card['power'] in ('reservoir','quiver') or card['special'] in ('charge_gain','charged_energy','arcane_aftershock','arcane_poison','charge_burst','charge_poison','rhythm_bonus','rhythm_memory','overload_memory','overload_discount','overflow_damage_reset','charged_damage','rewrite','discipline_hits','unhurt_bonus','full_charge_bonus','cleanse_charge','transmute','tip_attack','discard_double','discard_damage_all','skill_memory','skill_damage','skill_poison','skill_weak','charge_vulnerable'):errors.append('Class-specific mechanic in shared core '+key)
     if any(shared!=shared_sets[0] for shared in shared_sets):errors.append('Shared core differs by class')
     if any(starter!=starter_sets[0] for starter in starter_sets):errors.append('Shared starter differs by class')
     reactions={r['id'] for r in sheets.get('class_reactions',[])}

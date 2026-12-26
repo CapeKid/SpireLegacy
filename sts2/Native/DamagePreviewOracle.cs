@@ -36,7 +36,8 @@ public static partial class PowerAuditOracle
                 case "hex_bonus":await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
                 case "blood_double":counter.CardHpLossesThisTurn=primed?1:0;break;
                 case "grudge_repeat":if(primed)await CardEffects.Apply(Context,"weak",enemy,1,owner,null);break;
-                case "blood_scaling":counter.CardHpLossesThisCombat=3;break;
+                case "blood_scaling":counter.CardHpLossesThisCombat=9;break;
+                case "skill_memory":counter.SkillsThisCombat=5;break;
             }
             if(discipline>0)await counter.GainDiscipline(discipline);
             // Native gold border for a ready bonus hit (#239), in hand and while aiming at each enemy.

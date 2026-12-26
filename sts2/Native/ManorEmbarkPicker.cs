@@ -40,6 +40,7 @@ public static partial class ManorUi
             heading.Modulate = new("F6DDB0");
             content!.AddChild(heading);
             AddText(L.Format($"The {Runtime.Profile.family} family"), 22);
+            ShowManorNotice(20);
             if (randomCoOp) AddText("If Random chooses the Heir, you'll play as the heir you pick here.", 20);
             content.AddChild(message);
             var row = new HBoxContainer();

@@ -20,7 +20,7 @@ live = obtainable_ids()
 rows = [r for r in json.loads((root/'sheets'/'cards.json').read_text(encoding='utf-8')) if r['id'] in live]
 scaling = {'block_damage', 'chain_damage', 'chain_volley', 'power_damage', 'exhaust_damage', 'arcane_aftershock', 'charge_burst',
            'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'rhythm_bonus', 'full_hp_bonus', 'marked_bonus',
-           'hex_bonus', 'blood_double', 'blood_scaling', 'grudge_repeat', 'unhurt_bonus', 'first_card_bonus', 'charged_damage', 'overload_memory', 'rhythm_memory', 'discipline_damage', 'discipline_cashout'}
+           'hex_bonus', 'blood_double', 'blood_scaling', 'grudge_repeat', 'unhurt_bonus', 'first_card_bonus', 'charged_damage', 'overload_memory', 'skill_memory', 'rhythm_memory', 'discipline_damage', 'discipline_cashout'}
 # These read the target, so only the aimed preview can include them.
 targeted = {'execute', 'royal_execute', 'full_hp_bonus', 'vulnerable_bonus', 'hex_bonus', 'marked_bonus', 'grudge_repeat'}
 owners = {'nova': 'mage', 'snipe': 'ranger', 'lineage_strike': 'knight', 'inherited_grudge': 'ranger', 'challenge': 'knight'}

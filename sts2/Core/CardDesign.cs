@@ -52,6 +52,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         ("refill_hand", > 0) => "refill_hand_plus",
         ("transcribe", _) when upgraded => "transcribe_plus",
         ("rewrite", _) when upgraded => "rewrite_plus",
+        ("lesson", _) when upgraded => "lesson_plus",
         ("charge_gift", > 0) => "charge_gift_plus",
         _ => Row.Text("special") };
     public int Magic => Row.Number("magic") + (upgraded ? Row.Number("upgradeMagic") : 0);
@@ -87,7 +88,7 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         if (Gene("heal") > 0) lines.Add(Format($"Heal {Gene("heal")} HP."));
         if (Mercy) lines.Add(Format($"Apply {MercyPoison} Poison. This inherited starter is a Skill."));
         var powerKey = Power;
-        if (powerKey == "reservoir") lines.Add(Text("Overload deals double damage instead of 50% more."));
+        if (powerKey == "reservoir") lines.Add(Text("Overload deals 75% more damage instead of 50% more. Each additional copy played adds 25%."));
         else if (powerKey == "quiver") lines.Add(Format($"Hunter Rhythm draws {magic ?? Magic.ToString()} additional card(s)."));
         else if (powerKey == "skill_echo") lines.Add(Text("After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn."));
         else if (powerKey != "none") lines.Add(Text(Design.Get("power_effects", powerKey).Text("summary")).Replace("!M!", magic ?? Magic.ToString()));

@@ -1102,7 +1102,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 16,
+      "damage": 14,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -1123,18 +1123,18 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "steady_charge",
-      "specialAmount": 1,
+      "special": "overflow_damage_reset",
+      "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 4,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0,
       "retain": false
     },
-    "reason": "Commons pass: 16 damage (20 upgraded) for 2 Energy with Retain; 13 lagged other 2-cost commons even with manor Strength. Retain rework: no longer Retains. 16 (20) damage; gains 1 Arcane Charge when it does not Overload."
+    "reason": "Commons pass: 16 damage (20 upgraded) for 2 Energy with Retain; 13 lagged other 2-cost commons even with manor Strength. Retain rework: no longer Retains. 16 (20) damage; gains 1 Arcane Charge when it does not Overload. After 3.0.10: 14 (18) damage; gains 3 (4) damage until played for each Arcane Charge wasted above 3."
   },
   {
     "id": "study",
@@ -1177,7 +1177,7 @@
       "damage": 0,
       "block": 0,
       "hits": 1,
-      "draw": 2,
+      "draw": 0,
       "discard": 0,
       "energy": 0,
       "strength": 0,
@@ -1195,17 +1195,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
-      "exhaust": false,
+      "special": "lesson",
+      "specialAmount": 3,
+      "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 0,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. After 3.0.10: uncommon; no draw. Exhausts, and after 3 combats Upgrades a random (chosen) deck card and leaves the deck. Battle Meditation is common in its place."
   },
   {
     "id": "barrier",
@@ -1884,7 +1884,7 @@
     },
     "after": {
       "cost": 0,
-      "damage": 2,
+      "damage": 1,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -1915,7 +1915,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: upgrade adds damage only (4 damage, 1 Vulnerable)."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 1.0.84: upgrade adds damage only (4 damage, 1 Vulnerable). After 3.0.10: 1 (3) damage."
   },
   {
     "id": "focus",
@@ -2340,9 +2340,10 @@
       "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
-      "upgradeDiscard": 0
+      "upgradeDiscard": 0,
+      "upgradeDraw": 0
     },
-    "reason": "Exhausting rare Energy+draw was below native Adrenaline; draw 2 (3 upgraded)."
+    "reason": "Exhausting rare Energy+draw was below native Adrenaline; draw 2. After 3.0.10: the upgrade adds 1 Energy only, matching Adrenaline."
   },
   {
     "id": "reservoir",
@@ -2413,7 +2414,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.22: Arcane Flow rework. Overload deals double damage instead of 50% more; upgrade lowers the cost to 0."
+    "reason": "2.0.22: Arcane Flow rework. Overload deals double damage instead of 50% more; upgrade lowers the cost to 0. After 3.0.10: 75% more damage instead of double; each additional copy adds 25%."
   },
   {
     "id": "smokescreen",
@@ -4543,7 +4544,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.11: 9 damage for 0 Energy beat most 1-cost Attacks; now 7 (9 upgraded). 2.0.13 self-HP payoff: 4 damage (6 upgraded), lose 2 HP, +2 damage per time you lost HP from a card this combat (up to +12)."
+    "reason": "2.0.11: 9 damage for 0 Energy beat most 1-cost Attacks; now 7 (9 upgraded). 2.0.13 self-HP payoff: 4 damage (6 upgraded), lose 2 HP, +2 damage per time you lost HP from a card this combat (up to +12). After 3.0.10: its scaling has no limit."
   },
   {
     "id": "knight_knight_hammer",
@@ -6287,7 +6288,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 5,
+      "damage": 4,
       "block": 0,
       "hits": 3,
       "draw": 0,
@@ -6318,7 +6319,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 1 damage per hit instead of a 4th hit."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. 1.0.84: upgrade adds 1 damage per hit instead of a 4th hit. After 3.0.10: 1 less damage per hit, 4 (5)."
   },
   {
     "id": "knight_kingbreaker",
@@ -6570,7 +6571,7 @@
       "upgradeDiscard": 0
     },
     "after": {
-      "cost": 1,
+      "cost": 2,
       "damage": 0,
       "block": 0,
       "hits": 1,
@@ -6602,7 +6603,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Rare single-use Buffer priced at 1 (0 upgraded) so it competes with other rares."
+    "reason": "Rare single-use Buffer priced at 1 (0 upgraded) so it competes with other rares. After 3.0.10: costs 2 (1)."
   },
   {
     "id": "knight_battlefield_recovery",
@@ -10692,7 +10693,7 @@
     },
     "after": {
       "cost": 3,
-      "damage": 27,
+      "damage": 20,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -10713,9 +10714,9 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "full_charge_bonus",
-      "specialAmount": 8,
-      "exhaust": false,
+      "special": "skill_memory",
+      "specialAmount": 2,
+      "exhaust": true,
       "upgradeDamage": 8,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
@@ -10723,7 +10724,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes. 1.0.84: 30 damage (38 upgraded) so the uncharged Rare beats Bludgeon. 2.0.23: 27 damage (was 30)."
+    "reason": "Targeted finisher payoff: retain weaker unconditional no-manor baseline; improve setup payoff or paid rare upgrade without multi-hit or free-draw changes. 1.0.84: 30 damage (38 upgraded) so the uncharged Rare beats Bludgeon. 2.0.23: 27 damage (was 30). After 3.0.10: a finisher. 20 (28) damage, 2 more for each Skill played this combat, Exhausts."
   },
   {
     "id": "mage_starfall",
@@ -11284,7 +11285,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "exhaust_mana",
+      "special": "transmute",
       "specialAmount": 2,
       "exhaust": true,
       "upgradeDamage": 0,
@@ -11294,7 +11295,7 @@
       "upgradeCost": true,
       "upgradeDiscard": 0
     },
-    "reason": "Convert optional Exhaust fuel into Energy and an Arcane Charge. Meditate retains immediate draw and Energy without a fuel requirement."
+    "reason": "After 3.0.10: transforms up to 2 cards in hand into random Mage cards that cost 0 this turn. No longer Exhausts them for Energy and an Arcane Charge."
   },
   {
     "id": "mage_elixir_of_life",
@@ -11906,7 +11907,7 @@
       "block": 0,
       "hits": 1,
       "draw": 0,
-      "discard": 1,
+      "discard": 0,
       "energy": 0,
       "strength": 0,
       "dexterity": 0,
@@ -11923,17 +11924,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "discard_damage_all",
+      "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "AoE common was far below native Cleave; 5 (7 upgraded) is native minus 3 before manor. Area shot that fuels discard; no longer a copy of Knight Sweeping Edge."
+    "reason": "AoE common was far below native Cleave; 5 (7 upgraded) is native minus 3 before manor. After 3.0.10: no longer discards; deals 3 (5) damage to ALL enemies when discarded, an area version of Hidden Knife."
   },
   {
     "id": "ranger_hidden_knife",
@@ -12551,7 +12552,7 @@
       "dexterity": 0,
       "weak": 0,
       "vulnerable": 0,
-      "poison": 5,
+      "poison": 0,
       "heal": 0,
       "hpLoss": 0,
       "vigor": 0,
@@ -12562,17 +12563,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
-      "exhaust": false,
+      "special": "tip_attack",
+      "specialAmount": 4,
+      "exhaust": true,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 2,
-      "upgradeSpecial": 0,
+      "upgradeMagic": 0,
+      "upgradeSpecial": 2,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Poison does not scale with the manor; 5 (7 upgraded) matches native Deadly Poison."
+    "reason": "Poison does not scale with the manor; 5 (7 upgraded) matches native Deadly Poison. After 3.0.10: uncommon. Tips one Attack in hand for the combat: it applies 4 (6) Poison to each enemy it hits, once per enemy each play. Exhausts."
   },
   {
     "id": "ranger_watch_the_wind",
@@ -14347,7 +14348,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "3.0.9: Double Dose+ applies 4 Poison twice (was 3 Poison three times), so it always gives two doses."
+    "reason": "3.0.9: Double Dose+ applies 4 Poison twice (was 3 Poison three times), so it always gives two doses. After 3.0.10: common, trading places with Poison Tip."
   },
   {
     "id": "ranger_escape_route",
@@ -19291,7 +19292,7 @@
     "after": {
       "cost": 0,
       "damage": 0,
-      "block": 3,
+      "block": 1,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -19321,7 +19322,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.23: 3 Block; gains 1 Block each time it is Retained, until played. Retain rework: no longer Retains. 3 (5) Block, plus 3 after 2 other Skills this turn."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. 2.0.23: 3 Block; gains 1 Block each time it is Retained, until played. Retain rework: no longer Retains. 3 (5) Block, plus 3 after 2 other Skills this turn. Lowered after 3.0.10: 1 (3) Block."
   },
   {
     "id": "mage_page_turner",
@@ -22449,7 +22450,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Commons pass: 6 damage (8 upgraded) plus the discard draw payoff; 4 damage was below a Strike."
+    "reason": "Commons pass: 6 damage (8 upgraded) plus the discard draw payoff; 4 damage was below a Strike. After 3.0.10: its discard effect is no longer limited to once per turn."
   },
   {
     "id": "ranger_pocket_wind",
@@ -23503,18 +23504,18 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "discard_block",
-      "magic": 2,
+      "magic": 5,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 1,
+      "upgradeMagic": 2,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. After 3.0.10: 5 (7) Block for the first discard each turn, instead of 2 (3) for every discard."
   },
   {
     "id": "ranger_tailwind",
@@ -23646,17 +23647,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "discard_vigor",
-      "specialAmount": 3,
+      "special": "discard_double",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 1,
+      "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Gain Vigor on discard while Loose Fletching remains the discard draw card."
+    "reason": "Gain Vigor on discard while Loose Fletching remains the discard draw card. After 3.0.10: its discard effect is no longer limited to once per turn. After 3.0.10: discarding it doubles your next Attack this turn that costs 1 or less, instead of giving Vigor."
   },
   {
     "id": "ranger_spare_provisions",
@@ -24224,7 +24225,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. No Exhaust. 4 (6) Poison, and 4 (6) to a random enemy when discarded, so it no longer matches Double Dose."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. Retain rework: no longer Retains. No Exhaust. 4 (6) Poison, and 4 (6) to a random enemy when discarded, so it no longer matches Double Dose. After 3.0.10: its discard effect is no longer limited to once per turn."
   },
   {
     "id": "ranger_perch_discipline",
@@ -24710,7 +24711,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "attack_vigor",
-      "magic": 4,
+      "magic": 3,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -24721,7 +24722,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Uncommon pass: 4 Vigor per trigger (5 upgraded); Vigor does not scale with manor Strength, so the engine needed a larger base."
+    "reason": "Uncommon pass: 4 Vigor per trigger (5 upgraded); Vigor does not scale with manor Strength, so the engine needed a larger base. After 3.0.10: 3 (4) Vigor every second Attack, lost at end of turn if unused."
   },
   {
     "id": "ranger_owl_watch",
@@ -25705,17 +25706,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "none",
-      "specialAmount": 0,
+      "special": "heirloom_growth",
+      "specialAmount": 1,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line gains 2 Block (was 4), matching Iron Wave. 2.0.23: Mage line: does not lose an Arcane Charge or Overload, instead of drawing a card."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. 1.0.84: Knight line gains 2 Block (was 4), matching Iron Wave. 2.0.23: Mage line: does not lose an Arcane Charge or Overload, instead of drawing a card. After 3.0.10: permanently gains 1 (2) damage per Elite or Boss defeated; no class lines."
   },
   {
     "id": "banner_volley",
@@ -26059,7 +26060,7 @@
       "nextDraw": 0,
       "nextBlock": 0,
       "power": "hearth_memory",
-      "magic": 2,
+      "magic": 1,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
@@ -26070,7 +26071,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. Retain rework: 2 (3) Block at end of turn for each card left in hand."
+    "reason": "Shared family core rework (1.0.77): replaces retired near-duplicate shared cards; tuned for the Manor's +2 Strength/Dexterity. Retain rework, lowered after 3.0.10: 1 (2) Block at end of turn for each card left in hand."
   },
   {
     "id": "old_grudges",

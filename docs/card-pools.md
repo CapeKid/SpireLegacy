@@ -10,16 +10,17 @@ Each heir starts with 4 Strikes, 4 Guards, the class signature and Family Motto 
 
 ## Shared core
 
-Shared cards keep identical rules, upgrades, art and IDs in all classes. The selected class's passive changes how they fit a deck. Six cards marked in the catalogue (Family Motto, Heirloom Blade, Clean Armor, Banner Volley, Heraldry and Birthright) also carry one line per class. In combat only the heir's line applies; the Compendium shows all three. Knight Block lines are not scaled by Dexterity, because the Manor already scales the card's printed values.
+Shared cards keep identical rules, upgrades, art and IDs in all classes. The selected class's passive changes how they fit a deck. Five cards marked in the catalogue (Family Motto, Clean Armor, Banner Volley, Heraldry and Birthright) also carry one line per class. In combat only the heir's line applies; the Compendium shows all three. Knight Block lines are not scaled by Dexterity, because the Manor already scales the card's printed values.
 
 | Shared route | Support and payoffs | Class connections |
 | --- | --- | --- |
-| Exhaust | Reforge, Enchanted Ink, Last Stand, Merciless, Ancestral Salvage | Knight adds Forge Sparks and Cast Off; Mage adds Ash Reading and Transmutation; Ranger can exhaust utility cards to cycle into repeatable shots. |
+| Exhaust | Reforge, Enchanted Ink, Last Stand, Merciless, Ancestral Salvage | Knight adds Forge Sparks and Cast Off; Mage adds Ash Reading; Ranger can exhaust utility cards to cycle into repeatable shots. |
 | Retention | Stored Ember, Crystal Seed, Time Pocket | Only these three shared cards Retain. Ranger can add Quiver of Ages. |
 | Returning cards and full hands | Memory Prism, Eternal Bookmark, Hearth Memory | None. |
-| Sequencing | Study, Long Reach, Battle Meditation, Woven Incantation, Tracking Rhythm, Heraldry | Skills support Knight/Mage passives; Attacks support Ranger rhythm. Heraldry starts each turn with the heir's passive already in motion. |
-| Attacks | Heirloom Blade, Banner Volley, Lineage Strike, Birthright, Crown Breaker, Family Oath | Lineage Strike costs 1 less for each Power played this combat; Crown Breaker refunds Energy and cards on a kill. |
+| Sequencing | Long Reach, Battle Meditation, Woven Incantation, Tracking Rhythm, Heraldry | Skills support Knight/Mage passives; Attacks support Ranger rhythm. Heraldry starts each turn with the heir's passive already in motion. |
+| Attacks | Heirloom Blade, Banner Volley, Lineage Strike, Birthright, Crown Breaker, Family Oath | Heirloom Blade permanently gains damage from Elites and Bosses; Lineage Strike costs 1 less for each Power played this combat; Crown Breaker refunds Energy and cards on a kill. |
 | Debuffs | Challenge, Tripwire, Inherited Grudge, Old Grudges | Inherited Grudge strikes again at Weak or Vulnerable targets; Old Grudges pays off Hunter Rhythm, Challenge and Tripwire. |
+| Permanent upgrades | Study | Upgrades a deck card after 3 combats, then leaves the deck. |
 | Flexible bursts | Meditate, Guardian Angel, Mirror Manuscript, Comet Calendar, Generations | Generations adds a free, exhausting class card each turn (3 Energy, 2 upgraded). |
 
 Cold Read, Arms Vault, Spellweave, Forest Remedy, Master Plan, Burnished Legacy, Secret Thesis, Measured Breath, Alchemist's Patience and Perfect Timing left the shared core. They stay loadable by ID for old saves and future pools.
@@ -31,8 +32,8 @@ Shared cards are identified in the catalogue and count toward each class's pool.
 | Class | Unique routes | Examples |
 | --- | --- | --- |
 | Knight | Block into damage, blood costs, Strength multi-hit, Wound fuel and exhaust | Shield Slam, Battle Rhythm, Living Fortress; Blood Price and Forged in Pain; Sword Dance and Grand Melee; Splintered Pike, Scar Tissue and Furnace Breath; Forge Sparks and Phoenix Forge. |
-| Mage | Charge spending, Skill chains, Overload payoffs and debuff magic | Kindle, Overcharge and Arcane Reservoir; Arcane Meter; Tower Library and Sun in a Bottle; Ash Reading and Transmutation; Toxic Theory and Venom Rune. |
-| Ranger | Attack chains, manual discard, poison, Hunter Rhythm payoffs and Scry | Finishing Flurry and Arrow Cascade; Sort Quiver, Loose Fletching, Hidden Knife, Pocket Wind, Light Pack and Tailwind; Double Dose and Poisoned Arsenal; Long Vigil and Snipe; Watch the Wind, Owl Watch and Forest Oracle. |
+| Mage | Charge spending, Skill chains, Overload payoffs and debuff magic | Kindle, Overcharge and Arcane Reservoir; Arcane Meter; Tower Library and Sun in a Bottle; Ash Reading; Rewrite and Transmutation; Celestial Spear; Toxic Theory and Venom Rune. |
+| Ranger | Attack chains, manual discard, poison, Hunter Rhythm payoffs and Scry | Finishing Flurry and Arrow Cascade; Sort Quiver, Loose Fletching, Hidden Knife, Pocket Wind, Light Pack and Tailwind; Double Dose, Poison Tip and Poisoned Arsenal; Long Vigil and Snipe; Watch the Wind, Owl Watch and Forest Oracle. |
 
 Mage-only charge effects and the class-specific Hunter Rhythm upgrade remain unique. Shared engines work without either passive. Multiple routes overlap: retaining an Attack can support Strength or attack chains; exhaust can improve cycling while fueling Block/damage; debuffs enable both direct hits and poison.
 

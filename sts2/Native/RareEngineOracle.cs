@@ -74,14 +74,14 @@ public static partial class PowerAuditOracle
             if(key=="ranger_hunt_without_end"){
                 Require(owner.GetPowerAmount<VigorPower>()==0,"Hunt must not grant initial Vigor.");
                 if(mode=="tracking")await Play(await Add(player,NativeCards.Get("ranger_tracking_rhythm"),up));
-                var count=mode is "zero" or "late-setup"?0:mode=="one"?1:mode=="cap"?5:mode=="replay"?1:3;
+                var count=mode is "zero" or "late-setup"?0:mode=="one"?1:mode=="cap"?5:mode=="replay"?1:mode=="tracking"?2:3;
                 if(mode=="replay")await Apply(player,"double_tap",1);
                 for(var i=0;i<count;i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemies[0]);
                 var counted=Math.Min(3,mode=="late-setup"?3:mode=="replay"?2:count);
                 Require(power.MomentumAttacks==counted,"Hunt counted cards instead of resolved Attack plays, or exceeded its cap.");Codec();
-                var existing=owner.GetPowerAmount<VigorPower>();Require(existing==(mode=="tracking"?(up?5:4):0),"Tracking Rhythm immediate Vigor changed.");
+                var existing=owner.GetPowerAmount<VigorPower>();Require(existing==(mode=="tracking"?(up?4:3):0),"Tracking Rhythm immediate Vigor changed.");
                 await BalanceOracle.End(player,true);var vigor=owner.GetPowerAmount<VigorPower>();
-                Require(vigor==existing+counted*power.Amount&&power.MomentumAttacks==0,"Hunt next-turn Vigor payout/reset differs.");
+                Require(vigor==counted*power.Amount&&power.MomentumAttacks==0,"Hunt next-turn Vigor payout/reset differs.");
                 await BalanceOracle.End(player,true);Require(owner.GetPowerAmount<VigorPower>()==vigor,"Hunt paid again without new Attacks.");
                 return new{key,up,mode,counted,vigor,turnBoundary=true,saveRoundTrip=true};
             }

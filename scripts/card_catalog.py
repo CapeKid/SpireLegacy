@@ -7,7 +7,7 @@ powers={r['id']:r['summary'] for r in read('power_effects')}
 special={r['id']:r['summary'] for r in read('special_effects')}
 reactions={r['id']:r for r in read('class_reactions')}
 lines=['# Spire Legacy card catalogue','',
-       'Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on public-beta (20 common, 38 uncommon, 27 rare), plus 4 basics, one of them the shared starter Family Motto. The 34 shared family cards count toward every class; six of them add a line for the heir class. Rows marked Public-beta are added only on that branch. Historical cards remain loadable by stable ID. Values below are base cards before inherited traits and combat powers.','']
+       'Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on public-beta (20 common, 38 uncommon, 27 rare), plus 4 basics, one of them the shared starter Family Motto. The 34 shared family cards count toward every class; five of them add a line for the heir class. Rows marked Public-beta are added only on that branch. Historical cards remain loadable by stable ID. Values below are base cards before inherited traits and combat powers.','']
 # X-cost hits read like the card: X+1, 2X+2.
 xhits=lambda row:(('X' if row['xHits']==1 else str(row['xHits'])+'X')+('+'+str(row['hits']) if row['hits'] else '')) if row.get('xHits') else str(row['hits'])
 members=read('card_pools')+read('branch_cards')
@@ -25,7 +25,7 @@ for cls in read('classes'):
             if row[key]:effects.append(str(row[key])+' '+label+(' X times' if key=='block' and row.get('xCost') else '')+(' to all enemies' if row['aoe'] and key in ('weak','vulnerable','poison') else ''))
         if row['power']=='skill_echo':effects.append('After you play 3 Skills in a turn, your next Attack that turn is played twice. Triggers once per turn.')
         elif row['power'] in powers:effects.append(powers[row['power']].replace('!M!',str(row['magic'])))
-        if row['power']=='reservoir':effects.append('Overload deals double damage instead of 50% more.')
+        if row['power']=='reservoir':effects.append('Overload deals 75% more damage instead of 50% more. Each additional copy played adds 25%.')
         if row['power']=='quiver':effects.append('Hunter Rhythm draws '+str(row['magic'])+' extra card(s).')
         # A blank Knight class line means the special is the Knight line (Challenge, Last Stand).
         knight_special=row['id'] in reactions and not reactions[row['id']]['knight']

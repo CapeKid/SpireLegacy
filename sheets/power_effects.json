@@ -56,6 +56,10 @@
     "summary": "Your next !M! Attack(s) this turn are played twice."
   },
   {
+    "id": "cheap_double",
+    "summary": "Your next !M! Attack(s) this turn that cost 1 or less are played twice."
+  },
+  {
     "id": "equilibrium",
     "summary": "Retain your hand for !M! turn(s)."
   },
@@ -101,7 +105,7 @@
   },
   {
     "id": "discard_block",
-    "summary": "Whenever you discard a card during your turn, gain !M! Block."
+    "summary": "The first time you discard a card each turn, gain !M! Block."
   },
   {
     "id": "discard_energy",
@@ -109,7 +113,7 @@
   },
   {
     "id": "attack_vigor",
-    "summary": "Every third Attack you play each turn grants !M! Vigor for your NEXT Attack."
+    "summary": "Every second Attack you play each turn grants !M! Vigor. At the end of your turn, lose it if unused."
   },
   {
     "id": "power_draw",

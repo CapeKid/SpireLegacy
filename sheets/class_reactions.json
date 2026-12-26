@@ -12,18 +12,6 @@
     "rangerUpgrade": 0
   },
   {
-    "id": "heirloom_blade",
-    "knight": "Gain {n} Block.",
-    "knightAmount": 2,
-    "knightUpgrade": 0,
-    "mage": "Does not lose an Arcane Charge or Overload.",
-    "mageAmount": 0,
-    "mageUpgrade": 0,
-    "ranger": "Deal {n} additional damage if this is your third or later Attack this turn.",
-    "rangerAmount": 4,
-    "rangerUpgrade": 0
-  },
-  {
     "id": "knight_clean_armor",
     "knight": "Gain {n} Discipline.",
     "knightAmount": 1,

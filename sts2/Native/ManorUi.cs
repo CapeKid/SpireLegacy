@@ -307,6 +307,14 @@ public static partial class ManorUi
             return false;
         }
     }
+    private const string ManorChanged = "The Library and Healing Garden changed. Each now has 4 levels. The Library draws its extra card every few turns instead of every turn, and the Healing Garden heals every few fights instead of after every fight. If one of yours was finished, it is still finished. If you had one Healing Garden level, you keep it and got 5 crowns back. A climb already in progress keeps its old bonuses.";
+    private static bool manorNoticeShown;
+    // Explains converted Library and Healing Garden levels once; closing the page it was shown on dismisses it.
+    private static void ShowManorNotice(int size)
+    {
+        if (!Runtime.Profile.manorNotice) return;
+        AddText(ManorChanged, size); manorNoticeShown = true;
+    }
     private static void Render()
     {
         back=RequestClose;
@@ -319,6 +327,7 @@ public static partial class ManorUi
         info.AddChild(Text($"Spire Legacy {CardPlayDiagnostics.Version} · StS2 {MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version}",20));
         header.AddChild(BannerPreview(profile));
         if(Notice is {} notice) AddText(notice,26);
+        ShowManorNotice(26);
         var recovery = profile.active is not null && ownerRun is null ? StuckRunRecovery.Check() : (StuckRunRecovery.Status?)null;
         if (recovery is { } status)
         {
@@ -567,6 +576,7 @@ public static partial class ManorUi
     public static void Close()
     {
         if (!IsOpen) return;
+        if (manorNoticeShown) { manorNoticeShown = false; TrySave(() => Runtime.Profile.DismissManorNotice(Runtime.FamilyPath)); }
         navigationGeneration++;
         if(input is not null)Tree.ProcessFrame-=input.Poll;
         var wasPicker = embarkConfirm != null;

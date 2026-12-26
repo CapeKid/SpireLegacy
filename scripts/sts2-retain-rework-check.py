@@ -23,13 +23,18 @@ cases = {
         'mage_memory_prism': ['skill', 'attack', 'power', 'dexterity', 'recovery'],
         'mage_eternal_bookmark': ['discard', 'draw-pile', 'exhaust', 'hand-cap', 'stacked'],
         'hearth_memory': ['empty', 'three'],
+        'heirloom_blade': ['full'],
+        'knight_bloodied_blade': ['nine'],
+        'study': ['first', 'replay', 'generated', 'finish', 'maxed'],
         'knight_reforge': ['pair', 'single', 'empty'],
         'knight_battle_meditation': ['full'],
         'knight_bulwark': ['plain', 'stacked', 'enemy'],
     },
     'mage': {
-        'fireball': ['empty', 'two', 'overload', 'free'],
+        'fireball': ['empty', 'overload', 'one', 'double', 'draw', 'discard', 'free'],
         'mage_ember_dart': ['one', 'two', 'strength'],
+        'reservoir': ['one', 'two', 'three'],
+        'mage_celestial_spear': ['none', 'five', 'overload', 'next-turn'],
         'mage_rewrite': ['attack', 'status', 'empty'],
         'mage_warding_verse': ['none', 'one', 'two', 'replay'],
         'mage_geode_ward': ['plain', 'overloaded'],
@@ -41,6 +46,7 @@ cases = {
     'ranger': {
         'snipe': ['plain', 'rhythm', 'free'],
         'ranger_ambush': ['first', 'second', 'replay'],
+        'ranger_poison_tip': ['again', 'volley', 'area', 'knife', 'replay', 'stack', 'blocked', 'empty'],
         'ranger_venom_reserve': ['play', 'discard', 'repeat', 'next-turn', 'end-turn'],
         'ranger_black_arrow': ['none', 'one', 'four', 'next-turn'],
         'ranger_long_vigil': ['none', 'rhythm', 'next-turn'],
@@ -49,6 +55,10 @@ cases = {
         'ranger_hidden_knife': ['play', 'discard', 'repeat', 'strength', 'end-turn'],
         'ranger_reposition': ['full'],
         'knight_clean_armor': ['full'],
+        # Last: Black Arrow counts cards these discard in the same turn.
+        'ranger_spring_nock': ['play', 'once', 'twice', 'costly', 'discounted', 'expire', 'end-turn'],
+        'ranger_light_pack': ['plain', 'stacked'],
+        'ranger_scattershot': ['play', 'discard', 'repeat', 'strength', 'tipped', 'end-turn'],
     },
 }
 send('trait-speed', value=8)

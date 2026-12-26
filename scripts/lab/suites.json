@@ -18,7 +18,7 @@
     "reforge-rarity": ["knight_reforge", "reforge"],
     "riposte-soulfire": ["mage_soulfire", "knight_patient_riposte", "hex_bonus", "unhurt_bonus"],
     "three-card-balance": ["challenge", "ranger_serpent_oil", "knight_grand_melee", "discipline_cashout", "double_poison"],
-    "transmutation": ["mage_transmutation", "meditate", "exhaust_mana"],
+    "transmutation": ["mage_transmutation", "meditate", "transmute"],
     "weak-balance": ["frost", "knight_pommel_knock", "knight_merciless", "knight_meteor_hammer", "mage_frost_ring", "mage_frozen_spear", "ranger_tripwire", "mage_chilling_words", "mage_hex_rain"],
     "retain-reset": ["mage_time_pocket", "equilibrium", "RetainedGrowth"],
     "undertuning": ["volley", "knight_battle_meditation", "mage_grand_thesis", "ranger_second_quiver", "mage_ash_reading", "mage_geode_ward", "mage_returned_prophecy", "rhythm_hits", "exhume_next_turn"]
@@ -117,6 +117,7 @@
     "motto-card": [{"script": "sts2-motto-card-check.py", "systemOnly": true}],
     "localization": [{"script": "sts2-localization-check.py", "systemOnly": true}],
     "sort-quiver": [{"script": "sts2-sort-quiver-check.py", "cardOnly": true}],
+    "manor-fights": [{"script": "sts2-manor-fights-check.py"}],
     "manor-audit": [{"script": "sts2-manor-audit.py", "args": ["{profile}", "{tag}"]}],
     "lifecycle-ui": [{"script": "sts2-lifecycle-ui-check.py", "args": ["{profile}", "{tag}"]}],
     "chronicle": [{"script": "sts2-chronicle-check.py", "args": ["{tag}"], "profile": "sts2-chronicle-{tag}-profile", "log": "chronicle-{tag}.out.log"}],

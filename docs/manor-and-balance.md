@@ -24,13 +24,22 @@ After qualifying combat progress, earn 2 crowns per completed non-Ancient map po
 | First upgrade | Before 1.0.52 | 1.0.52 | Current |
 | --- | ---: | ---: | ---: |
 | Living Quarters | 80 | 30 | 12 |
-| Healing Garden | 100 | 35 | 20 |
+| Healing Garden | 100 | 35 | 15 |
 | Treasury | 100 | 40 | 25 |
 | Blacksmith | 120 | 55 | 55 |
 | Armory | 120 | 55 | 55 |
-| Library | 350 | 275 | 275 |
+| Library | 350 | 275 | 30 |
 
-Issue #225 lowered the three unlocked first levels again so an early loss buys something. A 19-crown Act 1 loss now funds Living Quarters. Three such losses (57 crowns) fund Living Quarters, Healing Garden and Treasury, so a new family makes three purchases in three climbs instead of one purchase in two. A 38-crown loss funds two of them. Blacksmith and Armory require Living Quarters, and Library requires Armory. Levels two and above keep their previous prices. The total cost falls from 2,240 to 2,192 crowns, so the late game is unchanged.
+After 3.0.10 the Library and Healing Garden have four levels each. A level sets how often the bonus comes. The Library draws 1 extra card every 5th, 4th, 3rd, then 2nd turn, counted from the start of each fight. The Garden heals 2 HP after every 5th, 4th, 3rd, then 2nd fight.
+
+| Building | Level 1 | Level 2 | Level 3 | Level 4 | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Library | 30 | 55 | 80 | 110 | 275 |
+| Healing Garden | 15 | 30 | 45 | 70 | 160 |
+
+The totals match the old prices, so the whole Manor still costs 2,192 crowns. Only won fights count for the Garden, so reloading a fight does not use one up. The Family Bloodline relic counts down to the Library's next card during a fight and to the Garden's next heal otherwise, and glows at 1. Older families convert on load: a finished building stays finished, one Garden level stays level 1 and returns 5 crowns, and the Manor explains the change once. A climb begun before the update keeps its flat bonuses.
+
+Issue #225 lowered the three unlocked first levels again so an early loss buys something. A 19-crown Act 1 loss now funds Living Quarters. Three such losses (57 crowns) fund Living Quarters, Healing Garden and Treasury with 5 crowns left, so a new family makes three purchases in three climbs instead of one purchase in two. A 38-crown loss funds two of them. Blacksmith and Armory require Living Quarters, and Library requires Armory. Levels two and above keep their previous prices. The total cost falls from 2,240 to 2,192 crowns, so the late game is unchanged.
 
 Repricing the [two recorded loss-heavy trajectories](long-term-manor-pacing.md) with their original earnings, purchase order and one-purchase-per-return limit moves the first upgrade from return 5 to 2 for Knight and from 7 to 3 for Ranger. Library moves from return 34 to 22 and from 48 to 32. This is a replay of recorded earnings. A new campaign can earn different amounts as bonuses come online earlier.
 
@@ -70,7 +79,7 @@ Perfect Ward remains a 2-Energy Exhaust Skill, but prevents 1 HP-loss event (2 u
 - Time Pocket retains the hand for the promised 1/2 turns: its power decrements each owner-side turn end rather than disappearing immediately.
 - Cosmetic crown bonuses and Methodical's free crown bonus are removed. Bookish offers +1 draw for -10 HP without crowns; Crippling Intellect offers +1 draw for -18 HP and +50% crowns, giving a distinct progression tradeoff.
 - Treasury multiplies the trait-capped payout, so it works for Hero Complex, Fragile and Pacifist. Rounding occurs once at settlement; normal trait-only payouts remain unchanged.
-- Blacksmith, Armory and Garden cap at two levels; Living Quarters and Library retain their bonuses. Vampirism heals 3 instead of 4. Full Garden with Vampirism/Super Healer heals 10 instead of 16. Retired purchased levels are refunded at their old purchase prices once, with atomic persistence and no changes to an active run snapshot.
+- (Historical; see the Library and Garden levels above.) Blacksmith, Armory and Garden cap at two levels; Living Quarters and Library retain their bonuses. Vampirism heals 3 instead of 4. Full Garden with Vampirism/Super Healer heals 10 instead of 16. Retired purchased levels are refunded at their old purchase prices once, with atomic persistence and no changes to an active run snapshot.
 
 Core checks cover every active card's effective upgrade, migration/refund persistence, payout caps and healing combinations. Opt-in native checks exercise real multi-hit damage, discard serialization, retention duration and upgraded card behavior on both game branches. Full-run win-rate tuning still requires playtesting.
 
@@ -85,4 +94,4 @@ Heir cards are tuned against native cards from every character, counting the man
 | Full manor, Ascension 0 | Noticeably easier than native: finishing the manor is the progression reward |
 | Higher Ascension | The challenge for finished families |
 
-Base cards are not weakened across the board to offset the manor, Library draw, Garden healing, traits or colorless access. Multi-hit cards, which gain the manor's Strength on every hit, carry the extra margin instead. If a full manor proves too easy, trim Library (+1 draw) first, or raise the price of the top Blacksmith and Armory levels, before touching base cards.
+Base cards are not weakened across the board to offset the manor, Library draw, Garden healing, traits or colorless access. Multi-hit cards, which gain the manor's Strength on every hit, carry the extra margin instead. If a full manor proves too easy, lengthen the Library and Garden intervals first, or raise the price of the top Blacksmith and Armory levels, before touching base cards.

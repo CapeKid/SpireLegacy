@@ -6,6 +6,8 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Rewards;
@@ -27,7 +29,7 @@ public class BloodlineRelic : CustomRelicModel
     public override string PackedIconPath=>HeirPresentation.TexturePath(IdentityClass+"-energy-icon");
     protected override string PackedIconOutlinePath=>HeirPresentation.TexturePath(IdentityClass+"-outline");
     protected override string BigIconPath=>PackedIconPath;
-    public override List<(string,string)> Localization => HeirLocalization.Entries(("title", "Family Bloodline"), ("description", "Your class, inherited traits and purchased manor upgrades shape this climb. Open the Family Manor to read every trait."), ("flavor", "Every climb ends. Your bloodline grows."));
+    public override List<(string,string)> Localization => HeirLocalization.Entries(("title", "Family Bloodline"), ("description", "Your class, inherited traits and purchased manor upgrades shape this climb. Open the Family Manor to read every trait."), ("library", "Library"), ("garden", "Healing Garden"), ("flavor", "Every climb ends. Your bloodline grows."));
     private bool firstSkill, firstAttack, firstHurt, shocked;
     private HashSet<Creature> firstAttackTargets = new();
     private Dictionary<CardModel,int> costlyDrawTurns = new();
@@ -39,6 +41,36 @@ public class BloodlineRelic : CustomRelicModel
         base.DeepCloneFields();
         firstAttackTargets=new();
         costlyDrawTurns=new();
+    }
+    // The Healing Garden counts won fights, so reloading or losing a fight never uses one up.
+    private int fightsWon;
+    [SavedProperty] public int FightsWon { get => fightsWon; set { fightsWon = value; InvokeDisplayAmountChanged(); } }
+    // Turns between Library cards or fights between Garden heals. 0 means no such upgrade, or a climb begun before the change, which keeps its flat bonus.
+    private int Every(string effect) => IsMutable && Owner != null && PlayerBloodlines.State(Owner) is { manorRules: > 0 } run
+        ? FamilyProfile.BonusInterval(run.bonuses.GetValueOrDefault(effect)) : 0;
+    private int FlatBonus(string effect) => PlayerBloodlines.State(Owner) is { manorRules: 0 } ? PlayerBloodlines.Bonus(Owner, effect) : 0;
+    private int Turn => IsMutable && Owner?.PlayerCombatState is { } combat && MegaCrit.Sts2.Core.Combat.CombatManager.Instance.IsInProgress ? combat.TurnNumber : 0;
+    private bool LibraryDraws(int turn) => Every("draw") is > 0 and var every && turn > 0 && turn % every == 0;
+    // 1 means the next turn draws the extra card. The count starts over each fight.
+    private int LibraryTurnsLeft => Turn is > 0 and var turn && Every("draw") is > 0 and var every ? every - turn % every : 0;
+    // 1 means the current or next fight heals.
+    private int GardenFightsLeft => Every("heal") is > 0 and var every ? every - FightsWon % every : 0;
+    // The counter follows the Library's turns during a fight, and the Garden's fights otherwise.
+    private int Counter => LibraryTurnsLeft is > 0 and var turns ? turns : GardenFightsLeft;
+    public override bool ShowCounter => Counter > 0;
+    public override int DisplayAmount => Counter;
+    private void RefreshCounter() { Status = Counter == 1 ? RelicStatus.Active : RelicStatus.Normal; InvokeDisplayAmountChanged(); }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            if (Every("draw") is > 0 and var turns)
+                yield return new HoverTip(new LocString("relics", Id.Entry + ".library"), HeirLocalization.Format($"Every {turns} turns, draw 1 extra card.")
+                    + (LibraryTurnsLeft is > 0 and var wait ? "\n" + HeirLocalization.Format($"Turns until the extra card: {wait}.") : ""));
+            if (Every("heal") is > 0 and var fights)
+                yield return new HoverTip(new LocString("relics", Id.Entry + ".garden"), HeirLocalization.Format($"Every {fights} fights, heal {FamilyProfile.GardenHeal} HP after that fight.")
+                    + "\n" + (GardenFightsLeft == 1 ? HeirLocalization.Text("This applies to your current or next fight.") : HeirLocalization.Format($"Fights until the bonus: {GardenFightsLeft}.")));
+        }
     }
     [SavedProperty] public string FamilyRunSnapshot { get; set; } = "";
     [SavedProperty] public string SelectedHeir { get; set; } = "";
@@ -63,7 +95,7 @@ public class BloodlineRelic : CustomRelicModel
         }
     }
     private Task Apply(PlayerChoiceContext context, string key, Creature target, int value) => value == 0 ? Task.CompletedTask : CardEffects.Apply(context,key,target,value,Owner.Creature,null);
-    public override decimal ModifyHandDraw(Player player, decimal count) => player == Owner ? count + PlayerBloodlines.Bonus(Owner,"draw") + Inheritance.Stat("draw") + (player.PlayerCombatState?.TurnNumber == 1 ? Inheritance.Amount("opening_draw_energy") : 0) : count;
+    public override decimal ModifyHandDraw(Player player, decimal count) => player == Owner ? count + FlatBonus("draw") + (LibraryDraws(player.PlayerCombatState?.TurnNumber ?? 0) ? 1 : 0) + Inheritance.Stat("draw") + (player.PlayerCombatState?.TurnNumber == 1 ? Inheritance.Amount("opening_draw_energy") : 0) : count;
     public override decimal ModifyMaxEnergy(Player player, decimal amount) => player == Owner ? amount + Inheritance.Amount("energy") + Inheritance.Amount("overcharge") : amount;
     public override decimal ModifyMerchantPrice(Player player, MerchantEntry entry, decimal cost) => player == Owner ? cost * (1 - Inheritance.Amount("shop") / 100m) : cost;
     public override bool ShouldPlay(CardModel card, AutoPlayType type) => card.Owner != Owner || !Inheritance.Has("pacifist") || card.Type != CardType.Attack;
@@ -71,6 +103,7 @@ public class BloodlineRelic : CustomRelicModel
     {
         firstSkill = firstAttack = firstHurt = true; firstAttackTargets.Clear(); costlyDrawTurns.Clear(); shocked = false; pendingEnergy = 0;
         divaAttackDepth = pendingDivaVigor = 0;
+        RefreshCounter();
         var context = new BlockingPlayerChoiceContext();
         await Apply(context,"strength",Owner.Creature,PlayerBloodlines.Bonus(Owner,"strength") + Inheritance.Stat("strength"));
         await Apply(context,"dexterity",Owner.Creature,PlayerBloodlines.Bonus(Owner,"dexterity") + Inheritance.Stat("dexterity"));
@@ -89,6 +122,7 @@ public class BloodlineRelic : CustomRelicModel
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext context, Player player)
     {
         if (player != Owner) return;
+        RefreshCounter(); if (LibraryDraws(Turn)) Flash();
         firstSkill = firstAttack = firstHurt = true; firstAttackTargets.Clear();
         foreach (var card in PileType.Hand.GetPile(player).Cards.ToArray()) TaxCostly(card);
         if (player.PlayerCombatState!.TurnNumber == 1 && Inheritance.Amount("opening_draw_energy") > 0) await PlayerCmd.LoseEnergy(Inheritance.Amount("opening_draw_energy"),player);
@@ -200,6 +234,7 @@ public class BloodlineRelic : CustomRelicModel
     }
     public override async Task AfterRoomEntered(AbstractRoom room)
     {
+        RefreshCounter();
         if (room is TreasureRoom && Inheritance.Amount("chest") > 0) await CreatureCmd.Damage(new BlockingPlayerChoiceContext(),Owner.Creature,Inheritance.Amount("chest"),ValueProp.Unblockable | ValueProp.Unpowered,Owner.Creature);
         if (room is TreasureRoom && !Owner.Creature.IsDead)
         {
@@ -221,9 +256,11 @@ public class BloodlineRelic : CustomRelicModel
     }
     public override async Task AfterCombatVictory(CombatRoom room)
     {
+        var garden = GardenFightsLeft == 1 ? FamilyProfile.GardenHeal : FlatBonus("heal");
+        FightsWon++; RefreshCounter();
         if (Owner.Creature.IsDead) return;
         HeirVisuals.Animate(Owner.Creature,"victory");
-        var heal = PlayerBloodlines.Bonus(Owner,"heal") + Inheritance.Stat("heal") + Design.Get("classes",PlayerBloodlines.Heir(Owner).classId).Number("heal");
+        var heal = garden + Inheritance.Stat("heal") + Design.Get("classes",PlayerBloodlines.Heir(Owner).classId).Number("heal");
         if (heal > 0) await CreatureCmd.Heal(Owner.Creature,heal);
         if (Inheritance.Amount("gold") > 0) await PlayerCmd.GainGold(Inheritance.Amount("gold"),Owner);
         if (Inheritance.Amount("coin_loss") > 0) await PlayerCmd.LoseGold(Inheritance.Amount("coin_loss"),Owner);

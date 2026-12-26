@@ -64,7 +64,7 @@ public static partial class PowerAuditOracle
                 if(mode=="replay")await Apply(player,"double_tap",1);
                 var charges=counter.Charges;var skills=counter.SkillsThisTurn;var hp=enemies.Select(e=>e.CurrentHp).ToArray();
                 var before=hand.Cards.Count;await Play(card,enemies[0]);
-                // 2.0.22: charges carry over; at 3 a paid Attack Overloads (x1.5, x2 with Reservoir) and draws 2. Nova reads the charges first.
+                // 2.0.22: charges carry over; at 3 a paid Attack Overloads (x1.5, x2 with two Reservoirs) and draws 2. Nova reads the charges first.
                 var overload=charges>=P_class.MageChargeCap;var pre=d.Damage+(key=="nova"?charges*d.SpecialAmount:0);
                 var expected=overload?(int)(pre*(mode=="reservoir"?2m:1.5m)):pre;
                 if(mode=="replay")expected+=d.Damage;

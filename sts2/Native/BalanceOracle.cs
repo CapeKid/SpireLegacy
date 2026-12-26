@@ -223,7 +223,7 @@ public static class BalanceOracle
                 beforeEnergy=player.PlayerCombatState.Energy;await Play(card);
                 return new{key,upgraded,charges=startCharges,initial=targets.Select(e=>e.GetPowerAmount<VulnerablePower>()).ToArray(),cost=card.DesignCard.Cost,energySpent=beforeEnergy-player.PlayerCombatState.Energy,rules=card.DesignCard.Rules()};
             }
-            if(key=="ranger_poison_tip"){
+            if(key=="ranger_double_dose"){
                 if(player.Creature.GetPower<P_class>() is {} counter)counter.Charges=startCharges;
                 await Play(card);var initial=targets.Select(e=>e.GetPowerAmount<PoisonPower>()).ToArray();
                 var hp=targets.Select(e=>e.CurrentHp).ToArray();await End(player,true);await End(player,true);
@@ -260,8 +260,9 @@ public static class BalanceOracle
             foreach(var old in PileType.Hand.GetPile(player).Cards.ToArray())await CardPileCmd.Add(old,PileType.Draw,skipVisuals:true);
             var card=await Add(player,row.Text("id"),upgraded);
             if(card.Pile?.Type!=PileType.Hand)throw new InvalidDataException("Retention fixture card not in hand: "+card.Key);
-            await card.AfterFlush(new BlockingPlayerChoiceContext(),player,[],[card]);
-            await card.AfterFlush(new BlockingPlayerChoiceContext(),player,[],[card]);
+            // Fireball grows from wasted Arcane Charges, the others from being Retained.
+            for(var i=0;i<2;i++)if(row.Text("special")=="overflow_damage_reset")card.OnChargesWasted(1);else await card.AfterFlush(new BlockingPlayerChoiceContext(),player,[],[card]);
+            if(card.RetainedGrowth==0)throw new InvalidDataException("Card did not grow: "+card.Key);
             var saved=(LegacyCard)run.LoadCard(card.ToSerializable(),player);
             decimal Value(LegacyCard c)=>LegacyCard.GrowthStat(row.Text("special"))=="damage"?c.DynamicVars.Damage.BaseValue:c.DynamicVars.Block.BaseValue;
             if(Value(saved)!=Value(card)||saved.RetainedGrowth!=card.RetainedGrowth)throw new InvalidDataException("Retained growth lost: "+card.Key);
@@ -290,7 +291,7 @@ public static class BalanceOracle
                     "exhaust"=>new[]{"knight_second_wind","knight_burnished_legacy","knight_cast_off","knight_forge_sparks"},
                     "powers"=>new[]{"mage_rune_familiar","reservoir","mage_spell_threads","surge"},
                     "retention"=>new[]{"ranger_long_vigil","ranger_ambush","ranger_perch_discipline","mage_crystal_seed"},
-                    "poison"=>new[]{"ranger_poison_tip","ranger_poison_tip","ranger_razor_fletching","ranger_double_dose"},
+                    "poison"=>new[]{"ranger_double_dose","ranger_barbed_arrow","ranger_razor_fletching","ranger_double_dose"},
                     _=>throw new ArgumentException("Unknown balance deck.")};
                 foreach(var key in additions)await CardPileCmd.Add(run.CreateCard(NativeCards.Get(key),player),PileType.Deck,skipVisuals:true);
                 if(item)await RelicCmd.Obtain(HeirDropRelics.Get("family_seal").ToMutable(),player);

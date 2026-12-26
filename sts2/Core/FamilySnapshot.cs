@@ -10,7 +10,7 @@ public static class FamilySnapshot
         var run=new FamilyProfile.FamilyRun {
             id=Guid.NewGuid().ToString(),familyId=profile.familyId,family=profile.family,
             generation=profile.generation,banner=profile.banner,emblem=profile.emblem,motto=profile.chronicle.motto,
-            ownerNetId=owner,coop=coop,
+            ownerNetId=owner,coop=coop,manorRules=FamilyProfile.CurrentManorRules,
             heir=JsonSerializer.Deserialize<FamilyProfile.Heir>(JsonSerializer.Serialize(heir,FamilyProfile.JsonOptions),FamilyProfile.JsonOptions)!,
             chronicleRelics=FamilyChronicle.Relics(profile).ToList()
         };
@@ -23,7 +23,7 @@ public static class FamilySnapshot
     {
         if(System.Text.Encoding.UTF8.GetByteCount(json)>CoopSelectionState.MaxPayloadBytes)throw new InvalidDataException("Family snapshot exceeds network limit.");
         using(var doc=FamilyData.Document(json)){
-            FamilyData.Required(doc.RootElement,"id","familyId","family","motto","ownerNetId","generation","banner","emblem","coop","heir","floors","bonuses","quick","chronicleRelics");
+            FamilyData.Required(doc.RootElement,"id","familyId","family","motto","ownerNetId","generation","banner","emblem","coop","heir","floors","bonuses","manorRules","quick","chronicleRelics");
             FamilyData.Required(doc.RootElement.GetProperty("bonuses"),"hp","strength","dexterity","draw","gold","heal");
         }
         var run=Read(json);
@@ -49,7 +49,7 @@ public static class FamilySnapshot
         a.id==b.id&&a.familyId==b.familyId&&a.ownerNetId==b.ownerNetId&&a.coop==b.coop&&
         a.family==b.family&&a.generation==b.generation&&a.banner==b.banner&&a.emblem==b.emblem&&a.motto==b.motto&&
         a.heir.name==b.heir.name&&a.heir.classId==b.heir.classId&&a.heir.traits.SequenceEqual(b.heir.traits)&&
-        a.chronicleRelics.SequenceEqual(b.chronicleRelics)&&a.bonuses.OrderBy(e=>e.Key).SequenceEqual(b.bonuses.OrderBy(e=>e.Key));
+        a.manorRules==b.manorRules&&a.chronicleRelics.SequenceEqual(b.chronicleRelics)&&a.bonuses.OrderBy(e=>e.Key).SequenceEqual(b.bonuses.OrderBy(e=>e.Key));
     public static bool CanSettle(FamilyProfile profile,FamilyProfile.FamilyRun run,ulong localNetId)=>
         (run.ownerNetId==localNetId||!run.coop&&run.ownerNetId==0)&&run.familyId==profile.familyId&&
         profile.active is {} active&&active.id==run.id&&active.familyId==profile.familyId&&

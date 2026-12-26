@@ -12,8 +12,8 @@ internal static class ClassReactions
 {
     public static string? ClassOf(CardModel card) => card.IsMutable && card.Owner != null ? PlayerBloodlines.Heir(card.Owner).classId : null;
     public static bool Is(CardModel card, string key, string classId) => card is LegacyCard legacy && legacy.Key == key && ClassOf(card) == classId;
-    // Mage lines that neither lose an Arcane Charge nor Overload (2.0.23: Heirloom Blade, Challenge).
-    public static bool ChargeNeutral(CardModel card) => card is LegacyCard { Key: "birthright" or "heirloom_blade" or "challenge" } && ClassOf(card) == "mage";
+    // Mage lines that neither lose an Arcane Charge nor Overload (Birthright, Challenge).
+    public static bool ChargeNeutral(CardModel card) => card is LegacyCard { Key: "birthright" or "challenge" } && ClassOf(card) == "mage";
 
     public static async Task OnPlay(LegacyCard card, PlayerChoiceContext context, CardPlay play)
     {
@@ -21,9 +21,6 @@ internal static class ClassReactions
         var player = card.Owner; var n = card.DesignCard.ReactionAmount(cls); var counter = player.Creature.GetPower<P_class>();
         switch (card.Key, cls)
         {
-            // Riders skip Dexterity: the Manor already scales the card's printed Block.
-            case ("heirloom_blade", "knight"):
-                await CreatureCmd.GainBlock(player.Creature, n, ValueProp.Unpowered, null); break;
             case ("knight_clean_armor", "knight"):
                 if (counter != null) await counter.GainDiscipline(n); break;
             case ("family_motto", "knight"):
@@ -60,7 +57,6 @@ internal static class ClassReactions
         var n = card.DesignCard.ReactionAmount(cls);
         return (card.Key, cls) switch
         {
-            ("heirloom_blade", "ranger") when counter.AttacksThisTurn >= 2 => n,
             ("banner_volley", "mage") => counter.Charges * n,
             // Birthright (2.0.22): each class's line is conditional damage on top of 12 base.
             ("birthright", "knight") => card.Discipline * n,

@@ -30,8 +30,8 @@ for tier in [0,2]:
                     # Below half HP, +50% base damage (2.0.23).
                     base=26 if upgrade else 20;damage=base+(base//2 if supported else 0)+strength;cost=3
                 elif cls=='mage':
-                    # At 3 charges the +8 bonus applies and Overload adds 50% (2.0.22), rounded down.
-                    base=(35 if upgrade else 27)+strength;damage=(base+8)*3//2 if supported else base;cost=3
+                    # Three paid Skills add 2 damage each and the 3 charges that Overload for 50% more, rounded down.
+                    base=(28 if upgrade else 20)+strength;damage=(base+6)*3//2 if supported else base;cost=3
                     assert result['charges']==(3 if supported else 0),result
                 else:
                     # Separate hits: Strength applies once per preceding Attack, and no setup means no hits.
@@ -40,6 +40,6 @@ for tier in [0,2]:
                 assert result['damage'] and result['damage'][0]==damage,result
                 if cls=='ranger':assert all(d==damage for d in result['damage']),result
                 assert result['energySpent']==cost and result['cost']==cost,result
-                assert result['pile']==('Exhaust' if cls=='ranger' else 'Discard') and result['roundTrip'],result
+                assert result['pile']==('Discard' if cls=='knight' else 'Exhaust') and result['roundTrip'],result
                 print(tag,tier,key,upgrade,supported,result,flush=True)
 send('abandon')

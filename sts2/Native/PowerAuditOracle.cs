@@ -113,7 +113,7 @@ public static partial class PowerAuditOracle
             // Knight Skills no longer prime anything; seed 2 Discipline, which adds to every hit and is kept.
             if(cls=="knight"&&mode!="zero")await counter.GainDiscipline(2);
             var primed=counter.Charges;var baseDamage=card.DynamicVars.Damage.BaseValue;
-            // Mage (2.0.22): a paid Attack at full charges Overloads every hit (x1.5, x2 with Reservoir); the replay is neutral.
+            // Mage (2.0.22): a paid Attack at full charges Overloads every hit (x1.5, x2 with two Reservoirs); the replay is neutral.
             var paid=card.EnergyCost.GetWithModifiers(CostModifiers.All)>0;var overload=cls=="mage"&&paid&&primed>=counter.OverloadAt;
             observed=card;hits.Clear();await Play(card,enemies[0]);
             var bonus=cls=="knight"?primed:overload?(int)(baseDamage*(mode=="reservoir"?2m:1.5m))-(int)baseDamage:0;
@@ -134,7 +134,7 @@ public static partial class PowerAuditOracle
         var reservoir=mode=="reservoir";if(reservoir)await Apply(player,"reservoir",2);
         // Free Skills (mode "free": cost set to 0) must not build charges.
         async Task Skill(bool free=false){var card=await Add(player,ModelDb.Card<DefendIronclad>(),up);if(free)card.EnergyCost.SetThisCombat(0);await Play(card);}
-        // Overload (2.0.22): at 3 charges a paid Attack spends them all for x1.5 damage (x2 with Reservoir) and draws 2.
+        // Overload (2.0.22): at 3 charges a paid Attack spends them all for x1.5 damage (x2 with two Reservoirs) and draws 2.
         // Below 3 a paid Attack loses 1 charge; a 0-cost Attack and a replay are neutral.
         async Task Attack(bool overload,int expectedDraw,bool free=false){
             var card=await Add(player,ModelDb.Card<TwinStrike>(),up);if(free)card.EnergyCost.SetThisCombat(0);
@@ -256,8 +256,8 @@ public static partial class PowerAuditOracle
             Require(loaded.Id==card.Id&&loaded.IsUpgraded==up&&loaded.DesignCard.Rules()==card.DesignCard.Rules(),"Reload card save round-trip.");run.RemoveCard(loaded);
             if(mode=="meditate"){
                 var before=hand.Cards.Count;await Play(card,energyGain:up?2:1);
-                Require(hand.Cards.Count-before+1==(up?3:2)&&card.Pile?.Type==PileType.Exhaust,"Meditate resource burst changed.");
-                return new{mode,up,key,drawn=up?3:2,energyGained=up?2:1,cost=0,saveRoundTrip=true};
+                Require(hand.Cards.Count-before+1==2&&card.Pile?.Type==PileType.Exhaust,"Meditate resource burst changed.");
+                return new{mode,up,key,drawn=2,energyGained=up?2:1,cost=0,saveRoundTrip=true};
             }
             var attackCount=mode is "empty" or "skills"?0:mode=="partial"?1:4;
             var attacks=new List<CardModel>();
@@ -353,7 +353,7 @@ public static partial class PowerAuditOracle
         // Heraldry starts the next turn one Rhythm step in.
         await Apply(player,"heraldry",1);
         await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
-        // The head start is Rhythm only: chain cards (Arrow Cascade, Finishing Flurry, Heirloom Blade, Hunt Without End) still see no Attacks played.
+        // The head start is Rhythm only: chain cards (Arrow Cascade, Finishing Flurry, Hunt Without End) still see no Attacks played.
         Require(counter.RhythmAttacks==1&&counter.AttacksThisTurn==0,$"Heraldry Rhythm start: rhythm {counter.RhythmAttacks}/1, attacks {counter.AttacksThisTurn}/0.");RequireCountdown(counter,2);
         return new{mode="paid",up,steps,heraldryStart=counter.RhythmAttacks,saveRoundTrip=true};
     }
@@ -407,7 +407,7 @@ public static partial class PowerAuditOracle
                 var skillBlock=creature.GetPower<P_skill_block>()!;
                 var skillEnergy=creature.GetPower<P_skill_energy>()!;
                 var attackVigor=creature.GetPower<P_attack_vigor>()!;
-                RequireCountdown(skillBlock,3);RequireCountdown(skillEnergy,3);RequireCountdown(attackVigor,3);
+                RequireCountdown(skillBlock,3);RequireCountdown(skillEnergy,3);RequireCountdown(attackVigor,2);
                 var block=creature.Block;var hand=player.PlayerCombatState!.Hand.Cards.Count;
                 for(var i=1;i<=3;i++) {
                     var card=await Add(player,ModelDb.Card<DefendIronclad>(),up);await Play(card);
@@ -416,21 +416,21 @@ public static partial class PowerAuditOracle
                     Require(player.PlayerCombatState.Hand.Cards.Count-hand==2,"Arcane Echo repeated within a turn.");
                     RequireCountdown(skillBlock,3-i%3);RequireCountdown(skillEnergy,3-i%3);
                 }
-                for(var i=1;i<=3;i++){await Play(await Add(player,ModelDb.Card<StrikeIronclad>(),up),enemies[0]);Require(creature.GetPowerAmount<VigorPower>()==(i==3?4:0),"Third Attack Vigor mismatch.");RequireCountdown(attackVigor,3-i%3);}
+                for(var i=1;i<=2;i++){await Play(await Add(player,ModelDb.Card<StrikeIronclad>(),up),enemies[0]);Require(creature.GetPowerAmount<VigorPower>()==(i==2?4:0),"Second Attack Vigor mismatch.");RequireCountdown(attackVigor,2-i%2);}
                 await Play(await Add(player,ModelDb.Card<TwinStrike>(),up),enemies[0]);Require(creature.GetPowerAmount<VigorPower>()==0,"Generated Vigor was not consumed by next Attack.");
                 await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play);
-                RequireCountdown(attackVigor,3);
+                RequireCountdown(attackVigor,2);
                 Require(player.PlayerCombatState.Energy==5&&creature.GetPower<EnergyNextTurnPower>()==null,"Next Energy not delivered once.");
                 var nextHand=player.PlayerCombatState.Hand.Cards.Count;
                 await Play(await Add(player,ModelDb.Card<DefendIronclad>(),up));
                 Require(player.PlayerCombatState.Hand.Cards.Count-nextHand==2&&creature.GetPower<EnergyNextTurnPower>()==null,"First Skill/reset claims did not reset.");
-                return new{mode,up,stack=3,skillPlays=4,attackPlays=4,firstSkillDraw=2,nextEnergy=5,reset=true};
+                return new{mode,up,stack=3,skillPlays=4,attackPlays=3,firstSkillDraw=2,nextEnergy=5,reset=true};
             }
             if(mode=="discard") {
                 await Apply(player,"discard_energy",2);await Apply(player,"discard_block",3);
                 var before=player.PlayerCombatState!.Energy;var block=creature.Block;
                 for(var i=0;i<2;i++){var card=await Add(player,ModelDb.Card<DefendIronclad>());await CardCmd.Discard(Context,card);}
-                Require(player.PlayerCombatState.Energy==before+2&&creature.Block==block+6,"Manual discard once-only claim mismatch.");
+                Require(player.PlayerCombatState.Energy==before+2&&creature.Block==block+3,"Manual discard once-only claim mismatch.");
                 await Add(player,ModelDb.Card<DefendIronclad>());
                 await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play);
                 Require(player.PlayerCombatState.Energy==3&&creature.Block==0,"End-turn discard paid a manual reward.");

@@ -307,6 +307,8 @@ public static class NativeTestBridge
                     var auditSpeed=request.GetProperty("value").GetDouble();if(auditSpeed<1||auditSpeed>8)throw new ArgumentOutOfRangeException("value");
                     Engine.TimeScale=auditSpeed==1?1:Math.Max(auditSpeed,speedup);result=new{speed=auditSpeed};break;
                 case "manor": ManorUi.Open(); result = new { open = true }; break;
+                case "manor-fights":result=ManorAuditOracle.Fights(RunState(),request.TryGetProperty("hp",out var fightHp)?fightHp.GetInt32():0,request.TryGetProperty("oldRules",out var oldRules)&&oldRules.GetBoolean());break;
+                case "manor-notice":Runtime.Profile.manorNotice=true;Runtime.Profile.Save(Runtime.FamilyPath);result=new{Runtime.Profile.manorNotice};break;
                 case "manor-audit":result=ManorAuditOracle.Inspect();break;
                 case "manor-capture-run-save":result=ManorAuditOracle.CaptureRecoverySave();break;
                 case "manor-stuck-run":result=ManorAuditOracle.StuckRun(request.GetProperty("savedRun").GetString()!);break;

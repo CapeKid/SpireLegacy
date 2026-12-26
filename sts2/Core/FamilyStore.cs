@@ -30,6 +30,7 @@ public static class FamilyStore
         if(!doc.RootElement.TryGetProperty("chronicle",out _))p.chronicle=new();
         // Before 2.0.6 one banner choice set both color and emblem.
         if(!doc.RootElement.TryGetProperty("emblem",out _))p.emblem=p.banner;
+        if(!doc.RootElement.TryGetProperty("manorRules",out _))p.manorRules=0;
         if(p.familyId=="")p.familyId=Guid.NewGuid().ToString();
         if(p.active!=null&&doc.RootElement.TryGetProperty("active",out var active)&&active.ValueKind==JsonValueKind.Object){
             if(!active.TryGetProperty("familyId",out _))p.active.familyId=p.familyId;
@@ -52,7 +53,7 @@ public static class FamilyStore
             try{p=Read(path+".bak");recovered=true;}
             catch(Exception second) when(second is JsonException or InvalidDataException or FileNotFoundException){throw new InvalidDataException("Cannot read family or backup at "+path+"; both are preserved. Restore a valid family backup before starting.",new AggregateException(first,second));}
         }
-        p.Track(path,revision);var changed=p.RefundRetiredLevels();changed|=FamilyChronicle.Reconcile(p);changed|=p.schema==0;p.schema=1;
+        p.Track(path,revision);var changed=p.ConvertManor();changed|=p.RefundRetiredLevels();changed|=FamilyChronicle.Reconcile(p);changed|=p.schema==0;p.schema=1;
         // Re-serialize detects legacy absent fields without inventing lost identity twice.
         if(!recovered){using var original=FamilyData.Document(ReadText(path));changed|=!original.RootElement.TryGetProperty("familyId",out var identity)||identity.GetString()==""||!original.RootElement.TryGetProperty("chronicle",out _);if(p.active!=null&&original.RootElement.GetProperty("active").ValueKind==JsonValueKind.Object)changed|=!original.RootElement.GetProperty("active").TryGetProperty("familyId",out _);}
         if(recovered||changed)Write(p,path,!recovered);

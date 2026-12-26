@@ -41,7 +41,7 @@ public abstract class LegacyPower:CustomPowerModel
   "equilibrium"=>ModelDb.Power<RetainHandPower>(),
   "prophecy_return" or "discard_return" or "pocket_stash" or "retained_draw"=>ModelDb.Power<ReboundPower>(),
   "attack_vigor" or "exhaust_vigor" or "hunt_momentum"=>ModelDb.Power<VigorPower>(),
-  "double_tap" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
+  "double_tap" or "cheap_double" or "skill_echo" or "thesis_ready"=>ModelDb.Power<EchoFormPower>(),
   "thousand_cuts" or "sadistic" or "exhaust_damage" or "fire_breathing" or "combust" or "bloodfire" or "exhaust_burst"=>ModelDb.Power<InfernoPower>(),
   "old_grudges"=>ModelDb.Power<InfernoPower>(),
   "ember_oath"=>ModelDb.Power<EnergyNextTurnPower>(),
@@ -71,6 +71,7 @@ public abstract class LegacyPower:CustomPowerModel
  public override List<(string,string)> Localization=>[("title",HeirLocalization.Text(Key switch {
   "class"=>"{ClassTitle}",
   "well_laid"=>"Measured Breath",
+  "cheap_double"=>"Spring Nock",
   "discard_return"=>"Ghost Luggage",
   "pocket_stash"=>"Pocket Arsenal",
   "retained_draw"=>"Eternal Bookmark",
@@ -94,7 +95,7 @@ public abstract class LegacyPower:CustomPowerModel
  private string DescriptionText=>Key switch {
   "class"=>HeirLocalization.Text("{ClassRules} {CounterLabel}: {Counter}.")+"{State}",
   "plated"=>HeirLocalization.Text("At turn end, gain {Amount} Block. Lose a stack when attacked for HP damage."),
-  "reservoir"=>HeirLocalization.Text("Overload deals double damage instead of 50% more."),
+  "reservoir"=>HeirLocalization.Text("Overload deals {Counter}% more damage instead of 50% more."),
   "retained_draw"=>HeirLocalization.Text("At the start of your turn, return your bookmarked cards to your hand from your draw or discard pile."),
   "quiver"=>HeirLocalization.Text("Hunter Rhythm draws {Amount} additional cards."),
   "exhaust_burst"=>HeirLocalization.Text("Whenever you Exhaust 3 cards, deal {Amount} damage to ALL enemies. Progress: {Counter}/3."),
@@ -108,6 +109,10 @@ public abstract class LegacyPower:CustomPowerModel
  };
  private string PowerRules=>Design.Get("power_effects",Key).Localized("summary").Replace("!M!","{Amount}");
  private const int PlayThreshold = 3;
+ // Tracking Rhythm counts two Attacks; the Skill countdowns count three.
+ private int CountdownFrom=>Key=="attack_vigor"?2:PlayThreshold;
+ // Tracking Rhythm's Vigor lasts this turn. The Vigor power is replaced once an Attack spends it, so its identity shows what is left.
+ private PowerModel? trackedVigor;private int unusedVigor;
  // Endless Hunt makes Hunter Rhythm trigger every second Attack.
  private int RhythmThreshold=>FindAmount("endless_hunt")>0?2:PlayThreshold;
  private bool burningTop;
@@ -116,6 +121,7 @@ public abstract class LegacyPower:CustomPowerModel
  // Counters stay off [SavedProperty]: the game never saves powers, and BaseLib logs a warning for each one on every
  // power class at startup (1,870 lines, about a second).
  public int OverloadsThisCombat {get;set;}
+ public int SkillsThisCombat {get;set;}
  public int RhythmTriggersThisCombat {get;set;}
  public int CardsThisTurn {get;set;}
  // HP lost to enemies since the owner's last turn ended; HurtSinceTurn instead covers a whole Discipline round.
@@ -129,13 +135,19 @@ public abstract class LegacyPower:CustomPowerModel
  private CardModel[] pocketed=[];
  public IReadOnlyList<CardModel> Pocketed=>pocketed;
  public void Pocket(CardModel card)=>pocketed=[..pocketed,card];
+ // Poison Tip: Poison each tipped Attack applies this combat, and the enemies its current play has already poisoned.
+ private Dictionary<CardModel,int> tips=[];private (CardModel Card,Creature Target)[] tipHits=[];
+ internal int TipOn(CardModel card)=>tips.GetValueOrDefault(card);
+ internal void Tip(CardModel card,int amount)=>tips=new(tips){[card]=TipOn(card)+amount};
  private int plays;private CardModel? runeSource;
  // Amounts these powers had when each card in play began, like native Afterimage.
  private Dictionary<CardModel,int>? amountsAtPlay;
  // Co-op state: Household Guard's pending bonus and triggers this turn, Lead the Hunt's paid Attacks, Quarry's last counted card.
  private int guardBonus,guardTriggers,huntAttacks;private CardModel? quarryCard;private bool discardPaid;private bool cyclingDamage;
  private int charges,attacks;
- public int Charges {get=>charges;set{var old=charges;charges=IsMutable&&IsMage?Math.Min(MageChargeCap,value):value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,charges);}}}
+ public int Charges {get=>charges;set{var old=charges;charges=IsMutable&&IsMage?Math.Min(MageChargeCap,value):value;if(IsMutable){InvokeDisplayAmountChanged();ChargeCue(old,charges);if(IsMage&&value>MageChargeCap)WasteCharges(value-MageChargeCap);}}}
+ // Fireball grows from every Arcane Charge gained above the cap.
+ private void WasteCharges(int wasted){foreach(var card in Owner.Player!.PlayerCombatState?.AllCards.OfType<LegacyCard>().ToArray()??[])card.OnChargesWasted(wasted);}
  // Arcane Flow (2.0.22): paid Skills build charges (max 3) that last between turns; paid Attacks remove 1,
  // and a paid Attack at 3 Overloads: 50% more damage, spends them all and draws 2.
  internal const int MageChargeCap=3, OverloadDraw=2;
@@ -194,7 +206,7 @@ public abstract class LegacyPower:CustomPowerModel
  };
  public override Task BeforeCardPlayed(CardPlay play){
   if(Key=="class"&&play.Card.Owner.Creature==Owner){
-   paidPlay=play.Resources.EnergySpent>0;playing=null;
+   paidPlay=play.Resources.EnergySpent>0;playing=null;tipHits=tipHits.Where(hit=>hit.Card!=play.Card).ToArray();
    // Lock the Overload in before hits, so charges gained mid-Attack (Toxic Theory) cannot change it.
    overloadPlay=paidPlay&&OverloadReadyFor(play.Card);playing=play.Card;
    // Replays share the state their first play started with.
@@ -226,7 +238,7 @@ public abstract class LegacyPower:CustomPowerModel
   "class"=>PlayerBloodlines.Heir(Owner.Player).classId=="ranger"?RhythmThreshold-RhythmAttacks%RhythmThreshold:Charges,
   "skill_echo"=>EchoTriggered?0:PlayThreshold-Math.Clamp(SkillsThisTurn,0,PlayThreshold),
   "echoing_tome" or "establishment"=>EchoTriggered?0:Amount,
-  _=>RepeatsOnPlayThreshold?PlayThreshold-plays:Amount
+  _=>RepeatsOnPlayThreshold?CountdownFrom-plays:Amount
  };
  public override LocString Description
  {
@@ -238,7 +250,7 @@ public abstract class LegacyPower:CustomPowerModel
    text.Add("ClassRules",Design.Get("classes",classId).Localized("summary"));
    text.Add("CounterLabel",HeirLocalization.Text(classId=="ranger"?"Attacks left":"Current"));
    if(Key=="class")text.Add("State",ClassState(classId) is {Length:>0} state?" "+state:"");
-   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key is "rune_storm" or "rune_storm_plus"?plays:DisplayAmount);
+   text.Add("Counter",Key=="exhaust_burst"?Math.Max(0,ExhaustsThisTurn)%3:Key is "rune_storm" or "rune_storm_plus"?plays:Key=="reservoir"?(int)(100*(.5m+ReservoirBonus*Amount)):DisplayAmount);
    if(Key=="skill_echo")
     text.Add("ThesisProgress",EchoTriggered?HeirLocalization.Text("Triggered this turn."):HeirLocalization.Format($"Skills left: {DisplayAmount}."));
    return text;
@@ -277,7 +289,7 @@ public abstract class LegacyPower:CustomPowerModel
     case "mage":
      // Heraldry: one charge on odd-numbered turns. Charges above the cap (older saves) are trimmed here.
      var herald=player.PlayerCombatState?.TurnNumber%2==1?heraldry:0;
-     Charges=Math.Min(MageChargeCap,Charges+herald+charter);break;
+     Charges=Math.Min(MageChargeCap,Charges)+herald+charter;break;
     case "ranger":
      var primed=heraldry+charter+NextRhythmPrime;NextRhythmPrime=0;
      if(primed>0)RhythmAttacks=Math.Min(RhythmThreshold-1,primed);break;
@@ -317,6 +329,10 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key is "metallicize" or "plated")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   // Counted before Ethereal cards leave the hand, like native Cloak Clasp.
   if(Key=="hearth_memory"&&Owner.Player is {} reader&&PileType.Hand.GetPile(reader).Cards.Count is var left&&left>0)await CreatureCmd.GainBlock(Owner,Amount*left,ValueProp.Unpowered,null);
+  if(Key=="attack_vigor"){
+   var lost=trackedVigor is {} held&&Owner.GetPower<VigorPower>()==held?Math.Min(unusedVigor,held.Amount):0;trackedVigor=null;unusedVigor=0;
+   if(lost>0)await PowerCmd.ModifyAmount(context,Owner.GetPower<VigorPower>()!,-lost,Owner,null);
+  }
   if(Key=="retained_attack_energy"&&(Owner.GetPower<P_class>()?.AttacksThisTurn??0)<=2)await CardEffects.Apply(context,"nextEnergy",Owner,Amount,Owner,null);
   if(Key=="combust"){await CreatureCmd.Damage(context,Owner,1,ValueProp.Unblockable|ValueProp.Unpowered,Owner);await DamageAll(context,Amount);}
   // Ember Oath burns the top card of the draw pile. That Exhaust grants no Energy.
@@ -349,11 +365,11 @@ public abstract class LegacyPower:CustomPowerModel
   }
   if(Key=="class"){
    if(card.Type==CardType.Power)PowersPlayed++;
-   if(card.Type==CardType.Skill){SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);// Only Skills paid with Energy grant a charge; the setter caps it.
+   if(card.Type==CardType.Skill){SkillsThisCombat++;SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);// Only Skills paid with Energy grant a charge; the setter caps it.
     if(IsMage&&play.Resources.EnergySpent>0)Charges++;}
    if(card.Type==CardType.Attack){AttacksThisTurn++;
     if(card is LegacyCard{Key:"knight_muster"}&&IsKnight&&CardEffects.AllyAttacked(card,play.Target))await GainDiscipline(1);
-    // Birthright, Heirloom Blade and Challenge neither lose a charge nor Overload. Knight Discipline is kept through Attacks.
+    // Birthright and Challenge neither lose a charge nor Overload. Knight Discipline is kept through Attacks.
     if(IsMage&&play.Resources.EnergySpent>0&&!ClassReactions.ChargeNeutral(card)){
      var overload=overloadPlay;var spared=MagePaidAttacks<FindAmount("charge_persist");MagePaidAttacks++;
      if(overload){
@@ -369,8 +385,6 @@ public abstract class LegacyPower:CustomPowerModel
      }
      else if(Charges>0&&!spared&&!ChargesHeld)Charges--;
     }
-    // Fireball: gained after the normal loss, so a paid play without Overload still ends with a charge.
-    if(IsMage&&!overloadPlay&&card is LegacyCard steady&&steady.DesignCard.Row.Text("special")=="steady_charge")Charges+=steady.DesignCard.SpecialAmount;
     // Ranger Challenge resets Hunter Rhythm and does not count itself.
     if(PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&play.Resources.EnergySpent>0&&!ClassReactions.Is(card,"challenge","ranger")&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
   }
@@ -380,13 +394,17 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key=="arcane_echo"&&card.Type==CardType.Skill&&++plays==1){GainArcaneCharges(1);await CardPileCmd.Draw(context,Amount,Owner.Player!);}
   if(Key=="thousand_cuts"&&heldAmount>0)await DamageAll(context,heldAmount);
   if((Key is "skill_block" or "skill_energy"&&card.Type==CardType.Skill)||(Key=="attack_vigor"&&card.Type==CardType.Attack)){
-   var triggered=++plays==PlayThreshold;
+   var triggered=++plays==CountdownFrom;
    if(triggered)plays=0;
    InvokeDisplayAmountChanged();
    if(triggered){
     if(Key=="skill_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
     if(Key=="skill_energy")await CardEffects.Apply(context,"nextEnergy",Owner,Amount,Owner,card);
-    if(Key=="attack_vigor")await CardEffects.Apply(context,"vigor",Owner,Amount,Owner,card);
+    if(Key=="attack_vigor"){
+     await CardEffects.Apply(context,"vigor",Owner,Amount,Owner,card);
+     var vigor=Owner.GetPower<VigorPower>();if(vigor!=trackedVigor){trackedVigor=vigor;unusedVigor=0;}
+     if(vigor is not null)unusedVigor+=Amount;
+    }
    }
   }
  }
@@ -445,15 +463,16 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key!="class")return 0;
   return PlayerBloodlines.Heir(Owner.Player).classId switch{"knight"=>Charges,_=>0};
  }
- // Overload: 50% more damage on every powered hit of the Attack, double with Arcane Reservoir.
+ // Overload: 50% more damage on every powered hit of the Attack, plus 25% for each Arcane Reservoir played.
+ internal const decimal ReservoirBonus=.25m;
  public decimal InheritedDamageMultiplicative(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? card)
-  =>Key=="class"&&dealer==Owner&&card is not null&&props.IsPoweredAttack()&&OverloadReadyFor(card)?(FindAmount("reservoir")>0?2m:1.5m):1m;
+  =>Key=="class"&&dealer==Owner&&card is not null&&props.IsPoweredAttack()&&OverloadReadyFor(card)?1.5m+ReservoirBonus*FindAmount("reservoir"):1m;
  private void GainArcaneCharges(int amount){if(Owner.GetPower<P_class>() is {} counter&&PlayerBloodlines.Heir(Owner.Player).classId=="mage")counter.Charges+=amount;}
  private int FindAmount(string key)=>Owner.Powers.OfType<LegacyPower>().Where(p=>p.Key==key).Sum(p=>p.Amount);
  public override async Task AfterCardDiscarded(PlayerChoiceContext context,CardModel card)
  {
   if(card.Owner.Creature!=Owner||Owner.Player?.PlayerCombatState?.Phase==PlayerTurnPhase.End || Owner.CombatState?.CurrentSide!=Owner.Side)return;
-  if(Key=="discard_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
+  if(Key=="discard_block"&&!discardPaid){discardPaid=true;await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);}
   if(Key=="discard_next_block")await CardEffects.Apply(context,"nextBlock",Owner,Amount,Owner,null);
   if(Key=="discard_energy"&&!discardPaid){discardPaid=true;await PlayerCmd.GainEnergy(Amount,Owner.Player!);}
  }
@@ -504,9 +523,9 @@ public abstract class LegacyPower:CustomPowerModel
   return Task.CompletedTask;
  }
  public override bool ShouldFlush(Player player)=>Key!="equilibrium"||player!=Owner.Player;
- public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(Key=="quarry_mark"&&Applier?.Side==side){await PowerCmd.Remove(this);return;}if(!participants.Contains(Owner))return;if(Key=="class")HurtSinceLastTurn=false;if(Key=="squire_edge"){await PowerCmd.Remove(this);return;}if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "thesis_ready")await PowerCmd.Remove(this);}
- public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature!=Owner?count:card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"thesis_ready"=>count+Amount,_=>count}:EchoPending(card)?count+1:count;
- public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key=="double_tap")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);else if(EchoPending(card)){EchoTriggered=true;InvokeDisplayAmountChanged();}}
+ public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants){if(Key=="quarry_mark"&&Applier?.Side==side){await PowerCmd.Remove(this);return;}if(!participants.Contains(Owner))return;if(Key=="class")HurtSinceLastTurn=false;if(Key=="squire_edge"){await PowerCmd.Remove(this);return;}if(Key=="equilibrium")await PowerCmd.Decrement(this);else if(Key is "double_tap" or "cheap_double" or "thesis_ready")await PowerCmd.Remove(this);}
+ public override int ModifyCardPlayCount(CardModel card,Creature? target,int count)=>card.Owner.Creature!=Owner?count:card.Type==CardType.Attack?Key switch{"double_tap"=>count+1,"cheap_double" when !card.EnergyCost.CostsX&&card.EnergyCost.GetWithModifiers(CostModifiers.All)<=1=>count+1,"thesis_ready"=>count+Amount,_=>count}:EchoPending(card)?count+1:count;
+ public override async Task AfterModifyingCardPlayCount(CardModel card){if(Key is "double_tap" or "cheap_double")await PowerCmd.Decrement(this);else if(Key=="thesis_ready")await PowerCmd.Remove(this);else if(EchoPending(card)){EchoTriggered=true;InvokeDisplayAmountChanged();}}
  // Echoing Tome: the first Skill each turn is played twice and costs more.
  private bool EchoPending(CardModel card)=>Key=="echoing_tome"&&!EchoTriggered&&card.Owner.Creature==Owner&&card.Type==CardType.Skill&&Owner.CombatState?.CurrentSide==Owner.Side&&(Owner.GetPower<P_class>()?.SkillsThisTurn??0)==0;
  public override bool TryModifyEnergyCostInCombat(CardModel card,decimal originalCost,out decimal modifiedCost)
@@ -531,6 +550,9 @@ public abstract class LegacyPower:CustomPowerModel
    if(Key=="class"){CardHpLossesThisTurn++;CardHpLossesThisCombat++;}
    if(Key=="bloodfire")await DamageAll(context,Amount);
    if(Key=="blood_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
+  }
+  if(Key=="class"&&card!=null&&dealer==Owner&&target.Side!=Owner.Side&&target.IsAlive&&props.IsPoweredAttack()&&TipOn(card) is >0 and var tip&&!tipHits.Contains((card,target))){
+   tipHits=[..tipHits,(card,target)];await CardEffects.Apply(context,"poison",target,tip,Owner,card);
   }
   // Discipline: HP lost to an enemy, Thorns included, removes it (only GritGuard points with Grit Teeth or Unbroken Vow).
   if(IsKnight&&target==Owner&&dealer!=null&&dealer.Side!=Owner.Side&&result.UnblockedDamage>0){

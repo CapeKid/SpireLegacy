@@ -126,7 +126,7 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discarded_poison":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_vigor":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
+   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discarded_poison":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_double":case "discard_damage_all":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);
@@ -233,6 +233,7 @@ public static class CardEffects
      if(forged.IsUpgradable)CardCmd.Upgrade(forged);
     break;
    }
+   case "lesson":await card.AdvanceLesson(context);break;
    case "rewrite":
    {
     var source=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.TransformSelectionPrompt,1),null,card))).FirstOrDefault();
@@ -253,20 +254,22 @@ public static class CardEffects
     await CreatureCmd.Heal(creature,3*recovered);
     break;
    }
-   case "exhaust_mana":
+   case "tip_attack":
    {
-    var prefs = new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 0, amount);
-    var chosen = await CardChoiceLifetime.Run(player, () => CardSelectCmd.FromHand(context, player, prefs, candidate => candidate != card, card));
-    var converted = 0;
-    foreach (var fuel in chosen.Where(fuel => fuel.Pile?.Type == PileType.Hand))
-    {
-        await BranchCommands.Exhaust(context, fuel);
-        if (fuel.Pile?.Type == PileType.Exhaust) converted++;
+    var tipPrompt=new CardSelectorPrefs(new LocString("cards",card.Id.Entry+".tipPrompt"),1);
+    foreach(var arrow in (await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,tipPrompt,candidate=>candidate.Type==CardType.Attack,card))).ToArray())
+     creature.GetPower<P_class>()?.Tip(arrow,amount);
+    break;
+   }
+   case "transmute":
+   {
+    // Choosing fewer cards, or none, is allowed.
+    var sources=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,new CardSelectorPrefs(CardSelectorPrefs.TransformSelectionPrompt,0,amount),candidate=>candidate!=card,card))).ToArray();
+    foreach(var source in sources.Where(source=>source.Pile?.Type==PileType.Hand)){
+     if(LegacyPower.RandomClassCard(player,"mage") is not {} transmuted)break;
+     transmuted.SetToFreeThisTurn();
+     await CardCmd.Transform(source,transmuted);
     }
-    if (converted == 0) break;
-    await PlayerCmd.GainEnergy(converted, player);
-    if (PlayerBloodlines.Heir(player).classId == "mage" && creature.GetPower<P_class>() is {} counter)
-        counter.Charges++;
     break;
    }
    case "reload_attacks":
@@ -282,8 +285,8 @@ public static class CardEffects
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
    case "overload_vulnerable":if(OverloadReady(card))foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"vulnerable",enemy,amount,creature,card);break;
    case "charged_energy":if(OverloadReady(card))await PlayerCmd.GainEnergy(amount,player);break;
-   // Fireball's charge arrives in P_class.AfterCardPlayed, after a paid Attack's normal loss.
-   case "steady_charge":break;
+   // Fireball grows in P_class.WasteCharges, whenever a charge is gained above the cap.
+   case "overflow_damage_reset":case "skill_memory":case "heirloom_growth":break;
    case "memory_prism":
    {
     var recalled=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new LocString("cards",card.Id.Entry+".returnPrompt"),1),

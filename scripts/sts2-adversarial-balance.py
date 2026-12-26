@@ -19,10 +19,10 @@ send('presentation-prepare');send('balance-audit-references')
 if 'draw-budget' in tag:
     for cls in ['knight'] if 'baseline' in tag else ['knight','mage','ranger']:
         for upgraded in [False,True]:
-            for key in ['native','study']+(['knight_battle_meditation'] if 'baseline' in tag else []):
+            for key in ['native']+(['knight_battle_meditation'] if 'baseline' in tag else []):
                 start(cls);r=send('balance-audit-draw',card=key,upgrade=upgraded)
-                draw=(2 if key in ('study','knight_battle_meditation') else 3)+int(upgraded)
-                discarded=0 if key=='study' else 1
+                draw=(2 if key=='knight_battle_meditation' else 3)+int(upgraded)
+                discarded=1
                 assert r['drawn']==draw and r['discarded']==discarded and r['hand']==draw-discarded,r
                 assert r['energySpent']==r['cost']==1 and r['pile']=='Discard',r
                 print(tag,cls,r,flush=True)
@@ -82,7 +82,7 @@ for cls in ['ranger'] if 'baseline' in tag else ['knight','mage','ranger']:
             assert r['roundTrip'] and r['ownerIsolated'],r
             if 'baseline' not in tag or native:
                 assert r['plays']==r['exhausted']==2,r
-                assert r['blockGained']==4 and r['samples'][-1]['hand']==0,r
+                assert r['blockGained']==2 and r['samples'][-1]['hand']==0,r
             else:assert r['plays']==(3 if not upgraded else 12) and r['exhausted']==0,r
             print(tag,cls,upgraded,native,r,flush=True)
 send('abandon')

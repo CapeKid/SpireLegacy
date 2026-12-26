@@ -52,8 +52,8 @@
     "summary": "Exhaust {n} card(s) from your hand."
   },
   {
-    "id": "exhaust_mana",
-    "summary": "Exhaust up to {n} cards from your hand. Gain 1 Energy per card Exhausted this way. If you Exhaust any, gain 1 Arcane Charge."
+    "id": "transmute",
+    "summary": "Transform up to {n} cards in your hand into random Mage cards for this combat. They cost 0 this turn."
   },
   {
     "id": "double_block",
@@ -113,7 +113,7 @@
   },
   {
     "id": "discard_draw",
-    "summary": "When discarded during your turn, draw {n} card(s). Triggers at most once per copy each turn."
+    "summary": "When discarded during your turn, draw {n} card(s)."
   },
   {
     "id": "discard_energy",
@@ -124,8 +124,8 @@
     "summary": "When discarded during your turn, Exhaust this card and gain {n} Energy."
   },
   {
-    "id": "discard_vigor",
-    "summary": "When discarded during your turn, gain {n} Vigor. Triggers at most once per copy each turn."
+    "id": "discard_double",
+    "summary": "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice."
   },
   {
     "id": "discard_block",
@@ -285,7 +285,7 @@
   },
   {
     "id": "blood_scaling",
-    "summary": "Deal {n} additional damage for each time you lost HP from a card this combat (up to 6 times)."
+    "summary": "Deal {n} additional damage for each time you lost HP from a card this combat."
   },
   {
     "id": "ally_guard",
@@ -456,8 +456,32 @@
     "summary": "Deal {n} additional damage if you have lost no HP to enemies since your last turn."
   },
   {
-    "id": "steady_charge",
-    "summary": "If this does not Overload, gain {n} Arcane Charge."
+    "id": "lesson",
+    "summary": "After you play this in {n} combats, Upgrade a random card in your deck, then remove this from your deck."
+  },
+  {
+    "id": "lesson_plus",
+    "summary": "After you play this in {n} combats, choose a card in your deck to Upgrade, then remove this from your deck."
+  },
+  {
+    "id": "heirloom_growth",
+    "summary": "Whenever you defeat an Elite or Boss, this permanently gains {n} damage."
+  },
+  {
+    "id": "discard_damage_all",
+    "summary": "When discarded during your turn, deal {n} damage to ALL enemies."
+  },
+  {
+    "id": "skill_memory",
+    "summary": "Deal {n} additional damage for each Skill played this combat."
+  },
+  {
+    "id": "tip_attack",
+    "summary": "Choose an Attack in your hand. For the rest of combat, it applies {n} Poison to each enemy it hits."
+  },
+  {
+    "id": "overflow_damage_reset",
+    "summary": "Whenever you would gain an Arcane Charge above 3, this gains {n} damage until played."
   },
   {
     "id": "skill_flow_block",
@@ -477,7 +501,7 @@
   },
   {
     "id": "discard_poison",
-    "summary": "When discarded during your turn, apply {n} Poison to a random enemy. Triggers at most once per copy each turn."
+    "summary": "When discarded during your turn, apply {n} Poison to a random enemy."
   },
   {
     "id": "rhythm_memory",

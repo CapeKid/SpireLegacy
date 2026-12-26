@@ -14,6 +14,7 @@ public sealed class P_buffer : LegacyPower { }
 public sealed class P_mana_fountain : LegacyPower { }
 public sealed class P_intangible : LegacyPower { }
 public sealed class P_double_tap : LegacyPower { }
+public sealed class P_cheap_double : LegacyPower { }
 public sealed class P_equilibrium : LegacyPower { }
 public sealed class P_panache : LegacyPower { }
 public sealed class P_thousand_cuts : LegacyPower { }

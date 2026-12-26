@@ -24,13 +24,13 @@ public static class PacifistPilotOracle
         var combat=player.Creature.CombatState!;var hand=PileType.Hand.GetPile(player);
         foreach(var card in new[]{PileType.Hand,PileType.Draw,PileType.Discard}.SelectMany(p=>p.GetPile(player).Cards).ToArray())await CardPileCmd.Add(card,PileType.Exhaust,skipVisuals:true);
         var enemy=combat.HittableEnemies.First();foreach(var e in combat.HittableEnemies){e.SetMaxHpInternal(1000);e.SetCurrentHpInternal(1000);}
-        async Task<LegacyCard> Add(string id){var c=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);await CardPileCmd.Add(c,PileType.Hand,skipVisuals:true);return c;}
+        async Task<LegacyCard> Add(string id,bool visuals=false){var c=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);await CardPileCmd.Add(c,PileType.Hand,skipVisuals:!visuals);return c;}
         var starter=await Add(key);if(upgraded)CardCmd.Upgrade(starter);
         var blocked=await Add("knight_merciless");
-        var study=combat.CreateCard(NativeCards.Get("study"),player);
+        var skill=combat.CreateCard(NativeCards.Get("meditate"),player);
         var description=PilotCardInfo.Describe(starter);
         var blockedInfo=PilotCardInfo.Describe(blocked);
-        var reward=PilotRewards.Pick([blockedInfo,PilotCardInfo.Describe(study)],player.Deck.Cards.Select(PilotCardInfo.Describe).ToArray(),true);
+        var reward=PilotRewards.Pick([blockedInfo,PilotCardInfo.Describe(skill)],player.Deck.Cards.Select(PilotCardInfo.Describe).ToArray(),true);
         var fuelExhausted=false;var guarded=false;var choseStarter=false;
         if(pacifist){
             if(blockedInfo.Usable||blocked.CanPlay()||reward!=1)throw new InvalidDataException("Pacifist reward legality mismatch.");
@@ -51,10 +51,10 @@ public static class PacifistPilotOracle
         if(pacifist){
             foreach(var c in hand.Cards.ToArray())await CardPileCmd.Add(c,PileType.Exhaust,skipVisuals:true);
             await CardPileCmd.Add(starter,PileType.Hand,skipVisuals:true);
-            var guard=await Add("ranger_guard");var transmutation=await Add("mage_transmutation");
-            if(TacticalPilot.WouldExhaustLastOffense(transmutation))throw new InvalidDataException("Optional Transmutation was treated as mandatory Exhaust.");
+            var guard=await Add("ranger_guard",true);var transmutation=await Add("mage_transmutation");
+            if(TacticalPilot.WouldExhaustLastOffense(transmutation))throw new InvalidDataException("Optional Transmutation was treated as mandatory.");
             using(TacticalPilot.Selector(true))await BalanceOracle.Play(transmutation);
-            optionalFuelSafe=guard.Pile?.Type==PileType.Exhaust&&starter.Pile?.Type==PileType.Hand;
+            optionalFuelSafe=guard.Pile is null&&starter.Pile?.Type==PileType.Hand;
             if(!optionalFuelSafe)throw new InvalidDataException("Transmutation did not preserve the last Poison source.");
         }
         return new{key,upgraded,pacifist,poisonApplied,description.Poison,blockedUsable=blockedInfo.Usable,reward,

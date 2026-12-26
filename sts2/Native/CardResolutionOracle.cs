@@ -45,7 +45,7 @@ public static class CardResolutionOracle
             async Task<LegacyCard> Add(string id,PileType pile)
             {
                 var item=(LegacyCard)combat.CreateCard(NativeCards.Get(id),player);
-                await CardPileCmd.Add(item,pile,skipVisuals:row?.Text("special")!="rewrite"||pile!=PileType.Hand);return item; // Native Transform animates a real hand node.
+                await CardPileCmd.Add(item,pile,skipVisuals:row?.Text("special") is not ("rewrite" or "transmute")||pile!=PileType.Hand);return item; // Native Transform animates a real hand node.
             }
             var guard=PlayerBloodlines.Heir(player).classId+"_guard";
             if(mode!="empty") {
@@ -75,7 +75,6 @@ public static class CardResolutionOracle
             var countBefore=CardPile.GetCards(player,Piles).Count();
             var cardsBefore=CardPile.GetCards(player,Piles).ToHashSet();
             var copyable=PileType.Hand.GetPile(player).Cards.Any(c=>c!=card&&c.Type!=CardType.Power&&!c.Keywords.Contains(CardKeyword.Exhaust));
-            var manaFuel=row?.Text("special")=="exhaust_mana"?PileType.Hand.GetPile(player).Cards.Where(held=>held!=card).ToArray():[];
             var hp=creature.CurrentHp;var block=creature.Block;var strengthBefore=creature.GetPowerAmount<StrengthPower>();var energy=player.PlayerCombatState!.Energy;
             var enemyHp=enemies.Select(e=>e.CurrentHp).ToArray();
             var cost=costsX?(mode=="discount"?0:3):card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
@@ -112,8 +111,9 @@ public static class CardResolutionOracle
             if(row?.Text("special")=="transcribe")
                 Require(actual.Where(c=>!cardsBefore.Contains(c)).All(c=>c.Pile?.Type==PileType.Draw&&c.Keywords.Contains(CardKeyword.Exhaust)),"Spell Notes copies must enter the draw pile with Exhaust: "+key);
             Require(actual.Length==countBefore+generated-(expectedPile==PileType.None?1:0),"Native card count was not conserved: "+key);
-            var fuelExhausted=manaFuel.Count(fuel=>fuel.Pile?.Type==PileType.Exhaust);
-            Require(player.PlayerCombatState.Energy-energy==-cost+(design?.Amount("energy")??0)*plays+fuelExhausted,"Paid energy mismatch: "+key);
+            var transmuted=row?.Text("special")=="transmute"?actual.Where(c=>!cardsBefore.Contains(c)).ToArray():[];
+            Require(transmuted.All(c=>c.Pile?.Type==PileType.Hand&&c is LegacyCard spell&&spell.DesignCard.Row.Text("classId")=="mage"&&(c.EnergyCost.CostsX||c.EnergyCost.GetWithModifiers(CostModifiers.All)==0)),"Transmutation must leave free Mage cards in hand.");
+            Require(player.PlayerCombatState.Energy-energy==-cost+(design?.Amount("energy")??0)*plays,"Paid energy mismatch: "+key);
             var saved=card.ToSerializable();var restored=run.LoadCard(saved,player);
             Require(restored.Id==card.Id&&restored.IsUpgraded==upgraded,"Resolved card identity did not round-trip.");
             // Native SerializableCard excludes transient dupe/keyword overrides.
@@ -125,7 +125,7 @@ public static class CardResolutionOracle
             }else if(!card.IsDupe)Require(restored.GetDescriptionForPile(PileType.Deck)==card.GetDescriptionForPile(PileType.Deck),"Native saved card text differs.");
             run.RemoveCard(restored);
             return new {key,title=card.Title,modelId=card.Id.ToString(),tags=card.Tags.Select(t=>t.ToString()).ToArray(),upgraded,mode,cost,pile=expectedPile.ToString(),energyDelta=player.PlayerCombatState.Energy-energy,hpDelta=creature.CurrentHp-hp,blockDelta=creature.Block-block,strengthDelta=creature.GetPowerAmount<StrengthPower>()-strengthBefore,
-                damage=enemies.Select((e,i)=>enemyHp[i]-e.CurrentHp).ToArray(),hand=player.PlayerCombatState.Hand.Cards.Count,cardCount=actual.Length,generated,conserved=true,saveRoundTrip=true,tableNodePresent=false};
+                damage=enemies.Select((e,i)=>enemyHp[i]-e.CurrentHp).ToArray(),hand=player.PlayerCombatState.Hand.Cards.Count,transmuted=transmuted.Length,cardCount=actual.Length,generated,conserved=true,saveRoundTrip=true,tableNodePresent=false};
         }
     }
 }

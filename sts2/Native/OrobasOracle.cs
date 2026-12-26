@@ -46,6 +46,7 @@ public static class OrobasOracle
         var frozen=FamilySnapshot.Serialize(PlayerBloodlines.State(player)!);
         var draw=original.ModifyHandDraw(player,5);var relicCount=player.Relics.Count;
         if(!inspect) {
+            original.FightsWon=3;
             Require(touch.SetupForPlayer(player),"Missing native refinement offer.");
             Require(touch.UpgradedRelic!=ModelDb.Relic<Circlet>().Id,"Heir refinement still falls back to Circlet.");
             Require(!touch.DynamicDescription.GetFormattedText().Contains('{'),"Unresolved native refinement tooltip.");
@@ -53,7 +54,7 @@ public static class OrobasOracle
         }
         var refined=player.Relics.OfType<BloodlineRelic>().Single();
         Require(refined.GetType().Name=="RefinedBloodlineRelic","Native refinement did not replace the starter.");
-        Require(refined.FamilyRunSnapshot==snapshot&&refined.SelectedHeir==selected&&refined.StartingRelicsGranted==granted,"Refinement lost frozen inheritance or starting-relic state.");
+        Require(refined.FamilyRunSnapshot==snapshot&&refined.SelectedHeir==selected&&refined.StartingRelicsGranted==granted&&refined.FightsWon==original.FightsWon&&(inspect||refined.FightsWon==3),"Refinement lost frozen inheritance or starting-relic state.");
         Require(refined.ModifyHandDraw(player,5)==draw+(inspect?0:1),"Refinement draw bonus not applied exactly once.");
         Require(FamilySnapshot.Serialize(PlayerBloodlines.State(player)!)==frozen,"Refinement mutated frozen run inheritance.");
         var restored=PlayerBloodlines.Saved(player.ToSerializable());

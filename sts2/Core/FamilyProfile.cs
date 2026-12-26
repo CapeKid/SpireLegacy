@@ -15,6 +15,11 @@ public sealed class FamilyProfile
     public string family = "Ashford";
     public int banner, emblem, generation, crowns, lastEarned;
     public Dictionary<string, int> manor = new();
+    // Version 1: Library and Healing Garden levels shorten the wait between bonus turns (Library) or fights (Garden). Files without the field are version 0.
+    internal const int CurrentManorRules = 1;
+    public int manorRules = CurrentManorRules;
+    // Set when a family's old levels were converted, until the player has seen the explanation.
+    public bool manorNotice;
     public List<Heir> offers = new();
     public Heir? selected;
     public FamilyRun? active;
@@ -35,6 +40,8 @@ public sealed class FamilyProfile
         public Heir heir = new();
         public int floors;
         public Dictionary<string, int> bonuses = new();
+        // 0: "draw" and "heal" apply every turn and every fight (climbs begun before the change). 1: they are Library and Garden levels.
+        public int manorRules;
         public bool quick;
         public List<string> chronicleRelics = new();
     }
@@ -42,6 +49,9 @@ public sealed class FamilyProfile
     private static readonly string[] Names = ["Ada", "Rowan", "Mira", "Alden", "Kit", "Iris", "Bram", "Sage", "Wren", "Theo", "June", "Vale"];
     public int Level(string id) => manor.GetValueOrDefault(id);
     public int Bonus(string effect) => Design.Rows("manor").Where(r => r.Text("effect") == effect).Sum(r => Level(r.Text("id")) * r.Number("perLevel"));
+    // The Library draws every 5th turn at level 1 and every 2nd at level 4; the Garden heals after fights on the same scale. 0 means never.
+    public static int BonusInterval(int level) => level <= 0 ? 0 : Math.Max(2, 6 - level);
+    public const int GardenHeal = 2;
     public static bool Compatible(Design.Row a, Design.Row b) => a.Text("id") != b.Text("id") && !a.List("excludes").Contains(b.Text("id")) && !b.List("excludes").Contains(a.Text("id"));
     public void GenerateOffers(int seed)
     {
@@ -105,9 +115,10 @@ public sealed class FamilyProfile
         return earned;
     }
     private static int StableHash(string text) { var result = 0; foreach (var c in text) result = unchecked(result * 31 + c); return result; }
-    public int Cost(Design.Row row)
+    public int Cost(Design.Row row) => Price(row, Level(row.Text("id")));
+    private static int Price(Design.Row row, int level)
     {
-        var level = Level(row.Text("id"));
+        if (row.Json.TryGetProperty("costs", out var costs)) return costs[Math.Min(level, costs.GetArrayLength() - 1)].GetInt32();
         return level == 0 ? row.Number("firstCost") : row.Number("baseCost") + level * row.Number("costStep");
     }
     private bool Purchase(string id)
@@ -146,7 +157,7 @@ public sealed class FamilyProfile
             if(previous!=(trial.storagePath,trial.storageRevision)) {
                 crowns=trial.crowns;lastEarned=trial.lastEarned;generation=trial.generation;
                 family=trial.family;banner=trial.banner;emblem=trial.emblem;
-                manor=trial.manor;offers=trial.offers;selected=trial.selected;
+                manor=trial.manor;manorRules=trial.manorRules;manorNotice=trial.manorNotice;offers=trial.offers;selected=trial.selected;
                 // Menu-only transactions must not detach the active object shared
                 // with the native character's room-progress hooks.
                 active=active is {} current&&trial.active is {} next&&FamilySnapshot.Serialize(current)==FamilySnapshot.Serialize(next)?current:trial.active;
@@ -197,6 +208,11 @@ public sealed class FamilyProfile
         if(chronicle.read.Contains(id))return true;
         var trial=Trial();trial.chronicle.read.Add(id);Persist(trial,path);return true;
     }
+    public bool DismissManorNotice(string path)
+    {
+        if(!manorNotice)return false;
+        var trial=Trial();trial.manorNotice=false;Persist(trial,path);return true;
+    }
     public bool CommitFamilyName(string name,string path)
     {
         var trial=Trial();trial.family=name;Persist(trial,path);return true;
@@ -218,6 +234,24 @@ public sealed class FamilyProfile
         Persist(trial,path);return true;
     }
     public void Save(string path)=>FamilyStore.Save(this,path);
+    // Before version 1 the Library had one level (275 crowns) and the Healing Garden two (20, then 140).
+    // A finished building stays finished; one Garden level stays level 1 and gets back the 5 crowns it now costs less.
+    public bool ConvertManor()
+    {
+        if (manorRules >= CurrentManorRules) return false;
+        manorRules = CurrentManorRules;
+        var (library, garden) = (Level("library"), Level("garden"));
+        if (library == 0 && garden == 0) return true;
+        long refund = 0;
+        // Levels retired long ago keep their old refunds.
+        for (var level = 1; level < library; level++) refund += 350;
+        for (var level = 2; level < garden; level++) refund += 100 + level * 40;
+        if (library > 0) manor["library"] = 4;
+        if (garden == 1) refund += 5;
+        if (garden > 1) manor["garden"] = 4;
+        crowns = (int)Math.Min(int.MaxValue, crowns + refund);
+        return manorNotice = true;
+    }
     public bool RefundRetiredLevels()
     {
         var changed = false;
@@ -227,7 +261,7 @@ public sealed class FamilyProfile
             if (old <= max) continue;
             if (old > 5) throw new InvalidDataException("Invalid legacy manor level: " + id);
             long refund = 0;
-            for (var level = max; level < old; level++) refund += row.Number("baseCost") + (long)level * row.Number("costStep");
+            for (var level = max; level < old; level++) refund += Price(row, level);
             manor[id] = max; crowns = (int)Math.Min(int.MaxValue, crowns + refund); changed = true;
         }
         return changed;

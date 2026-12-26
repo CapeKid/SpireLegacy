@@ -25,7 +25,11 @@ public static class PilotRewards
             "hex_bonus"=>offer.SpecialAmount*Math.Max(1,offer.Hits)*Coverage(c=>c.Weak>0||c.Vulnerable>0),
             // Self-HP payoffs need cards with an HP cost in the deck.
             "blood_double"=>offer.Damage*Coverage(c=>c.HpLoss>0),
-            "blood_scaling"=>offer.SpecialAmount*Math.Min(6,2*deck.Count(c=>c.HpLoss>0)),
+            "blood_scaling"=>offer.SpecialAmount*2*deck.Count(c=>c.HpLoss>0),
+            // A finisher held until a handful of Skills have been played.
+            // The tipped Attack is usually played twice.
+            "tip_attack"=>deck.Any(c=>c.Attack)?offer.SpecialAmount*2:0,
+            "skill_memory"=>offer.SpecialAmount*5,
             // It lines up with a Rhythm Attack, but not every turn.
             "rhythm_bonus"=>offer.SpecialAmount*.5,
             // Conditions a pilot meets on some turns.

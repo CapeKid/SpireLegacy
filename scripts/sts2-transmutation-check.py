@@ -47,20 +47,20 @@ for upgrade in (False, True):
     cost = 0 if upgrade else 1
     for limit, mode in ((0,'normal'),(1,'normal'),(2,'normal'),(2,'empty')):
         spend_charges()
-        exhausted = 0 if mode == 'empty' else limit
+        changed = 0 if mode == 'empty' else limit
         result = play('mage_transmutation', upgrade, limit, mode)
-        assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (cost,exhausted-cost,0 if mode=='empty' else 3-exhausted,'Exhaust'),result
+        assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (cost,-cost,0 if mode=='empty' else 3,'Exhaust') and result['transmuted']==changed,result
         assert result['conserved'] and result['saveRoundTrip'],result
         # Only Energy-paid Skills charge, so the free Transmutation+ adds none itself.
-        assert charges() == (1 if exhausted else 0) + (1 if cost else 0),result
+        assert charges() == (1 if cost else 0),result
     result = play('meditate', upgrade)
-    energy, draw = (2, 3) if upgrade else (1, 2)
+    energy, draw = (2 if upgrade else 1), 2
     assert (result['cost'],result['energyDelta'],result['hand'],result['pile']) == (0,energy,3+draw,'Exhaust'),result
-    print(f'Transmutation zero, one, two and no available fuel, plus Meditate, verified. Upgrade={upgrade}', flush=True)
+    print(f'Transmutation zero, one, two and no available cards, plus Meditate, verified. Upgrade={upgrade}', flush=True)
 send('abandon')
 send('start', **{'class':'mage','traits':['cantattack'],'quick':False,'manorTier':0,'seed':'PACIFIST146-CALIBRATION','ascension':5})
 for upgrade in (False, True):
     pacifist = send('balance-pacifist-probe', card='mage_strike', upgraded=upgrade)
     assert pacifist['optionalFuelSafe'] and pacifist['guarded'],pacifist
-print('Pacifist can use optional fuel while preserving its Poison starter.', flush=True)
+print('Pacifist can use Transmutation while preserving its Poison starter.', flush=True)
 send('abandon')

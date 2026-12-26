@@ -241,7 +241,7 @@ foreach (var cardId in Design.Rows("card_pools").Select(r => r.Text("cardId")).D
 foreach (var upgraded in new[] { false, true })
 {
     var angel = new CardDesign("knight_guardian_angel", upgraded);
-    Check(angel.Cost == (upgraded ? 0 : 1) && angel.Magic == 1, "Guardian Angel upgrades efficiency instead of prevention capacity");
+    Check(angel.Cost == (upgraded ? 1 : 2) && angel.Magic == 1, "Guardian Angel upgrades efficiency instead of prevention capacity");
     var siege = new CardDesign("knight_siege_tomorrow", upgraded);
     Check(siege.Cost == 1 && siege.Amount("nextEnergy") == 2 && siege.Amount("nextBlock") == (upgraded ? 20 : 15), "Siege Tomorrow upgrades delayed Block only");
     var comet = new CardDesign("mage_comet_calendar", upgraded);
@@ -314,7 +314,7 @@ Check(Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct().Where(i
 foreach (var (reworkId, normal, plus) in new[] {
     ("mage_memory_prism", "Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards.", "Return a card from your discard pile to your hand. If it is a Skill, gain 6 Block. If it is an Attack, gain 6 Vigor. Cannot return other Spire Legacy recovery cards."),
     ("mage_eternal_bookmark", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile.", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile."),
-    ("hearth_memory", "At the end of your turn, gain 2 Block for each card left in your hand.", "At the end of your turn, gain 3 Block for each card left in your hand."),
+    ("hearth_memory", "At the end of your turn, gain 1 Block for each card left in your hand.", "At the end of your turn, gain 2 Block for each card left in your hand."),
     ("knight_sword_dance", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline.", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline."),
     ("knight_patient_riposte", "Deal {Damage} damage.\nDeal 6 additional damage if you have lost no HP to enemies since your last turn.", "Deal {Damage} damage.\nDeal 8 additional damage if you have lost no HP to enemies since your last turn."),
     ("mage_ember_dart", "Deal {Damage} damage.\nIf you have 2 or more Arcane Charges, deal 3 additional damage.", "Deal {Damage} damage.\nIf you have 2 or more Arcane Charges, deal 4 additional damage."),
@@ -322,6 +322,15 @@ foreach (var (reworkId, normal, plus) in new[] {
     ("ranger_hidden_knife", "Deal {Damage} damage.\nWhen discarded during your turn, deal 4 damage to a random enemy.", "Deal {Damage} damage.\nWhen discarded during your turn, deal 6 damage to a random enemy."),
     ("ranger_reposition", "Gain {Block} Block.\nNext turn, gain 1 Energy.\nDiscard 1 card(s).", "Gain {Block} Block.\nNext turn, gain 1 Energy.\nDiscard 1 card(s)."),
     ("knight_reforge", "Gain {Block} Block.\nExhaust a card from your hand. If you do, Upgrade a card in your hand for this combat.", "Gain {Block} Block.\nExhaust a card from your hand. If you do, Upgrade a card in your hand for this combat."),
+    ("heirloom_blade", "Deal {Damage} damage.\nWhenever you defeat an Elite or Boss, this permanently gains 1 damage.", "Deal {Damage} damage.\nWhenever you defeat an Elite or Boss, this permanently gains 2 damage."),
+    ("ranger_tracking_rhythm", "Every second Attack you play each turn grants 3 Vigor. At the end of your turn, lose it if unused.", "Every second Attack you play each turn grants 4 Vigor. At the end of your turn, lose it if unused."),
+    ("reservoir", "Overload deals 75% more damage instead of 50% more. Each additional copy played adds 25%.", "Overload deals 75% more damage instead of 50% more. Each additional copy played adds 25%."),
+    ("mage_transmutation", "Transform up to 2 cards in your hand into random Mage cards for this combat. They cost 0 this turn.", "Transform up to 2 cards in your hand into random Mage cards for this combat. They cost 0 this turn."),
+    ("meditate", "Draw 2 card(s).\nGain 1 energy.", "Draw 2 card(s).\nGain 2 energy."),
+    ("knight_bloodied_blade", "Deal {Damage} damage.\nLose 2 HP.\nDeal 2 additional damage for each time you lost HP from a card this combat.", "Deal {Damage} damage.\nLose 2 HP.\nDeal 2 additional damage for each time you lost HP from a card this combat."),
+    ("mage_celestial_spear", "Deal {Damage} damage.\nDeal 2 additional damage for each Skill played this combat.", "Deal {Damage} damage.\nDeal 2 additional damage for each Skill played this combat."),
+    ("ranger_poison_tip", "Choose an Attack in your hand. For the rest of combat, it applies 4 Poison to each enemy it hits.", "Choose an Attack in your hand. For the rest of combat, it applies 6 Poison to each enemy it hits."),
+    ("study", "After you play this in 3 combats, Upgrade a random card in your deck, then remove this from your deck.", "After you play this in 3 combats, choose a card in your deck to Upgrade, then remove this from your deck."),
     ("knight_battle_meditation", "Gain 4 vigor.\nScry 3.", "Gain 6 vigor.\nScry 5."),
     ("mage_rune_detonation", "Deal {Damage} damage.\nIf this Overloads, gain 1 Energy.", "Deal {Damage} damage.\nIf this Overloads, gain 1 Energy."),
     ("mage_warding_verse", "Gain {Block} Block.\nGain 3 more Block if you have played 2 other Skills this turn.", "Gain {Block} Block.\nGain 3 more Block if you have played 2 other Skills this turn."),
@@ -330,10 +339,13 @@ foreach (var (reworkId, normal, plus) in new[] {
     ("mage_hourglass", "Choose a card in your hand. Reduce its cost by 2 this turn.", "Choose a card in your hand. Reduce its cost by 2 this turn. Draw 1 card."),
     ("mage_tower_library", "The first card you play each turn that costs 2 or more costs 1 less.", "The first card you play each turn that costs 2 or more costs 1 less."),
     ("ranger_ambush", "Deal {Damage} damage.\nDeal 6 additional damage if this is the first card you play this turn.", "Deal {Damage} damage.\nDeal 8 additional damage if this is the first card you play this turn."),
-    ("ranger_venom_reserve", "Apply 4 poison.\nWhen discarded during your turn, apply 4 Poison to a random enemy. Triggers at most once per copy each turn.", "Apply 6 poison.\nWhen discarded during your turn, apply 6 Poison to a random enemy. Triggers at most once per copy each turn."),
+    ("ranger_venom_reserve", "Apply 4 poison.\nWhen discarded during your turn, apply 4 Poison to a random enemy.", "Apply 6 poison.\nWhen discarded during your turn, apply 6 Poison to a random enemy."),
     ("mage_book_of_embers", "Whenever you Overload, apply 1 Weak to ALL enemies.", "Whenever you Overload, apply 2 Weak to ALL enemies."),
     ("knight_bulwark", "Whenever you lose HP from a card, gain 4 Block.", "Whenever you lose HP from a card, gain 6 Block."),
     ("mage_moonstone_lance", "Deal {Damage} damage.\nIf this Overloads, apply 2 Vulnerable.", "Deal {Damage} damage.\nIf this Overloads, apply 3 Vulnerable."),
+    ("ranger_spring_nock", "Deal {Damage} damage.\nWhen discarded during your turn, your next Attack this turn that costs 1 or less is played twice.", "Deal {Damage} damage.\nWhen discarded during your turn, your next Attack this turn that costs 1 or less is played twice."),
+    ("ranger_light_pack", "The first time you discard a card each turn, gain 5 Block.", "The first time you discard a card each turn, gain 7 Block."),
+    ("ranger_scattershot", "Deal {Damage} damage to ALL enemies.\nWhen discarded during your turn, deal 3 damage to ALL enemies.", "Deal {Damage} damage to ALL enemies.\nWhen discarded during your turn, deal 5 damage to ALL enemies."),
     ("ranger_black_arrow", "Deal {Damage} damage.\nApply 3 poison.\nApply 2 more Poison for each card you discarded this turn, counting up to 3 cards.", "Deal {Damage} damage.\nApply 4 poison.\nApply 2 more Poison for each card you discarded this turn, counting up to 3 cards."),
     ("ranger_serpent_oil", "Apply 5 poison.\nDouble Poison on the target.", "Apply 8 poison.\nDouble Poison on the target."),
     ("ranger_perch_discipline", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn.", "At the end of your turn, if you played 2 or fewer Attacks, gain 1 Energy next turn."),
@@ -360,7 +372,7 @@ foreach (var upgraded in new[] { false, true })
 {
     var quiver = new CardDesign("ranger_second_quiver", upgraded);
     var meditate = new CardDesign("meditate", upgraded);
-    Check(meditate.Cost==0&&meditate.Amount("draw")== (upgraded?3:2)&&meditate.Amount("energy")== (upgraded?2:1),"Meditate retains its shared immediate resource burst");
+    Check(meditate.Cost==0&&meditate.Amount("draw")==2&&meditate.Amount("energy")== (upgraded?2:1),"Meditate matches Adrenaline");
     Check(quiver.Cost==0&&quiver.Amount("draw")==0&&quiver.Amount("energy")==0&&quiver.Row.Text("special")=="reload_attacks"&&quiver.SpecialAmount==(upgraded?3:2),"Second Quiver is free selective Attack recovery, distinct from Meditate");
     var reading = new CardDesign("mage_ash_reading", upgraded);
     Check(reading.Cost == 0 && reading.Amount("hpLoss") == 0 && reading.Row.Flag("exhaust") && reading.SpecialAmount == 1, "Free positive-draw Ash Reading is single use and exhausts fuel");
@@ -407,7 +419,7 @@ foreach (var upgraded in new[] {false,true})
     Check(familiar.Cost==1&&familiar.Magic==(upgraded?2:1),"Rune Familiar upgrade improves payoff rather than repairing cost");
     var vigil=new CardDesign("ranger_long_vigil",upgraded);
     Check(vigil.Cost==2&&vigil.Damage==(upgraded?15:12)&&vigil.SpecialAmount==(upgraded?7:6)&&vigil.Row.Text("special")=="rhythm_memory","Long Vigil grows with Hunter Rhythm");
-    Check(new CardDesign("ranger_poison_tip",upgraded).Amount("poison")==(upgraded?7:5),"Poison Tip supplies a useful Poison seed without global manor scaling");
+    Check(new CardDesign("ranger_poison_tip",upgraded) is {Cost:1,Exhaust:true} tip&&tip.SpecialAmount==(upgraded?6:4)&&tip.Row.Text("rarity")=="UNCOMMON"&&new CardDesign("ranger_double_dose").Row.Text("rarity")=="COMMON","Poison Tip tips one Attack for the combat; Double Dose is the common Poison Skill");
     // 2.0.13: Toxic Cloud became Withering Cloud, a Mage Vulnerable setup.
     var cloud=new CardDesign("mage_toxic_cloud",upgraded);
     Check(cloud.Row.Text("name")=="Withering Cloud"&&cloud.Cost==1&&cloud.Row.Flag("aoe")&&!cloud.Row.Flag("exhaust")&&cloud.Amount("poison")==0&&cloud.Amount("vulnerable")==(upgraded?2:1)&&cloud.Row.Text("special")=="charge_vulnerable"&&cloud.SpecialAmount==1
@@ -429,8 +441,8 @@ foreach(var upgraded in new[]{false,true}){
     var execution=new CardDesign("knight_royal_execution",upgraded);
     var spear=new CardDesign("mage_celestial_spear",upgraded);
     Check(execution.Cost==3&&execution.Damage<nativeBludgeon&&execution.SpecialAmount==50&&execution.Damage*(100+execution.SpecialAmount)/100>execution.Damage,"Royal Execution remains below native unconditional budget and rewards its health condition");
-    Check(spear.Cost==3&&spear.Damage==(upgraded?35:27)&&spear.Row.Text("special")=="full_charge_bonus"&&spear.SpecialAmount==8,
-        "Celestial Spear keeps its base damage and rewards a full charge spend");
+    Check(spear.Cost==3&&spear.Damage==(upgraded?28:20)&&spear.Row.Flag("exhaust")&&spear.Row.Text("special")=="skill_memory"&&spear.SpecialAmount==2,
+        "Celestial Spear is a single-use finisher that grows with every Skill this combat");
     var cascade=new CardDesign("ranger_arrow_cascade",upgraded);
     Check(cascade.Row.Flag("aoe")&&cascade.Row.Flag("exhaust")&&cascade.SpecialAmount<6&&cascade.Row.Number("damage")==0,"Arrow Cascade retains setup and single-use limits below native Finisher's per-attack base");
     var lineage=new CardDesign("lineage_strike",upgraded);var motto=new CardDesign("family_motto",upgraded);
@@ -441,10 +453,21 @@ foreach(var upgraded in new[]{false,true}){
     Check(cascade.Row.Text("special")=="chain_volley"&&flurry.Row.Text("special")=="chain_damage"&&cascade.Row.Text("rarity")=="RARE"&&flurry.Row.Text("rarity")=="UNCOMMON",
         "Arrow Cascade hits separately per Attack, unlike Finishing Flurry's single aggregate hit");
 }
-var oldManor = new FamilyProfile { crowns = 5, manor = new() { ["smith"] = 3, ["armory"] = 3, ["garden"] = 4 } };
-Check(oldManor.RefundRetiredLevels() && oldManor.crowns == 965, "Refund retired levels at their original purchase prices");
-Check(oldManor.Bonus("strength") == 2 && oldManor.Bonus("dexterity") == 2 && oldManor.Bonus("heal") == 2, "Retuned manor stats");
-Check(!oldManor.RefundRetiredLevels() && oldManor.crowns == 965, "Refund migration is idempotent");
+var oldManor = new FamilyProfile { manorRules = 0, crowns = 5, manor = new() { ["smith"] = 3, ["armory"] = 3, ["garden"] = 4 } };
+Check(oldManor.ConvertManor() && oldManor.RefundRetiredLevels() && oldManor.crowns == 965, "Refund retired levels at their original purchase prices");
+Check(oldManor.Bonus("strength") == 2 && oldManor.Bonus("dexterity") == 2 && oldManor.Level("garden") == 4, "Retuned manor stats");
+Check(!oldManor.ConvertManor() && !oldManor.RefundRetiredLevels() && oldManor.crowns == 965, "Refund migration is idempotent");
+foreach (var (libraryWas, gardenWas, libraryNow, gardenNow, crownsBack, told) in new[] { (0, 0, 0, 0, 0, false), (1, 0, 4, 0, 0, true), (0, 1, 0, 1, 5, true), (0, 2, 0, 4, 0, true), (1, 2, 4, 4, 0, true), (1, 1, 4, 1, 5, true) })
+{
+    var converted = new FamilyProfile { manorRules = 0, crowns = 100, manor = new() { ["library"] = libraryWas, ["garden"] = gardenWas } };
+    Check(converted.ConvertManor() && converted.Level("library") == libraryNow && converted.Level("garden") == gardenNow && converted.crowns == 100 + crownsBack && converted.manorNotice == told && !converted.ConvertManor(),
+        $"Converting Library {libraryWas} and Garden {gardenWas}");
+}
+{
+    int[] Prices(string building) => Enumerable.Range(0, Design.Get("manor", building).Number("maxLevel")).Select(level => new FamilyProfile { manor = new() { [building] = level } }.Cost(Design.Get("manor", building))).ToArray();
+    Check(Prices("library").SequenceEqual([30, 55, 80, 110]) && Prices("garden").SequenceEqual([15, 30, 45, 70]) && Design.Rows("manor").Sum(r => Prices(r.Text("id")).Sum()) == 2192, "Library and Garden cost what they did before, split over 4 levels");
+    Check(Enumerable.Range(0, 5).Select(FamilyProfile.BonusInterval).SequenceEqual([0, 5, 4, 3, 2]), "Each level brings the bonus one turn or fight sooner");
+}
 var maxTraitTreasury = new FamilyProfile { selected = new() { classId = "knight", traits = ["onehitdeath", "cantattack"] }, manor = new() { ["vault"] = 4 } };
 var treasuryRun = maxTraitTreasury.Begin(1);
 Check(maxTraitTreasury.Settle(treasuryRun.id, 20, 100, false) == 237, "Fragile and Pacifist stack before Treasury, rounding once");
@@ -501,9 +524,9 @@ profile.selected = new() { name = "Test", classId = "knight", traits = [] };
 var run = profile.Begin(4);
 Check(profile.Settle(run.id, 50, 200, true) == 153, "Victory payout includes the larger clear bonus");
 Check(profile.Settle(run.id, 50, 200, true) == 0 && profile.generation == 1, "Idempotent settlement");
-Check(profile.PreviewPurchases(["vitality", "smith", "garden"])?.crowns == 66, "A neutral clear can buy three distinct starter upgrades");
+Check(profile.PreviewPurchases(["vitality", "smith", "garden"])?.crowns == 71, "A neutral clear can buy three distinct starter upgrades");
 { var banked = profile.crowns; profile.crowns = 19; Check(profile.PreviewPurchases(["vitality"]) is not null, "An early Act 1 loss (19 crowns) buys a first upgrade (#225)");
-  profile.crowns = 57; Check(profile.PreviewPurchases(["vitality", "garden", "vault"])?.crowns == 0, "Three early losses buy three upgrades (#225)"); profile.crowns = banked; }
+  profile.crowns = 57; Check(profile.PreviewPurchases(["vitality", "garden", "vault"])?.crowns == 5, "Three early losses buy three upgrades (#225)"); profile.crowns = banked; }
 var directory = Path.Combine(Path.GetTempPath(), "SpireLegacy2Checks-" + Guid.NewGuid());
 var path = Path.Combine(directory, "family.json");
 var storyPath=Path.Combine(directory,"chronicle.json");freshStory.chronicle.read.Add("mage_lesson");freshStory.Save(storyPath);
@@ -531,16 +554,18 @@ Check(profile.crowns == snapshot && profile.Level(id) == 1, "Failed save cannot 
 File.WriteAllText(path, "broken");
 Check(FamilyProfile.Load(path).family == "Cape House", "Backup recovery");
 var migrationPath = Path.Combine(directory, "legacy-manor.json");
-var legacyProfile = new FamilyProfile { family = "Legacy Test", crowns = 5, manor = new() { ["smith"] = 3, ["armory"] = 3, ["garden"] = 4 } };
+var legacyProfile = new FamilyProfile { manorRules = 0, family = "Legacy Test", crowns = 5, manor = new() { ["smith"] = 3, ["armory"] = 3, ["garden"] = 4 } };
 var legacyRun = legacyProfile.Begin(1);
-legacyRun.bonuses["strength"] = 3; legacyRun.bonuses["heal"] = 4;
-legacyProfile.Save(migrationPath);
+legacyRun.manorRules = 0; legacyRun.bonuses["strength"] = 3; legacyRun.bonuses["heal"] = 4;
+var legacyJson = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(legacyProfile, FamilyProfile.JsonOptions))!.AsObject();
+foreach (var field in new[] { "manorRules", "manorNotice" }) legacyJson.Remove(field);
+legacyJson["active"]!.AsObject().Remove("manorRules"); File.WriteAllText(migrationPath, legacyJson.ToJsonString()); // As older versions wrote it.
 var migrated = FamilyProfile.Load(migrationPath);
-Check(migrated.crowns == 965 && migrated.family == "Legacy Test" && migrated.Level("garden") == 2, "Loading migrates and persists legacy manor refunds");
-Check(migrated.active!.id == legacyRun.id && migrated.active.bonuses["strength"] == 3 && migrated.active.bonuses["heal"] == 4, "Migration preserves an unfinished run's bonus snapshot");
-Check(FamilyProfile.Load(migrationPath).crowns == 965, "Reload cannot award refunds again");
+Check(migrated.crowns == 965 && migrated.family == "Legacy Test" && migrated.Level("garden") == 4 && migrated.manorNotice, "Loading migrates and persists legacy manor refunds");
+Check(migrated.active!.id == legacyRun.id && migrated.active.bonuses["strength"] == 3 && migrated.active.bonuses["heal"] == 4 && migrated.active.manorRules == 0, "Migration preserves an unfinished run's bonus snapshot");
+Check(FamilyProfile.Load(migrationPath) is { crowns: 965, manorNotice: true } again && again.DismissManorNotice(migrationPath) && !FamilyProfile.Load(migrationPath).manorNotice, "Reload cannot award refunds again, and the notice shows until dismissed");
 Inheritance.CurrentHeir = () => new() { classId = "mage", traits = ["vampire", "superhealer"] };
-Check(Inheritance.Healing(Design.Get("manor", "garden").Number("maxLevel") + Inheritance.Stat("heal")) == 10, "Full Garden/Vampirism/Super Healer healing is reduced from 16 to 10");
+Check(Inheritance.Healing(FamilyProfile.GardenHeal + Inheritance.Stat("heal")) == 10, "Full Garden/Vampirism/Super Healer healing is reduced from 16 to 10");
 Inheritance.CurrentHeir = () => new();
 var isolatedRoot=Path.Combine(directory,"isolation");Directory.CreateDirectory(isolatedRoot);
 Check(!TestIsolation.Validate(null,"personal",null,null),"Normal launches never enable testing");
@@ -585,7 +610,7 @@ foreach(var upgraded in new[]{false,true}){
     Check(recovery.Cost==1&&recovery.Amount("draw")==0&&recovery.Amount("heal")==0&&recovery.Row.Text("special")=="exhaust_recover"&&recovery.SpecialAmount==(upgraded?3:2)&&recovery.Row.Flag("exhaust")&&recovery.Rules().Contains("For each, draw 1 card and heal 3 HP."),"Battlefield Recovery draws and heals only for cards it Exhausts");
     // Class-theme pass after 2.0.0: each card now leans on its class mechanic.
     var fireball=new CardDesign("fireball",upgraded);
-    Check(fireball.Cost==2&&fireball.Damage==(upgraded?20:16)&&!fireball.Retain&&fireball.Row.Text("special")=="steady_charge","Fireball gains a charge when it does not Overload");
+    Check(fireball.Cost==2&&fireball.Damage==(upgraded?18:14)&&fireball.SpecialAmount==(upgraded?4:3)&&!fireball.Retain&&fireball.Row.Text("special")=="overflow_damage_reset","Fireball grows from wasted Arcane Charges");
     var inferno=new CardDesign("mage_inferno_wave",upgraded);
     Check(inferno.Cost==2&&inferno.Row.Flag("aoe")&&inferno.Damage==(upgraded?14:10)&&inferno.Row.Text("special")=="arcane_aftershock"&&inferno.SpecialAmount==4,"Inferno Wave pays off Overload");
     var bloodMana=new CardDesign("mage_blood_to_mana",upgraded);
@@ -616,7 +641,7 @@ foreach(var upgraded in new[]{false,true}){
         fletching.Row.Text("special")=="hit_poison"&&fletching.SpecialAmount==(upgraded?3:2),
         "Razor Fletching trims damage and preserves Poison per hit");
 }
-foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto" or "mage_time_pocket"))){
+foreach(var card in Design.Rows("cards").Where(c=>c.Text("id") is not ("ranger_second_quiver" or "mage_grand_thesis" or "ranger_sort_quiver" or "family_motto" or "mage_time_pocket" or "meditate"))){
     Check(card.Number("upgradeDraw")==-1,"Existing draw upgrades preserve the shared resource increment: "+card.Text("id"));
 }
 foreach(var upgraded in new[]{false,true}){

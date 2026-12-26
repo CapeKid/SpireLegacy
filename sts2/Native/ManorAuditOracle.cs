@@ -233,6 +233,17 @@ public static class ManorAuditOracle
         }
     }
 
+    // Library and Healing Garden bonuses: what this turn drew, and what the relic shows.
+    public static object Fights(MegaCrit.Sts2.Core.Runs.RunState run, int hp, bool oldRules)
+    {
+        var player = run.Players.Single(); var relic = player.Relics.OfType<BloodlineRelic>().Single();
+        // A climb begun before the change: a finished Library and Garden with flat bonuses.
+        if (oldRules && PlayerBloodlines.State(player) is { } state) { state.manorRules = 0; state.bonuses["draw"] = 1; state.bonuses["heal"] = 2; }
+        if (hp > 0) player.Creature.SetCurrentHpInternal(hp);
+        return new { turn = player.PlayerCombatState?.TurnNumber, hand = player.PlayerCombatState?.Hand.Cards.Count, hp = player.Creature.CurrentHp, relic.FightsWon, relic.ShowCounter,
+            counter = relic.DisplayAmount, status = relic.Status.ToString(),
+            tips = relic.HoverTips.OfType<MegaCrit.Sts2.Core.HoverTips.HoverTip>().Select(tip => tip.Title + ": " + tip.Description).ToArray() };
+    }
     public static object LaunchRun()
     {
         var bar = MegaCrit.Sts2.Core.Nodes.NRun.Instance!.GlobalUi.TopBar;

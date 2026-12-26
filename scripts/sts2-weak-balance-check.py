@@ -45,7 +45,7 @@ cards = {
     'mage_hex_rain': (2, (2, 2), (1, 1), (0, 0), (5, 8), True),
     'knight_pommel_knock': (1, (0, 0), (0, 0), (0, 0), (5, 5), False),  # 2.0.18: 5 + 2 per Discipline (3 upgraded); fixture has none
     'frost': (1, (2, 3), (0, 0), (0, 0), (6, 8), False),
-    'knight_meteor_hammer': (2, (1, 1), (0, 0), (0, 0), (15, 18), False),
+    'knight_meteor_hammer': (2, (1, 1), (0, 0), (0, 0), (12, 15), False),
     'mage_frozen_spear': (2, (2, 2), (1, 1), (0, 0), (10, 14), False),
 }
 send('trait-speed', value=8)
