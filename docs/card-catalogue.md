@@ -52,7 +52,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Living Fortress | Rare | Power | 3 | Class unique; Your Block is not removed at the start of your turn. |
 | Ancestral Fury | Rare | Power | 3 | Class unique; At the start of your turn, gain 2 Strength. |
 | Forge Memory | Rare | Power | 1 | Class unique; Whenever you Exhaust a card, gain 3 Vigor for your next Attack. |
-| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards. |
+| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. |
 | Time Pocket | Uncommon | Skill | 1 | Shared family card; 2 draw; Retain your hand for 1 turn(s). |
 | Enchanted Ink | Uncommon | Skill | 0 | Shared family card; Reduce the cost of 1 random card(s) in your hand by 1 this turn.; Exhaust |
 | Tripwire | Common | Skill | 1 | Shared family card; 5 Block; 1 Weak |
@@ -137,7 +137,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Withering Cloud | Uncommon | Skill | 1 | Class unique; 1 Vulnerable to all enemies; Apply 1 additional Vulnerable for each Arcane Charge you have, up to 2. |
 | Overcharge | Uncommon | Skill | 0 | Class unique; 1 Energy next turn; Gain 1 Arcane Charge(s).; Exhaust |
 | Rewrite | Uncommon | Skill | 1 | Class unique; Transform a card in your hand into a random Mage card for this combat. It costs 0 this turn. |
-| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards. |
+| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. |
 | Cleanse Sigil | Uncommon | Skill | 1 | Class unique; Public-beta only; Remove all debuffs from yourself. Gain 2 Arcane Charges.; Exhaust |
 | Time Pocket | Uncommon | Skill | 1 | Shared family card; 2 draw; Retain your hand for 1 turn(s). |
 | Blood to Mana | Uncommon | Skill | 0 | Class unique; 1 Energy; 3 HP cost; Gain 1 Arcane Charge(s).; Exhaust |
@@ -215,7 +215,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Clean Armor | Common | Skill | X | Shared family card; 4 Block X times; Remove X random debuffs from yourself.; Ranger: Gain 3 Vigor. |
 | Last Stand | Uncommon | Skill | 0 | Shared family card; 6 Block; 3 HP cost; Ranger: Reset Hunter Rhythm. Gain 4 additional Block for each Attack it had counted.; Exhaust |
 | Guardian Angel | Rare | Skill | 2 | Shared family card; Prevent the next 1 time(s) you would lose HP.; Exhaust |
-| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards. |
+| Memory Prism | Uncommon | Skill | 1 | Shared family card; Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. |
 | Time Pocket | Uncommon | Skill | 1 | Shared family card; 2 draw; Retain your hand for 1 turn(s). |
 | Enchanted Ink | Uncommon | Skill | 0 | Shared family card; Reduce the cost of 1 random card(s) in your hand by 1 this turn.; Exhaust |
 | Barbed Arrow | Common | Attack | 1 | Class unique; 5 damage; 2 Poison; If this triggers Hunter Rhythm, apply 3 more Poison. |
@@ -229,7 +229,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Rapid Fire | Uncommon | Attack | 1 | Class unique; 1 damage ×3; Deal 1 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Razor Fletching | Uncommon | Attack | 1 | Class unique; 2 damage ×2; Apply 2 Poison on each hit. |
 | Finishing Flurry | Uncommon | Attack | 1 | Class unique; Deal 5 damage for each OTHER Attack played this turn. |
-| Hooked Arrow | Uncommon | Attack | 1 | Class unique; 6 damage; Return 1 card(s) from your discard pile to your hand, or 1 more if this triggers Hunter Rhythm. Cannot return other Spire Legacy recovery cards. |
+| Hooked Arrow | Uncommon | Attack | 1 | Class unique; 6 damage; Return 1 card(s) from your discard pile to your hand, or 1 more if this triggers Hunter Rhythm. |
 | Ricochet | Uncommon | Attack | 2 | Class unique; 2 damage ×4; Hits target random enemies. |
 | Reposition | Uncommon | Skill | 1 | Class unique; 5 Block; 1 discard; 1 Energy next turn |
 | Scouting | Uncommon | Skill | 1 | Class unique; Public-beta only; Scry 2.; 2 draw; 1 discard |
@@ -243,7 +243,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Heartseeker | Uncommon | Attack | 2 | Class unique; 9 damage; 2 Vulnerable; Deal 5 additional damage if the target is Vulnerable or Poisoned. |
 | Black Arrow | Rare | Attack | 2 | Class unique; 13 damage; 3 Poison; Apply 2 more Poison for each card you discarded this turn, counting up to 3 cards. |
 | Serpent Oil | Rare | Skill | 2 | Class unique; 5 Poison; Double Poison on the target.; Exhaust |
-| Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand. Cannot return other Spire Legacy recovery cards.; Exhaust |
+| Second Quiver | Rare | Skill | 0 | Class unique; Return up to 2 Attacks from your discard pile to your hand.; Exhaust |
 | Poisoned Arsenal | Rare | Power | 2 | Class unique; Whenever an Attack deals unblocked damage, apply 1 Poison. |
 | Unseen Hunter | Rare | Power | 1 | Class unique; Public-beta only; At the start of your turn, draw 2 card(s), then discard 2 card(s). |
 | Ancestral Salvage | Rare | Skill | 1 | Shared family card; 6 Block; You may return an Attack from your Exhaust pile to your hand. If it enters your hand, gain 4 Vigor. Cannot return Spire Legacy Exhaust-recovery cards.; Exhaust |

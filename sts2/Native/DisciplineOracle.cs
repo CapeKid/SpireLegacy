@@ -146,7 +146,7 @@ public static partial class PowerAuditOracle
             }
             case "ranger_hooked_arrow":{
                 var lead=mode=="rhythm"?2:0;for(var i=0;i<lead;i++)await Hit(await Strike(),enemy);
-                for(var i=0;i<3;i++)await Add(player,ModelDb.Card<DefendIronclad>(),false,PileType.Discard);
+                for(var i=0;i<(mode=="recovery"?1:3);i++)await Add(player,mode=="recovery"?NativeCards.Get("mage_memory_prism"):ModelDb.Card<DefendIronclad>(),false,PileType.Discard);
                 // Hunter Rhythm also draws 1 card.
                 await Play(card,enemy);var expected=mode=="rhythm"?3:1;
                 Require(hand.Cards.Count==expected,$"Hooked Arrow {mode} returned {hand.Cards.Count} (expected {expected}).");

@@ -26,9 +26,8 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
     public Design.Row? Reaction => Design.Rows("class_reactions").FirstOrDefault(r => r.Text("id") == id);
     public int ReactionAmount(string classId) => Reaction is {} reaction ? reaction.Number(classId + "Amount") + (upgraded ? reaction.Number(classId + "Upgrade") : 0) : 0;
     public int SpecialAmount => Row.Number("specialAmount") + (upgraded ? Row.Number("upgradeSpecial") : 0);
-    // Recovery cards cannot retrieve one another after being discounted to zero.
+    // Exhaust-recovery cards cannot retrieve one another: Returned Prophecy makes its card free. Discard recovery has no limit, like native Hologram.
     public bool RecoverableFromExhaust => Row.Text("special") is not ("exhume" or "exhume_attack" or "exhume_next_turn" or "pocket_stash");
-    public bool RecoverableFromDiscard => RecoverableFromExhaust && Row.Text("special") is not ("retrieve" or "rhythm_retrieve" or "memory_prism");
     private IEnumerable<Design.Row> Genes => Row.Text("rarity") == "BASIC" ? Design.Rows("starter_genes").Where(r => inherited?.Contains(r.Text("id")) == true) : [];
     public bool Mercy => Row.Text("type") == "ATTACK" && Genes.Any(r => r.Flag("mercy"));
     public int Gene(string key) => Genes.Where(r => Row.Text("type") == "ATTACK" ? key is "damage" or "heal" or "poison" || key == "block" && r.Flag("mercy") : key is "block" or "draw").Sum(r => r.Number(key));

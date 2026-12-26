@@ -52,7 +52,7 @@ if 'controls' in tag:
     for cls in ['knight','mage','ranger']:
         for kind in ['discard','exhaust']:
             start(cls);r=send('balance-loop',kind=kind)
-            assert not r['returnedRecovery'] and not r['returnedOriginal'] and r['energySpent']==0,r
+            assert r['returnedRecovery']==r['returnedOriginal']==(kind=='discard') and r['energySpent']==0,r
         for upgraded in [False,True]:
             start(cls);r=send('balance-audit-native-loop',upgrade=upgraded)
             assert r['plays']==12 and r['energySpent']==r['exhausted']==0 and r['damage']>0,r

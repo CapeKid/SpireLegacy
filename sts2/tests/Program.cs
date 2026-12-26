@@ -312,7 +312,7 @@ Check(new CardDesign("crown_breaker").Damage == 14 && new CardDesign("crown_brea
 // Retain rework: only Stored Ember and Crystal Seed keep the keyword among pool cards; Time Pocket Retains the hand.
 Check(Design.Rows("card_pools").Select(r => r.Text("cardId")).Distinct().Where(id => new CardDesign(id, true).Retain || new CardDesign(id).Retain).Order().SequenceEqual(new[] { "mage_crystal_seed", "mage_stored_ember" }), "Only two pool cards Retain themselves");
 foreach (var (reworkId, normal, plus) in new[] {
-    ("mage_memory_prism", "Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor. Cannot return other Spire Legacy recovery cards.", "Return a card from your discard pile to your hand. If it is a Skill, gain 6 Block. If it is an Attack, gain 6 Vigor. Cannot return other Spire Legacy recovery cards."),
+    ("mage_memory_prism", "Return a card from your discard pile to your hand. If it is a Skill, gain 4 Block. If it is an Attack, gain 4 Vigor.", "Return a card from your discard pile to your hand. If it is a Skill, gain 6 Block. If it is an Attack, gain 6 Vigor."),
     ("mage_eternal_bookmark", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile.", "Choose a card in your hand. At the start of each turn, return it to your hand from your draw or discard pile."),
     ("hearth_memory", "At the end of your turn, gain 1 Block for each card left in your hand.", "At the end of your turn, gain 2 Block for each card left in your hand."),
     ("knight_sword_dance", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline.", "Deal {Damage} damage 3 times.\nHits once more if you have 2 or more Discipline."),
@@ -354,7 +354,6 @@ foreach (var (reworkId, normal, plus) in new[] {
     Check(new CardDesign(reworkId).Rules() == normal, reworkId + " text: " + new CardDesign(reworkId).Rules());
     Check(new CardDesign(reworkId, true).Rules() == plus, reworkId + "+ text: " + new CardDesign(reworkId, true).Rules());
 }
-Check(!new CardDesign("mage_memory_prism").RecoverableFromDiscard, "Memory Prism cannot return another Memory Prism");
 Check(new CardDesign("mage_memory_prism").Rules(specialBlock: "7").Contains("gain 7 Block") && new CardDesign("mage_memory_prism").Rules(specialBlock: "7").Contains("gain 4 Vigor"), "Memory Prism Block modifiers do not change its Vigor");
 // 2.0.13 Hex Rune: Weak per Skill played this turn; the upgrade adds damage.
 Check(new CardDesign("mage_venom_rune").Row.Text("name") == "Hex Rune" && new CardDesign("mage_venom_rune").Row.Text("special") == "skill_weak" && new CardDesign("mage_venom_rune").Amount("poison") == 0
@@ -408,9 +407,8 @@ foreach (var upgraded in new[] { false, true })
 foreach (var row in Design.Rows("cards").Where(r => r.Text("special") is "exhume" or "exhume_next_turn" or "exhume_attack"))
     Check(!new CardDesign(row.Text("id")).RecoverableFromExhaust, row.Text("id") + " cannot participate in discounted recovery cycles");
 Check(new CardDesign("mage_guard").RecoverableFromExhaust && new CardDesign("mage_memory_prism").RecoverableFromExhaust, "Recovery restriction preserves ordinary cards and discard recovery");
-foreach(var row in Design.Rows("cards").Where(r=>r.Text("special") is "exhume" or "retrieve" or "rhythm_retrieve" or "exhume_next_turn" or "exhume_attack"))
-    Check(!new CardDesign(row.Text("id")).RecoverableFromDiscard,row.Text("id")+" cannot cycle through discounted discard recovery");
-Check(new CardDesign("ranger_rapid_fire").RecoverableFromDiscard,"Discard recovery still returns ordinary Attacks");
+foreach(var card in new[]{"mage_memory_prism","ranger_hooked_arrow","ranger_second_quiver"})
+    Check(!new CardDesign(card).Rules().Contains("Cannot return"),card+" returns any card");
 foreach (var upgraded in new[] {false,true})
 {
     var secondWind=new CardDesign("knight_second_wind",upgraded);

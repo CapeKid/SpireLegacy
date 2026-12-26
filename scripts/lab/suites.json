@@ -9,7 +9,7 @@
     "hollow-bones": "(?i)^(sts2/Native/(HeirSprite|HeirVisuals|TraitAppearance)[^/]*\\.cs|sheets/.*trait.*|src/main/resources/heir/.*(sprite|hero|standard|banner).*)$|^scripts/sts2-hollow-bones-check\\.py$"},
   "whenCardsChanged": {
     "ghost-luggage": ["ranger_ghost_luggage", "discard_return"],
-    "second-quiver": ["ranger_second_quiver", "reload_attacks", "RecoverableFromDiscard"],
+    "second-quiver": ["ranger_second_quiver", "reload_attacks"],
     "phoenix-castle": ["knight_phoenix_forge", "knight_castle_heart", "exhaust_burst", "metallicize"],
     "chilling-words": ["mage_chilling_words"],
     "hourglass-scouting-remedy": ["mage_hourglass", "ranger_scouting", "discount_card"],

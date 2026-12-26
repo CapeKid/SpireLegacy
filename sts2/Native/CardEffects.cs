@@ -274,13 +274,13 @@ public static class CardEffects
    }
    case "reload_attacks":
     var reloaded=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards",card.Id.Entry+".attackReturnPrompt"),0,amount),
-     candidate=>candidate.Type==CardType.Attack&&(candidate is not LegacyCard legacyAttack||legacyAttack.DesignCard.RecoverableFromDiscard)));
+     candidate=>candidate.Type==CardType.Attack));
     foreach(var attack in reloaded)await CardPileCmd.Add(attack,PileType.Hand);break;
    case "retrieve":case "exhume":case "rhythm_retrieve":
     var pile=row.Text("special")=="exhume"?PileType.Exhaust:PileType.Discard;
     var returns=amount+(row.Text("special")=="rhythm_retrieve"&&card.RhythmReadyNow?1:0);
     var selected=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,pile.GetPile(player),player,new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards",card.Id.Entry+".returnPrompt"),returns),
-     candidate=>candidate is not LegacyCard legacy||(pile==PileType.Exhaust?legacy.DesignCard.RecoverableFromExhaust:legacy.DesignCard.RecoverableFromDiscard)));
+     candidate=>pile!=PileType.Exhaust||candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust));
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
    case "overload_vulnerable":if(OverloadReady(card))foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"vulnerable",enemy,amount,creature,card);break;
@@ -289,8 +289,7 @@ public static class CardEffects
    case "overflow_damage_reset":case "skill_memory":case "heirloom_growth":break;
    case "memory_prism":
    {
-    var recalled=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new LocString("cards",card.Id.Entry+".returnPrompt"),1),
-     candidate=>candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromDiscard));
+    var recalled=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromCombatPile(context,PileType.Discard.GetPile(player),player,new CardSelectorPrefs(new LocString("cards",card.Id.Entry+".returnPrompt"),1)));
     foreach(var recovered in recalled.ToArray()){
      await CardPileCmd.Add(recovered,PileType.Hand);
      if(recovered.Type==CardType.Skill)await CreatureCmd.GainBlock(creature,card.SpecialBlock,play);

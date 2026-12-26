@@ -32,7 +32,7 @@ cases = {
         'knight_last_stand': ['full'],
         'volley': ['plain', 'rhythm'],
         'ranger_barbed_arrow': ['plain', 'rhythm'],
-        'ranger_hooked_arrow': ['plain', 'rhythm'],
+        'ranger_hooked_arrow': ['plain', 'rhythm', 'recovery'],
         'ranger_patient_hunter': ['full'],
     },
     'mage': {

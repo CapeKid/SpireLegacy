@@ -61,7 +61,7 @@
   },
   {
     "id": "retrieve",
-    "summary": "Return {n} card(s) from your discard pile to your hand. Cannot return other Spire Legacy recovery cards."
+    "summary": "Return {n} card(s) from your discard pile to your hand."
   },
   {
     "id": "cleanse",
@@ -185,7 +185,7 @@
   },
   {
     "id": "reload_attacks",
-    "summary": "Return up to {n} Attacks from your discard pile to your hand. Cannot return other Spire Legacy recovery cards."
+    "summary": "Return up to {n} Attacks from your discard pile to your hand."
   },
   {
     "id": "cleanse_charge",
@@ -385,7 +385,7 @@
   },
   {
     "id": "rhythm_retrieve",
-    "summary": "Return {n} card(s) from your discard pile to your hand, or 1 more if this triggers Hunter Rhythm. Cannot return other Spire Legacy recovery cards."
+    "summary": "Return {n} card(s) from your discard pile to your hand, or 1 more if this triggers Hunter Rhythm."
   },
   {
     "id": "rhythm_prime",
@@ -445,7 +445,7 @@
   },
   {
     "id": "memory_prism",
-    "summary": "Return a card from your discard pile to your hand. If it is a Skill, gain {n} Block. If it is an Attack, gain {v} Vigor. Cannot return other Spire Legacy recovery cards."
+    "summary": "Return a card from your discard pile to your hand. If it is a Skill, gain {n} Block. If it is an Attack, gain {v} Vigor."
   },
   {
     "id": "discipline_hits",

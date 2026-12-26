@@ -20,7 +20,7 @@ cases = {
         'knight_sword_dance': ['plain', 'one', 'two'],
         'knight_patient_riposte': ['open', 'hurt', 'self', 'next-turn'],
         'knight_unbroken_wall': ['full'],
-        'mage_memory_prism': ['skill', 'attack', 'power', 'dexterity', 'recovery'],
+        'mage_memory_prism': ['skill', 'attack', 'power', 'dexterity', 'recovery', 'arrow'],
         'mage_eternal_bookmark': ['discard', 'draw-pile', 'exhaust', 'hand-cap', 'stacked'],
         'hearth_memory': ['empty', 'three'],
         'heirloom_blade': ['full'],

@@ -11,7 +11,7 @@ def send(command,**args):
  return r['response']['result']
 send('trait-speed',value=8)
 for up in [False,True]:
- for mode in ['full','partial','empty','skills','cancel','replay','hand-cap','rhythm','pacifist','meditate']:
+ for mode in ['full','partial','recovery','empty','skills','cancel','replay','hand-cap','rhythm','pacifist','meditate']:
   send('start',**{'class':'ranger','traits':['cantattack'] if mode=='pacifist' else [],'quick':True,'manorTier':0,'seed':'SECOND-QUIVER'})
   for _ in range(150):
    if send('state')['phase']=='Play':break

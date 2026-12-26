@@ -39,7 +39,7 @@ try:
         print(tag,'discounted recovery loop',loop,flush=True)
         if after:
             start('ranger');discard_loop=send('balance-loop',kind='discard')
-            assert not discard_loop['returnedRecovery'] and not discard_loop['returnedOriginal'] and discard_loop['energySpent']==0,discard_loop
+            assert discard_loop['returnedRecovery'] and discard_loop['returnedOriginal'] and discard_loop['energySpent']==0,discard_loop
             print(tag,'discounted discard loop',discard_loop,flush=True)
     if after and not bench_only:
         retained=send('balance-retention');assert retained['checks']>0 and retained['saveRoundTrip'] and retained['newCombatReset'] and retained['upgradePreservesGrowth'],retained

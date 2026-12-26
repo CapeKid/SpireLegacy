@@ -259,9 +259,9 @@ public static partial class PowerAuditOracle
                 Require(hand.Cards.Count-before+1==2&&card.Pile?.Type==PileType.Exhaust,"Meditate resource burst changed.");
                 return new{mode,up,key,drawn=2,energyGained=up?2:1,cost=0,saveRoundTrip=true};
             }
-            var attackCount=mode is "empty" or "skills"?0:mode=="partial"?1:4;
+            var attackCount=mode is "empty" or "skills"?0:mode is "partial" or "recovery"?1:4;
             var attacks=new List<CardModel>();
-            for(var i=0;i<attackCount;i++)attacks.Add(await Add(player,NativeCards.Get("ranger_strike"),i%2==1,PileType.Discard));
+            for(var i=0;i<attackCount;i++)attacks.Add(await Add(player,NativeCards.Get(mode=="recovery"?"ranger_hooked_arrow":"ranger_strike"),i%2==1,PileType.Discard));
             var excluded=new List<CardModel>();
             if(mode!="empty"){
                 excluded.Add(await Add(player,ModelDb.Card<DefendIronclad>(),pile:PileType.Discard));

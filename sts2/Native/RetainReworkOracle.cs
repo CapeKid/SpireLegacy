@@ -31,12 +31,17 @@ public static partial class PowerAuditOracle
         object Done(object value)=>new{key,up,mode,value};
         switch(key){
             case "mage_memory_prism":{
-                CardModel old=mode switch{"attack"=>await New(ModelDb.Card<StrikeIronclad>(),PileType.Discard),"recovery"=>await New(NativeCards.Get(key),PileType.Discard),"power"=>await New(ModelDb.Card<Inflame>(),PileType.Discard),_=>await New(ModelDb.Card<DefendIronclad>(),PileType.Discard)};
+                CardModel old=mode switch{"attack"=>await New(ModelDb.Card<StrikeIronclad>(),PileType.Discard),"recovery"=>await New(NativeCards.Get(key),PileType.Discard),"arrow"=>await New(NativeCards.Get("ranger_hooked_arrow"),PileType.Discard),"power"=>await New(ModelDb.Card<Inflame>(),PileType.Discard),_=>await New(ModelDb.Card<DefendIronclad>(),PileType.Discard)};
                 if(mode=="dexterity")await Apply(player,"dexterity",2);
                 await Play(card);
-                var block=mode switch{"skill"=>n,"dexterity"=>n+2,_=>0};var vigor=mode=="attack"?n:0;
-                Require(n==(up?6:4)&&owner.Block==block&&owner.GetPowerAmount<VigorPower>()==vigor&&(old.Pile?.Type==PileType.Hand)==(mode!="recovery"),
+                var block=mode switch{"skill" or "recovery"=>n,"dexterity"=>n+2,_=>0};var vigor=mode is "attack" or "arrow"?n:0;
+                Require(n==(up?6:4)&&owner.Block==block&&owner.GetPowerAmount<VigorPower>()==vigor&&old.Pile?.Type==PileType.Hand,
                     $"Memory Prism {mode}: Block {owner.Block} (expected {block}), Vigor {owner.GetPowerAmount<VigorPower>()} (expected {vigor}), returned to {old.Pile?.Type}.");
+                if(mode=="recovery"){
+                    // The returned Prism can bring the first one back, and each play still costs 1 Energy.
+                    Require(Cost(old)==1,$"A returned Memory Prism costs {Cost(old)}.");await Play(old);
+                    Require(card.Pile?.Type==PileType.Hand&&owner.Block==block+4,$"Second Memory Prism: Block {owner.Block}, first Prism in {card.Pile?.Type}.");
+                }
                 return Done(block+vigor);
             }
             case "mage_eternal_bookmark":{
