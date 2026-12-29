@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Chaque fois que vous perdez des PV à cause d'une carte, gagnez !M! d'Armure.",
   "If this Overloads, apply {n} Vulnerable.": "Si ceci provoque une Surcharge, appliquez {n} Vulnérable.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Appliquez {n} Poison de plus pour chaque carte défaussée ce tour-ci, jusqu'à 3 cartes.",
+  "(Other Attacks this turn: {0})": "(Autres Attaques ce tour-ci : {0})",
   "(Applies {0} Poison)": "(Applique {0} Poison)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Chaque fois que vous épuisez une carte, gagnez !M! Charge(s) arcanique(s).",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Lorsqu'elle est défaussée pendant votre tour, votre prochaine Attaque de ce tour coûtant 1 ou moins est jouée deux fois.",

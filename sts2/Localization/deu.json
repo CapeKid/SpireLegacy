@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Immer wenn du durch eine Karte LP verlierst, erhalte !M! Block.",
   "If this Overloads, apply {n} Vulnerable.": "Wenn dies überlädt, wende {n} Verwundbar an.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Wende {n} zusätzliches Gift für jede Karte an, die du in diesem Zug abgeworfen hast (bis zu 3 Karten).",
+  "(Other Attacks this turn: {0})": "(Andere Angriffe in diesem Zug: {0})",
   "(Applies {0} Poison)": "(Wendet {0} Gift an)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Immer wenn du eine Karte erschöpfst, erhalte !M! Arkane Ladung(en).",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Wenn sie während deines Zuges abgeworfen wird, wird dein nächster Angriff in diesem Zug, der höchstens 1 kostet, zweimal gespielt.",

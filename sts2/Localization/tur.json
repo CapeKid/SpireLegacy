@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Bir karttan her Can kaybettiğinde !M! Blok kazan.",
   "If this Overloads, apply {n} Vulnerable.": "Bu Aşırı Yükleme yaparsa {n} Savunmasız uygula.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Bu tur ıskartaya attığın her kart için {n} Zehir daha uygula (en fazla 3 kart sayılır).",
+  "(Other Attacks this turn: {0})": "(Bu turdaki diğer Saldırılar: {0})",
   "(Applies {0} Poison)": "({0} Zehir uygular)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Her kart Tükettiğinde !M! Gizemli Yük kazan.",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Turunda ıskarta edildiğinde, bu tur 1 veya daha az maliyetli bir sonraki Saldırın iki kez oynanır.",

@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Setiap kali kamu kehilangan HP akibat kartu, dapatkan !M! Blok.",
   "If this Overloads, apply {n} Vulnerable.": "Jika ini memicu Kelebihan Muatan, berikan {n} Rentan.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Berikan {n} Racun tambahan untuk setiap kartu yang kamu buang pada giliran ini, dihitung hingga 3 kartu.",
+  "(Other Attacks this turn: {0})": "(Serangan lain giliran ini: {0})",
   "(Applies {0} Poison)": "(Memberikan {0} Racun)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Setiap kali kamu Menghanguskan kartu, dapatkan !M! Muatan Arkana.",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Saat dibuang pada giliranmu, Serangan berikutnya giliran ini yang berbiaya 1 atau kurang dimainkan dua kali.",

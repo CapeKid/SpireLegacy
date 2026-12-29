@@ -173,6 +173,8 @@ public abstract class LegacyCard : CustomCardModel
         "chain_volley" or "blood_double" or "flow_hits" or "discipline_hits" when AttackHits(null) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
         // Inherited Grudge depends on the target, so it shows only while one is being aimed at (#233).
         "grudge_repeat" when DescriptionTarget.Value is {} aimed && AttackHits(aimed) is var hits => "\n" + (hits == 1 ? HeirLocalization.Format($"(Hits {hits} time)") : HeirLocalization.Format($"(Hits {hits} times)")),
+        // Finishing Flurry deals one hit, so it shows the count its damage is multiplied by.
+        "chain_damage" => "\n" + HeirLocalization.Format($"(Other Attacks this turn: {Owner.Creature.GetPower<P_class>()!.AttacksThisTurn})"),
         "charge_vulnerable" =>"\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("vulnerable") + CardEffects.ChargeVulnerable(this)} Vulnerable)"),
         "discarded_poison" => "\n" + HeirLocalization.Format($"(Applies {DesignCard.Amount("poison") + CardEffects.DiscardedPoison(this)} Poison)"),
         _ => ""

@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "每當你因卡牌失去生命值時，獲得!M!點格擋。",
   "If this Overloads, apply {n} Vulnerable.": "如果此牌過載，施加{n}層易傷。",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "本回合每棄掉一張牌，就額外施加{n}層中毒，最多計算3張。",
+  "(Other Attacks this turn: {0})": "（本回合其他攻擊牌：{0}）",
   "(Applies {0} Poison)": "（施加{0}層中毒）",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "每當你消耗一張牌時，獲得!M!層奧術充能。",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "在你的回合被丟棄時，本回合你的下一張耗能不高於1的攻擊牌打出兩次。",

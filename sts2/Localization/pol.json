@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Za każdym razem, gdy stracisz PŻ przez kartę, zyskaj !M! pkt. Bloku.",
   "If this Overloads, apply {n} Vulnerable.": "Jeśli to wywoła Przeciążenie, nałóż {n} Wrażliwości.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Nałóż {n} dodatkowej Trucizny za każdą kartę odrzuconą w tej turze, licząc maksymalnie 3 karty.",
+  "(Other Attacks this turn: {0})": "(Inne Ataki w tej turze: {0})",
   "(Applies {0} Poison)": "(Nakłada {0} Trucizny)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Za każdym razem, gdy Wyczerpiesz kartę, zyskaj !M! Tajemny(ch) Ładunek(ów).",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Gdy zostanie odrzucona w twojej turze, twój następny Atak w tej turze o koszcie 1 lub mniejszym zostanie zagrany dwukrotnie.",

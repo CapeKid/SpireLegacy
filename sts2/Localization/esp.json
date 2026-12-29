@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "Cada vez que pierdes PV por una carta, obtienes !M! de bloqueo.",
   "If this Overloads, apply {n} Vulnerable.": "Si esto se sobrecarga, aplicas {n} de vulnerabilidad.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "Aplicas {n} de veneno más por cada carta que hayas descartado este turno, hasta 3 cartas.",
+  "(Other Attacks this turn: {0})": "(Otros ataques este turno: {0})",
   "(Applies {0} Poison)": "(Aplica {0} de veneno)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "Cada vez que agotas una carta, obtienes !M! carga(s) arcana(s).",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "Al descartarla durante tu turno, tu siguiente ataque de este turno que cueste 1 o menos se juega dos veces.",

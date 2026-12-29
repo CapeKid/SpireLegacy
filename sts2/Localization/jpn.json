@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "カードによってHPを失うたび、ブロックを!M!得る。",
   "If this Overloads, apply {n} Vulnerable.": "これがオーバーロードしたら、弱体を{n}与える。",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "このターンに捨てたカード1枚につき追加で毒を{n}与える（最大3枚まで数える）。",
+  "(Other Attacks this turn: {0})": "（このターンの他のアタック：{0}）",
   "(Applies {0} Poison)": "（毒を{0}与える）",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "カードを廃棄するたび、秘術チャージを!M!得る。",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "自分のターン中に捨てられた時、このターン、次のコスト1以下のアタックを2回プレイする。",

@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "كلما خسرت صحة بسبب بطاقة، اكسب !M! صد.",
   "If this Overloads, apply {n} Vulnerable.": "إذا أحدث هذا فرط الشحن، طبّق {n} وَهن.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "طبّق {n} سم إضافي لكل بطاقة تخلصت منها هذا الدور، بحد أقصى 3 بطاقات.",
+  "(Other Attacks this turn: {0})": "(الهجمات الأخرى هذا الدور: {0})",
   "(Applies {0} Poison)": "(يطبّق {0} سم)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "كلما استهلكت بطاقة، اكسب !M! شحنة سحرية.",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "عند التخلص منها خلال دورك، يُلعب هجومك التالي في هذا الدور الذي يكلف 1 أو أقل مرتين.",

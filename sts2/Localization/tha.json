@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "ทุกครั้งที่คุณเสียพลังชีวิตจากการ์ด ได้รับ !M! บล็อก",
   "If this Overloads, apply {n} Vulnerable.": "หากการ์ดนี้โอเวอร์โหลด ทำให้ติดจุดอ่อน {n}",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "ทำให้ติดพิษเพิ่มอีก {n} ต่อการ์ดที่คุณทิ้งในเทิร์นนี้ นับได้สูงสุด 3 ใบ",
+  "(Other Attacks this turn: {0})": "(การ์ดโจมตีอื่นในเทิร์นนี้: {0})",
   "(Applies {0} Poison)": "(ทำให้ติดพิษ {0})",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "ทุกครั้งที่คุณสลายการ์ด ได้รับประจุอาร์เคน !M!",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "เมื่อถูกทิ้งระหว่างเทิร์นของคุณ การ์ดโจมตีใบถัดไปในเทิร์นนี้ที่มีค่าใช้จ่าย 1 หรือน้อยกว่าจะถูกเล่นสองครั้ง",

@@ -1240,6 +1240,7 @@
   "Whenever you lose HP from a card, gain !M! Block.": "카드로 체력을 잃을 때마다, 방어도를 !M! 얻습니다.",
   "If this Overloads, apply {n} Vulnerable.": "이 카드가 과부하를 일으키면, 취약을 {n} 부여합니다.",
   "Apply {n} more Poison for each card you discarded this turn, counting up to 3 cards.": "이번 턴에 버린 카드 1장당 중독을 {n} 추가로 부여합니다 (최대 3장까지 셉니다).",
+  "(Other Attacks this turn: {0})": "(이번 턴의 다른 공격: {0})",
   "(Applies {0} Poison)": "(중독 {0} 부여)",
   "Whenever you Exhaust a card, gain !M! Arcane Charge(s).": "카드를 소멸시킬 때마다, 비전 충전을 !M! 얻습니다.",
   "When discarded during your turn, your next Attack this turn that costs 1 or less is played twice.": "자신의 턴 중에 버려지면, 이번 턴에 비용이 1 이하인 다음 공격을 두 번 사용합니다.",
