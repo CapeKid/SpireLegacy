@@ -108,7 +108,7 @@ public class BloodlineRelic : CustomRelicModel
         await Apply(context,"strength",Owner.Creature,PlayerBloodlines.Bonus(Owner,"strength") + Inheritance.Stat("strength"));
         await Apply(context,"dexterity",Owner.Creature,PlayerBloodlines.Bonus(Owner,"dexterity") + Inheritance.Stat("dexterity"));
         await Apply(context,"class",Owner.Creature,1);
-        foreach (var enemy in Owner.Creature.CombatState!.GetOpponentsOf(Owner.Creature).Where(e => e.IsAlive))
+        foreach (var enemy in CardEffects.Living(Owner.Creature.CombatState!.GetOpponentsOf(Owner.Creature)))
         {
             await Apply(context,"poison",enemy,Inheritance.Amount("poison"));
             await Apply(context,"weak",enemy,Inheritance.Amount("weak"));

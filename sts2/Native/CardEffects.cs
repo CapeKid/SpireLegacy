@@ -58,6 +58,9 @@ public static class CardEffects
  public static int ChargeVulnerable(LegacyCard card)=>card.DesignCard.Row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(card.Owner).classId=="mage"?Math.Min(2,(card.Owner.Creature.GetPower<P_class>()?.Charges??0)*card.DesignCard.SpecialAmount):0;
  // Black Arrow's extra Poison, also shown live on the card. Scry discards count.
  public static int DiscardedPoison(LegacyCard card)=>card.DesignCard.Row.Text("special")=="discarded_poison"?card.DesignCard.SpecialAmount*Math.Min(3,CombatManager.Instance.History.Entries.OfType<CardDiscardedEntry>().Count(e=>e.Card.Owner==card.Owner&&e.HappenedThisTurn(card.CombatState))):0;
+ // Powers like Old Grudges can kill enemies between debuffs, which changes the live enemy list.
+ // Loop over a copy and skip anyone who has died since.
+ internal static IEnumerable<Creature> Living(IEnumerable<Creature> creatures){foreach(var creature in creatures.ToArray())if(creature.IsAlive)yield return creature;}
  public static async Task Execute(LegacyCard card,PlayerChoiceContext context,CardPlay play,bool repeatPoison=false)
  {
   var d=card.DesignCard;var row=d.Row;var player=card.Owner;var creature=player.Creature;
@@ -82,10 +85,10 @@ public static class CardEffects
   if(d.Amount("discard")>0){var discarded=(await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHandForDiscard(context,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,d.Amount("discard")),null,card))).ToArray();await CardCmd.Discard(context,discarded);if(row.Text("special")=="discard_attack_energy"&&discarded.Any(c=>c.Type==CardType.Attack)&&player.PlayerCombatState is {} turnState&&card.DiscardRewardTurn!=turnState.TurnNumber){card.DiscardRewardTurn=turnState.TurnNumber;await PlayerCmd.GainEnergy(d.SpecialAmount,player);}}
   if(d.Amount("energy")>0)await PlayerCmd.GainEnergy(d.Amount("energy"),player);
   await Apply(context,"strength",creature,d.Amount("strength"),creature,card);await Apply(context,"dexterity",creature,d.Amount("dexterity"),creature,card);
-  foreach(var enemy in enemies.Where(e=>e.IsAlive)){
-   foreach(var key in new[]{"poison","weak","vulnerable"})if(!(key=="vulnerable"&&card.VulnerableFirst))await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:key=="vulnerable"?chargeVulnerable:0),creature,card);
+  foreach(var enemy in Living(enemies)){
+   foreach(var key in new[]{"poison","weak","vulnerable"})if(enemy.IsAlive&&!(key=="vulnerable"&&card.VulnerableFirst))await Apply(context,key,enemy,d.Amount(key)+(key=="poison"?chargePoison:key=="vulnerable"?chargeVulnerable:0),creature,card);
    if(repeatPoison&&enemy.IsAlive)await Apply(context,"poison",enemy,d.Amount("poison"),creature,card);
-   if(d.Mercy)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
+   if(d.Mercy&&enemy.IsAlive)await Apply(context,"poison",enemy,d.MercyPoison,creature,card);
   }
   if(d.Power!="none")await Apply(context,d.Power,creature,d.Magic,creature,card);
   if(d.Power=="retained_draw")await Bookmark(card,context);
@@ -219,7 +222,7 @@ public static class CardEffects
      amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);
     if(creature.GetPower<P_class>() is {} drill)await drill.GainDiscipline(1);break;
    // Hunter Rhythm payoffs read the Rhythm before AfterCardPlayed advances it.
-   case "rhythm_poison":if(card.RhythmReadyNow)foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,amount,creature,card);break;
+   case "rhythm_poison":if(card.RhythmReadyNow)foreach(var enemy in Living(enemies))await Apply(context,"poison",enemy,amount,creature,card);break;
    case "rhythm_prime":if(creature.GetPower<P_class>() is {} prime&&PlayerBloodlines.Heir(player).classId=="ranger")prime.NextRhythmPrime+=amount;break;
    case "exhaust_one":foreach(var fuel in await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromHand(context,player,// One card is exact; larger upgraded amounts read "up to" and may exhaust none.
     amount>1?new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,0,amount):new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt,amount),null,card)))await BranchCommands.Exhaust(context,fuel);break;
@@ -283,7 +286,7 @@ public static class CardEffects
      candidate=>pile!=PileType.Exhaust||candidate is not LegacyCard legacy||legacy.DesignCard.RecoverableFromExhaust));
     foreach(var retrieved in selected)await CardPileCmd.Add(retrieved,PileType.Hand);break;
    case "charge_gain":if(creature.GetPower<P_class>() is {} cls && PlayerBloodlines.Heir(player).classId=="mage")cls.Charges+=amount;break;
-   case "overload_vulnerable":if(OverloadReady(card))foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"vulnerable",enemy,amount,creature,card);break;
+   case "overload_vulnerable":if(OverloadReady(card))foreach(var enemy in Living(enemies))await Apply(context,"vulnerable",enemy,amount,creature,card);break;
    case "charged_energy":if(OverloadReady(card))await PlayerCmd.GainEnergy(amount,player);break;
    // Fireball grows in P_class.WasteCharges, whenever a charge is gained above the cap.
    case "overflow_damage_reset":case "skill_memory":case "heirloom_growth":break;
@@ -313,10 +316,10 @@ public static class CardEffects
    }
    case "free_hand":foreach(var held in hand.Cards.Where(c=>!c.EnergyCost.CostsX))held.SetToFreeThisTurn();await Apply(context,"no_draw",creature,1,creature,card);break;
    case "poison_twice":
-    foreach(var enemy in enemies.Where(e=>e.IsAlive))
+    foreach(var enemy in Living(enemies))
      for(var dose=0;dose<2&&enemy.IsAlive;dose++)await Apply(context,"poison",enemy,amount,creature,card);
     break;
-   case "double_poison":foreach(var enemy in enemies.Where(e=>e.IsAlive))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>(),creature,card);break;
+   case "double_poison":foreach(var enemy in Living(enemies))await Apply(context,"poison",enemy,enemy.GetPowerAmount<PoisonPower>(),creature,card);break;
    // Co-op cards (#220). Ally targets are chosen like native Lift and Tutor.
    case "ally_guard":if(play.Target is {IsAlive:true} guarded)await Apply(context,"squire_edge",guarded,amount,creature,card);break;
    case "cover_allies":foreach(var ally in card.OtherPlayers)await PowerCmd.Apply<CoveredPower>(context,ally,1,creature,card);break;
@@ -342,7 +345,7 @@ public static class CardEffects
      foreach(var noted in notes.Where(c=>c.IsUpgradable))CardCmd.Upgrade(noted);
     }
     break;
-   case "quarry_call":HeirPresentation.Cue(player,"prime");foreach(var quarry in enemies.Where(e=>e.IsAlive))await Apply(context,"quarry_mark",quarry,amount,creature,card);break;
+   case "quarry_call":HeirPresentation.Cue(player,"prime");foreach(var quarry in Living(enemies))await Apply(context,"quarry_mark",quarry,amount,creature,card);break;
    case "loaned_arrows":
     if(play.Target is {IsAlive:true,Player:{} archer})
      for(var i=0;i<amount;i++)await CardPileCmd.AddGeneratedCardToCombat(card.CombatState!.CreateCard(NativeCards.Get("ranger_loaned_arrow"),archer),PileType.Hand,archer);
