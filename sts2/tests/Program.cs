@@ -140,7 +140,7 @@ Check(dropRelics.Single(r=>r.Text("rarity")=="Shop").Text("id")=="family_charter
 foreach(var relic in dropRelics)
 {
     var maxExtra = relic.Text("id") == "legacy_hourglass" ? 3 : 1;
-    Check(!relic.Text("description").Contains('{')&&relic.Number("extra")<=maxExtra,"Complete bounded relic text/resources "+relic.Text("id"));
+    Check((relic.Text("id")=="heirloom_brooch"?relic.Text("description").Replace("{Card}",""):relic.Text("description")).Contains('{')==false&&relic.Number("extra")<=maxExtra,"Complete bounded relic text/resources "+relic.Text("id"));
     Check(Design.Get("relic_art",relic.Text("id")).Text("license")=="MIT","Original relic artwork "+relic.Text("id"));
 }
 Check(Design.Rows("relic_art").Select(r=>r.Text("sha256")).Distinct().Count()==dropRelics.Count,"Distinct relic silhouettes");

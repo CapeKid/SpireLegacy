@@ -282,7 +282,7 @@ def validate(historical_assets=False):
     if set(relic_art)!={r['id'] for r in relics}:errors.append('Missing original exclusive relic or icon')
     if sorted(r['rarity'] for r in relics)!=sorted(['Common']*2+['Uncommon']*6+['Rare']*2+['Shop']):errors.append('Wrong exclusive relic rarity distribution')
     for row in relics:
-        if '{' in row['description'] or not row['flavor'] or row['amount']<=0:errors.append('Incomplete relic rules '+row['id'])
+        if '{' in row['description'].replace('{Card}','' if row['id']=='heirloom_brooch' else '{') or not row['flavor'] or row['amount']<=0:errors.append('Incomplete relic rules '+row['id'])
     for art in relic_art.values():
         if art['license']!='MIT' or art['author']!='CapeKid':errors.append('Missing original relic provenance '+art['id'])
         for field,hashfield in [('path','sha256'),('outline','outlineSha256')]:

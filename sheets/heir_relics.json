@@ -3,13 +3,13 @@
     "id": "heirloom_brooch",
     "title": "Heirloom Brooch",
     "rarity": "Common",
-    "amount": 5,
+    "amount": 1,
     "threshold": 1,
     "extra": 0,
-    "description": "Once per combat, after you play a Power, gain 5 Block.",
+    "description": "The first time you play {Card} each combat, it is played twice.",
     "flavor": "An old clasp, polished by many hands.",
-    "route": "Power setup",
-    "baseline": "Modest delayed defense; Anchor grants 10 Block at combat start."
+    "route": "Class card opener",
+    "baseline": "One free repeat of a weak starting card each combat; Throwing Axe repeats any first card, but is an Ancient relic."
   },
   {
     "id": "training_dummy",
@@ -39,25 +39,25 @@
     "id": "wayfarer_ribbon",
     "title": "Wayfarer Ribbon",
     "rarity": "Uncommon",
-    "amount": 3,
+    "amount": 1,
     "threshold": 1,
     "extra": 0,
-    "description": "The first time you discard a card during your turn, gain 3 Block. End-of-turn discards do not count.",
+    "description": "The first card you play each combat returns to your hand.",
     "flavor": "Tie it to the path you mean to return by.",
-    "route": "Manual discard",
-    "baseline": "Capped at 3 Block per turn; Tough Bandages grants 3 for every manual discard."
+    "route": "Opening sequencing",
+    "baseline": "Playing the card again costs its Energy again, so the gain is one extra card and the choice of what opens the fight."
   },
   {
     "id": "triune_crest",
     "title": "Triune Crest",
     "rarity": "Uncommon",
-    "amount": 8,
-    "threshold": 2,
-    "extra": 1,
-    "description": "Once per combat: Knight gains 8 Block the first time Discipline is full. Mage gains 1 Energy the first time they Overload. Ranger applies 2 extra Vulnerable the first time Hunter Rhythm applies it.",
+    "amount": 1,
+    "threshold": 1,
+    "extra": 0,
+    "description": "The first time each combat you fill Discipline, Overload, or trigger Hunter Rhythm, add a random card from another heir class to your hand. It costs 0 this turn.",
     "flavor": "Three callings, one family name.",
     "route": "Class mechanic payoff",
-    "baseline": "Reward full Discipline, an Overload, or Hunter Rhythm once per combat."
+    "baseline": "One free random card each combat; some depend on the other class mechanic and do little."
   },
   {
     "id": "legacy_hourglass",
@@ -90,10 +90,10 @@
     "amount": 1,
     "threshold": 1,
     "extra": 0,
-    "description": "The first time you fully Block an enemy hit each combat, gain 1 Energy next turn.",
+    "description": "The first time you fully Block an enemy hit each combat, deal that hit's damage back to the enemy.",
     "flavor": "A cord tied around a lesson the family means to keep.",
-    "route": "Defend now, act next turn",
-    "baseline": "Rewards preventing an enemy hit with Block regardless of whether your deck uses Attacks."
+    "route": "Big Block into damage",
+    "baseline": "Scales with the hit you stop; only the first fully Blocked hit of a multi-hit attack counts."
   },
   {
     "id": "scholar_bookmark",
@@ -102,10 +102,10 @@
     "amount": 1,
     "threshold": 1,
     "extra": 0,
-    "description": "The first Power you draw each combat that costs Energy costs 1 less that turn.",
+    "description": "The last card you play each combat is added to your opening hand next combat.",
     "flavor": "A feather left in the margin where the next question begins.",
-    "route": "Power setup",
-    "baseline": "A temporary discount helps get a Power into play on the turn you draw it."
+    "route": "Plan across combats",
+    "baseline": "One chosen extra opening card, paid for by how you end the previous fight."
   },
   {
     "id": "trail_compass",
@@ -114,10 +114,10 @@
     "amount": 2,
     "threshold": 1,
     "extra": 0,
-    "description": "The first time each combat one of your Attacks hits a Vulnerable enemy, draw 2 cards.",
+    "description": "If the first card you play each turn is an Attack, gain 2 Strength this turn. If it is a Skill, gain 2 Dexterity this turn.",
     "flavor": "It points toward a chance, never a promise.",
-    "route": "Follow a Vulnerable opening",
-    "baseline": "Rewards setting up Vulnerable before attacking."
+    "route": "Commit to a direction each turn",
+    "baseline": "Vajra and Oddly Smooth Stone give a permanent 1 without a condition; the first card does not benefit."
   },
   {
     "id": "family_charter",

@@ -175,8 +175,9 @@ public abstract class LegacyPower:CustomPowerModel
   if(!IsKnight||amount<=0)return;
   var cap=DisciplineCap;var old=Charges;if(old>=cap)return;
   Charges=Math.Min(cap,old+amount);
-  if(Charges>=cap)foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnDisciplineFull();
+  if(Charges>=cap)await TriggerCrest();
  }
+ private async Task TriggerCrest(){foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted).ToArray())await crest.OnClassMechanic();}
  public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
  private int rhythm;
@@ -380,14 +381,14 @@ public abstract class LegacyPower:CustomPowerModel
      var overload=overloadPlay;var spared=MagePaidAttacks<FindAmount("charge_persist");MagePaidAttacks++;
      if(overload){
       // Claim before awaiting so replays cannot Overload again.
-      var spent=Charges;Charges=0;ArcaneDrawUsed=true;OverloadsThisCombat++;HeirPresentation.Cue(Owner.Player!,"release");
+      Charges=0;ArcaneDrawUsed=true;OverloadsThisCombat++;HeirPresentation.Cue(Owner.Player!,"release");
       await CardPileCmd.Draw(context,OverloadDraw,Owner.Player!);
       // Infinite Script (2.0.23): Overload also gains Energy.
       if(FindAmount("flow_draw") is var flowEnergy&&flowEnergy>0)await PlayerCmd.GainEnergy(flowEnergy,Owner.Player!);
       // Book of Embers: after the charges are spent, so Toxic Theory can start refilling them.
       if(FindAmount("overload_weak") is var embers&&embers>0&&Owner.CombatState is {} field)
        foreach(var enemy in field.HittableEnemies.ToArray())if(enemy.IsAlive)await CardEffects.Apply(context,"weak",enemy,embers,Owner,card);
-      foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted))await crest.OnArcaneFlow(spent);
+      await TriggerCrest();
      }
      else if(Charges>0&&!spared&&!ChargesHeld)Charges--;
     }
@@ -441,10 +442,8 @@ public abstract class LegacyPower:CustomPowerModel
   var all=card.TargetType==TargetType.AllEnemies||ClassReactions.Is(card,"birthright","ranger");
   IEnumerable<Creature> targets=random&&opponents.Length>0?new[]{opponents[Owner.Player!.RunState.Rng.CombatTargets.NextInt(opponents.Length)]}:all?opponents:play.Target is {} target?new[]{target}:[];
   var survivingTargets=targets.Where(e=>e.IsAlive).ToArray();
-  if(survivingTargets.Length>0){
-   var vulnerable=1+Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted).Sum(crest=>crest.ExtraRhythmVulnerable());
-   foreach(var enemy in survivingTargets.Where(e=>e.IsAlive))await CardEffects.Apply(context,"vulnerable",enemy,vulnerable,Owner,card);
-  }
+  foreach(var enemy in survivingTargets.Where(e=>e.IsAlive))await CardEffects.Apply(context,"vulnerable",enemy,1,Owner,card);
+  await TriggerCrest();
  }
  private async Task Generations(Player player){
   var classId=PlayerBloodlines.Heir(player).classId;

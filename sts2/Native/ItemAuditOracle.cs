@@ -36,11 +36,9 @@ public static class ItemAuditOracle
         return results;
     }
     private static async Task<CardModel> Add(Player player,string key,bool up=false){var card=player.Creature.CombatState!.CreateCard(NativeCards.Get(key),player);if(up)CardCmd.Upgrade(card);await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);return card;}
-    private static async Task Play(CardModel card){var enemy=card.Owner.Creature.CombatState!.GetOpponentsOf(card.Owner.Creature).First(c=>c.IsAlive);var energy=card.Owner.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;var crest=card.Owner.Relics.OfType<R_triune_crest>().FirstOrDefault(r=>!r.IsMelted);var crestClaimed=crest?.CombatClaimed??true;
+    private static async Task Play(CardModel card){var enemy=card.Owner.Creature.CombatState!.GetOpponentsOf(card.Owner.Creature).First(c=>c.IsAlive);var energy=card.Owner.PlayerCombatState!.Energy;var cost=card.EnergyCost.GetWithModifiers(CostModifiers.All);var failure=CardPlayDiagnostics.LastFailure;
         Require(card.TryManualPlay(card.TargetType==TargetType.AnyEnemy?enemy:null),"Paid item play refused.");await Wait(()=>card.Pile?.Type is not (PileType.Hand or PileType.Play)&&NCard.FindOnTable(card)==null&&!RunManager.Instance.ActionExecutor.IsRunning);
         var gained=card is LegacyCard legacy?legacy.DesignCard.Amount("energy"):0;
-        // Triune Crest gives the Mage Energy the first time they Overload.
-        if(!crestClaimed&&crest!.CombatClaimed&&PlayerBloodlines.Heir(card.Owner).classId=="mage")gained+=(int)Design.Get("heir_relics","triune_crest").Number("extra");
         Require(CardPlayDiagnostics.LastFailure==failure&&card.Owner.PlayerCombatState.Energy==energy-cost+gained,"Item play payment/diagnostic.");}
     public static async Task<object> Relic(RunState run,string key,bool up)
     {
@@ -51,14 +49,12 @@ public static class ItemAuditOracle
         await PlayerCmd.GainEnergy(100,player);
         var relic=player.Relics.OfType<FamilyDropRelic>().Single(r=>r.Key==key);
         var block=player.Creature.Block;var draw=player.PlayerCombatState.Hand.Cards.Count;
-        var power="knight_forge_memory";var attack=PlayerBloodlines.Heir(player).classId+"_strike";var skill=PlayerBloodlines.Heir(player).classId+"_guard";
+        var attack=PlayerBloodlines.Heir(player).classId+"_strike";
         var plays=new List<object>();
         async Task Paid(string cardKey){var card=await Add(player,cardKey,up);var beforeBlock=player.Creature.Block;var beforeHand=player.PlayerCombatState.Hand.Cards.Count;await Play(card);plays.Add(new{card=cardKey,up,block=player.Creature.Block-beforeBlock,draw=player.PlayerCombatState.Hand.Cards.Count-beforeHand+1,vigor=player.Creature.GetPowerAmount<VigorPower>(),charges=player.Creature.GetPower<P_class>()?.Charges,claimed=relic.CombatClaimed,turn=relic.TriggerTurn,mask=relic.TypeMask,counter=relic.DisplayAmount});}
         switch(key){
-            case "heirloom_brooch":await Paid(power);await Paid(power);break;
             case "training_dummy":await CreatureCmd.GainBlock(player.Creature,20,ValueProp.Unpowered,null);await Paid(attack);await Paid(attack);break;
             case "threadbound_ledger":await Paid("knight_weapons_master");await Paid("knight_weapons_master");break;
-            case "wayfarer_ribbon":await Add(player,skill);await Paid("ranger_empty_quiver");await Paid("ranger_empty_quiver");break;
         }
         var restored=(FamilyDropRelic)RelicModel.FromSerializable(relic.ToSerializable());
         Require(restored.CombatClaimed==relic.CombatClaimed&&restored.TriggerTurn==relic.TriggerTurn&&restored.TypeMask==relic.TypeMask&&restored.MaskTurn==relic.MaskTurn&&restored.Status==relic.Status,"Saved relic state mismatch.");
@@ -124,21 +120,22 @@ public static class ItemAuditOracle
         FamilyDropRelic Relic(string key)=>player.Relics.OfType<FamilyDropRelic>().Single(r=>r.Key==key);
         async Task Sequence(){await PlayerCmd.GainEnergy(40,player);foreach(var card in player.PlayerCombatState!.Hand.Cards.ToArray())await CardPileCmd.Add(card,PileType.Draw,skipVisuals:true);await CreatureCmd.GainBlock(player.Creature,20,ValueProp.Unpowered,null);
             foreach(var key in new[]{"knight_forge_memory",PlayerBloodlines.Heir(player).classId+"_guard",PlayerBloodlines.Heir(player).classId+"_strike","knight_weapons_master","knight_weapons_master"})await Play(await Add(player,key));
-            await Add(player,PlayerBloodlines.Heir(player).classId+"_guard");await Play(await Add(player,"ranger_empty_quiver"));}
+            await Play(await Add(player,FamilyDropRelic.ClassCard(PlayerBloodlines.Heir(player).classId)));}
         await Sequence();var first=player.PlayerCombatState!.TurnNumber;
         var firstCounters=HeirRelicOracle.Counters(run);var saved=System.Text.Json.JsonSerializer.Serialize(firstCounters);await HeirRelicOracle.RoundTrip(run);Require(saved==System.Text.Json.JsonSerializer.Serialize(HeirRelicOracle.Counters(run)),"Stacked counter round trip.");
         CombatManager.Instance.SetReadyToEndTurn(player,false);await Wait(()=>player.PlayerCombatState.Phase==PlayerTurnPhase.Play&&player.PlayerCombatState.TurnNumber>first);
-        foreach(var key in new[]{"training_dummy","threadbound_ledger","wayfarer_ribbon"})Require(Relic(key).TriggerTurn==first,"End-turn discard/exhaust claimed a new turn.");
-        Require(Relic("family_seal").TypeMask==7&&Relic("family_seal").CombatClaimed&&!Relic("trail_compass").CombatClaimed,"Family Seal replay or unmarked Trail Compass.");
+        foreach(var key in new[]{"training_dummy","threadbound_ledger","trail_compass"})Require(Relic(key).TriggerTurn==first,"End-turn discard/exhaust claimed a new turn.");
+        Require(Relic("family_seal").TypeMask==7&&Relic("family_seal").CombatClaimed,"Family Seal replay.");
         await Sequence();var second=player.PlayerCombatState.TurnNumber;
-        foreach(var key in new[]{"training_dummy","threadbound_ledger","wayfarer_ribbon"})Require(Relic(key).TriggerTurn==second,"Per-turn relic failed to rearm.");
-        foreach(var key in new[]{"heirloom_brooch","family_seal","legacy_hourglass"})Require(Relic(key).CombatClaimed,"Combat cap lost.");
+        foreach(var key in new[]{"training_dummy","threadbound_ledger","trail_compass"})Require(Relic(key).TriggerTurn==second,"Per-turn relic failed to rearm.");
+        foreach(var key in new[]{"heirloom_brooch","wayfarer_ribbon","family_seal","legacy_hourglass"})Require(Relic(key).CombatClaimed,"Combat cap lost.");
         var beforeReacquire=HeirRelicOracle.Counters(run);await RelicCmd.Remove(Relic("heirloom_brooch"));await RelicCmd.Obtain(HeirDropRelics.Get("heirloom_brooch").ToMutable(),player);Require(!Relic("heirloom_brooch").CombatClaimed,"Fresh relic did not reset.");
-        var block=player.Creature.Block;await Play(await Add(player,"knight_forge_memory"));Require(player.Creature.Block-block==new CardDesign("knight_forge_memory").Amount("block")+(int)Design.Get("heir_relics","heirloom_brooch").Number("amount")&&Relic("heirloom_brooch").CombatClaimed,"Reacquired relic trigger.");
+        var classCard=await Add(player,FamilyDropRelic.ClassCard(PlayerBloodlines.Heir(player).classId));await Play(classCard);var repeats=CombatManager.Instance.History.Entries.OfType<CardPlayFinishedEntry>().Count(e=>e.CardPlay.Card==classCard);
+        Require(repeats==2&&Relic("heirloom_brooch").CombatClaimed,"Reacquired relic trigger.");
         var original=player.RelicGrabBag.ToSerializable();var fallback=new List<string>();
         try{var empty=player.RelicGrabBag.ToSerializable();foreach(var list in empty.RelicIdLists.Values)list.Clear();player.RelicGrabBag.LoadFromSerializable(empty);foreach(var rarity in new[]{RelicRarity.Common,RelicRarity.Uncommon,RelicRarity.Rare}){var reward=NativeCompat.New<MegaCrit.Sts2.Core.Rewards.RelicReward>(rarity,player);reward.Populate();Require(reward.Relic!.Id==RelicFactory.FallbackRelic.Id,"Depleted native bag fallback.");fallback.Add(reward.Relic.Id.ToString());}}
         finally{player.RelicGrabBag.LoadFromSerializable(original);}
-        return new{firstCounters,secondCounters=beforeReacquire,roundTrip=true,endTurnDidNotClaim=true,rearmed=true,reacquiredBlock=player.Creature.Block-block,fallback};
+        return new{firstCounters,secondCounters=beforeReacquire,roundTrip=true,endTurnDidNotClaim=true,rearmed=true,reacquiredPlays=repeats,fallback};
     }
     public static async Task<object> AntiqueEmpty(RunState run)
     {

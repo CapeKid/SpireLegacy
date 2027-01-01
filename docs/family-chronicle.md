@@ -6,11 +6,11 @@ Nine original stories follow the family: its founding, first completed climb, fi
 
 | Lesson | Added Uncommon relic | Effect |
 |---|---|---|
-| Knight | Guardian Knot | The first time you fully Block an enemy hit each combat, gain 1 Energy next turn. |
-| Mage | Scholar Bookmark | The first Power you draw each combat that costs Energy costs 1 less that turn. |
-| Ranger | Trail Compass | The first time each combat one of your Attacks hits a Vulnerable enemy, draw 2 cards. |
+| Knight | Guardian Knot | The first time you fully Block an enemy hit each combat, deal that hit's damage back to the enemy. |
+| Mage | Scholar Bookmark | The last card you play each combat is added to your opening hand next combat. |
+| Ranger | Trail Compass | If the first card you play each turn is an Attack, gain 2 Strength this turn. If it is a Skill, gain 2 Dexterity this turn. |
 
-These relics can appear in rewards and shops. Each has an original packaged icon and selection outline. Pacifist heirs can find Guardian Knot and Scholar Bookmark.
+These relics can appear in rewards and shops. Each has an original packaged icon and selection outline. Pacifist heirs can find all three.
 
 A class victory unlocks the corresponding story.
 

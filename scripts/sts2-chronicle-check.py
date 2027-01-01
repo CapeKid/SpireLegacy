@@ -45,7 +45,10 @@ try:
         for key in ('guardian_knot','scholar_bookmark','trail_compass'):
             enter('Monster')
             send('relic-obtain',relic=key,shop=key=='guardian_knot')
-            assert send('item-relic',relic=key,upgrade=False)['verified']
+            r=send('item-relic',relic=key,upgrade=False);assert r['verified']
+            if key=='scholar_bookmark':
+                send('enter',room='Monster');state=ready();assert len(state['hand'])==6 and r['bookmark'] in json.dumps(state['hand']),(r,state)
+                send('enter',room='Monster');state=ready();assert len(state['hand'])==5,state  # Nothing was played, so nothing carries over.
         # Already acquired relics are correctly removed from this run's grab bag.
         # Begin another run before testing a combined acquisition/save snapshot.
         start(cls);enter();

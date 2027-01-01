@@ -89,5 +89,6 @@ else:
         second, = ready(profile, turn=2)
         # Knight keeps Charter's Discipline through Attacks: 2 after a natural gain, 0 if an enemy hit reset it.
         # A repeated opener would show 1 or 3.
-        assert second['charter'] == [True] and primed(second, cls) in ((0, 2) if cls == 'knight' else (0,)), second
+        # Mage keeps the unspent charge between turns; a repeated opener would show 2.
+        assert second['charter'] == [True] and primed(second, cls) in {'knight': (0, 2), 'mage': (1,), 'ranger': (0,)}[cls], second
         print(cls, 'shop purchase, opening effect, resume, and no repeat on turn two passed', flush=True)

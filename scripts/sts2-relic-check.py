@@ -39,20 +39,13 @@ try:
         assert len(info['own'])==13 and sum(r['rarity']=='Starter' for r in info['own'])==2
         assert all(not any('SPIRELEGACY-R_' in r['id'] for r in c['relics']) for c in info['native'])
         if cls not in completed:
-            a=fresh('heirloom_brooch',True);b=play('knight_forge_memory');assert b['block']-a['block']==5
-            a=b;b=play('knight_forge_memory');assert b['block']-a['block']==0
-            send('relic-roundtrip');a=b;b=play('knight_forge_memory');assert b['block']-a['block']==0
-            send('enter',room='Boss');ready();b=play('knight_forge_memory');assert b['block']==5
             fresh('training_dummy');play(cls+'_guard');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==1,b
             send('relic-roundtrip');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==0,b
             b=next_turn(2);play(cls+'_guard');b=play(cls+'_strike');assert power(b,'VIGOR_POWER')==1,b
             a=fresh('threadbound_ledger');b=play('knight_weapons_master');assert len(b['hand'])==len(a['hand'])+1,b
             send('relic-roundtrip');a=b;b=play('knight_weapons_master');assert len(b['hand'])==len(a['hand']),b
-            fresh('wayfarer_ribbon');b=next_turn(2);assert send('relic-counters')[0]['TriggerTurn']==-1
-            a=b;b=play('ranger_empty_quiver');assert b['block']-a['block']==7,b
-            send('relic-roundtrip');a=b;b=play('ranger_empty_quiver');assert b['block']-a['block']==4,b
-            for key in ('triune_crest','legacy_hourglass','family_seal'):
-                fresh(key,room='Monster')
+            for key in ('heirloom_brooch','wayfarer_ribbon','triune_crest','legacy_hourglass','family_seal'):
+                fresh(key,shop=key=='heirloom_brooch',room='Monster')
                 assert send('item-relic',relic=key,upgrade=False)['verified']
         send('start',**{'class':cls,'traits':[],'quick':True});ready()
         send('relic-clear');send('enter',room='Boss');ready()

@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
@@ -51,11 +52,23 @@ public abstract class FamilyDropRelic : CustomRelicModel
     {
         get
         {
-            if(Key is "heirloom_brooch" or "wayfarer_ribbon" or "triune_crest" or "guardian_knot")yield return HoverTipFactory.Static(StaticHoverTip.Block);
+            if(Key=="guardian_knot")yield return HoverTipFactory.Static(StaticHoverTip.Block);
+            if(Key=="heirloom_brooch")yield return HoverTipFactory.FromCard(NativeCards.Get(ClassCard(ClassId)));
+            if(Key=="trail_compass"){yield return HoverTipFactory.FromPower<StrengthPower>();yield return HoverTipFactory.FromPower<DexterityPower>();}
+            if(Key=="scholar_bookmark"&&IsMutable&&Bookmarked is {} marked)yield return HoverTipFactory.FromCard(marked);
             if(Key=="training_dummy")yield return HoverTipFactory.FromPower<VigorPower>();
-            if(Key is "triune_crest" or "trail_compass")yield return HoverTipFactory.FromPower<VulnerablePower>();
-            if(Key=="family_charter")yield return LegacyCard.ClassMechanicTip(IsMutable && Owner != null ? PlayerBloodlines.Heir(Owner).classId : Runtime.Heir.classId);
+            if(Key is "family_charter" or "triune_crest")yield return LegacyCard.ClassMechanicTip(ClassId);
         }
+    }
+    internal string ClassId=>IsMutable && Owner != null ? PlayerBloodlines.Heir(Owner).classId : Runtime.Heir.classId;
+    // The card each class starts with beside its Strikes and Defends.
+    internal static string ClassCard(string classId)=>classId switch{"knight"=>"shield","mage"=>"flame",_=>"aim"};
+    private bool IsClassCard(CardModel card)=>card.Owner==Owner&&card is LegacyCard legacy&&legacy.Key==ClassCard(ClassId);
+    protected override IEnumerable<DynamicVar> CanonicalVars=>Key=="heirloom_brooch"?[new ClassCardVar()]:[];
+    // Reads the owner when shown, because a relic gets its owner after its variables exist.
+    private sealed class ClassCardVar() : StringVar("Card")
+    {
+        public override string ToString()=>Design.Get("cards",ClassCard((_owner as FamilyDropRelic)?.ClassId??Runtime.Heir.classId)).Localized("name");
     }
     internal bool IsAllowedForFamily(IRunState runState)=>PlayerBloodlines.EligibilityOwner.Value is {} player
         ?PlayerBloodlines.Eligible(player,Key):runState.Players.Any(p=>PlayerBloodlines.Eligible(p,Key));
@@ -65,7 +78,29 @@ public abstract class FamilyDropRelic : CustomRelicModel
     [SavedProperty] public int MaskTurn { get; set; }=-1; // Historical save field.
     [SavedProperty] public bool HourglassPending { get; set; }
     [SavedProperty] public bool SpentVisual {get=>Status==RelicStatus.Disabled;set=>Status=value?RelicStatus.Disabled:RelicStatus.Normal;}
-    public override bool ShowCounter=>CombatManager.Instance.IsInProgress;
+    // Scholar Bookmark: the deck position of the last card played, or -1. Cards can leave the deck between combats,
+    // so the card itself is tracked and its position is read only when saving.
+    [SavedProperty] public int BookmarkIndex
+    {
+        get=>Bookmarked is {} card?Owner.Deck.Cards.ToList().IndexOf(card):savedBookmark; // Unresolved until it has an owner.
+        set{bookmarked=null;savedBookmark=value;}
+    }
+    private CardModel? bookmarked;
+    private int savedBookmark=-1;
+    internal CardModel? Bookmarked
+    {
+        get
+        {
+            if(!IsMutable||Owner==null)return null;
+            if(savedBookmark>=0){bookmarked=Owner.Deck.Cards.ElementAtOrDefault(savedBookmark);savedBookmark=-1;}
+            return bookmarked!=null&&Owner.Deck.Cards.Contains(bookmarked)?bookmarked:null;
+        }
+    }
+    // Resolve a loaded bookmark before the deck can change.
+    public override Task AfterRoomEntered(AbstractRoom room){_=Bookmarked;return Task.CompletedTask;}
+    private CardModel? compassCard;
+    private int lentStrength,lentDexterity;
+    public override bool ShowCounter=>CombatManager.Instance.IsInProgress&&Key!="scholar_bookmark";
     private const int AllCardTypes = 7;
     public override int DisplayAmount=>CombatClaimed ? 0 : Key=="family_seal"
         ? System.Numerics.BitOperations.PopCount((uint)TypeMask)
@@ -82,10 +117,9 @@ public abstract class FamilyDropRelic : CustomRelicModel
         if(CombatClaimed)return false;
         CombatClaimed=true;Display(true);Flash();return true;
     }
-    private protected Task Block(int amount)=>CreatureCmd.GainBlock(Owner.Creature,amount,ValueProp.Unpowered,null);
     public override Task BeforeCombatStart()
     {
-        CombatClaimed=false;HourglassPending=false;TriggerTurn=MaskTurn=-1;TypeMask=0;Display(false);return Task.CompletedTask;
+        CombatClaimed=false;HourglassPending=false;TriggerTurn=MaskTurn=-1;TypeMask=0;compassCard=null;lentStrength=lentDexterity=0;Display(false);return Task.CompletedTask;
     }
     public override Task AfterCombatEnd(CombatRoom room) {Status=RelicStatus.Normal;return Task.CompletedTask;}
     public override Task BeforeSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
@@ -94,6 +128,22 @@ public abstract class FamilyDropRelic : CustomRelicModel
             Owner.PlayerCombatState!.Energy >= Row.Number("threshold") && ClaimCombat())
             HourglassPending = true;
         return Task.CompletedTask;
+    }
+    // Trail Compass takes back what it lent, like the native "this turn" powers.
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext context,CombatSide side,IEnumerable<Creature> participants)
+    {
+        if(!participants.Contains(Owner.Creature))return;
+        var (strength,dexterity)=(lentStrength,lentDexterity);lentStrength=lentDexterity=0;
+        if(strength>0)await PowerCmd.Apply<StrengthPower>(context,Owner.Creature,-strength,Owner.Creature,null);
+        if(dexterity>0)await PowerCmd.Apply<DexterityPower>(context,Owner.Creature,-dexterity,Owner.Creature,null);
+    }
+    // Scholar Bookmark: on top of the normal draw, so this runs before it.
+    public override async Task BeforeHandDraw(Player player,PlayerChoiceContext context,ICombatState combat)
+    {
+        if(Key!="scholar_bookmark"||player!=Owner||Owner.PlayerCombatState!.TurnNumber>1||Bookmarked is not {} marked)return;
+        bookmarked=null;
+        if(PileType.Draw.GetPile(Owner).Cards.FirstOrDefault(card=>card.DeckVersion==marked) is not {} copy)return;
+        Flash();await CardPileCmd.Add(copy,PileType.Hand);
     }
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext context,Player player)
     {
@@ -106,13 +156,31 @@ public abstract class FamilyDropRelic : CustomRelicModel
             await CardPileCmd.Draw(context,Row.Number("extra"),Owner);
         }
     }
+    public override Task BeforeCardPlayed(CardPlay play)
+    {
+        if(play.Card.Owner!=Owner||!play.IsFirstInSeries)return Task.CompletedTask;
+        switch(Key)
+        {
+            // Powers and Exhausted cards use up the Ribbon without returning.
+            case "wayfarer_ribbon":ClaimCombat();break;
+            // Marked before it resolves: the card that ends the combat has no after-play step.
+            case "scholar_bookmark" when play.Card.DeckVersion is {} original&&Owner.Deck.Cards.Contains(original):
+                savedBookmark=-1;bookmarked=original;break;
+            case "trail_compass" when ClaimTurn():compassCard=play.Card;break;
+        }
+        return Task.CompletedTask;
+    }
     public override async Task AfterCardPlayed(PlayerChoiceContext context,CardPlay play)
     {
         if(play.Card.Owner!=Owner||!CombatManager.Instance.IsInProgress||!Owner.Creature.IsAlive)return;
         switch(Key)
         {
-            case "heirloom_brooch" when play.Card.Type==CardType.Power:
-                if(ClaimCombat())await Block(Row.Number("amount"));break;
+            // After the last repeat, so the card that sets the direction never benefits.
+            case "trail_compass" when play.Card==compassCard&&play.IsLastInSeries:
+                compassCard=null;
+                if(play.Card.Type==CardType.Attack){lentStrength+=Row.Number("amount");await PowerCmd.Apply<StrengthPower>(context,Owner.Creature,Row.Number("amount"),Owner.Creature,null);}
+                else if(play.Card.Type==CardType.Skill){lentDexterity+=Row.Number("amount");await PowerCmd.Apply<DexterityPower>(context,Owner.Creature,Row.Number("amount"),Owner.Creature,null);}
+                break;
             case "training_dummy" when play.Card.Type==CardType.Attack&&Owner.Creature.Block>0:
                 if(ClaimTurn())await CardEffects.Apply(context,"vigor",Owner.Creature,Row.Number("amount"),Owner.Creature,null);break;
             case "family_seal" when !CombatClaimed:
@@ -123,17 +191,23 @@ public abstract class FamilyDropRelic : CustomRelicModel
     }
     public override int ModifyCardPlayCount(CardModel card, Creature? target, int count) =>
         Key == "family_seal" && !CombatClaimed && TypeMask == AllCardTypes &&
-        card.Owner == Owner && card.Type is CardType.Attack or CardType.Skill ? count + Row.Number("amount") : count;
+        card.Owner == Owner && card.Type is CardType.Attack or CardType.Skill ||
+        Key == "heirloom_brooch" && !CombatClaimed && IsClassCard(card) ? count + Row.Number("amount") : count;
     public override Task AfterModifyingCardPlayCount(CardModel card)
     {
-        if (Key == "family_seal") ClaimCombat();
+        if (Key is "family_seal" or "heirloom_brooch") ClaimCombat();
         return Task.CompletedTask;
     }
-    public override Task AfterCardDrawn(PlayerChoiceContext context, CardModel card, bool fromHandDraw)
+    public override CardLocation ModifyCardPlayResultLocation(CardModel card, bool isAutoPlay, ResourceInfo resources, CardLocation location)
     {
-        if (Key == "scholar_bookmark" && card.Owner == Owner && card.Type == CardType.Power &&
-            !card.EnergyCost.CostsX && card.EnergyCost.GetWithModifiers(CostModifiers.All) > 0 && ClaimCombat())
-            card.EnergyCost.AddThisTurnOrUntilPlayed(-Row.Number("amount"));
+        if (Key == "wayfarer_ribbon" && !CombatClaimed && card.Owner == Owner && location.player == Owner &&
+            location.pileType is PileType.Discard or PileType.Draw)
+            location.pileType = PileType.Hand;
+        return location;
+    }
+    public override Task AfterModifyingCardPlayResultLocation(CardModel card, CardLocation location)
+    {
+        if (Key == "wayfarer_ribbon") ClaimCombat();
         return Task.CompletedTask;
     }
     public override Task AfterDamageGiven(PlayerChoiceContext context, Creature? dealer, DamageResult result,
@@ -141,25 +215,13 @@ public abstract class FamilyDropRelic : CustomRelicModel
     {
         if (Key == "guardian_knot" && target == Owner.Creature && dealer != null && dealer.Side != target.Side &&
             props.IsPoweredAttack() && result.WasFullyBlocked && result.BlockedDamage > 0 && ClaimCombat())
-            return CardEffects.Apply(context,"nextEnergy",Owner.Creature,Row.Number("amount"),Owner.Creature,null);
-
-        if (Key != "trail_compass" || dealer != Owner.Creature ||
-            target.Side == dealer.Side || !props.IsPoweredAttack() ||
-            cardSource?.Type != CardType.Attack || !Owner.Creature.IsAlive || result.BlockedDamage + result.UnblockedDamage <= 0)
-            return Task.CompletedTask;
-        if (Key == "trail_compass" && target.GetPowerAmount<VulnerablePower>() > 0 && ClaimCombat())
-            return CardPileCmd.Draw(context,Row.Number("amount"),Owner);
+            return dealer.IsAlive ? CreatureCmd.Damage(context,dealer,result.BlockedDamage,ValueProp.Unpowered,Owner.Creature) : Task.CompletedTask;
         return Task.CompletedTask;
     }
     public override async Task AfterCardExhausted(PlayerChoiceContext context,CardModel card,bool causedByEthereal)
     {
         if(Key=="threadbound_ledger"&&card.Owner==Owner&&CombatManager.Instance.IsInProgress&&Owner.Creature.IsAlive&&Owner.Creature.CombatState?.CurrentSide==Owner.Creature.Side
             &&Owner.PlayerCombatState?.Phase!=PlayerTurnPhase.End&&ClaimTurn())await CardPileCmd.Draw(context,Row.Number("amount"),Owner);
-    }
-    public override async Task AfterCardDiscarded(PlayerChoiceContext context,CardModel card)
-    {
-        if(Key=="wayfarer_ribbon"&&card.Owner==Owner&&CombatManager.Instance.IsInProgress&&Owner.Creature.IsAlive&&Owner.Creature.CombatState?.CurrentSide==Owner.Creature.Side
-            &&Owner.PlayerCombatState?.Phase!=PlayerTurnPhase.End&&ClaimTurn())await Block(Row.Number("amount"));
     }
 }
 public sealed class R_heirloom_brooch : FamilyDropRelic { }
@@ -168,11 +230,15 @@ public sealed class R_threadbound_ledger : FamilyDropRelic { }
 public sealed class R_wayfarer_ribbon : FamilyDropRelic { }
 public sealed class R_triune_crest : FamilyDropRelic
 {
-    internal Task OnArcaneFlow(int charges) =>
-        charges >= 2 && ClaimCombat() ? PlayerCmd.GainEnergy(Row.Number("extra"),Owner) : Task.CompletedTask;
-    internal int ExtraRhythmVulnerable() => ClaimCombat() ? Row.Number("threshold") : 0;
-    // Knight: the first time Discipline reaches its cap this combat.
-    internal Task OnDisciplineFull() => ClaimCombat() ? Block(Row.Number("amount")) : Task.CompletedTask;
+    // Discipline reaching its cap, an Overload, or Hunter Rhythm.
+    internal async Task OnClassMechanic()
+    {
+        if(!ClaimCombat())return;
+        var others=new[]{"knight","mage","ranger"}.Where(cls=>cls!=ClassId).ToArray();
+        if(LegacyPower.RandomClassCard(Owner,others[Owner.RunState.Rng.CombatCardGeneration.NextInt(others.Length)]) is not {} card)return;
+        card.SetToFreeThisTurn();
+        await CardPileCmd.AddGeneratedCardToCombat(card,PileType.Hand,Owner,CardPilePosition.Bottom);
+    }
 }
 public sealed class R_legacy_hourglass : FamilyDropRelic { }
 public sealed class R_family_seal : FamilyDropRelic { }

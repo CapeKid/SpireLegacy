@@ -40,7 +40,9 @@ elif 'relics' in tag:
                 send('start',**{'class':cls,'quick':True,'traits':[],'seed':'SPIRELEGACY-ITEMS-55','manorTier':0});ready()
                 key=row['id'];send('relic-obtain',relic=key,shop=up)
                 r=send('item-relic',relic=key,upgrade=up);relic_effect(cls,r)
-                send('save');send('resume');ready();assert len(send('relic-counters'))==1
+                send('save');send('resume');state=ready();assert len(send('relic-counters'))==1
+                # Resuming restarts the combat, so the saved bookmark must arrive on top of the normal five cards.
+                if key=='scholar_bookmark':assert len(state['hand'])==6 and r['bookmark'] in json.dumps(state['hand']),(r,state)
                 send('abandon')
             print(tag,cls,up,'all relic identities exercised',flush=True)
 elif 'sources' in tag:

@@ -1,14 +1,14 @@
 # Heir-exclusive relics
 
-The Heir character pool starts with two common, three uncommon, and two rare relics. Every ordinary heir class can find all seven. Pacifist excludes Training Dummy, Family Seal, and Triune Crest because those effects require playable Attacks. Triune Crest follows the active class. Family Bloodline is the starter.
+The Heir character pool starts with two common, three uncommon, and two rare relics. Every ordinary heir class can find all seven. Pacifist excludes Training Dummy and Family Seal, which need playable Attacks, and Triune Crest, which mostly makes them. Triune Crest follows the active class. Family Bloodline is the starter.
 
 | Relic | Rarity | Effect | Balance reference |
 | --- | --- | --- | --- |
-| Heirloom Brooch | Common | Once per combat, after you play a Power, gain 5 Block. | Modest delayed defense; Anchor grants 10 Block at combat start. |
+| Heirloom Brooch | Common | The first time you play your class card (Shield Bash, Flame Barrier, or Steady Aim) each combat, it is played twice. | One free repeat of a weak starting card. The text names only your own class card, and the relic is not offered once that card has left your deck. |
 | Training Dummy | Common | The first time each turn an Attack leaves you with Block, gain 1 Vigor for your next Attack. | One Vigor per turn after a guarded Attack; it applies to every hit of the next Attack. Vajra grants 1 Strength to every Attack without this condition. |
 | Threadbound Ledger | Uncommon | The first time you Exhaust a card during your turn, draw 1 card. | One draw per turn, compared with Dark Embrace drawing for every Exhaust. |
-| Wayfarer Ribbon | Uncommon | The first time you discard a card during your turn, gain 3 Block. End-of-turn discards do not count. | Capped at 3 Block per turn; Tough Bandages grants 3 for every manual discard. |
-| Triune Crest | Uncommon | Once per combat, Knight gains 8 Block when a Counterguard Attack hits. Mage gains 1 Energy after triggering Arcane Flow with 2 charges. Ranger applies 2 extra Vulnerable the first time Hunter Rhythm applies it. | Each class gets a one-use payoff for its signature mechanic. |
+| Wayfarer Ribbon | Uncommon | The first card you play each combat returns to your hand. | Playing it again costs its Energy again. A Power or an Exhausted card does not return and still uses up the Ribbon. |
+| Triune Crest | Uncommon | The first time each combat you fill Discipline, Overload, or trigger Hunter Rhythm, add a random card from another heir class to your hand. It costs 0 this turn. | The card is gone after the combat. Some cards depend on the other class mechanic and do little. |
 | Legacy Hourglass | Rare | Once per combat, if you end a turn with at least 2 unspent Energy, gain 3 Energy and draw 2 cards at the start of your next turn. | Bank Energy when you have a weak hand or can afford to wait. |
 | Family Seal | Rare | Once per combat, after you play an Attack, a Skill, and a Power, your next Attack or Skill is played twice. | The three card types can be played on different turns. |
 
@@ -36,7 +36,7 @@ The 128px SVG icons and their separate white selection outlines are original Cap
 
 ## Family Chronicle additions
 
-Guardian Knot, Scholar Bookmark, and Trail Compass join the reward and shop pool for all heirs once their class lessons are recorded. Their original icons and outlines are included in the same authoring script and art manifest. The eligible run pool uses the saved family unlock snapshot. [Family Chronicle requirements, rewards and migration](family-chronicle.md)
+Guardian Knot, Scholar Bookmark, and Trail Compass join the reward and shop pool for all heirs once their class lessons are recorded. Guardian Knot returns the damage of the first fully Blocked hit each combat; only that one hit of a multi-hit attack counts. Scholar Bookmark adds the last deck card you played to your next opening hand, on top of the normal draw; cards made during combat do not count, and the chosen card is saved with the run. Trail Compass gives 2 Strength or 2 Dexterity for the turn after your first card resolves; an opening Power gives nothing. Their original icons and outlines are included in the same authoring script and art manifest. The eligible run pool uses the saved family unlock snapshot. [Family Chronicle requirements, rewards and migration](family-chronicle.md)
 
 ## Family Charter
 
