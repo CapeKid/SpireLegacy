@@ -150,4 +150,4 @@
 | Ancient Canopy | Rare | retained | payoff |
 | Arrow Cascade | Rare | chain | payoff |
 | Hunt Without End | Rare | chain | payoff |
-| Forest Oracle | Rare | scry | payoff |
+| Forest Refuge | Rare | scry | payoff |

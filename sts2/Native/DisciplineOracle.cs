@@ -132,12 +132,6 @@ public static partial class PowerAuditOracle
                 Require(hp>owner.CurrentHp&&counter.Charges==0,$"Thorns must remove Discipline: lost {hp-owner.CurrentHp} HP, Discipline {counter.Charges}.");
                 return new{key,up,mode,thorns=hp-owner.CurrentHp};
             }
-            case "volley":{
-                var lead=mode=="rhythm"?2:0;for(var i=0;i<lead;i++)await Hit(await Strike(),enemy);
-                var damage=await Hit(card,enemy);var expected=(up?4:3)*(mode=="rhythm"?5:3);
-                Require(damage==expected,$"Volley {mode} dealt {damage} (expected {expected}).");
-                return new{key,up,mode,damage};
-            }
             case "ranger_barbed_arrow":{
                 var lead=mode=="rhythm"?2:0;for(var i=0;i<lead;i++)await Hit(await Strike(),enemy);
                 var damage=await Hit(card,enemy);var poison=enemy.GetPowerAmount<PoisonPower>();var basePoison=up?3:2;var expected=basePoison+(mode=="rhythm"?3:0);

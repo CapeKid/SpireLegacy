@@ -279,7 +279,7 @@ Check(new CardDesign("knight_twin_cut").Damage == 4 && new CardDesign("knight_tw
 Check(new CardDesign("knight_meteor_hammer", true).Damage == new CardDesign("knight_meteor_hammer").Damage + 1 && new CardDesign("mage_starfall", true).Damage == new CardDesign("mage_starfall").Damage + 1, "Meteor Hammer and Starfall upgrade per-hit damage");
 Check(new CardDesign("knight_sword_dance", true).Damage == new CardDesign("knight_sword_dance").Damage + 1, "Sword Dance upgrades per-hit damage");
 // 2.0.10: per-hit boosts already scale multi-hit, so Volley and Ricochet upgrade damage, not hits.
-Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Damage == 4 && new CardDesign("ranger_ricochet").Damage == 2 && new CardDesign("ranger_ricochet", true).Damage == 3, "Volley and Ricochet upgrade per-hit damage");
+Check(new CardDesign("volley").Damage == 3 && new CardDesign("volley", true).Damage == 4 && new CardDesign("ranger_ricochet").Damage == 2 && new CardDesign("ranger_ricochet", true).Damage == 3, "Arrow for Arrow and Ricochet upgrade per-hit damage");
 Check(new CardDesign("generations").Ethereal && !new CardDesign("generations", true).Ethereal && new CardDesign("generations").Cost == 3 && new CardDesign("generations", true).Cost == 3, "Generations is Ethereal at cost 3; the upgrade drops Ethereal");
 Check(new CardDesign("knight_merciless").Exhaust && new CardDesign("knight_merciless", true).Exhaust && new CardDesign("knight_merciless", true).Damage == new CardDesign("knight_merciless").Damage + 3, "Merciless keeps Exhaust and upgrades damage");
 foreach (var exhaustId in new[] { "knight_double_guard" })
@@ -301,7 +301,7 @@ foreach (var (disciplineId, phrase) in new[] {
     ("knight_tower_guard", "If you already have Block, gain 1 Discipline."), ("knight_unbroken_wall", "Gain 1 Discipline."),
     ("knight_grit_teeth", "enemy damage removes only 1 Discipline."), ("knight_pommel_knock", "for each Discipline."),
     ("knight_royal_execution", "Costs 1 less for each Discipline."), ("challenge", "Lose all Discipline."),
-    ("volley", "If this triggers Hunter Rhythm, it hits 2 more times."), ("ranger_barbed_arrow", "If this triggers Hunter Rhythm, apply 3 more Poison."),
+    ("ranger_barbed_arrow", "If this triggers Hunter Rhythm, apply 3 more Poison."),
     ("ranger_hooked_arrow", "or 1 more if this triggers Hunter Rhythm."), ("ranger_patient_hunter", "Next turn, Hunter Rhythm starts with 1 Attack counted.") })
     Check(new CardDesign(disciplineId).Rules().Contains(phrase), disciplineId + " reads: " + phrase);
 Check(!new CardDesign("knight_tower_guard").Exhaust && new CardDesign("knight_tower_guard").Amount("strength") == 0, "Tower Guard no longer Exhausts or grants Strength");
@@ -338,7 +338,10 @@ foreach (var (reworkId, normal, plus) in new[] {
     ("mage_sun_in_a_bottle", "Deal {Damage} damage to ALL enemies.\nDeal 6 additional damage for each time you Overloaded this combat.", "Deal {Damage} damage to ALL enemies.\nDeal 7 additional damage for each time you Overloaded this combat."),
     ("mage_hourglass", "Choose a card in your hand. Reduce its cost by 2 this turn.", "Choose a card in your hand. Reduce its cost by 2 this turn. Draw 1 card."),
     ("mage_tower_library", "The first card you play each turn that costs 2 or more costs 1 less.", "The first card you play each turn that costs 2 or more costs 1 less."),
-    ("ranger_ambush", "Deal {Damage} damage.\nDeal 6 additional damage if this is the first card you play this turn.", "Deal {Damage} damage.\nDeal 8 additional damage if this is the first card you play this turn."),
+    ("ranger_ambush", "Deal {Damage} damage.\nAt the end of your turn, if this was the only Attack you played, gain 5 Block.", "Deal {Damage} damage.\nAt the end of your turn, if this was the only Attack you played, gain 8 Block."),
+    ("ranger_watch_the_wind", "Gain {Block} Block.\nWhen discarded during your turn, gain 3 Block.", "Gain {Block} Block.\nWhen discarded during your turn, gain 4 Block."),
+    ("volley", "Deal {Damage} damage 3 times.\nGain Block equal to half the damage the target intends to deal.", "Deal {Damage} damage 3 times.\nGain Block equal to half the damage the target intends to deal."),
+    ("ranger_forest_oracle", "Whenever you discard a card during your turn, gain 3 Block.", "Whenever you discard a card during your turn, gain 4 Block."),
     ("ranger_venom_reserve", "Apply 4 poison.\nWhen discarded during your turn, apply 4 Poison to a random enemy.", "Apply 6 poison.\nWhen discarded during your turn, apply 6 Poison to a random enemy."),
     ("mage_book_of_embers", "Whenever you Overload, apply 1 Weak to ALL enemies.", "Whenever you Overload, apply 2 Weak to ALL enemies."),
     ("knight_bulwark", "Whenever you lose HP from a card, gain 4 Block.", "Whenever you lose HP from a card, gain 6 Block."),
@@ -358,9 +361,9 @@ Check(new CardDesign("mage_memory_prism").Rules(specialBlock: "7").Contains("gai
 // 2.0.13 Hex Rune: Weak per Skill played this turn; the upgrade adds damage.
 Check(new CardDesign("mage_venom_rune").Row.Text("name") == "Hex Rune" && new CardDesign("mage_venom_rune").Row.Text("special") == "skill_weak" && new CardDesign("mage_venom_rune").Amount("poison") == 0
     && new CardDesign("mage_venom_rune", true).SpecialAmount == new CardDesign("mage_venom_rune").SpecialAmount && new CardDesign("mage_venom_rune", true).Damage == new CardDesign("mage_venom_rune").Damage + 2, "Hex Rune applies Weak per Skill and upgrades its damage");
-foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch", "ranger_forest_oracle" })
+foreach (var innateId in new[] { "knight_bloodfire_mantle", "ranger_owl_watch" })
     Check(new CardDesign(innateId, true).Innate && !new CardDesign(innateId).Innate, innateId + " upgrades to Innate");
-foreach (var (sameMagicId, raise) in new[] { ("ranger_forest_oracle", 0), ("ranger_venom_eclipse", 3), ("knight_bloodfire_mantle", 2), ("ranger_owl_watch", 1) })
+foreach (var (sameMagicId, raise) in new[] { ("ranger_forest_oracle", 1), ("ranger_venom_eclipse", 3), ("knight_bloodfire_mantle", 2), ("ranger_owl_watch", 1) })
     Check(new CardDesign(sameMagicId, true).Magic == new CardDesign(sameMagicId).Magic + raise, sameMagicId + " upgrade raises its payoff by " + raise);
 Check(new CardDesign("ranger_trail_reset", true).Rules().EndsWith("draw that many cards."), "Other hand exchanges keep their exact redraw");
 // Recovery text must correspond to a non-empty native selection at both levels.
@@ -622,7 +625,7 @@ foreach(var upgraded in new[]{false,true}){
     var vengeful=new CardDesign("knight_vengeful_armor",upgraded);
     Check(vengeful.Cost==1&&vengeful.Block==3&&vengeful.Row.Text("power")=="block_retaliate"&&vengeful.Magic==(upgraded?5:4),"Vengeful Armor rewards fully Blocked hits");
     var snipe=new CardDesign("snipe",upgraded);
-    Check(snipe.Cost==2&&snipe.Damage==(upgraded?20:16)&&!snipe.Retain&&!snipe.Row.Flag("exhaust")&&snipe.Row.Text("special")=="rhythm_bonus"&&snipe.SpecialAmount==10,"Snipe pays off Hunter Rhythm and stays in the deck");
+    Check(snipe.Cost==2&&snipe.Damage==(upgraded?13:10)&&!snipe.Retain&&!snipe.Row.Flag("exhaust")&&snipe.Row.Text("special")=="hand_shot"&&snipe.SpecialAmount==(upgraded?6:5)&&snipe.Rules().StartsWith("Discard your hand.")&&snipe.Rules().EndsWith("for each card discarded."),"Snipe discards the hand for damage and stays in the deck");
     var retreat=new CardDesign("retreat",upgraded);
     Check(retreat.Cost==1&&retreat.Block==(upgraded?8:6)&&retreat.Amount("draw")==1&&retreat.Amount("discard")==1,"Retreat draws then discards");
     var avalanche=new CardDesign("knight_iron_avalanche",upgraded);

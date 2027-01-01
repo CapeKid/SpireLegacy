@@ -21,7 +21,7 @@
     "transmutation": ["mage_transmutation", "meditate", "transmute"],
     "weak-balance": ["frost", "knight_pommel_knock", "knight_merciless", "knight_meteor_hammer", "mage_frost_ring", "mage_frozen_spear", "ranger_tripwire", "mage_chilling_words", "mage_hex_rain"],
     "retain-reset": ["mage_time_pocket", "equilibrium", "RetainedGrowth"],
-    "undertuning": ["volley", "knight_battle_meditation", "mage_grand_thesis", "ranger_second_quiver", "mage_ash_reading", "mage_geode_ward", "mage_returned_prophecy", "rhythm_hits", "exhume_next_turn"]
+    "undertuning": ["volley", "knight_battle_meditation", "mage_grand_thesis", "ranger_second_quiver", "mage_ash_reading", "mage_geode_ward", "mage_returned_prophecy", "intent_block", "exhume_next_turn"]
   },
   "suites": {
     "overcompensation": [{"script": "sts2-overcompensation-check.py", "systemOnly": true}],

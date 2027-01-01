@@ -24,7 +24,7 @@ Plating's helmet implies Block that decays each turn, so these eight Block power
 | --- | --- | --- |
 | Light Pack | `discard_block` | Tipped satchel, slipping card and buckler |
 | Woven Incantation | `skill_block` | Buckler wrapped in violet thread |
-| Forest Oracle | `scry_block` | Lifted card and oak-leaf shield |
+| Forest Refuge | `every_discard_block` (file `scry_block`) | Lifted card and oak-leaf shield |
 | Iron Furnace | `status_furnace` | Iron stove burning a crumpled card |
 | Hearth Memory | `hearth_memory` | Fireplace and card on its mantel |
 | Sworn Protector | `sworn_protector` | Clasped gauntlets and kite shield |

@@ -19,8 +19,8 @@ root = Path(__file__).resolve().parents[1]
 live = obtainable_ids()
 rows = [r for r in json.loads((root/'sheets'/'cards.json').read_text(encoding='utf-8')) if r['id'] in live]
 scaling = {'block_damage', 'chain_damage', 'chain_volley', 'power_damage', 'exhaust_damage', 'arcane_aftershock', 'charge_burst',
-           'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'rhythm_bonus', 'full_hp_bonus', 'marked_bonus',
-           'hex_bonus', 'blood_double', 'blood_scaling', 'grudge_repeat', 'unhurt_bonus', 'first_card_bonus', 'charged_damage', 'overload_memory', 'skill_memory', 'rhythm_memory', 'discipline_damage', 'discipline_cashout'}
+           'full_charge_bonus', 'skill_damage', 'guard_bonus', 'execute', 'hand_shot', 'full_hp_bonus', 'marked_bonus',
+           'hex_bonus', 'blood_double', 'blood_scaling', 'grudge_repeat', 'unhurt_bonus', 'charged_damage', 'overload_memory', 'skill_memory', 'rhythm_memory', 'discipline_damage', 'discipline_cashout'}
 # These read the target, so only the aimed preview can include them.
 targeted = {'execute', 'royal_execute', 'full_hp_bonus', 'vulnerable_bonus', 'hex_bonus', 'marked_bonus', 'grudge_repeat'}
 owners = {'nova': 'mage', 'snipe': 'ranger', 'lineage_strike': 'knight', 'inherited_grudge': 'ranger', 'challenge': 'knight'}
@@ -53,8 +53,8 @@ for cls, keys in cases.items():
                 wrong.append((key, up, 'hits line', r['hits'], r['text']))
             # Finishing Flurry shows how many Attacks came before it.
             if (r['special'] == 'chain_damage') != ('(Other Attacks this turn: 2)' in r['text']): wrong.append((key, up, 'attack count', r['text']))
-            # Gold border only for a ready bonus hit (#239), including a ready Hunter Rhythm bonus or a ready Overload (3 charges). Grudge's aimed border follows the target: only the marked first enemy.
-            conditional = r['special'] in ('blood_double', 'grudge_repeat', 'rhythm_bonus', 'rhythm_hits', 'full_charge_bonus', 'unhurt_bonus', 'first_card_bonus', 'charged_damage')
+            # Gold border only for a ready bonus hit (#239), including a ready Overload (3 charges). Grudge's aimed border follows the target: only the marked first enemy.
+            conditional = r['special'] in ('blood_double', 'grudge_repeat', 'full_charge_bonus', 'unhurt_bonus', 'charged_damage')
             aimed = [i == 0 for i in range(len(r['aimedGlow']))] if r['special'] == 'grudge_repeat' else [conditional] * len(r['aimedGlow'])
             if r['glow'] != conditional or r['aimedGlow'] != aimed: wrong.append((key, up, 'glow', r['glow'], r['aimedGlow']))
             # Executioner Axe before any card HP loss: one hit, and its own HP loss does not prime this play (#219).
@@ -62,8 +62,8 @@ for cls, keys in cases.items():
                 r = send('damage-preview', card=key, upgrade=up, primed=False)
                 print(('ok   ' if r['hits'] == 1 and '(Hits 1 time)' in r['text'] and r['shown'] == r['perHit'] else 'WRONG'), cls, up, key, 'unprimed x', r['hits'], flush=True)
                 if r['hits'] != 1 or '(Hits 1 time)' not in r['text'] or r['shown'] != r['perHit']: wrong.append((key, up, 'unprimed', r))
-            # Patient Riposte and Ambush are ready by default, so they have no unprimed state here.
-            if conditional and r['special'] not in ('unhurt_bonus', 'first_card_bonus'):
+            # Patient Riposte is ready by default, so it has no unprimed state here.
+            if conditional and r['special'] != 'unhurt_bonus':
                 r = send('damage-preview', card=key, upgrade=up, primed=False)
                 print(('ok   ' if not r['glow'] and not any(r['aimedGlow']) else 'WRONG'), cls, up, key, 'unprimed glow', r['glow'], r['aimedGlow'], flush=True)
                 if r['glow'] or any(r['aimedGlow']): wrong.append((key, up, 'unprimed glow', r['glow'], r['aimedGlow']))

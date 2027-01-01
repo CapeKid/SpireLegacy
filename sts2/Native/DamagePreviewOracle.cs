@@ -29,7 +29,7 @@ public static partial class PowerAuditOracle
                 case "block_damage" or "guard_bonus":await CreatureCmd.GainBlock(owner,7,ValueProp.Unpowered,null);break;
                 case "execute" or "royal_execute":enemy.SetCurrentHpInternal(4000);break;
                 case "discipline_damage" or "discipline_cashout":await counter.GainDiscipline(2);break;
-                case "rhythm_bonus" or "rhythm_hits":for(var i=0;i<(primed?2:0);i++)await Play(await Add(player,ModelDb.Card<StrikeIronclad>()),enemy);break;
+                case "hand_shot":for(var i=0;i<3;i++)await Add(player,ModelDb.Card<DefendIronclad>());break;
                 case "overload_memory":counter.OverloadsThisCombat=2;break;
                 case "rhythm_memory":counter.RhythmTriggersThisCombat=2;break;
                 case "marked_bonus":await CardEffects.Apply(Context,"poison",enemy,5,owner,null);break;

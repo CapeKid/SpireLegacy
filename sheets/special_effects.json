@@ -248,8 +248,8 @@
     "summary": "Discard your hand, then draw that many cards plus {n}."
   },
   {
-    "id": "rhythm_bonus",
-    "summary": "If this triggers Hunter Rhythm, deal {n} more damage."
+    "id": "hand_shot",
+    "summary": "Deal {n} additional damage for each card discarded."
   },
   {
     "id": "exhaust_recover",
@@ -376,8 +376,8 @@
     "summary": "Lose all Discipline. Deal {n} additional damage for each Discipline lost."
   },
   {
-    "id": "rhythm_hits",
-    "summary": "If this triggers Hunter Rhythm, it hits {n} more times."
+    "id": "intent_block",
+    "summary": "Gain Block equal to half the damage the target intends to deal."
   },
   {
     "id": "rhythm_poison",
@@ -496,8 +496,12 @@
     "summary": "Deal {n} additional damage for each time you Overloaded this combat."
   },
   {
-    "id": "first_card_bonus",
-    "summary": "Deal {n} additional damage if this is the first card you play this turn."
+    "id": "lone_attack_block",
+    "summary": "At the end of your turn, if this was the only Attack you played, gain {n} Block."
+  },
+  {
+    "id": "discard_guard",
+    "summary": "When discarded during your turn, gain {n} Block."
   },
   {
     "id": "discard_poison",

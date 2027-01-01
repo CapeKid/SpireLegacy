@@ -59,7 +59,7 @@ try:
             elif card == 'volley':
                 after = send('state')
                 blocked = state['enemies'][0]['block'] - after['enemies'][0]['block']
-                assert played['enemyDamage'] + blocked == 3 * ((4 if upgrade else 3) + 2), (state, played, after) # 3 hits with 2 Strength; Rhythm is not ready here.
+                assert played['enemyDamage'] + blocked == 3 * ((4 if upgrade else 3) + 2), (state, played, after) # 3 hits with 2 Strength.
             elif card == 'mage_geode_ward':
                 assert played['blockChange'] == (17 if upgrade else 14), played
             elif card == 'mage_ash_reading':

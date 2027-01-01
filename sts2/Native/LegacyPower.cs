@@ -63,6 +63,7 @@ public abstract class LegacyPower:CustomPowerModel
    // #259: Block powers no longer borrow Plating, whose native Block decays each turn.
    or "discard_block" or "skill_block" or "scry_block" or "status_furnace" or "hearth_memory" or "sworn_protector" or "metallicize" or "plated"=>Key,
   "blood_block"=>"metallicize",
+  "every_discard_block"=>"scry_block",
   "overload_weak"=>"reservoir",
   _=>null
  };
@@ -84,6 +85,7 @@ public abstract class LegacyPower:CustomPowerModel
   "exhaust_charge" or "overload_weak"=>"Book of Embers",
   "flow_draw"=>"Infinite Script",
   "blood_block"=>"Bulwark",
+  "every_discard_block"=>"Forest Refuge",
   "rune_storm_plus"=>"Rune Storm",
   "quiver_of_ages"=>"Quiver of Ages",
   "squire_edge"=>"Squire's Edge",
@@ -126,9 +128,12 @@ public abstract class LegacyPower:CustomPowerModel
  public int CardsThisTurn {get;set;}
  // HP lost to enemies since the owner's last turn ended; HurtSinceTurn instead covers a whole Discipline round.
  public bool HurtSinceLastTurn {get;set;}
- private int skillsAtPlay;private bool firstCardPlay;
+ private int skillsAtPlay;
+ // Lie in Wait: Attack cards played this turn (a replay is the same card), and its plays waiting for the turn to end.
+ internal int AttackCardsThisTurn {get;private set;}
+ private CardPlay[] lyingInWait=[];
+ internal void LieInWait(CardPlay play)=>lyingInWait=[..lyingInWait,play];
  internal int SkillsBefore(CardModel card)=>playing==card?skillsAtPlay:SkillsThisTurn;
- internal bool FirstCardThisTurn(CardModel card)=>playing==card?firstCardPlay:CardsThisTurn==0;
  // Tower Library: the card its last cost check discounted.
  private CardModel? libraryCard;
  // Combat-only references, like Ghost Luggage's history; replaced (never mutated) so clones do not share pockets.
@@ -210,7 +215,7 @@ public abstract class LegacyPower:CustomPowerModel
    // Lock the Overload in before hits, so charges gained mid-Attack (Toxic Theory) cannot change it.
    overloadPlay=paidPlay&&OverloadReadyFor(play.Card);playing=play.Card;
    // Replays share the state their first play started with.
-   if(play.IsFirstInSeries){skillsAtPlay=SkillsThisTurn;firstCardPlay=CardsThisTurn==0;CardsThisTurn++;}}
+   if(play.IsFirstInSeries){skillsAtPlay=SkillsThisTurn;CardsThisTurn++;}}
   // Tower Library: ask for the cost again so every co-op client spends the discount on the same card.
   if(Key=="establishment"&&!EchoTriggered&&play.Card.Owner.Creature==Owner&&play.IsFirstInSeries&&!play.IsAutoPlay){
    libraryCard=null;play.Card.EnergyCost.GetWithModifiers(CostModifiers.All);
@@ -269,7 +274,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered) || Key=="establishment"&&EchoTriggered;
-  plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;MagePaidAttacks=0;ChargesHeld=false;SkillsThisTurn=0;CardsThisTurn=0;EchoTriggered=false;
+  plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;MagePaidAttacks=0;ChargesHeld=false;SkillsThisTurn=0;CardsThisTurn=0;EchoTriggered=false;AttackCardsThisTurn=0;lyingInWait=[];
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"){
@@ -327,6 +332,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(!participants.Contains(Owner))return;
   if(Key is "metallicize" or "plated")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
+  if(Key=="class"&&AttackCardsThisTurn==1)foreach(var waited in lyingInWait)await CreatureCmd.GainBlock(Owner,((LegacyCard)waited.Card).SpecialBlock,waited);
   // Counted before Ethereal cards leave the hand, like native Cloak Clasp.
   if(Key=="hearth_memory"&&Owner.Player is {} reader&&PileType.Hand.GetPile(reader).Cards.Count is var left&&left>0)await CreatureCmd.GainBlock(Owner,Amount*left,ValueProp.Unpowered,null);
   if(Key=="attack_vigor"){
@@ -367,7 +373,7 @@ public abstract class LegacyPower:CustomPowerModel
    if(card.Type==CardType.Power)PowersPlayed++;
    if(card.Type==CardType.Skill){SkillsThisCombat++;SkillsThisTurn=Math.Min(3,SkillsThisTurn+1);// Only Skills paid with Energy grant a charge; the setter caps it.
     if(IsMage&&play.Resources.EnergySpent>0)Charges++;}
-   if(card.Type==CardType.Attack){AttacksThisTurn++;
+   if(card.Type==CardType.Attack){AttacksThisTurn++;if(play.IsFirstInSeries)AttackCardsThisTurn++;
     if(card is LegacyCard{Key:"knight_muster"}&&IsKnight&&CardEffects.AllyAttacked(card,play.Target))await GainDiscipline(1);
     // Birthright and Challenge neither lose a charge nor Overload. Knight Discipline is kept through Attacks.
     if(IsMage&&play.Resources.EnergySpent>0&&!ClassReactions.ChargeNeutral(card)){
@@ -473,6 +479,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(card.Owner.Creature!=Owner||Owner.Player?.PlayerCombatState?.Phase==PlayerTurnPhase.End || Owner.CombatState?.CurrentSide!=Owner.Side)return;
   if(Key=="discard_block"&&!discardPaid){discardPaid=true;await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);}
+  if(Key=="every_discard_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   if(Key=="discard_next_block")await CardEffects.Apply(context,"nextBlock",Owner,Amount,Owner,null);
   if(Key=="discard_energy"&&!discardPaid){discardPaid=true;await PlayerCmd.GainEnergy(Amount,Owner.Player!);}
  }

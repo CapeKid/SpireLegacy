@@ -33,7 +33,7 @@ Shared cards are identified in the catalogue and count toward each class's pool.
 | --- | --- | --- |
 | Knight | Block into damage, blood costs, Strength multi-hit, Wound fuel and exhaust | Shield Slam, Battle Rhythm, Living Fortress; Blood Price and Forged in Pain; Sword Dance and Grand Melee; Splintered Pike, Scar Tissue and Furnace Breath; Forge Sparks and Phoenix Forge. |
 | Mage | Charge spending, Skill chains, Overload payoffs and debuff magic | Kindle, Overcharge and Arcane Reservoir; Arcane Meter; Tower Library and Sun in a Bottle; Ash Reading; Rewrite and Transmutation; Celestial Spear; Toxic Theory and Venom Rune. |
-| Ranger | Attack chains, manual discard, poison, Hunter Rhythm payoffs and Scry | Finishing Flurry and Arrow Cascade; Sort Quiver, Loose Fletching, Hidden Knife, Pocket Wind, Light Pack and Tailwind; Double Dose, Poison Tip and Poisoned Arsenal; Long Vigil and Snipe; Watch the Wind, Owl Watch and Forest Oracle. |
+| Ranger | Attack chains, manual discard, poison, Hunter Rhythm payoffs and Scry | Finishing Flurry and Arrow Cascade; Sort Quiver, Loose Fletching, Hidden Knife, Pocket Wind, Light Pack and Tailwind; Double Dose, Poison Tip and Poisoned Arsenal; Long Vigil; Snipe throws away the whole hand; Owl Watch; Crosswind and Forest Refuge turn discards, Scry included, into Block. |
 
 Mage-only charge effects and the class-specific Hunter Rhythm upgrade remain unique. Shared engines work without either passive. Multiple routes overlap: retaining an Attack can support Strength or attack chains; exhaust can improve cycling while fueling Block/damage; debuffs enable both direct hits and poison.
 

@@ -1834,8 +1834,8 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "rhythm_hits",
-      "specialAmount": 2,
+      "special": "intent_block",
+      "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 1,
       "upgradeBlock": 0,
@@ -1844,7 +1844,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "2.0.10: multi-hit is easy to boost per hit (Strength, Vigor, manor), so cut base to 3x3 and make the upgrade +1 damage (4x3) instead of an extra hit. 2.0.18: Hunter Rhythm payoff rework."
+    "reason": "2.0.10: multi-hit is easy to boost per hit (Strength, Vigor, manor), so cut base to 3x3 and make the upgrade +1 damage (4x3) instead of an extra hit. 2.0.18: Hunter Rhythm payoff rework. After 3.0.14: renamed Arrow for Arrow. No Hunter Rhythm hits; gains Block equal to half the damage the target intends to deal."
   },
   {
     "id": "mark",
@@ -2097,7 +2097,7 @@
     },
     "after": {
       "cost": 2,
-      "damage": 16,
+      "damage": 10,
       "block": 0,
       "hits": 1,
       "draw": 0,
@@ -2118,18 +2118,18 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "rhythm_bonus",
-      "specialAmount": 10,
+      "special": "hand_shot",
+      "specialAmount": 5,
       "exhaust": false,
-      "upgradeDamage": 4,
+      "upgradeDamage": 3,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 0,
+      "upgradeSpecial": 1,
       "upgradeCost": false,
       "upgradeDiscard": 0,
       "retain": false
     },
-    "reason": "Give the single-hit Exhaust attack an opening-shot payoff against full-health targets. After 2.0.0: 16 damage plus 10 if this Attack triggers Hunter Rhythm, with Retain to line it up. The upgrade lowers the cost to 1 instead of adding damage. Retain rework: no longer Retains. 16 (20) damage plus 10 on Hunter Rhythm; no Exhaust, always 2 Energy."
+    "reason": "Give the single-hit Exhaust attack an opening-shot payoff against full-health targets. After 2.0.0: 16 damage plus 10 if this Attack triggers Hunter Rhythm, with Retain to line it up. The upgrade lowers the cost to 1 instead of adding damage. Retain rework: no longer Retains. 16 (20) damage plus 10 on Hunter Rhythm; no Exhaust, always 2 Energy. After 3.0.14: discards the hand, then deals 10 (13) damage plus 5 (6) per card discarded; no Hunter Rhythm bonus."
   },
   {
     "id": "shieldwall",
@@ -12614,7 +12614,7 @@
     "after": {
       "cost": 1,
       "damage": 0,
-      "block": 4,
+      "block": 6,
       "hits": 1,
       "draw": 0,
       "discard": 0,
@@ -12634,7 +12634,7 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "scry",
+      "special": "discard_guard",
       "specialAmount": 3,
       "exhaust": false,
       "upgradeDamage": 0,
@@ -12644,7 +12644,7 @@
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. After 3.0.14: renamed Crosswind. 6 (8) Block, plus 3 (4) Block when discarded; no Scry."
   },
   {
     "id": "ranger_ready_arrow",
@@ -12847,17 +12847,17 @@
       "nextBlock": 0,
       "power": "none",
       "magic": 0,
-      "special": "first_card_bonus",
-      "specialAmount": 6,
+      "special": "lone_attack_block",
+      "specialAmount": 5,
       "exhaust": false,
       "upgradeDamage": 2,
       "upgradeBlock": 0,
       "upgradeMagic": 0,
-      "upgradeSpecial": 2,
+      "upgradeSpecial": 3,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: no longer Retains. 6 (8) damage, plus 6 (8) as the first card played this turn."
+    "reason": "Weaker no-manor baseline; avoid compounded effects/upgrades and free positive-draw cycles. Retain rework: no longer Retains. 6 (8) damage, plus 6 (8) as the first card played this turn. After 3.0.14: renamed Lie in Wait. 5 (8) Block at end of turn if it was the only Attack played; no first-card damage."
   },
   {
     "id": "ranger_fan_of_arrows",
@@ -25562,19 +25562,19 @@
       "nextEnergy": 0,
       "nextDraw": 0,
       "nextBlock": 0,
-      "power": "scry_block",
-      "magic": 4,
+      "power": "every_discard_block",
+      "magic": 3,
       "special": "none",
       "specialAmount": 0,
       "exhaust": false,
       "upgradeDamage": 0,
       "upgradeBlock": 0,
-      "upgradeMagic": 0,
+      "upgradeMagic": 1,
       "upgradeSpecial": 0,
       "upgradeCost": false,
       "upgradeDiscard": 0
     },
-    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number."
+    "reason": "1.0.82: the upgrade adds something new (an extra hit, Retain, Innate, a dropped Exhaust or a stronger effect) instead of a flat number. After 3.0.14: renamed Forest Refuge. 3 (4) Block per discard instead of per Scry; upgrades its Block instead of gaining Innate."
   },
   {
     "id": "family_motto",

@@ -271,17 +271,86 @@ public static partial class PowerAuditOracle
                 return Done(true);
             }
             case "snipe":{
-                var lead=mode=="plain"?0:2;for(var i=0;i<lead;i++)await Hit(await Strike());
-                if(mode=="free")card.SetToFreeThisTurn();
-                var damage=await Hit(card);var expected=(up?20:16)+(mode=="rhythm"?10:0);
-                Require(d.Cost==2&&damage==expected&&card.Pile?.Type==PileType.Discard,$"Snipe {mode} dealt {damage} (expected {expected}), {card.Pile?.Type}.");return Done(damage);
+                int basis=up?13:10,each=up?6:5;
+                if(mode=="kill"){
+                    // Its own discards kill the target: the shot must still finish cleanly.
+                    if(enemies.Length<2){var extra=await CreatureCmd.Add(enemy.Monster!.CanonicalInstance.ToMutable(),owner.CombatState!,enemy.Side,null);extra.SetMaxHpInternal(10000);extra.SetCurrentHpInternal(10000);}
+                    enemy.SetCurrentHpInternal(1);await New(NativeCards.Get("ranger_scattershot"));await Play(card,enemy);
+                    Require(enemy.IsDead&&card.Pile?.Type==PileType.Discard,$"Snipe left {card.Pile?.Type} after its discard killed the target.");return Done(true);
+                }
+                var thrown=new List<CardModel>();
+                if(mode is "four" or "replay")for(var i=0;i<4;i++)thrown.Add(await Skill());
+                // Falcon Courier refunds 2 Energy; Loose Fletching draws a card that must stay and add nothing.
+                if(mode=="payoffs"){thrown.Add(await New(NativeCards.Get("ranger_falcon_courier")));thrown.Add(await New(NativeCards.Get("ranger_loose_fletching")));}
+                if(mode=="replay")await Apply(player,"double_tap",1);
+                var left=PileType.Hand.GetPile(player);var hp=enemy.CurrentHp;await Play(card,enemy,mode=="payoffs"?2:0);var damage=hp-enemy.CurrentHp;
+                var expected=basis+each*thrown.Count+(mode=="replay"?basis:0);
+                Require(d.Cost==2&&damage==expected&&card.Pile?.Type==PileType.Discard&&thrown.All(c=>c.Pile?.Type is PileType.Discard or PileType.Exhaust),$"Snipe {mode} dealt {damage} (expected {expected}), {card.Pile?.Type}.");
+                Require(mode=="payoffs"?left.Cards.Count>0:left.Cards.Count==0,$"Snipe {mode} left {left.Cards.Count} cards in hand.");return Done(damage);
             }
             case "ranger_ambush":{
-                if(mode=="second")await Play(await Skill());if(mode=="replay")await Apply(player,"double_tap",1);
-                var preview=card.FirstCardNow;var damage=await Hit(card);var expected=((up?8:6)+(mode=="second"?0:up?8:6))*(mode=="replay"?2:1);
-                Require(preview==(mode!="second")&&damage==expected&&!card.FirstCardNow,$"Ambush {mode} dealt {damage} (expected {expected}).");
-                if(mode=="first"){await NextTurn();Require(card.FirstCardNow,"Ambush must be ready again next turn.");}
-                return Done(damage);
+                // The class power pays as the turn ends; calling its hook shows the Block before enemies act.
+                async Task<int> Ending(){var held=owner.Block;await counter.BeforeSideTurnEnd(Context,owner.Side,[owner]);return owner.Block-held;}
+                var open=card.LoneAttackOpen;var gain=n;
+                if(mode=="earlier"){await Play(await Strike(),enemy);Require(!card.LoneAttackOpen,"Lie in Wait must see the earlier Attack.");gain=0;}
+                if(mode=="dexterity"){await Apply(player,"dexterity",2);gain+=2;}
+                if(mode=="replay"){await Apply(player,"double_tap",1);gain*=2;}
+                if(mode=="turn")await Apply(player,"barricade",1);
+                var damage=await Hit(card);
+                if(mode=="later"){await Play(await Strike(),enemy);gain=0;}
+                if(mode=="pair"){await Play(await Add(player,NativeCards.Get(key),up),enemy);gain=0;}
+                if(mode=="skill"){await Play(await Skill());}
+                Require(open&&n==(up?8:5)&&damage==(up?8:6)*(mode=="replay"?2:1),$"Lie in Wait {mode} dealt {damage}, amount {n}, open {open}.");
+                if(mode=="turn"){
+                    // A real end of turn: 999 protective Block, this card's Block, minus the shown attack.
+                    var incoming=TacticalPilot.Incoming(player);await BalanceOracle.End(player,true);
+                    Require(owner.Block==999+gain-incoming,$"Lie in Wait left {owner.Block} Block after a real turn (expected {999+gain-incoming}).");
+                    Require(card.LoneAttackOpen&&await Ending()==0,"Lie in Wait must reset next turn.");return Done(gain);
+                }
+                var got=await Ending();Require(got==gain,$"Lie in Wait {mode} gained {got} Block (expected {gain}).");return Done(got);
+            }
+            case "ranger_watch_the_wind":{
+                async Task Toss(){if(card.Pile?.Type!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);await CardCmd.Discard(Context,card);}
+                var each=n;var basis=up?8:6;Require(n==(up?4:3),$"Crosswind amount {n}.");
+                if(mode=="dexterity"){await Apply(player,"dexterity",2);each+=2;basis+=2;}
+                if(mode=="end-turn"){
+                    await Apply(player,"barricade",1);var incoming=TacticalPilot.Incoming(player);await BalanceOracle.End(player,true);
+                    Require(owner.Block==999-incoming,$"Crosswind left {owner.Block} Block after the end-of-turn discard (expected {999-incoming}).");return Done(0);
+                }
+                var total=0;
+                if(mode is "play" or "dexterity"){await Play(card);total+=basis;Require(owner.Block==total,$"Crosswind {mode} gained {owner.Block} Block (expected {total}).");}
+                if(mode!="play"){await Toss();total+=each;}if(mode=="repeat"){await Toss();total+=each;}
+                Require(owner.Block==total&&card.Pile?.Type==PileType.Discard,$"Crosswind {mode} gained {owner.Block} Block (expected {total}).");return Done(total);
+            }
+            case "ranger_forest_oracle":{
+                await Play(card);var each=up?4:3;
+                if(mode=="stacked"){await Play(await Add(player,NativeCards.Get(key),up));each*=2;}
+                if(mode=="dexterity")await Apply(player,"dexterity",2);
+                Require(owner.Block==0,"Forest Refuge must wait for a discard.");
+                if(mode=="end-turn"){
+                    await Apply(player,"barricade",1);await Skill();var incoming=TacticalPilot.Incoming(player);await BalanceOracle.End(player,true);
+                    Require(owner.Block==999-incoming,$"Forest Refuge left {owner.Block} Block after the end-of-turn discard (expected {999-incoming}).");return Done(0);
+                }
+                await CardCmd.Discard(Context,await Skill());await CardCmd.Discard(Context,new[]{await Skill(),await Strike()});
+                Require(owner.Block==3*each,$"Forest Refuge {mode} gained {owner.Block} Block (expected {3*each}).");return Done(owner.Block);
+            }
+            case "volley":{
+                // Wait for an attack intent, or Stun the enemy for the mode that needs none.
+                var quiet=mode=="idle";if(quiet)await CreatureCmd.Stun(enemy);
+                for(var turn=0;turn<6&&!quiet&&TacticalPilot.Threat(player,enemy)==0;turn++){await NextTurn();owner.LoseBlockInternal(owner.Block);}
+                var threat=TacticalPilot.Threat(player,enemy);Require((threat>0)!=quiet,$"Arrow for Arrow {mode}: no suitable intent, threat {threat}.");
+                if(card.Pile?.Type!=PileType.Hand)await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
+                if(mode=="dexterity")await Apply(player,"dexterity",2);if(mode=="replay")await Apply(player,"double_tap",1);
+                if(mode=="kill"){
+                    if(enemies.Length<2){var extra=await CreatureCmd.Add(enemy.Monster!.CanonicalInstance.ToMutable(),owner.CombatState!,enemy.Side,null);extra.SetMaxHpInternal(10000);extra.SetCurrentHpInternal(10000);}
+                    enemy.SetCurrentHpInternal(1);
+                }
+                card.AimedTarget=enemy;var glow=card.ShouldGlowGold;card.AimedTarget=null;
+                var text=card.GetDescriptionForPile(PileType.Hand,enemy);var start=owner.Block;var damage=await Hit(card);
+                var block=owner.Block-start;var expected=mode=="kill"?0:threat/2*(mode=="replay"?2:1);
+                Require(block==expected&&(mode=="kill"?enemy.IsDead:damage==3*(up?4:3)*(mode=="replay"?2:1)),$"Arrow for Arrow {mode} dealt {damage} and gained {block} Block (expected {expected}) against {threat}.");
+                Require(glow==(threat>1)&&text.Contains($"(Gains {threat/2} Block)"),$"Arrow for Arrow {mode} preview: glow {glow}, {text}");
+                return Done(new{threat,block,damage});
             }
             case "ranger_venom_reserve":{
                 var dose=up?6:4;int Poisoned()=>enemies.Sum(e=>e.GetPowerAmount<PoisonPower>());

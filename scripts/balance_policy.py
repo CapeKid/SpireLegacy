@@ -3,7 +3,7 @@ CARD_OVERRIDES = {
     'study': dict(rarity='UNCOMMON', draw=0, upgradeMagic=0, exhaust=True, special='lesson', specialAmount=3, upgradeSpecial=0),  # Pays off after 3 combats
     'ranger_perch_discipline': dict(power='retained_attack_energy'),
     'mage_transmutation': dict(draw=0, energy=0, special='transmute'),
-    'snipe': dict(damage=16, upgradeDamage=4, special='rhythm_bonus', specialAmount=10, retain=False, upgradeCost=False, exhaust=False),  # Retain rework
+    'snipe': dict(damage=10, upgradeDamage=3, special='hand_shot', specialAmount=5, upgradeSpecial=1, retain=False, upgradeCost=False, exhaust=False),  # Retain rework
     'knight_patient_riposte': dict(damage=10, special='unhurt_bonus', specialAmount=6, upgradeSpecial=2, retain=False),  # Retain rework
     'mage_soulfire': dict(poison=0, upgradeMagic=0, special='hex_bonus', specialAmount=8),  # 2.0.13: Weak/Vulnerable payoff
     'challenge': dict(damage=11),
@@ -44,7 +44,7 @@ CARD_OVERRIDES = {
     'mage_rekindle': dict(specialAmount=1),
     'knight_arms_vault': dict(specialAmount=1),
     'ranger_second_quiver': dict(cost=0, hpLoss=0, draw=0, energy=0, special='reload_attacks', specialAmount=2, upgradeSpecial=1, upgradeMagic=0, upgradeDraw=-1, exhaust=True),
-    'volley': dict(damage=3, upgradeDamage=1, upgradeHits=0),
+    'volley': dict(damage=3, upgradeDamage=1, upgradeHits=0, special='intent_block', specialAmount=0),  # Arrow for Arrow
     'mage_returned_prophecy': dict(cost=1, draw=0, upgradeMagic=0, special='exhume_next_turn', specialAmount=1, upgradeSpecial=0, upgradeCost=True),
     'mage_ash_reading': dict(cost=0, hpLoss=0, draw=1, upgradeMagic=1, exhaust=True, upgradeCost=False),
     'mage_geode_ward': dict(block=12, upgradeBlock=3, special='overload_discount', retain=False, specialAmount=1, upgradeSpecial=0),  # Retain rework
@@ -177,7 +177,9 @@ CARD_OVERRIDES = {
     'crown_breaker': dict(damage=14, upgradeDamage=4),  # Retain rework
     'hearth_memory': dict(magic=1),  # Retain rework, lowered after 3.0.10
     'mage_sun_in_a_bottle': dict(retain=False, special='overload_memory'),  # Retain rework
-    'ranger_ambush': dict(retain=False, special='first_card_bonus', specialAmount=6, upgradeSpecial=2),  # Retain rework
+    'ranger_ambush': dict(retain=False, special='lone_attack_block', specialAmount=5, upgradeSpecial=3),  # Lie in Wait
+    'ranger_watch_the_wind': dict(block=6, upgradeBlock=2, special='discard_guard', specialAmount=3, upgradeSpecial=1),  # Crosswind
+    'ranger_forest_oracle': dict(power='every_discard_block', magic=3, upgradeMagic=1),  # Forest Refuge
     'mage_rewrite': dict(draw=0, upgradeMagic=0, special='rewrite', specialAmount=1, upgradeSpecial=0),  # Draw rework
     'ranger_hidden_knife': dict(damage=2, upgradeDamage=2, draw=0, upgradeMagic=0, exhaust=False, special='discard_damage', specialAmount=4, upgradeSpecial=2),  # Draw rework
     'ranger_reposition': dict(block=5, upgradeBlock=3, draw=0, upgradeMagic=0, discard=1, nextEnergy=1),  # Draw rework

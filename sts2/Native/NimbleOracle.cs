@@ -22,7 +22,7 @@ public static class NimbleOracle
             for(var up=0;up<2;up++) {
                 if(up==1)CardCmd.Upgrade(card);
                 var d=card.DesignCard;
-                var expected=d.Block>0||row.Number("nextBlock")>0||row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "double_block" or "screen_allies" or "memory_prism";
+                var expected=d.Block>0||row.Number("nextBlock")>0||row.Text("special") is "discard_block" or "exhaust_block" or "exhaust_nonattacks" or "double_block" or "screen_allies" or "memory_prism" or "lone_attack_block";
                 if(ModelDb.Enchantment<Nimble>().CanEnchant(card)!=expected)throw new InvalidDataException("Nimble eligibility: "+card.Key);
                 if(expected) {
                     eligible++;
@@ -92,12 +92,12 @@ public static class NimbleOracle
                 if(creature.Block!=nextAmount || creature.HasPower<BlockNextTurnPower>())throw new InvalidDataException("Delayed delivery reapplied modifiers: "+key);
             }
             var discardBlock=0;
-            if(card.RowForTestSpecial()=="discard_block") {
+            if(card.RowForTestSpecial() is "discard_block" or "discard_guard") {
                 await CardPileCmd.Add(card,PileType.Hand,skipVisuals:true);
                 before=creature.Block;
                 await CardCmd.Discard(context,card);
                 discardBlock=creature.Block-before;
-                if(discardBlock!=expected.SpecialAmount+3)throw new InvalidDataException("Nimble discard Block: "+key);
+                if(discardBlock!=expected.SpecialAmount+3+(card.RowForTestSpecial()=="discard_guard"?2:0))throw new InvalidDataException("Nimble discard Block: "+key);
             }
             return new{key,upgrade,description,immediate=expectedImmediate,nextAmount,discardBlock,cost,paid=true,tableNodePresent=NCard.FindOnTable(card)!=null};
         }

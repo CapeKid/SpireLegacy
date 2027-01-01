@@ -302,7 +302,7 @@
   {
     "id": "volley",
     "cardId": "volley",
-    "name": "Volley",
+    "name": "Arrow for Arrow",
     "path": "heir/cards/volley.png",
     "width": 250,
     "height": 190,
@@ -2126,7 +2126,7 @@
   {
     "id": "ranger_watch_the_wind",
     "cardId": "ranger_watch_the_wind",
-    "name": "Watch the Wind",
+    "name": "Crosswind",
     "path": "heir/cards/ranger_watch_the_wind.png",
     "width": 250,
     "height": 190,
@@ -2162,7 +2162,7 @@
   {
     "id": "ranger_ambush",
     "cardId": "ranger_ambush",
-    "name": "Ambush",
+    "name": "Lie in Wait",
     "path": "heir/cards/ranger_ambush.png",
     "width": 250,
     "height": 190,
@@ -4310,7 +4310,7 @@
   {
     "id": "ranger_forest_oracle",
     "cardId": "ranger_forest_oracle",
-    "name": "Forest Oracle",
+    "name": "Forest Refuge",
     "path": "heir/cards/ranger_forest_oracle.png",
     "width": 250,
     "height": 190,

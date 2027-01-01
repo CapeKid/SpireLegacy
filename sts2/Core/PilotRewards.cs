@@ -30,15 +30,17 @@ public static class PilotRewards
             // The tipped Attack is usually played twice.
             "tip_attack"=>deck.Any(c=>c.Attack)?offer.SpecialAmount*2:0,
             "skill_memory"=>offer.SpecialAmount*5,
-            // It lines up with a Rhythm Attack, but not every turn.
-            "rhythm_bonus"=>offer.SpecialAmount*.5,
+            // Snipe: usually fired with a couple of unplayed cards left in hand.
+            "hand_shot"=>offer.SpecialAmount*2,
             // Conditions a pilot meets on some turns.
-            "unhurt_bonus" or "first_card_bonus" or "skill_flow_block" or "discard_poison" or "overload_vulnerable"=>offer.SpecialAmount*.5,
+            "unhurt_bonus" or "discard_guard" or "lone_attack_block" or "skill_flow_block" or "discard_poison" or "overload_vulnerable"=>offer.SpecialAmount*.5,
             // One Overload or Hunter Rhythm by the time the card is played.
             "overload_memory" or "rhythm_memory"=>offer.SpecialAmount,
             // One or two discards before the Attack.
             "discarded_poison"=>offer.SpecialAmount*1.5,
             "memory_prism"=>offer.SpecialAmount,
+            // Half of a typical enemy attack, on the turns its target attacks.
+            "intent_block"=>5,
             "exhaust_recover"=>offer.SpecialAmount*3,
             _=>0
         };

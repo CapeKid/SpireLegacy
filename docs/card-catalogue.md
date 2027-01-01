@@ -202,9 +202,9 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Steady Aim | Basic | Attack | 1 | Class unique; 6 damage; 1 draw |
 | Double Shot | Common | Attack | 0 | Class unique; 1 damage ×2 |
 | Retreat | Common | Skill | 1 | Class unique; 6 Block; 1 draw; 1 discard |
-| Volley | Common | Attack | 2 | Class unique; 3 damage ×3; If this triggers Hunter Rhythm, it hits 2 more times. |
+| Arrow for Arrow | Common | Attack | 2 | Class unique; 3 damage ×3; Gain Block equal to half the damage the target intends to deal. |
 | Mark Prey | Common | Attack | 0 | Class unique; 1 damage; 1 Vulnerable |
-| Snipe | Rare | Attack | 2 | Class unique; 16 damage; If this triggers Hunter Rhythm, deal 10 more damage. |
+| Snipe | Rare | Attack | 2 | Class unique; 10 damage; Deal 5 additional damage for each card discarded. |
 | Meditate | Rare | Skill | 0 | Shared family card; 2 draw; 1 Energy; Exhaust |
 | Endless Quiver | Uncommon | Power | 1 | Class unique; Hunter Rhythm draws 1 extra card(s). |
 | Brave Advance | Common | Attack | 1 | Shared family card; 5 damage; 1 Energy next turn |
@@ -223,9 +223,9 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Hidden Knife | Common | Attack | 0 | Class unique; 2 damage; When discarded during your turn, deal 4 damage to a random enemy. |
 | Snap Shot | Uncommon | Attack | 0 | Class unique; 5 damage; 1 discard |
 | Poison Tip | Uncommon | Skill | 1 | Class unique; Choose an Attack in your hand. For the rest of combat, it applies 4 Poison to each enemy it hits.; Exhaust |
-| Watch the Wind | Common | Skill | 1 | Class unique; 4 Block; Scry 3. |
+| Crosswind | Common | Skill | 1 | Class unique; 6 Block; When discarded during your turn, gain 3 Block. |
 | Tripwire | Common | Skill | 1 | Shared family card; 5 Block; 1 Weak |
-| Ambush | Uncommon | Attack | 1 | Class unique; 6 damage; Deal 6 additional damage if this is the first card you play this turn. |
+| Lie in Wait | Uncommon | Attack | 1 | Class unique; 6 damage; At the end of your turn, if this was the only Attack you played, gain 5 Block. |
 | Rapid Fire | Uncommon | Attack | 1 | Class unique; 1 damage ×3; Deal 1 additional damage if the target is Vulnerable or Poisoned.; Upgrade: +1 hit(s) |
 | Razor Fletching | Uncommon | Attack | 1 | Class unique; 2 damage ×2; Apply 2 Poison on each hit. |
 | Finishing Flurry | Uncommon | Attack | 1 | Class unique; Deal 5 damage for each OTHER Attack played this turn. |
@@ -271,7 +271,7 @@ Each class has 82 rewards on regular (20 common, 36 uncommon, 26 rare), or 85 on
 | Long Vigil | Rare | Attack | 2 | Class unique; 12 damage; Deal 6 additional damage for each time you triggered Hunter Rhythm this combat. |
 | Arrow Cascade | Rare | Attack | 2 | Class unique; Deal 4 damage to ALL enemies once for each OTHER Attack played this turn.; Exhaust |
 | Hunt Without End | Rare | Power | 2 | Class unique; At the start of your turn, gain 2 Vigor for each Attack you played last turn, counting up to 3 Attacks. |
-| Forest Oracle | Rare | Power | 2 | Class unique; Whenever you Scry, gain 4 Block.; Upgrade: Innate |
+| Forest Refuge | Rare | Power | 2 | Class unique; Whenever you discard a card during your turn, gain 3 Block. |
 | Family Motto | Basic | Skill | 0 | Shared starter; 1 draw; Ranger: Counts as an Attack this turn, including for Hunter Rhythm.; Upgrade: Innate |
 | Heirloom Blade | Common | Attack | 1 | Shared family card; 7 damage; Whenever you defeat an Elite or Boss, this permanently gains 1 damage. |
 | Banner Volley | Uncommon | Attack | 1 | Shared family card; 5 damage to all enemies; Ranger: Counts as 2 Attacks this turn, including for Hunter Rhythm. |

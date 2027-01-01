@@ -62,6 +62,8 @@ public sealed class CardDesign(string id, bool upgraded = false, IEnumerable<str
         var lines = new List<string>();
         var all = Row.Flag("aoe");
         var hitsText = HitsTextWith(hits);
+        // Snipe discards before it hits, so its text reads in that order.
+        if (Row.Text("special") == "hand_shot") lines.Add(Text("Discard your hand."));
         if (!Mercy && (Damage > 0 || Row.Text("type") == "ATTACK" && Row.Text("special") is "none" or "")) lines.Add((all, XHits > 0 || Hits > 1) switch
         {
             (true, true) => Format($"Deal {{Damage}} damage to ALL enemies {hitsText} times."),

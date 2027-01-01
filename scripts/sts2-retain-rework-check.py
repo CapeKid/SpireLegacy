@@ -44,8 +44,11 @@ cases = {
         'mage_tower_library': ['full', 'free'],
     },
     'ranger': {
-        'snipe': ['plain', 'rhythm', 'free'],
-        'ranger_ambush': ['first', 'second', 'replay'],
+        'snipe': ['empty', 'four', 'payoffs', 'replay', 'kill'],
+        'ranger_ambush': ['only', 'skill', 'earlier', 'later', 'pair', 'dexterity', 'replay', 'turn'],
+        'ranger_watch_the_wind': ['play', 'discard', 'repeat', 'dexterity', 'end-turn'],
+        'ranger_forest_oracle': ['plain', 'stacked', 'dexterity', 'end-turn'],
+        'volley': ['plain', 'idle', 'dexterity', 'replay', 'kill'],
         'ranger_poison_tip': ['again', 'volley', 'area', 'knife', 'replay', 'stack', 'blocked', 'empty'],
         'ranger_venom_reserve': ['play', 'discard', 'repeat', 'next-turn', 'end-turn'],
         'ranger_black_arrow': ['none', 'one', 'four', 'next-turn'],

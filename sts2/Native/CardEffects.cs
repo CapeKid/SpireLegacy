@@ -54,6 +54,8 @@ public static class CardEffects
   if(power is null)await PowerCmd.Apply(context,canonical.ToMutable(),target,amount,source,card);
   else await PowerCmd.ModifyAmount(context,power,amount,source,card);
  }
+ // Damage an enemy's shown intent would deal to this player, all hits together.
+ internal static int IntendedDamage(Player player,Creature enemy)=>enemy.IsAlive&&enemy.Monster?.NextMove is {} move?move.Intents.OfType<MegaCrit.Sts2.Core.MonsterMoves.Intents.AttackIntent>().Sum(a=>a.GetTotalDamage(new[]{player.Creature},enemy)):0;
  // Withering Cloud's extra Vulnerable, also shown live on the card (#219).
  public static int ChargeVulnerable(LegacyCard card)=>card.DesignCard.Row.Text("special")=="charge_vulnerable"&&PlayerBloodlines.Heir(card.Owner).classId=="mage"?Math.Min(2,(card.Owner.Creature.GetPower<P_class>()?.Charges??0)*card.DesignCard.SpecialAmount):0;
  // Black Arrow's extra Poison, also shown live on the card. Scry discards count.
@@ -129,7 +131,13 @@ public static class CardEffects
   switch(row.Text("special")){
    case "guarded_strength":if(creature.Block>0)await Apply(context,"strength",creature,amount,creature,card);return;
    case "upgrade_attacks":foreach(var held in hand.Cards.Where(c=>c.Type==CardType.Attack&&c.IsUpgradable).ToArray())CardCmd.Upgrade(held);return;
-   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discarded_poison":case "discipline_hits":case "unhurt_bonus":case "first_card_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "rhythm_hits":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "rhythm_bonus":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_double":case "discard_damage_all":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
+   case "none":case "charged_damage":case "discard_damage":case "discard_poison":case "discarded_poison":case "discipline_hits":case "unhurt_bonus":case "overload_memory":case "rhythm_memory":case "skill_flow_block":case "overload_discount":case "grudge_repeat":case "power_discount":case "power_damage":case "crown_breaker":case "discard_attack_energy":case "guard_block":case "guard_strength":case "guard_discipline":case "discipline_damage":case "discard_guard":case "arcane_aftershock":case "arcane_poison":case "charge_burst":case "charge_poison":case "charge_vulnerable":case "hex_bonus":case "blood_double":case "blood_scaling":case "full_charge_bonus":case "skill_damage":case "block_damage":case "chain_damage":case "chain_volley":case "random_attack":case "execute":case "full_hp_bonus":case "hand_shot":case "guard_bonus":case "marked_bonus":case "scry":case "exhaust_damage":case "retain_damage":case "retain_block":case "retain_damage_reset":case "retain_block_reset":case "discard_draw":case "discard_energy":case "discard_energy_exhaust":case "discard_block":case "discard_double":case "discard_damage_all":case "hit_poison":case "discipline_block":case "charge_block":case "flow_hits":case "vulnerable_bonus":case "rhythm_vulnerable_first":case "sweep_discipline":return;
+   // Lie in Wait pays when the turn ends, once it is known to be the only Attack.
+   case "lone_attack_block":creature.GetPower<P_class>()?.LieInWait(play);break;
+   // Arrow for Arrow: read after its shots, so a kill or a stun leaves nothing to answer. Dexterity does not apply.
+   case "intent_block":
+    if(play.Target is { IsAlive: true } shooter&&IntendedDamage(player,shooter)/2 is >0 and var answered)await CreatureCmd.GainBlock(creature,answered,ValueProp.Unpowered,play);
+    break;
    case "thunder_splash":
     var otherEnemies = card.CombatState!.GetOpponentsOf(creature).Where(enemy => enemy.IsAlive && enemy != play.Target).ToArray();
     if(otherEnemies.Length>0)await CreatureCmd.Damage(context,otherEnemies,amount,ValueProp.Unpowered,creature);

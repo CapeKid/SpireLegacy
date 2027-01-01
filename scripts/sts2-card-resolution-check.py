@@ -41,7 +41,9 @@ def play(row,up,mode='normal'):
         damage=row['damage']+(row['upgradeDamage'] if up else 0)
         if row['special'] in ['block_damage','chain_damage','chain_volley']:damage=0
         if row['special']=='exhaust_damage':damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
-        if row['special'] in ('full_hp_bonus','unhurt_bonus','first_card_bonus'):damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
+        if row['special'] in ('full_hp_bonus','unhurt_bonus'):damage+=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
+        # Snipe discards the fixture's three other hand cards.
+        if row['special']=='hand_shot':damage+=3*(row['specialAmount']+(row['upgradeSpecial'] if up else 0))
         if row['special']=='thunder_splash':
             splash=row['specialAmount']+(row['upgradeSpecial'] if up else 0)
             assert result['damage']==[damage]+[splash]*(len(result['damage'])-1),result
@@ -59,7 +61,9 @@ def play(row,up,mode='normal'):
         # Knight class reactions on shared family cards add Block (1.0.77).
         reaction=reactions.get(row['id'])
         if reaction and current['cls']=='knight' and 'Block' in reaction.get('knight',''):block+=reaction['knightAmount']+(reaction['knightUpgrade'] if up else 0)
-        assert result['blockDelta']==block,result
+        # Arrow for Arrow answers the target's live intent; retain-rework checks the exact amount.
+        if row['special']=='intent_block':assert result['blockDelta']>=0,result
+        else:assert result['blockDelta']==block,result
         # guard_strength pays only when Block was already up (the 'guarded' mode below).
         if row['special']=='guard_strength':assert result['strengthDelta']==row['strength'],result
     if mode=='normal' and row.get('upgradeNoExhaust'):assert result['pile']==('Discard' if up else 'Exhaust'),result
@@ -77,7 +81,7 @@ if 'zero' in tag:
     send('abandon');print(tag+': area replay after killing all enemies and native Thunderclap control pass',flush=True);sys.exit(0)
 if 'extras' in tag:
     start('knight');send('nimble-eligibility')
-    for key in ['knight_guard','knight_reinforce','knight_salvage_guard','knight_cast_off','mage_guard','ranger_guard']:
+    for key in ['knight_guard','knight_reinforce','knight_salvage_guard','knight_cast_off','mage_guard','ranger_guard','ranger_watch_the_wind']:
         for up in [False,True]:
             start(key.split('_')[0]);send('nimble-play',card=key,upgrade=up)
     for row in cards:
