@@ -4,7 +4,7 @@ The Knight, Mage and Ranger now use different combat loops, in addition to their
 | --- | --- | --- |
 | Knight | A Skill primes the next Attack for +2 damage; the counter is consumed on attacking. | Sword Strike deals 5 damage with no extra Block. Guard gives 4 Block and prepares a counterattack. |
 | Mage | Each Skill you spend Energy on adds one Arcane Charge, up to 3, and charges carry over between turns. Each Attack you spend Energy on loses 1 charge. At 3 charges the next paid Attack Overloads: it spends all charges, deals 50% more damage and draws 2 cards. Free or 0-cost cards neither build nor lose charges. Arcane Reservoir makes Overload deal double damage. | Spark has 5 base damage; Ward has 4 base Block. Skill/spell sequences build a burst. |
-| Ranger | Every third Attack you spend Energy on in a turn draws a card and applies 1 Vulnerable to its target. Area attacks mark all enemies; random attacks mark a random enemy. Endless Quiver increases chain draw. | Sidestep gives 4 Block without extra draw/discard; later rewards provide cycling. |
+| Ranger | Every third Attack you pay for or discard during your turn draws 1 card and applies 1 Vulnerable. Played area Attacks mark all enemies; random Attacks and discards (Scry included) mark a random enemy. End-of-turn discards do not count. Endless Quiver increases chain draw. | Sidestep gives 4 Block without extra draw/discard; later rewards provide cycling. |
 
 Starter genetics apply to BASIC cards, including class signatures, and remain visible in printed damage, Block and card text. Genetic modifiers stack, while class/reward cards retain their own authored values. Ordinary Strength, Dexterity and trait powers still apply on top.
 

@@ -179,7 +179,7 @@ public abstract class LegacyPower:CustomPowerModel
  }
  private async Task TriggerCrest(){foreach(var crest in Owner.Player!.Relics.OfType<R_triune_crest>().Where(relic=>!relic.IsMelted).ToArray())await crest.OnClassMechanic();}
  public int AttacksThisTurn {get=>attacks;set{attacks=value;if(IsMutable)InvokeDisplayAmountChanged();}}
- // Hunter Rhythm counts only Attacks the Ranger spent Energy on; AttacksThisTurn still counts every Attack for chain cards.
+ // Hunter Rhythm counts Attacks the Ranger spent Energy on or discarded; AttacksThisTurn counts every Attack played, for chain cards.
  private int rhythm;
  public int RhythmAttacks {get=>rhythm;set{rhythm=value;if(IsMutable)InvokeDisplayAmountChanged();}}
  private bool flowUsed;
@@ -207,7 +207,7 @@ public abstract class LegacyPower:CustomPowerModel
   "knight" when Charges<DisciplineCap=>HeirLocalization.Text("Next turn: +1 Discipline."),
   "knight"=>HeirLocalization.Text("Discipline is full."),
   "mage" when Charges>=OverloadAt=>HeirLocalization.Text("Your next paid Attack Overloads."),
-  "ranger" when (RhythmAttacks+1)%RhythmThreshold==0=>HeirLocalization.Text("Your next paid Attack triggers Hunter Rhythm."),
+  "ranger" when (RhythmAttacks+1)%RhythmThreshold==0=>HeirLocalization.Text("The next Attack you pay for or discard triggers Hunter Rhythm."),
   _=>""
  };
  public override Task BeforeCardPlayed(CardPlay play){
@@ -275,7 +275,7 @@ public abstract class LegacyPower:CustomPowerModel
  {
   if(player!=Owner.Player!)return;
   var refreshCountdown=RepeatsOnPlayThreshold&&plays!=0 || Key=="skill_echo"&&(SkillsThisTurn!=0||EchoTriggered) || Key=="establishment"&&EchoTriggered;
-  plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;ArcaneDrawUsed=false;MagePaidAttacks=0;ChargesHeld=false;SkillsThisTurn=0;CardsThisTurn=0;EchoTriggered=false;AttackCardsThisTurn=0;lyingInWait=[];
+  plays=0;discardPaid=false;guardTriggers=0;huntAttacks=0;AttacksThisTurn=0;CardHpLossesThisTurn=0;RhythmAttacks=0;heldRhythms=0;ArcaneDrawUsed=false;MagePaidAttacks=0;ChargesHeld=false;SkillsThisTurn=0;CardsThisTurn=0;EchoTriggered=false;AttackCardsThisTurn=0;lyingInWait=[];
   if(refreshCountdown)InvokeDisplayAmountChanged();
   if(Key=="ember_oath")ExhaustsThisTurn=0;
   if(Key=="class"){
@@ -434,13 +434,23 @@ public abstract class LegacyPower:CustomPowerModel
   if(Key!="class"||PlayerBloodlines.Heir(Owner.Player).classId!="ranger")return;
   for(var i=0;i<steps;i++){AttacksThisTurn++;if(rhythm&&++RhythmAttacks%RhythmThreshold==0)await RhythmReward(context,card,play);}
  }
- internal async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay play){
+ // Scry discards straight from the draw pile. Its rewards wait until every chosen card is gone, so they cannot draw one of them.
+ private bool holdRhythm;
+ private int heldRhythms;
+ internal async Task HoldRhythm(PlayerChoiceContext context,CardModel[] discarded,Func<Task> discard){
+  holdRhythm=true;
+  try{await discard();}finally{holdRhythm=false;}
+  for(;heldRhythms>0;heldRhythms--)await RhythmReward(context,discarded[^1],null);
+ }
+ // No play means a discard triggered it: the Vulnerable lands on a random enemy.
+ internal async Task RhythmReward(PlayerChoiceContext context,CardModel card,CardPlay? play){
+  if(CombatManager.Instance.IsOverOrEnding)return;
   RhythmTriggersThisCombat++;HeirPresentation.Cue(Owner.Player,"release");
   await CardPileCmd.Draw(context,1+FindAmount("quiver"),Owner.Player!);
   var opponents=Owner.CombatState!.GetOpponentsOf(Owner).Where(e=>e.IsAlive).ToArray();
-  var random=card is LegacyCard legacy&&legacy.DesignCard.Row.Text("special")=="random_attack";
-  var all=card.TargetType==TargetType.AllEnemies||ClassReactions.Is(card,"birthright","ranger");
-  IEnumerable<Creature> targets=random&&opponents.Length>0?new[]{opponents[Owner.Player!.RunState.Rng.CombatTargets.NextInt(opponents.Length)]}:all?opponents:play.Target is {} target?new[]{target}:[];
+  var random=play is null||card is LegacyCard legacy&&legacy.DesignCard.Row.Text("special")=="random_attack";
+  var all=play is not null&&card.TargetType==TargetType.AllEnemies||ClassReactions.Is(card,"birthright","ranger");
+  IEnumerable<Creature> targets=random&&opponents.Length>0?new[]{opponents[Owner.Player!.RunState.Rng.CombatTargets.NextInt(opponents.Length)]}:all?opponents:play?.Target is {} target?new[]{target}:[];
   var survivingTargets=targets.Where(e=>e.IsAlive).ToArray();
   foreach(var enemy in survivingTargets.Where(e=>e.IsAlive))await CardEffects.Apply(context,"vulnerable",enemy,1,Owner,card);
   await TriggerCrest();
@@ -477,6 +487,8 @@ public abstract class LegacyPower:CustomPowerModel
  public override async Task AfterCardDiscarded(PlayerChoiceContext context,CardModel card)
  {
   if(card.Owner.Creature!=Owner||Owner.Player?.PlayerCombatState?.Phase==PlayerTurnPhase.End || Owner.CombatState?.CurrentSide!=Owner.Side)return;
+  if(Key=="class"&&card.Type==CardType.Attack&&PlayerBloodlines.Heir(Owner.Player).classId=="ranger"&&++RhythmAttacks%RhythmThreshold==0){
+   if(holdRhythm)heldRhythms++;else await RhythmReward(context,card,null);}
   if(Key=="discard_block"&&!discardPaid){discardPaid=true;await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);}
   if(Key=="every_discard_block")await CreatureCmd.GainBlock(Owner,Amount,ValueProp.Unpowered,null);
   if(Key=="discard_next_block")await CardEffects.Apply(context,"nextBlock",Owner,Amount,Owner,null);

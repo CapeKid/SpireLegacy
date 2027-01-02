@@ -357,12 +357,52 @@ public static partial class PowerAuditOracle
         Require(counter.RhythmAttacks==1&&counter.AttacksThisTurn==0,$"Heraldry Rhythm start: rhythm {counter.RhythmAttacks}/1, attacks {counter.AttacksThisTurn}/0.");RequireCountdown(counter,2);
         return new{mode="paid",up,steps,heraldryStart=counter.RhythmAttacks,saveRoundTrip=true};
     }
+    // Discarded Attacks count whatever they cost, from hand or by Scry; end-of-turn discards and other cards do not.
+    private static async Task<object> RhythmDiscard(Player player,Creature[] enemies,P_class counter,bool up)
+    {
+        var drawPile=PileType.Draw.GetPile(player);int Marks()=>enemies.Sum(e=>e.GetPowerAmount<VulnerablePower>());
+        async Task Step(string name,CardModel card,int rhythm,int draws,int marks){
+            var before=drawPile.Cards.Count;await CardCmd.Discard(Context,card);var drawn=before-drawPile.Cards.Count;
+            Require(counter.AttacksThisTurn==0&&counter.RhythmAttacks==rhythm&&drawn==draws&&Marks()==marks,$"Discard Rhythm {name}: attacks {counter.AttacksThisTurn}/0, rhythm {counter.RhythmAttacks}/{rhythm}, drawn {drawn}/{draws}, Vulnerable {Marks()}/{marks}.");
+            RequireCountdown(counter,3-rhythm%3);
+        }
+        await Step("paid",await Add(player,ModelDb.Card<TwinStrike>(),up),1,0,0);
+        await Step("skill",await Add(player,ModelDb.Card<DefendIronclad>(),up),1,0,0);
+        await Step("free",await Add(player,NativeCards.Get("double"),up),2,0,0);
+        // An area Attack still marks one random enemy when it is discarded.
+        await Step("area",await Add(player,ModelDb.Card<Thunderclap>(),up),3,3,1);
+        // Scry three Attacks: the second completes the Rhythm, and its draw must not pick up the third.
+        await Play(await Add(player,ModelDb.Card<TwinStrike>(),up),enemies[0]);
+        Require(counter.RhythmAttacks==4&&Marks()==1,"A paid Attack did not add to discarded ones.");
+        var scried=new List<CardModel>();
+        for(var i=0;i<3;i++){var card=await Add(player,ModelDb.Card<TwinStrike>(),up);await CardPileCmd.Add(card,PileType.Draw,CardPilePosition.Top,skipVisuals:true);scried.Add(card);}
+        var pile=drawPile.Cards.Count;await CardEffects.Scry(player,Context,3);
+        var discarded=scried.Count(card=>card.Pile?.Type==PileType.Discard);
+        Require(discarded==3&&counter.RhythmAttacks==7&&Marks()==2&&pile-drawPile.Cards.Count==6,$"Scry Rhythm: {discarded}/3 discarded, rhythm {counter.RhythmAttacks}/7, Vulnerable {Marks()}/2, left the pile {pile-drawPile.Cards.Count}/6.");
+        var triggers=counter.RhythmTriggersThisCombat;Require(triggers==2,"Discards were not counted as Hunter Rhythm triggers.");
+        var hand=PileType.Hand.GetPile(player);int HandAttacks()=>hand.Cards.Count(card=>card.Type==CardType.Attack);
+        for(var i=0;i<3;i++)await Add(player,ModelDb.Card<TwinStrike>(),up);
+        Require(HandAttacks()>=3,$"The end-of-turn check needs three Attacks in hand, not {HandAttacks()}.");
+        await BalanceOracle.End(player,true);await Wait(()=>player.PlayerCombatState!.Phase==PlayerTurnPhase.Play);
+        Require(counter.RhythmTriggersThisCombat==triggers&&counter.RhythmAttacks==0,"End-of-turn discards counted for Hunter Rhythm.");
+        // Snipe discards the hand and is itself paid for; Empty Quiver discards the hand but is a Skill.
+        var counts=new List<int>();
+        foreach(var (key,own) in new[]{("snipe",1),("ranger_empty_quiver",0)}){
+            for(var i=0;i<2;i++)await Add(player,ModelDb.Card<TwinStrike>(),up);
+            var expected=counter.RhythmAttacks+HandAttacks()+own;
+            await Play(await Add(player,NativeCards.Get(key),up),own==1?enemies[0]:null);
+            Require(counter.RhythmAttacks==expected&&counter.RhythmTriggersThisCombat==triggers+expected/3,$"{key}: rhythm {counter.RhythmAttacks}/{expected}, triggers {counter.RhythmTriggersThisCombat-triggers}/{expected/3}.");
+            counts.Add(expected);
+        }
+        return new{mode="discard",up,triggers=counter.RhythmTriggersThisCombat,counts,verified=true};
+    }
     public static async Task<object> Rhythm(RunState run,bool up,string mode,IDisposable selector)
     {
         using(selector) {
             var player=run.Players.Single();var enemies=await Setup(player);var counter=player.Creature.GetPower<P_class>()!;
             await Apply(player,"quiver",2);
             if(mode=="paid")return await RhythmPaid(player,enemies,counter,up);
+            if(mode=="discard")return await RhythmDiscard(player,enemies,counter,up);
             var counts=new List<int>();var draws=new List<int>();var printedMarks=0;
             for(var i=1;i<=6;i++) {
                 var canonical=mode=="area"?ModelDb.Card<Thunderclap>() as CardModel:mode=="random"?NativeCards.Get(Design.Rows("cards").First(r=>r.Text("special")=="random_attack").Text("id")):ModelDb.Card<TwinStrike>();

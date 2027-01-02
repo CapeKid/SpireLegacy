@@ -23,8 +23,9 @@ for upgraded in [False, True]:
     r = send('balance-audit-sort-quiver', upgrade=upgraded)
     draw, discard = (3, 2) if upgraded else (2, 1)
     first, second = r['plays']
-    for play in r['plays']:
-        assert play['drawn'] == draw and play['discarded'] == discard and play['pile'] == 'Discard', r
+    # Each discarded Attack counts for Hunter Rhythm: upgraded, the second play discards the third and draws 1 more.
+    for play, rhythm in ((first, 0), (second, int(upgraded))):
+        assert play['drawn'] == draw + rhythm and play['discarded'] == discard and play['pile'] == 'Discard', r
     assert first['energySpent'] == 0, ('first Attack discard should refund', r)
     assert second['energySpent'] == 1, ('second play in the same turn must not refund', r)
     assert r['rewardTurn'] == r['turn'], r

@@ -30,6 +30,6 @@
     "dexterity": 0,
     "heal": 0,
     "signature": "aim",
-    "summary": "Every third Attack you spend Energy on in a turn draws one card and applies one Vulnerable to its target. Area attacks mark all enemies; random-hit attacks mark a random enemy."
+    "summary": "Every third Attack you pay for or discard during your turn draws 1 card and applies 1 Vulnerable."
   }
 ]

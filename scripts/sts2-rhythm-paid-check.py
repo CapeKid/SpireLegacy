@@ -1,4 +1,4 @@
-"""Hunter Rhythm counts only Attacks the Ranger spent Energy on (1.0.82). Pass a private lab profile."""
+"""Hunter Rhythm counts Attacks the Ranger spent Energy on or discarded during their turn. Pass a private lab profile."""
 import hashlib,sys,time
 from pathlib import Path
 from oracle_protocol import call
@@ -20,5 +20,7 @@ for upgrade in [False,True]:
     send('enter',room='Monster');ready()
     result=send('power-rhythm',mode='paid',upgrade=upgrade)
     print('rhythm paid',upgrade,[(s['name'],s['spent'],s['RhythmAttacks']) for s in result['steps']],'heraldry',result['heraldryStart'],'passed',flush=True)
+    send('enter',room='Monster');ready()
+    assert send('power-rhythm',mode='discard',upgrade=upgrade)['verified'];print('rhythm discard',upgrade,'passed',flush=True)
     send('abandon')
-print('0-cost and discounted Attacks skip Hunter Rhythm; paid Attacks, Family Motto and Heraldry count; Heraldry adds no played Attack; the counter saves.')
+print('Discarded and Scried Attacks count; played 0-cost and discounted Attacks skip Hunter Rhythm; paid Attacks, Family Motto and Heraldry count; Heraldry adds no played Attack; the counter saves.')

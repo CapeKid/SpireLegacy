@@ -399,9 +399,9 @@ public static partial class PowerAuditOracle
                     if(mode=="discounted")return Done(shot);
                 }
                 await Play(await Skill());Require(owner.GetPower<P_cheap_double>()!=null,"A Skill must not use Spring Nock.");
-                // A doubled Attack counts twice for Hunter Rhythm, so clear its Vulnerable between Strikes. With two, the third play marks the target before the fourth.
+                // A doubled Attack counts twice for Hunter Rhythm, so clear its Vulnerable between Strikes. Discarded Spring Nocks count too: with two, or one and a paid Snipe, the first doubled play completes the Rhythm and marks the target for the second.
                 var hits=new List<int>();for(var i=0;i<3;i++){await Clean();hits.Add(await Hit(await Strike()));}
-                Require(hits.SequenceEqual(mode=="twice"?[12,15,6]:[12,6,6]),$"Spring Nock {mode} Strikes dealt {string.Join(", ",hits)}.");return Done(hits);
+                Require(hits.SequenceEqual(mode=="twice"?[15,12,6]:mode=="costly"?[15,6,6]:[12,6,6]),$"Spring Nock {mode} Strikes dealt {string.Join(", ",hits)}.");return Done(hits);
             }
             case "ranger_light_pack":{
                 await Play(card);if(mode=="stacked")await Play(await Add(player,NativeCards.Get(key),up));var gain=(up?7:5)*(mode=="stacked"?2:1);

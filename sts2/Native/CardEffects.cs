@@ -115,7 +115,9 @@ public static class CardEffects
  public static async Task Scry(Player player,PlayerChoiceContext context,int amount)
  {
   var top=PileType.Draw.GetPile(player).Cards.Take(amount).ToArray();
-  if(top.Length>0){var chosen=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromSimpleGrid(context,top,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,0,top.Length)));var scried=chosen.ToArray();if(scried.Length>0)await CardCmd.Discard(context,scried);}// Native discard fires AfterCardDiscarded hooks.
+  if(top.Length>0){var chosen=await CardChoiceLifetime.Run(player,()=>CardSelectCmd.FromSimpleGrid(context,top,player,new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt,0,top.Length)));var scried=chosen.ToArray();
+   // Native discard fires AfterCardDiscarded hooks.
+   if(scried.Length>0){if(player.Creature.GetPower<P_class>() is {} counter)await counter.HoldRhythm(context,scried,()=>CardCmd.Discard(context,scried));else await CardCmd.Discard(context,scried);}}
   foreach(var engine in player.Creature.Powers.OfType<LegacyPower>().Where(p=>p.Key=="scry_block"))await CreatureCmd.GainBlock(player.Creature,engine.Amount,ValueProp.Unpowered,null);
  }
  // Eternal Bookmark: P_retained_draw returns this exact card each turn. Any other card in hand qualifies.
